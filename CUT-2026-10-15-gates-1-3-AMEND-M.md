@@ -148,3 +148,9 @@ Why: fur colour alone can't separate Brutus and Cinder, or Boulder/Brutus and Tu
 - F-M1: Resolved. Flat 9 WU A* margin for every monkey (replaces 7). Small monkeys skipping tight gaps is fine. → G3-AC30, YAML.
 - F-M2: Resolved (re-spin cap 256 plus stored fallback). The fixed rings it confirmed (later 0.20R wrecks, Q-N1) are superseded by the 1:59 AM PT bands; cap and fallback stay. → G2-AC53, G2-AC56, feasibility.
 - Server-side culling from Gate 3 supersedes the earlier client-side-only hiding rule. → G3-AC31, G3-AC32, Superseded.
+
+## M-QC1: G1-AC35 shared bearings (2026-10-16 4:17 AM PT, Warlock Sage [J])
+- Arrows whose bearings are within 3° of each other share one line.
+- Those arrows stack inward along that line, 14 px apart. The nearest target's arrow sits at the edge.
+- Each arrow may sit at most 3 px off the line, to allow for rounding.
+- Proof: a screenshot of the 8-on-one-bearing fixture, plus a test.

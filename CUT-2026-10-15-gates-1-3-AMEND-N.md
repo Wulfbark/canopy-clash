@@ -173,3 +173,6 @@ Fallback: all 42 Gate 1 layouts (3 pool stages × 2 radii × n = 2-8) regenerate
 - Measurement: sample the same tiles every frame, masking out crack-overlay pixels, monkeys and objects.
 - Mud tiles: N says mud tiles show pale cracks and do not darken, so they are left out of this check. Warlock Sage's note about measuring mud against its own base is not used.
 - Proof: per-frame luminance log, or API JSON with the fixture id.
+
+## N-QC2 (2026-10-16 4:17 AM PT, Warlock Sage [J])
+- In N-QC1, "luminance" means display grey: the sRGB-encoded value, not linear relative luminance.
