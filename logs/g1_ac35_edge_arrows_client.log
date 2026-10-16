@@ -1,3 +1,4 @@
+[fixture] proof fixture flags in use: ["cam"]
 [client] select screen open global_tick=0 players=4 (1 human, 3 test monkeys)
 [client] arena loaded behind select screen at global_tick=0 (rules, art, platform shader)
 [select] tick=1200 id=1 assigned brutus (timeout)

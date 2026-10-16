@@ -43,6 +43,7 @@ func _initialize() -> void:
 	t_g1_ac28_per_character_body()
 	t_g1_ac29_roster_art()
 	t_g1_ac30_select()
+	t_g1_ac30_card_layout_fix_c()
 	t_g1_ac32_start_rule()
 	t_g1_ac33_countdown()
 	t_g1_ac34_orders_stop_knockback()
@@ -679,6 +680,28 @@ func t_g1_ac29_roster_art() -> void:
 	check("T-G1-AC29-8-roster-sheets-load-and-wired", ok and view.contains("roster.sheet.file") and not view.contains("monkey.file"))
 
 # ---------------- K select / start / countdown ----------------
+func t_g1_ac30_card_layout_fix_c() -> void:
+	var r := GameRules.new()
+	var spec := DataLoader.load_json("res://art/spec.json")
+	var L: Dictionary = spec.ui.cards.layout
+	var pf := PixFont.new(spec)
+	var bt: Dictionary = L.body_text
+	var tp: Array = L.text_panel
+	var ok: bool = pf.advance == 6 and pf.line_height == 9 and int(bt.line_pitch) == 9 and str(tp) == str([6.0, 64.0, 88.0, 82.0]) and str(L.portrait_box) == str([8.0, 17.0, 84.0, 45.0]) and str(L.portrait_origin) == str([30.0, 17.0])
+	var deepest := 0
+	for cid in r.char_order:
+		var lines: PackedStringArray = pf.wrap(r.card_text(cid), int(bt.max_width))
+		ok = ok and lines.size() <= int(bt.max_lines) and " ".join(lines) == r.card_text(cid)
+		for ln in lines: ok = ok and pf.width(ln) <= int(bt.max_width) and int(bt.pos[0]) + pf.width(ln) <= int(tp[0]) + int(tp[2])
+		deepest = maxi(deepest, int(bt.pos[1]) + lines.size() * int(bt.line_pitch))
+		ok = ok and pf.width(String(r.chars[cid].name).to_upper()) <= int(L.name_text.max_width)
+	var img := Image.load_from_file(ProjectSettings.globalize_path("res://art/" + String(spec.ui.font_5x7.file)))
+	var src := FileAccess.get_file_as_string("res://scripts/client/select_view.gd")
+	var ui := DataLoader.load_json("res://data/ui_layout.json")
+	print("[fixC] deepest body bottom %d of panel bottom %d ok=%s" % [deepest, int(tp[1]) + int(tp[3]), ok])
+	check("T-G1-AC30-fixC-all-8-cards-fit-deepest-130-of-146", ok and deepest == 130 and int(tp[1]) + int(tp[3]) == 146 and img.get_size() == Vector2i(96, 54) and not src.contains("fallback_font") and not ui.select.has("card_text_font_size_px"))
+
+
 func t_g1_ac30_select() -> void:
 	var r := GameRules.new()
 	var txt := []
@@ -707,8 +730,24 @@ func t_g1_ac30_select() -> void:
 	for i in 100: ss3.step()
 	ss3.lock(1)
 	var q := ss3.picks()
-	check("T-G1-AC30-test-monkey-random-untaken-on-human-lock", q[0] == "patch" and q[1] != "" and q[1] != "patch" and ss3.done and ss3.start_tick == 100)
-	save_log("res://logs/g1_ac30_select.log", ss.log_lines + ss2.log_lines + ss3.log_lines)
+	var open_at_lock: bool = not ss3.done and q[1] == ""
+	ss3.step()
+	var q1 := ss3.picks()
+	var greyed_drawable: bool = not ss3.done and q1[1] != "" and ss3.is_taken(q1[1])
+	ss3.step()
+	check("T-G1-AC30-test-monkey-random-untaken-tick-after-human-lock", open_at_lock and greyed_drawable and q1[0] == "patch" and q1[1] != "patch" and ss3.done and ss3.start_tick == 102)
+	# QA fdbe653 regression: 1 human + 7 test monkeys; select stays open until EVERY player has locked
+	var ss4 := SelectServer.new(r, 1, 7)
+	for i in 30: ss4.step()
+	ss4.highlight(1, "kip"); ss4.lock(1)
+	var still_open: bool = not ss4.done
+	ss4.step()
+	var all_locked_open: bool = not ss4.done and ss4.taken().size() == 8
+	ss4.step()
+	check("T-G1-AC30-QA-select-closes-only-when-all-locked", still_open and all_locked_open and ss4.done and ss4.start_tick == 32)
+	var gsrc := FileAccess.get_file_as_string("res://scripts/client/game.gd")
+	check("T-G1-AC30-QA-pick-tick-lands-on-given-select-tick", gsrc.contains('ss.tick == int(args.get("pick-tick", 30))') and gsrc.contains('ss.tick == int(args["shot-select-tick"])') and not gsrc.contains("sel_tick == int("))
+	save_log("res://logs/g1_ac30_select.log", ss.log_lines + ss2.log_lines + ss3.log_lines + ss4.log_lines)
 
 func t_g1_ac32_start_rule() -> void:
 	var r := GameRules.new()

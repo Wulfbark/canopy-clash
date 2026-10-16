@@ -4,7 +4,15 @@
 set -u; cd "$(dirname "$0")/.."; G="${1:-$HOME/bin/godot}"; mkdir -p proof logs
 Xvfb :78 -screen 0 1920x1080x24 >/dev/null 2>&1 & XP=$!; sleep 1
 FP="--fixture-picks=patch,cinder --pick-tick=2"
-run() { DISPLAY=:78 timeout 600 "$G" --rendering-driver opengl3 --resolution 1920x1080 -- "$@" 2>&1 | grep -E "^\[(client|select|shot|fixture|arrows)\]" ; }
+# PM ruling #35: every capture gets logs/shots/<shot id>.log (shot id, seed, fixture-picks flag, full args).
+SEED=$(python3 -c "import json;print(json.load(open('data/game_rules.json'))['dummy']['default_seed'])" 2>/dev/null || echo 1)
+mkdir -p logs/shots; rm -f logs/shots/*.log
+logshot() { local id=$1; shift; local fp=false sd=$SEED a
+  for a in "$@"; do case $a in --fixture-picks=*) fp="true (${a#*=})";; --dummy-seed=*) sd=${a#*=};; esac; done
+  local line="[shot-log] $(date -u +%FT%TZ) shot=$id seed=$sd fixture-picks=$fp args=$*"
+  echo "$line" >> logs/shots/$id.log; echo "$line" >> logs/shots/INDEX.log; }
+run() { local a; for a in "$@"; do [[ $a == --screenshot=* ]] && { local f=${a##*/}; logshot "${f%.png}" "$@"; }; done
+  DISPLAY=:78 timeout 600 "$G" --rendering-driver opengl3 --resolution 1920x1080 -- "$@" 2>&1 | grep -E "^\[(client|select|shot|fixture|arrows)\]" ; }
 up() { ffmpeg -y -loglevel error -i proof/$1.png -vf scale=1920:1080:flags=neighbor proof/$1_1080p.png; }
 shot() { local name=$1 tick=$2; shift 2
   for mode in color gray; do
@@ -12,6 +20,8 @@ shot() { local name=$1 tick=$2; shift 2
     run --screenshot=$PWD/proof/${name}_${mode}.png --shot-tick=$tick --quit-after-ticks=$((tick+2)) $extra "$@" >/dev/null
     up ${name}_${mode}
   done; echo "shot $name"; }
+# QA fdbe653 AC30 repro: 8p, human locks kip on select tick 30; test monkeys lock on 31 (greyed cards drawn), close 32
+run --players=8 --pick=kip --pick-tick=30 --shot-select-tick=31 --screenshot=$PWD/proof/g1_ac30_greyed_cards.png --quit-after-ticks=40 > logs/g1_ac30_qa_repro_greyed_client.log; up g1_ac30_greyed_cards
 # K select load screen (G1-AC30/31) and the frozen countdown (G1-AC33)
 run --screenshot=$PWD/proof/g1_select_screen.png --shot-select-tick=60 --quit-after-shot > logs/g1_ac31_select_screen_client.log; up g1_select_screen
 run --players=8 --screenshot=$PWD/proof/g1_select_screen_8p.png --shot-select-tick=60 --quit-after-shot >/dev/null; up g1_select_screen_8p
@@ -32,9 +42,11 @@ run --players=4 --no-dummy --cam=320:-200 --log-arrows --quit-after-ticks=61 > l
 run $FP --no-dummy --place=1:313:180,2:327:180 --cam=540:400 --log-arrows --screenshot=$PWD/proof/g1_telegraph_arrow.png --shot-tick=4320 --quit-after-ticks=4322 > logs/g1_ac37_telegraph_arrow_client.log; up g1_telegraph_arrow
 # live 1920x1080 X grabs for the integer-scale check (G1-AC3): 2p R288 and 4p R336
 for n in 2 4; do
+  rm -f logs/shots/g1_screen_${n}p_1920x1080.log; logshot g1_screen_${n}p_1920x1080 --players=$n $FP
   DISPLAY=:78 "$G" --rendering-driver opengl3 --resolution 1920x1080 --position 0,0 -- --players=$n $FP --quit-after-ticks=400 >/dev/null 2>&1 & GP=$!
   sleep 8; ffmpeg -y -loglevel error -draw_mouse 0 -f x11grab -video_size 1920x1080 -i :78 -frames:v 1 proof/g1_screen_${n}p_1920x1080.png; wait $GP
 done
+rm -f logs/shots/g1_select_screen_1920x1080.log; logshot g1_select_screen_1920x1080 --quit-after-ticks=99999
 DISPLAY=:78 "$G" --rendering-driver opengl3 --resolution 1920x1080 --position 0,0 -- --quit-after-ticks=99999 >/dev/null 2>&1 & GP=$!
 sleep 5; ffmpeg -y -loglevel error -draw_mouse 0 -f x11grab -video_size 1920x1080 -i :78 -frames:v 1 proof/g1_select_screen_1920x1080.png; kill $GP
 kill $XP

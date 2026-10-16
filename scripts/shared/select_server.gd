@@ -2,8 +2,9 @@ class_name SelectServer
 extends RefCounted
 ## Amendment K G1-AC30/32: server-authoritative unique character select (Gate 1: local; sync in Gate 3).
 ## Two-step: highlight (no grey-out) then lock (greys out for everyone). Timer 1200 ticks, ends early when every
-## human has locked. Timeout: an untaken highlight is kept, else a random untaken monkey. The Gate 1 moving test
-## monkey takes a random untaken pick right after the (first) human locks. No default monkey, no skip.
+## player (humans AND test monkeys) has locked (QA fdbe653 AC30). Timeout: an untaken highlight is kept, else a
+## random untaken monkey. Gate 1 test monkeys take a random untaken pick on the select tick AFTER the (first) human
+## lock; select closes on the following tick, so their greyed cards are drawn for at least one frame. No default monkey, no skip.
 
 signal started(tick: int)
 
@@ -14,6 +15,7 @@ var tick := 0
 var done := false
 var start_tick := -1
 var log_lines: Array[String] = []
+var bots_pending := false
 
 func _init(r: GameRules, humans: int, test_monkeys: int, seed_value := -1) -> void:
 	rules = r
@@ -50,9 +52,7 @@ func lock(pid: int) -> bool:
 		_log("[select] tick=%d id=%d lock %s REJECTED (taken or nothing highlighted)" % [tick, pid, cid]); return false
 	s.locked = cid
 	_log("[select] tick=%d id=%d LOCK %s" % [tick, pid, cid])
-	if s.human:
-		for t in slots:
-			if not t.human and t.locked == "": _assign_random(t, "test monkey after human lock")
+	if s.human and slots.any(func(t): return not t.human and t.locked == ""): bots_pending = true
 	_check_start()
 	return true
 
@@ -63,10 +63,7 @@ func _assign_random(s: Dictionary, why: String) -> void:
 
 func _check_start() -> void:
 	if done: return
-	if slots.all(func(s): return not s.human or s.locked != ""):
-		for s in slots:
-			if s.locked == "": _assign_random(s, "all humans locked")
-		_finish()
+	if slots.all(func(s): return s.locked != ""): _finish()
 
 ## One select tick. Ticks 0..1199 accept picks; at tick 1200 the timer has ended.
 func step() -> void:
@@ -80,7 +77,12 @@ func step() -> void:
 				_log("[select] tick=%d id=%d timeout keeps highlight %s" % [tick, s.id, s.locked])
 			else:
 				_assign_random(s, "timeout")
-		_finish()
+		_finish(); return
+	_check_start()
+	if bots_pending and not done:
+		bots_pending = false
+		for t in slots:
+			if not t.human and t.locked == "": _assign_random(t, "test monkey, tick after human lock")
 
 func _finish() -> void:
 	done = true

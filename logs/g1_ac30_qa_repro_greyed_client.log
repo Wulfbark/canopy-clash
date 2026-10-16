@@ -1,0 +1,17 @@
+[fixture] proof fixture flags in use: ["pick", "pick-tick"]
+[client] select screen open global_tick=0 players=8 (1 human, 7 test monkeys)
+[client] arena loaded behind select screen at global_tick=0 (rules, art, platform shader)
+[select] tick=30 id=1 highlight kip
+[select] tick=30 id=1 LOCK kip
+[select] tick=31 id=2 assigned cinder (test monkey, tick after human lock)
+[select] tick=31 id=3 assigned boulder (test monkey, tick after human lock)
+[select] tick=31 id=4 assigned patch (test monkey, tick after human lock)
+[select] tick=31 id=5 assigned brutus (test monkey, tick after human lock)
+[select] tick=31 id=6 assigned tuck (test monkey, tick after human lock)
+[select] tick=31 id=7 assigned sage (test monkey, tick after human lock)
+[select] tick=31 id=8 assigned flick (test monkey, tick after human lock)
+[shot] saved /workspace/canopy-clash/proof/g1_ac30_greyed_cards.png
+[select] start tick=32 picks=["kip", "cinder", "boulder", "patch", "brutus", "tuck", "sage", "flick"]
+[client] select screen closed select_tick=32 global_tick=0 picks=["kip", "cinder", "boulder", "patch", "brutus", "tuck", "sage", "flick"] countdown_ticks=180
+[client] players=8 start_radius=336.0 spawn_ring=168.0 camera=pan start_on_own_monkey=(152.0,180.0) logical_view=640x360 integer_scale
+[client] countdown over global_tick=180 round tick 0 next

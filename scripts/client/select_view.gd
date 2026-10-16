@@ -12,12 +12,14 @@ var ui: Dictionary
 var cards: Dictionary
 var countdown_left := 0
 var tx: Texture2D
+var pf: PixFont
 
 func _ready() -> void:
 	spec = DataLoader.load_json("res://art/spec.json")
 	ui = DataLoader.load_json("res://data/ui_layout.json")
 	cards = spec.ui.cards
 	tx = load("res://art/" + String(cards.file))
+	pf = PixFont.new(spec, true)
 
 func card_rect(i: int) -> Rect2:
 	var s: Dictionary = ui.select
@@ -42,14 +44,13 @@ func _process(_d: float) -> void:
 func _draw() -> void:
 	if ss == null: return
 	var s: Dictionary = ui.select
-	var font := ThemeDB.fallback_font
-	var fs := int(s.font_size_px)
+	var asc := Vector2(0, int(spec.ui.font_5x7.ascent))
 	var txt := Color(String(s.text_hex))
 	draw_rect(Rect2(Vector2.ZERO, Vector2(rules.view_default)), Color(String(s.background_hex)))
 	if not ss.done:
-		draw_string(font, Vector2(s.title_pos_px[0], s.title_pos_px[1]), "CHOOSE YOUR MONKEY  (click a card, then LOCK)", HORIZONTAL_ALIGNMENT_LEFT, -1, fs, txt)
+		pf.draw(self, Vector2(s.title_pos_px[0], s.title_pos_px[1]) - asc, "CHOOSE YOUR MONKEY  (click a card, then LOCK)", txt)
 		var left := int(ceil((int(rules.sel.timer_ticks) - ss.tick) / float(rules.hz)))
-		draw_string(font, Vector2(s.timer_pos_px[0], s.timer_pos_px[1]), "TIME %d" % left, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, txt)
+		pf.draw(self, Vector2(s.timer_pos_px[0], s.timer_pos_px[1]) - asc, "TIME %d" % left, txt)
 	var fw := int(cards.frame[0]); var fh := int(cards.frame[1])
 	var mine: Dictionary = ss.slots[me - 1]
 	for i in rules.char_order.size():
@@ -62,15 +63,20 @@ func _draw() -> void:
 		var row: int = cards.rows.find(cid)
 		var r := card_rect(i)
 		draw_texture_rect_region(tx, r, Rect2(col * fw, row * fh, fw, fh))
-		var hb: Array = cards.header_text_box
-		var hp := r.position + Vector2(hb[0] + 2, hb[1] + hb[3] - 2)
-		var nm := String(rules.chars[cid].name).to_upper()
-		draw_string_outline(font, hp, nm, HORIZONTAL_ALIGNMENT_LEFT, hb[2] - 4, int(s.header_font_size_px), int(s.header_outline_px), Color(String(s.outline_hex)))
-		draw_string(font, hp, nm, HORIZONTAL_ALIGNMENT_LEFT, hb[2] - 4, int(s.header_font_size_px), txt)
-		var tp: Array = cards.text_panel
-		var cfs := int(s.card_text_font_size_px)
-		draw_multiline_string(font, r.position + Vector2(tp[0] + 1, tp[1] + cfs), rules.card_text(cid), HORIZONTAL_ALIGNMENT_LEFT, tp[2] - 2, cfs, int(s.card_text_max_lines), txt)
+		draw_card_text(r.position, cid)
 	var lr := lock_rect()
 	var can: bool = mine.locked == "" and mine.highlight != "" and not ss.done
 	draw_rect(lr, Color(String(s.button_hex if can else s.button_disabled_hex)))
-	draw_string(font, lr.position + Vector2(6, lr.size.y - 5), "LOCKED: " + String(rules.chars[mine.locked].name) if mine.locked != "" else "LOCK", HORIZONTAL_ALIGNMENT_LEFT, lr.size.x - 8, fs, txt)
+	pf.draw(self, lr.position + Vector2(6, int(lr.size.y - 9) / 2), ("LOCKED: " + String(rules.chars[mine.locked].name)) if mine.locked != "" else "LOCK", txt)
+
+## Fix C: name + K card text in the 5x7 bitmap font, all positions from art/spec.json ui.cards.layout.
+func draw_card_text(o: Vector2, cid: String) -> void:
+	var L: Dictionary = cards.layout
+	var col := Color(String(ui.select.card_text_hex))
+	var nt: Dictionary = L.name_text
+	var nm := String(rules.chars[cid].name).to_upper()
+	pf.draw(self, o + Vector2(nt.pos[0], nt.pos[1]), nm.left(int(nt.max_width) / pf.advance), col)
+	var bt: Dictionary = L.body_text
+	var lines := pf.wrap(rules.card_text(cid), int(bt.max_width))
+	for i in mini(lines.size(), int(bt.max_lines)):
+		pf.draw(self, o + Vector2(bt.pos[0], int(bt.pos[1]) + i * int(bt.line_pitch)), lines[i], col)

@@ -14,8 +14,6 @@
       90,
       16
     ],
-    "font_size_px": 8,
-    "header_font_size_px": 8,
     "lock_button_rect_px": [
       270,
       336,
@@ -30,9 +28,8 @@
     "text_hex": "f4f4e8",
     "button_hex": "3c8a3c",
     "button_disabled_hex": "4a4650",
-    "card_text_font_size_px": 6,
-    "card_text_max_lines": 5,
-    "header_outline_px": 2,
+    "card_font": "font_5x7 (art/spec.json ui.font_5x7; layout ui.cards.layout, Fix C, DEVIATIONS #36)",
+    "card_text_hex": "e6f4f1",
     "outline_hex": "140c1c"
   },
   "countdown": {

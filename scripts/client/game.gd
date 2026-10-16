@@ -125,12 +125,12 @@ func _select_tick() -> void:
 	sel_tick += 1
 	var pk = args.get("pick", null)
 	if args.has("fixture-picks"): pk = String(args["fixture-picks"]).split(",")[0]
-	if pk != null and sel_tick == int(args.get("pick-tick", 30)):
+	if pk != null and ss.tick == int(args.get("pick-tick", 30)):
 		pending["sel_highlight"] = String(pk); pending["sel_lock"] = true
 	if pending.has("sel_highlight"): ss.highlight(1, pending["sel_highlight"])
 	if pending.has("sel_lock"): ss.lock(1)
 	pending = {}
-	if args.has("screenshot") and args.has("shot-select-tick") and sel_tick == int(args["shot-select-tick"]):
+	if args.has("screenshot") and args.has("shot-select-tick") and ss.tick == int(args["shot-select-tick"]):
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png(String(args["screenshot"]))
 		print("[shot] saved %s" % args["screenshot"])
