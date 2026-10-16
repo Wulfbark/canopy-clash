@@ -113,11 +113,45 @@ def run(fail):
     if not gap_ok: fail("toggle does not fit under cards")
     if rep["d_pick_toggle"]["unique_states"] != len(tg["rows"]): fail("toggle states not distinct")
     # 5) mud shape stats (Q-O11) + lip rule
-    ns = {3: 0, 4: 0, 5: 0}; Ls = []; fat = []; disc = 0; N = 5000
-    for s in range(N):
-        circ, L, _ = O.mud_shape(s); ns[len(circ)] += 1; Ls.append(L); fat.append(2 * max(r for _, _, r in circ)); disc += not O.connected(circ)
-    rep["mud_shape"] = {"samples": N, "circle_count": ns, "length_wu": [round(min(Ls), 2), round(max(Ls), 2)], "fat_width_wu": [round(min(fat), 1), round(max(fat), 1)], "disconnected_pct": round(100 * disc / N, 2)}
+    ns = {3: 0, 4: 0, 5: 0}; Ls = []; Ex = []; fat = []; disc = 0; N = 20000; tries = []
+    for s_ in range(N):
+        circ, L, rotn = O.mud_shape(s_, tries); ns[len(circ)] += 1; Ls.append(L); Ex.append(O.extent_length(circ, rotn)); fat.append(2 * max(r for _, _, r in circ)); disc += not O.connected(circ)
+        ux, uy = math.cos(rotn), math.sin(rotn)   # cap applies to the axis offset (perp jitter is separate, Q-O11)
+        if any(abs((b[0] - a[0]) * ux + (b[1] - a[1]) * uy) > 0.9 * (a[2] + b[2]) + 1e-6 for a, b in zip(circ, circ[1:])): fail(f"mud offset cap seed {s_}")
+    rr = sum(1 for t in tries if t); 
+    rep["mud_shape"] = {"samples": N, "circle_count": ns, "length_rule_wu": [round(min(Ls), 2), round(max(Ls), 2)], "length_extent_wu": [round(min(Ex), 2), round(max(Ex), 2)],
+        "fat_width_wu": [round(min(fat), 1), round(max(fat), 1)], "split_shapes": disc, "rerolled_seeds": rr, "rerolled_pct": round(100 * rr / N, 2), "max_tries_used": max(tries) + 1,
+        "offset_cap": "0.9 x (r_prev + r_next)"}
+    if disc: fail(f"{disc} split mud shapes")
     if min(Ls) < 60 - 1e-6 or max(Ls) > 80 + 1e-6: fail("mud length out of 60-80")
+    fb = os.path.join(REPO, "proposals", "O-reference-fallback-layouts.json")   # PM file, read only
+    if os.path.exists(fb):
+        lay = json.load(open(fb))["layouts"]; pt = []; bad = []
+        for key, objs in lay.items():
+            for i, o in enumerate(objs):
+                if o.get("kind") != "mud": continue
+                cc = [(c_["x"], c_["y"], c_["r"]) for c_ in o["circles"]]
+                ext = O.extent_length([(x - o["x"], y - o["y"], r) for x, y, r in cc], o["rotation_rad"])
+                ux, uy = math.cos(o["rotation_rad"]), math.sin(o["rotation_rad"])
+                capok = all(abs((b[0] - a[0]) * ux + (b[1] - a[1]) * uy) <= 0.9 * (a[2] + b[2]) + 1e-2 for a, b in zip(cc, cc[1:]))
+                row = {"layout": key, "i": i, "k": len(cc), "length_wu": o.get("length_wu"), "extent_wu": round(ext, 2), "connected": O.connected(cc), "cap_ok": capok}
+                pt.append(row)
+                if not (row["connected"] and capok and 60 - .05 <= o.get("length_wu", ext) <= 80 + .05 and len(cc) in (3, 4, 5)): bad.append(row)
+        rep["fallback_layouts_check"] = {"file": "proposals/O-reference-fallback-layouts.json (PM, read only, not committed)", "mud_patches": len(pt), "split": sum(not r["connected"] for r in pt),
+            "over_cap": sum(not r["cap_ok"] for r in pt), "length_range": [min(r["length_wu"] for r in pt), max(r["length_wu"] for r in pt)], "failing": bad}
+    else: rep["fallback_layouts_check"] = "file not present (PM file; skipped)"
+    # 5b) teleport (G3-AC16)
+    tp = A["teleport"]; ti = ld(tp["file"]); tpv = tp["pivot"]
+    def stats(r, c_):
+        im = fr(ti, 32, 32, c_, r); op = [p for p in opaque(im) if im.getpixel(p)[:3] != COL["outline"][:3]]
+        return len(op), round(max([math.hypot(x - tpv[0], (y - tpv[1]) / 0.45) for x, y in op] or [0]), 1)
+    dep = [stats(0, c_) for c_ in range(6)]; arr = [stats(1, c_) for c_ in range(6)]
+    def sil(r, c_): return {p for p in opaque(fr(ti, 32, 32, c_, r))}
+    iou = [round(len(sil(0, c_) & sil(1, c_)) / max(1, len(sil(0, c_) | sil(1, c_))), 3) for c_ in range(6)]
+    rep["teleport"] = {"frames": 6, "ticks_per_frame": 2, "depart_px_by_frame": [a for a, _ in dep], "arrive_px_by_frame": [a for a, _ in arr], "depart_vs_arrive_iou_by_frame": iou, "max_iou": max(iou),
+        "luma_vs_grass": {k: round(lum(COL[k]) - lum(COL["grass"]), 1) for k in ("fx_white", "fx_shield", "outline")}, "range_wu": 72, "cast": "instant, no cast frames"}
+    if max(iou) > 0.5: fail(f"teleport depart/arrive too similar (IoU {max(iou)})")
+    if len({fr(ti, 32, 32, c_, r).tobytes() for r in range(2) for c_ in range(6)}) != 12: fail("teleport frames not unique")
     # 6) icons
     rep["hud_icons"] = {"rows": A["icons"]["rows"], "sheet": A["icons"]["sheet"], "lightning_bolt_luma": round(lum(COL["fx_bolt"]), 1), "icon_bg_luma": round(lum(COL["hp_empty"]), 1)}
 
@@ -162,6 +196,18 @@ def run(fail):
     sc = scene(R3, rad, cam3, muds=[shore, band], tele=3)
     for n, x, y in (("patch", -150, 60), ("kip", -40, 190), ("sage", 30, 120), ("flick", -210, 150)): mon(sc, n, x, y, cam3)
     outs += save_pair(sc, "o_mud_elongated_shore_flash")
+    # teleport (Gate 3): depart at A, arrive at B = A + 72 WU along aim, ticks 0 / 4 / 8
+    TI = ld(A["teleport"]["file"]); camt = (0, 40); Apt, Bpt = (-60, 70), (12, 40)
+    Bpt = (Apt[0] + 72 * math.cos(math.radians(-22.6)), Apt[1] + 72 * math.sin(math.radians(-22.6)))
+    baset = scene(R, R, camt)
+    for t in (0, 4, 8):
+        sc = baset.copy(); mon(sc, "flick", 80, 110, camt); mon(sc, "boulder", -150, 10, camt)
+        put(sc, fr(TI, 32, 32, t // 2, 0), Apt[0] - camt[0] + W // 2, Apt[1] - camt[1] + H // 2, A["teleport"]["pivot"])
+        mon(sc, "sage", *Bpt, camt)
+        put(sc, fr(TI, 32, 32, t // 2, 1), Bpt[0] - camt[0] + W // 2, Bpt[1] - camt[1] + H // 2, A["teleport"]["pivot"])
+        hud(sc, [("G", "coconut", 0), ("D", "lightning", 0), ("R", "teleport", 1 + t // 4), ("F", "canopy_slam", 0)])
+        outs += save_pair(sc, f"o_teleport_t{t:02d}")
+    rep["teleport"]["mockup_jump_wu"] = round(math.hypot(Bpt[0] - Apt[0], Bpt[1] - Apt[1]), 2)
     # select screen with D-pick toggles (Fix C text)
     CD = ld(UI["cards"]["file"]); RN = UI["cards"]["rows"]; L = UI["cards"]["layout"]
     ch = json.load(open(os.path.join(REPO, "data/characters.json")))
@@ -181,7 +227,7 @@ def run(fail):
     P.draw(ss, "57", 262, 6, "SELECT  20", COL["fx_white"])
     outs += save_pair(ss, "o_select_d_pick_toggle")
     # proof sheet x4: coconut old-vs-2x on grass, bomb frames, crater stages, lightning, toggles, icons
-    pf = Image.new("RGBA", (420, 250), COL["grass"])
+    pf = Image.new("RGBA", (420, 300), COL["grass"])
     for i in range(4): pf.alpha_composite(fr(cf, 32, 32, i, 0), (4 + i * 34, 4))
     mon(pf, "kip", 160 - W // 2, 40 - H // 2, (0, 0))
     for i in range(16): pf.alpha_composite(fr(bs, 48, 48, i), (4 + (i % 8) * 50, 42 + (i // 8) * 50))
@@ -189,8 +235,11 @@ def run(fail):
         for s in range(6): pf.alpha_composite(fr(cr, 32, 32, s, r), (4 + s * 34 + r * 210, 146))
     for r in range(3): pf.alpha_composite(fr(LL, 16, 11, 0, r).resize((16, 11)), (4 + r * 20, 182))
     for r in range(5): pf.alpha_composite(fr(ts, 100, 14, 0, r), (70 + (r % 2) * 104, 182 + (r // 2) * 16))
-    for r in range(4):
+    for r in range(len(A["icons"]["rows"])):
         for cc_ in (0, 1, 5, 9): pf.alpha_composite(fr(ICS, 18, 18, cc_, r), (290 + [0, 1, 5, 9].index(cc_) * 20, 160 + r * 20 - 4 if r < 4 else 0))
+    TI = ld(A["teleport"]["file"])
+    for r in range(2):
+        for c_ in range(6): pf.alpha_composite(fr(TI, 32, 32, c_, r), (4 + c_ * 34 + r * 210, 262))
     p4 = pf.resize((pf.width * 4, pf.height * 4), Image.NEAREST)
     p4.convert("RGB").save(os.path.join(PV, "o_proof_sprites_x4.png")); to_gray(p4).convert("RGB").save(os.path.join(PV, "o_proof_sprites_x4_gray.png"))
     outs += ["art/preview/o_proof_sprites_x4.png", "art/preview/o_proof_sprites_x4_gray.png"]

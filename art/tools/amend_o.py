@@ -133,23 +133,35 @@ def toggle(state):
     return g
 
 # ---------- elongated mud (AMEND-O Q-O11) ----------
-def mud_shape(seed):
-    """Q-O11 reference: returns (circles [(x, y, r) in WU, patch-local, axis along +x then rotated], length, rotation)."""
-    rng = random.Random(seed); n = rng.choice([3, 4, 5]); r = [rng.uniform(12.5, 20)]
+MUD_MAX_TRIES = 64
+def _mud_try(rng):
+    n = rng.choice([3, 4, 5]); r = [rng.uniform(12.5, 20)]
     for _ in range(n - 1): r.append(r[-1] * rng.uniform(0.70, 0.85))
     offs = [(r[i] + r[i + 1]) * 0.55 for i in range(n - 1)]; jit = [rng.uniform(-0.15, 0.15) * r[i] for i in range(n - 1)]
     L = sum(offs) + r[0] + r[-1]
     if not 60 <= L <= 80:
         tgt = 60 if L < 60 else 80; s = (tgt - r[0] - r[-1]) / sum(offs); offs = [o * s for o in offs]
+    offs = [min(o, 0.9 * (r[i] + r[i + 1])) for i, o in enumerate(offs)]   # PM ruling 2026-10-16: cap keeps neighbours overlapping
     L = sum(offs) + r[0] + r[-1]; rotn = rng.uniform(0, 2 * math.pi)
     pts = [(0.0, 0.0)]
     for o, j in zip(offs, jit): pts.append((pts[-1][0] + o, pts[-1][1] + j))
-    mx = (pts[-1][0] - r[-1] + r[0]) / 2.0 - r[0] + r[0]   # centre the shape on its length midpoint
     mid = (-r[0] + pts[-1][0] + r[-1]) / 2.0
-    out = []
-    for (x, y), rr in zip(pts, r):
-        rx, ry = rot(x - mid, y, rotn); out.append((rx, ry, rr))
-    return out, L, rotn
+    return [(*rot(x - mid, y, rotn), rr) for (x, y), rr in zip(pts, r)], L, rotn
+
+def mud_shape(seed, stats=None):
+    """Q-O11 + PM ruling (2026-10-16): offsets capped at 0.9 x (r_prev + r_next); a shape that is split or shorter than 60 WU
+    after the cap is re-rolled with the next draws of the same seed stream (random.Random(seed)), up to MUD_MAX_TRIES."""
+    rng = random.Random(seed)
+    for k in range(MUD_MAX_TRIES):
+        circ, L, rotn = _mud_try(rng)
+        if 60 - 1e-9 <= L <= 80 + 1e-9 and connected(circ):
+            if stats is not None: stats.append(k)
+            return circ, L, rotn
+    raise RuntimeError(f"mud seed {seed}: no valid shape in {MUD_MAX_TRIES} tries")
+
+def extent_length(circ, rotn):
+    ux, uy = math.cos(rotn), math.sin(rotn); p = [(x * ux + y * uy, r) for x, y, r in circ]
+    return max(a + r for a, r in p) - min(a - r for a, r in p)
 
 def connected(circles):
     n = len(circles); seen = {0}; st = [0]
@@ -161,9 +173,37 @@ def connected(circles):
 
 def inside(circles, x, y): return any((x - cx) ** 2 + (y - cy) ** 2 <= cr * cr for cx, cy, cr in circles)
 
+# ---------- Teleport depart / arrive (G3-AC16, AMEND-B; Gate 3 per AMEND-O) ----------
+def teleport(kind, f):
+    """32x32, pivot (16,22) = monkey ground point. depart = ring of 8 dashes closing in + vertical slit rising (vanish);
+    arrive = 4-point star burst + flat ground ring opening out (appear). Distinct by shape and motion direction."""
+    g = Grid(32, 32); cx, cy = 16, 22
+    if kind == "depart":
+        rr = [12, 10, 7, 5, 3, 1][f]
+        for i in range(8):
+            a = math.radians(i * 45 + f * 15)
+            for k in range(2): g.set(cx + math.cos(a) * (rr + k * .9), cy - 8 + math.sin(a) * (rr + k * .9), "fx_shield")
+        top = [6, 4, 2, 0, 0, 0][f]; bot = [2, 0, -4, -8, -14, -20][f] + cy
+        for y in range(max(0, top), min(32, int(bot) + 1)):
+            g.set(cx, y, "fx_white")
+            if f < 3: g.set(cx - 1, y, "fx_shield"); g.set(cx + 1, y, "fx_shield")
+        if f >= 3:
+            for k in range(3): g.set(cx + (k - 1) * 4, (f - 3) * 3 + 2 + k * 2, "fx_white")
+    else:
+        L = [3, 7, 10, 8, 5, 0][f]
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            for k in range(L): g.set(cx + dx * k, cy - 8 + dy * k, "fx_white" if k < L - 2 else "fx_shield")
+        er = [0, 3, 6, 9, 11, 13][f]
+        if er:
+            for i in range(64):
+                a = 2 * math.pi * i / 64
+                if f < 5 or i % 2: g.set(cx + math.cos(a) * er, cy + math.sin(a) * er * 0.45, "fx_shield")
+    g.outline(); return g
+
 def build_o():
     A = SPEC["abilities"]; u = SPEC["ui"]; j = lambda rel: os.path.join(ART, rel)
     sheet([[lightning_seg(f)] for f in range(3)], 16, 11).save(j(A["lightning_line"]["file"]))
     sheet([[bomb_frame(f) for f in range(16)]], 48, 48).save(j(A["coconut_bomb"]["file"]))
     cr = A["coconut_bomb_crater"]; sheet([[crater(r, s) for s in range(6)] for r in cr["rows"]], 32, 32).save(j(cr["file"]))
+    tp = A["teleport"]; sheet([[teleport(k, f) for f in range(6)] for k in tp["rows"]], 32, 32).save(j(tp["file"]))
     t = u["d_pick_toggle"]; sheet([[toggle(s)] for s in t["rows"]], 100, 14).save(j(t["file"]))

@@ -17,3 +17,15 @@ Generator: `art/tools/gen_art.py` (2x coconut, lightning icon) + `art/tools/amen
 Mockups (640x360 view at x3, plus `_gray` Rec.709): `preview/o_bomb_t00|04|12|20|30`, `o_crater_t000|300|600`, `o_mud_elongated_shore_telegraph`, `o_mud_elongated_shore_flash`, `o_select_d_pick_toggle`, proof sheet `o_proof_sprites_x4`.
 
 Engine changes needed: load the new frame sizes for coconut flight/impact; Lightning line quad; bomb FX + shake; crater decal layer and fade; toggle under cards with D input and lock; mud drawn as a circle-union mask (not tiles); HUD slots G + D (owned pick) in Gate 2, F in Gate 3.
+
+## PM rulings (2026-10-16, 3:2x AM PT)
+1. **Crater fade is final:** the 6 stepped dither stages (100 ticks each, removed at tick 600). No alpha modulate.
+2. **Mud stays connected and 60-80 WU:** each axis offset is capped at 0.9 x (r_prev + r_next) after the length fit; a shape that is split or shorter than 60 WU is re-rolled from the same seed stream (`random.Random(seed)`, max 64 tries). Verifier: 20,000 seeds, 0 split, length 60-80; PM's fallback file (84 mud patches) also checked read-only: 0 split, 0 over cap.
+3. **Lightning is instant:** no cast or wind-up frames exist or are needed; the line shows on the cast tick.
+
+## Teleport (G3-AC16, Gate 3)
+| Item | File | Spec key | Notes |
+|---|---|---|---|
+| Depart / arrive FX | `sprites/fx/fx_teleport_sheet.png` 192x64 | `abilities.teleport` | rows depart / arrive, 6 frames x 2 ticks, pivot (16,22) = monkey anchor. Depart = closing dashed ring + rising slit; arrive = 4-point star + opening ground ring |
+| HUD icon | `sprites/hud/hud_ability_icons_sheet.png` row 5 (`teleport`), now 180x90 | `abilities.icons` | key R, cooldown 960 |
+Mockups: `preview/o_teleport_t00|04|08` (+ `_gray`), 72 WU jump. No Homing art (out of cut).

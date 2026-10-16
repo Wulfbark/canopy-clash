@@ -1,6 +1,6 @@
 {
-  "files_checked": 88,
-  "sizes_checked": 78,
+  "files_checked": 89,
+  "sizes_checked": 79,
   "slam_frame2_max_reach_px": 18.25,
   "slam_frame2_axis_reach_px": [
     18,
@@ -58,6 +58,16 @@
       16
     ],
     "lightning": [
+      98,
+      86,
+      74,
+      65,
+      49,
+      37,
+      25,
+      16
+    ],
+    "teleport": [
       98,
       86,
       74,
@@ -1211,13 +1221,17 @@
       "unique_states": 5
     },
     "mud_shape": {
-      "samples": 5000,
+      "samples": 20000,
       "circle_count": {
-        "3": 1681,
-        "4": 1626,
-        "5": 1693
+        "3": 6093,
+        "4": 6906,
+        "5": 7001
       },
-      "length_wu": [
+      "length_rule_wu": [
+        60.0,
+        80.0
+      ],
+      "length_extent_wu": [
         60.0,
         80.0
       ],
@@ -1225,18 +1239,71 @@
         25.0,
         40.0
       ],
-      "disconnected_pct": 0.9
+      "split_shapes": 0,
+      "rerolled_seeds": 923,
+      "rerolled_pct": 4.62,
+      "max_tries_used": 3,
+      "offset_cap": "0.9 x (r_prev + r_next)"
+    },
+    "fallback_layouts_check": {
+      "file": "proposals/O-reference-fallback-layouts.json (PM, read only, not committed)",
+      "mud_patches": 84,
+      "split": 0,
+      "over_cap": 0,
+      "length_range": [
+        60.0,
+        80.0
+      ],
+      "failing": []
+    },
+    "teleport": {
+      "frames": 6,
+      "ticks_per_frame": 2,
+      "depart_px_by_frame": [
+        73,
+        69,
+        67,
+        27,
+        23,
+        18
+      ],
+      "arrive_px_by_frame": [
+        9,
+        41,
+        72,
+        72,
+        64,
+        32
+      ],
+      "depart_vs_arrive_iou_by_frame": [
+        0.139,
+        0.33,
+        0.268,
+        0.25,
+        0.156,
+        0.045
+      ],
+      "max_iou": 0.33,
+      "luma_vs_grass": {
+        "fx_white": 75.0,
+        "fx_shield": 18.8,
+        "outline": -165.1
+      },
+      "range_wu": 72,
+      "cast": "instant, no cast frames",
+      "mockup_jump_wu": 72.0
     },
     "hud_icons": {
       "rows": [
         "coconut",
         "canopy_slam",
         "bananarang",
-        "lightning"
+        "lightning",
+        "teleport"
       ],
       "sheet": [
         180,
-        72
+        90
       ],
       "lightning_bolt_luma": 209.0,
       "icon_bg_luma": 35.3
@@ -1262,6 +1329,12 @@
       "art/preview/o_mud_elongated_shore_telegraph_gray.png",
       "art/preview/o_mud_elongated_shore_flash.png",
       "art/preview/o_mud_elongated_shore_flash_gray.png",
+      "art/preview/o_teleport_t00.png",
+      "art/preview/o_teleport_t00_gray.png",
+      "art/preview/o_teleport_t04.png",
+      "art/preview/o_teleport_t04_gray.png",
+      "art/preview/o_teleport_t08.png",
+      "art/preview/o_teleport_t08_gray.png",
       "art/preview/o_select_d_pick_toggle.png",
       "art/preview/o_select_d_pick_toggle_gray.png",
       "art/preview/o_proof_sprites_x4.png",

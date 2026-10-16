@@ -545,6 +545,9 @@ ICON = {
  "lightning": lambda g: (   # AMEND-O: D = Lightning (zigzag bolt, white core)
                          [g.set(x, y, "fx_bolt") for (x, y) in [(11,2),(12,2),(10,3),(11,3),(9,4),(10,4),(8,5),(9,5),(7,6),(8,6),(6,7),(7,7),(6,8),(7,8),(8,8),(9,8),(10,8),(11,8),(10,9),(11,9),(9,10),(10,10),(8,11),(9,11),(7,12),(8,12),(6,13),(7,13),(6,14)]],
                          [g.set(x, y, "fx_white") for (x, y) in [(11,3),(10,4),(9,5),(8,6),(7,7),(8,8),(9,8),(10,9),(9,10),(8,11),(7,12)]]),
+ "teleport": lambda g: ([g.set(5 + 1.2 * math.cos(t / 8), 9 + 3 * math.sin(t / 8), "fx_shield") for t in range(0, 51)],   # AMEND-O Gate 3: R = Teleport
+                        [g.set(x, y, "fx_white") for x in (11, 12) for y in range(4, 14)], [g.set(x, y, "fx_shield") for (x, y) in [(10, 4), (13, 4), (9, 8), (14, 8), (10, 13), (13, 13)]],
+                        [g.set(x, 9, "fx_white") for x in range(6, 10)], g.set(9, 8, "fx_white"), g.set(9, 10, "fx_white")),
  "bananarang": lambda g: (polar_fill(g, 11, 12, lambda r, a, dx, dy: "fx_bolt" if 5 <= r <= 7.5 and -math.pi <= a <= -math.pi / 6 and not (r > 7 and a < -2.8) else None),
                           g.set(4, 11, "fur_dark"), g.set(15, 6, "fur_dark"), g.set(14, 5, "fur_dark"),
                           [g.set(11 + math.cos(t) * 6, 12 + math.sin(t) * 6, "fx_white") for t in (-2.2, -1.6)]),
