@@ -69,7 +69,7 @@ static func edge_arrows(view: Rect2, targets: Array, inset: float, glyph_gap: fl
 	for t in targets:
 		var a = edge_arrow(view, t.pos, inset)
 		if a == null: continue
-		out.append({"id": int(t.id), "pos": Vector2(a.pos), "angle": float(a.angle), "dist": (Vector2(t.pos) - vc).length()})
+		out.append({"id": int(t.id), "pos": Vector2(a.pos), "angle": float(a.angle), "dist": float(t.get("dist", (Vector2(t.pos) - vc).length()))})
 	out.sort_custom(func(x, y): return x.angle < y.angle or (x.angle == y.angle and x.id < y.id))
 	var groups := []
 	for e in out:

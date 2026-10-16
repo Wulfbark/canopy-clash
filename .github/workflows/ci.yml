@@ -24,3 +24,30 @@ jobs:
         run: echo "$(grep binary_zip_sha512 ENGINE_VERSION | cut -d= -f2)  g.zip" | sha512sum -c -
       - run: ./godot --headless --import || true
       - run: ./godot --headless -s res://tests/run_tests.gd
+  q3d:
+    # AMEND-Q: G1-AC50/51 (replay hashes vs the 2D baseline 1683a51, sim/server/data diff) and G1-AC53 (3D client
+    # proof job under Xvfb + opengl3 on Mesa llvmpipe: consecutive captures, AC8 a+b, AC38 top-down ramp).
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Fetch Godot 4.7.2-stable
+        run: |
+          curl -sSLfo g.zip "https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip"
+          unzip -q g.zip && mv Godot_v*_linux.x86_64 godot && chmod +x godot
+          echo "$(grep binary_zip_sha512 ENGINE_VERSION | cut -d= -f2)  g.zip" | sha512sum -c -
+      - name: Mesa llvmpipe + Xvfb
+        run: sudo apt-get update -q && sudo apt-get install -yq xvfb libgl1-mesa-dri libglx-mesa0 python3-pil
+      - run: ./godot --headless --import || true
+      - name: G1-AC50 / G1-AC51 replay hashes + diff vs 1683a51
+        run: tools/ac50_replay_compare.sh ./godot
+      - name: G1-AC53 3D proof job
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: tools/proof3d_ci.sh ./godot
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: q3d-proof-logs
+          path: logs/

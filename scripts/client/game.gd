@@ -28,12 +28,27 @@ var last_radius := -1.0
 var view_rect := Rect2(0, 0, 640, 360)
 var edge_vp: SubViewport
 var edge_rect: ColorRect
+## AMEND-Q 3D view layer (view3d/): world_map (WU <-> 3D), arena3d (world), camera3d_rig (Camera3D on CameraRig).
+var wm: WorldMap
+## AMEND-Q 3D proof flags (client-only, so FixtureGuard in scripts/shared stays byte-identical, G1-AC51): stripped
+## from non-debug builds exactly like FixtureGuard.CLIENT_PROOF, with the same logged line.
+const CLIENT_PROOF_3D := ["log-proj", "log-canopy", "proof-topdown", "proof-from", "proof-to"]
+static func _release_strip_3d(a: Dictionary, debug_build: bool) -> Array:
+	if debug_build: return []
+	var removed := CLIENT_PROOF_3D.filter(func(k): return a.has(k))
+	for k in removed: a.erase(k)
+	if not removed.is_empty(): printerr("[release] REFUSED fixture/proof flags in a release build (ignored, no effect): %s" % str(removed))
+	return removed
+var arena3d
+var cam3d: Camera3D
+var proof_cam: Camera3D
 
 func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		var kv := a.trim_prefix("--").split("=", true, 1)
 		args[kv[0]] = kv[1] if kv.size() > 1 else true
 	FixtureGuard.release_strip(args, OS.is_debug_build())   # QA 939394e: release builds ignore every fixture/proof flag
+	_release_strip_3d(args, OS.is_debug_build())            # AMEND-Q G1-AC55: 3D proof flags too (shared guard untouched)
 	rules = GameRules.new()
 	var fx := FixtureGuard.found(args)
 	if not fx.is_empty(): print("[fixture] proof fixture flags in use: %s" % str(fx))   # PM #35: every proof logs it
@@ -88,6 +103,8 @@ func _on_select_done(t: int) -> void:
 			sim.players[int(q[0]) - 1].pos = ob[0].pos + Vector2(float(q[2]), float(q[3]))
 	sim.eliminated.connect(func(id, tk): print("[sim] eliminated id=%d tick=%d" % [id, tk]))
 	view.sim = sim
+	_make_3d()
+	view.platform.visible = false
 	view.arrow_inset = float(rules.cam.arrow_inset_px)
 	view.layout_platform()
 	cam = CameraRig.new(rules, n)
@@ -104,10 +121,24 @@ func _on_select_done(t: int) -> void:
 	if args.has("log-edge"): _make_edge_viewport()
 
 func _apply_camera() -> void:
-	view_rect = cam.view_rect()
-	$Camera2D.position = view_rect.get_center()
+	# AMEND-Q: CameraRig (unchanged) owns the centre in WU; the Camera3D follows it; the 2D layer is screen space.
+	view_rect = Rect2(Vector2.ZERO, Vector2(rules.view_default))
+	cam3d.follow(cam.centre)
 	view.view_rect = view_rect
-	$Gray.position = view_rect.position
+
+func _make_3d() -> void:
+	wm = WorldMap.new()
+	view.wm = wm
+	arena3d = load("res://scripts/client/view3d/arena3d.gd").new()
+	arena3d.name = "Arena3D"
+	add_child(arena3d)
+	move_child(arena3d, 0)
+	arena3d.setup(sim, wm)
+	cam3d = load("res://scripts/client/view3d/camera3d_rig.gd").new()
+	cam3d.name = "Camera3D"
+	add_child(cam3d)
+	cam3d.setup(wm)
+	print("[client3d] renderer=%s method=%s camera=perspective fov=%.1f(vertical) pitch=%.1f yaw=0 roll=0 dist=%.3f sun_az=%.0f sun_el=%.0f shadows=%s window=%s logical=%s" % [RenderingServer.get_video_adapter_name(), ProjectSettings.get_setting("rendering/renderer/rendering_method"), cam3d.fov, WorldMap.PITCH_DEG, wm.dist, arena3d.SUN_AZIMUTH, arena3d.SUN_ELEVATION, arena3d.sun.shadow_enabled, get_window().size, get_viewport().get_visible_rect().size])
 
 func _logical_mouse() -> Vector2:
 	return get_viewport().get_mouse_position()
@@ -119,13 +150,16 @@ func _unhandled_input(e: InputEvent) -> void:
 			if h.size() and h[0] == "card": pending["sel_highlight"] = h[1]
 			elif h.size() and h[0] == "lock": pending["sel_lock"] = true
 		elif phase == "round" and e.button_index == MOUSE_BUTTON_RIGHT:
-			pending["order"] = get_global_mouse_position()
+			var w = wm.unproject(_logical_mouse())   # G1-AC52: screen ray -> y = 0 -> WU
+			if w != null: pending["order"] = w
 	elif e is InputEventKey and e.pressed and not e.echo and phase != "select":
 		for a in Controls.actions_for_key(e.physical_keycode):
 			if String(a).begins_with("hotkey_"):
 				print("[client] hotkey %s pressed: no effect in Gate 1 (abilities are Gate 2/3)" % String(a).trim_prefix("hotkey_"))
 
+var busy := false   # proof captures in flight: the sim waits (proof fixtures only)
 func _physics_process(_d: float) -> void:
+	if busy: return
 	if phase == "select": _select_tick()
 	else: _round_tick()
 
@@ -220,15 +254,28 @@ func _round_tick() -> void:
 		print("[client] p1 water=%s tick=%d hp=%.6f" % [p1.in_water, t, p1.hp])
 	if args.has("log-ring") and sim.tick_n % 30 == 0:
 		print("[ring] tick=%d rule_radius=%.4f p1_sim=(%.4f,%.4f) p1_render=%s p1_hp=%.6f cam=(%.0f,%.0f)" % [sim.tick_n, sim.arena.radius, p1.pos.x, p1.pos.y, p1.pos.round(), p1.hp, cam.centre.x, cam.centre.y])
+	if args.has("log-proj") and sim.tick_n == 1:
+		await RenderingServer.frame_post_draw
+		print("[proj] tick=%d look=(%.3f,%.3f) camera3d_vs_worldmap_max_px=%.6f footprint=%s" % [sim.tick_n, wm.look.x, wm.look.y, cam3d.max_projection_diff(), str(wm.footprint())])
+	if args.has("log-canopy") and sim.tick_n % 30 == 0:
+		print("[canopy] tick=%d faded=%s" % [sim.tick_n, str(arena3d.canopy_faded)])
+	if args.has("proof-topdown") and sim.tick_n >= int(args.get("proof-from", 0)) and sim.tick_n <= int(args.get("proof-to", args.get("proof-from", 0))):
+		busy = true
+		await _proof_topdown(String(args["proof-topdown"]))
+		busy = false
 	if args.has("log-arrows") and sim.tick_n % 30 == 0:
 		print("[arrows] tick=%d view=%s drawn=%s" % [sim.tick_n, str(view_rect), str(view.arrows_drawn)])
 	if args.has("log-edge") and (sim.arena.radius != last_radius or sim.tick_n == 1):
 		var r := sim.arena.radius
 		last_radius = r
-		view.update_shader(edge_rect.material)
+		busy = true
+		arena3d.sync()
 		await RenderingServer.frame_post_draw
 		await RenderingServer.frame_post_draw
+		busy = false
 		var m := _measure_edge(r)
+		var g := _measure_edge_gameplay(r)
+		print("[edge3d] tick=%d server_radius=%.3f gameplay_camera_rays=%d visible=%d worst_gap=%.3f method=unproject_y0" % [t, r, 36, g[1], g[0]])
 		print("[edge] tick=%d server_radius=%.3f rays=360 worst_ray_gap=%.3f median_edge=%.3f min_ray=%.3f max_ray=%.3f platform_pixels=%d max_outside_gap=%.3f nonwater_beyond_r=%d water_inside_r-3=%d layer=platform_offscreen_%dx%d" % [t, r, m[0], m[1], m[2], m[3], m[4], m[7], m[5], m[6], edge_vp.size.x, edge_vp.size.y])
 	if args.has("screenshot") and not args.has("shot-select-tick") and not args.has("shot-global-tick") and sim.tick_n == int(args.get("shot-tick", 30)):
 		await RenderingServer.frame_post_draw
@@ -244,25 +291,87 @@ func _round_tick() -> void:
 	if args.has("quit-after-ticks") and sim.tick_n >= int(args["quit-after-ticks"]):
 		get_tree().quit()
 
-## L: the 640x360 pan view never shows the whole platform, so the G1-AC8 edge measurement renders the platform
-## layer (same shader + same uniforms) into an offscreen SubViewport covering the full arena (transparent = water).
+## AMEND-Q G1-AC8 (a): offscreen top-down ORTHOGRAPHIC render (pitch 90 deg, 1 WU = 1 px) of the proof copy of the
+## platform mesh (same cut shader, unshaded, layer 3 only: no monkeys/objects/water). Transparent = no platform.
 func _make_edge_viewport() -> void:
 	var half := rules.start_radius(n) + float(rules.cam.bounds_wu_beyond_start_radius)
 	var sz := Vector2i(int(ceil(half * 2.0)), int(ceil(half * 2.0)))
-	edge_vp = SubViewport.new()
-	edge_vp.size = sz
-	edge_vp.transparent_bg = true
-	edge_vp.disable_3d = true
-	edge_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	edge_rect = ColorRect.new()
-	edge_rect.material = (view.platform.material as ShaderMaterial).duplicate()
-	edge_rect.size = Vector2(sz)
 	var o := (rules.center - Vector2(half, half)).floor()
-	edge_rect.material.set_shader_parameter("origin", o)
-	edge_rect.material.set_shader_parameter("view_size", Vector2(sz))
+	edge_vp = _topdown_viewport(sz, o)
+	edge_rect = ColorRect.new()   # carries the origin only (2D measurement code unchanged)
 	edge_rect.set_meta("origin", o)
-	edge_vp.add_child(edge_rect)
-	add_child(edge_vp)
+
+func _topdown_viewport(sz: Vector2i, o: Vector2) -> SubViewport:
+	var vp := SubViewport.new()
+	vp.size = sz
+	vp.transparent_bg = true
+	vp.msaa_3d = Viewport.MSAA_DISABLED
+	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	var c := Camera3D.new()
+	c.projection = Camera3D.PROJECTION_ORTHOGONAL
+	c.keep_aspect = Camera3D.KEEP_HEIGHT
+	c.size = float(sz.y)
+	c.near = 1.0; c.far = 1000.0
+	c.cull_mask = 4                       # layer 3: PlatformProof only
+	var env := Environment.new()
+	env.background_mode = Environment.BG_CLEAR_COLOR
+	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+	c.environment = env
+	vp.add_child(c)
+	add_child(vp)
+	var mid := o + Vector2(sz) / 2.0
+	c.look_at_from_position(Vector3(mid.x, 500.0, mid.y), Vector3(mid.x, 0.0, mid.y), Vector3(0, 0, -1))
+	c.current = true
+	proof_cam = c
+	return vp
+
+## G1-AC8 (b): 36 rays through the gameplay camera. For each bearing, march outward along the ground, project to
+## the screen, and find the last ground point whose fragment is platform in the live 3D frame (alpha mask from the
+## proof copy is not used here: the gameplay frame is classified by colour distance to the water colour); the
+## unprojected edge distance vs the server radius. Only bearings whose edge is on screen are counted.
+func _measure_edge_gameplay(r: float) -> Array:
+	var img := get_viewport().get_texture().get_image()
+	var sc := Vector2(img.get_size()) / Vector2(rules.view_default)
+	var water: Color = arena3d.water_color_on_screen(img, sc)
+	var worst := 0.0; var vis := 0
+	for k in 36:
+		var dir := Vector2.from_angle(deg_to_rad(k * 10))
+		var e := rules.center + dir * r
+		if not wm.on_screen(e): continue
+		var edge := -1.0
+		var d := maxf(r - 15.0, 0.0)
+		while d <= r + 15.0:
+			var w := rules.center + dir * d
+			var sp := wm.project(w) * sc
+			if sp.x < 0 or sp.y < 0 or sp.x >= img.get_width() or sp.y >= img.get_height(): break
+			var cpx := img.get_pixelv(Vector2i(sp))
+			if Vector3(cpx.r - water.r, cpx.g - water.g, cpx.b - water.b).length() > 0.12: edge = d
+			d += 0.25
+		if edge < 0.0: continue
+		vis += 1
+		if absf(edge - r) > absf(worst): worst = edge - r
+	return [worst, vis]
+
+## AMEND-Q proof render (G1-AC38/39): top-down orthographic colour + ID pass of the platform proof copy around the
+## doomed band, saved as PATH/c_tNNNN.png and PATH/id_tNNNN.png (R = crack texel, G = doomed band, B = platform).
+var _pt_vp: SubViewport
+func _proof_topdown(dir: String) -> void:
+	if _pt_vp == null:
+		var half := rules.start_radius(n) + 8.0
+		var sz := Vector2i(int(ceil(half * 2.0)), int(ceil(half * 2.0)))
+		_pt_vp = _topdown_viewport(sz, (rules.center - Vector2(half, half)).floor())
+		DirAccess.make_dir_recursive_absolute(dir)
+	var m: ShaderMaterial = arena3d.platform_proof.material_override
+	arena3d.sync()
+	m.set_shader_parameter("out_mode", 0)
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	_pt_vp.get_texture().get_image().save_png("%s/c_t%04d.png" % [dir, sim.tick_n])
+	m.set_shader_parameter("out_mode", 1)
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	_pt_vp.get_texture().get_image().save_png("%s/id_t%04d.png" % [dir, sim.tick_n])
+	m.set_shader_parameter("out_mode", 0)
 
 ## G1-AC8 self-check (QA method) on the offscreen platform layer: 360 rays (1 deg) from the centre, outermost
 ## platform pixel centre per ray, judged on the WORST ray; plus platform pixels beyond r and "water" inside r-3.

@@ -10,6 +10,7 @@ FLAGS=$(python3 - <<'PY'
 import re
 s = open('scripts/shared/fixture_guard.gd').read()
 body = ''.join(re.findall(r'const (?:FIXTURE_ONLY|CLIENT_PROOF) := \[(.*?)\]', s, re.S))
+body += ''.join(re.findall(r'const CLIENT_PROOF_3D := \[(.*?)\]', open('scripts/client/game.gd').read(), re.S))   # AMEND-Q G1-AC55
 print('\n'.join(sorted(set(re.findall(r'"([a-z-]+)"', body)))))
 PY
 )
@@ -26,6 +27,7 @@ for f in $FLAGS; do
     fixture-picks) arg="--fixture-picks=patch,cinder";;
     place) arg="--place=1:0:0";; place-near) arg="--place-near=1:rock:0:0";; set-hp) arg="--set-hp=1:1";; cam) arg="--cam=0:0";;
     pick) arg="--pick=kip";;
+    proof-topdown) arg="--proof-topdown=$FR --proof-from=1";;
     *) arg="--$f=1";;
   esac
   to=8; case $f in screenshot|shot-*) to=30;; esac   # long enough to pass select (20 s) + countdown in a release run

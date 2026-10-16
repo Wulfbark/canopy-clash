@@ -1,5 +1,5 @@
 [release-test] export-release exit=0 binary=build/release_test/canopy_clash_release.x86_64 debug_build=false
-[release-test] control debug run --shot-range frames_written=421 (expected > 0)
+[release-test] control debug run --shot-range frames_written=50 (expected > 0)
 [release-test] flag=autoplay args="--autoplay=1" refused_logged=1 frames_written=0 PASS
 [release-test] flag=autoplay-obstacles args="--autoplay-obstacles=1" refused_logged=1 frames_written=0 PASS
 [release-test] flag=cam args="--cam=0:0" refused_logged=1 frames_written=0 PASS
@@ -8,7 +8,9 @@
 [release-test] flag=fixture-picks args="--fixture-picks=patch,cinder" refused_logged=1 frames_written=0 PASS
 [release-test] flag=grayscale args="--grayscale=1" refused_logged=1 frames_written=0 PASS
 [release-test] flag=log-arrows args="--log-arrows=1" refused_logged=1 frames_written=0 PASS
+[release-test] flag=log-canopy args="--log-canopy=1" refused_logged=1 frames_written=0 PASS
 [release-test] flag=log-edge args="--log-edge=1" refused_logged=1 frames_written=0 PASS
+[release-test] flag=log-proj args="--log-proj=1" refused_logged=1 frames_written=0 PASS
 [release-test] flag=log-ring args="--log-ring=1" refused_logged=1 frames_written=0 PASS
 [release-test] flag=match-seed args="--match-seed=1" refused_logged=1 frames_written=0 PASS
 [release-test] flag=no-dummy args="--no-dummy=1" refused_logged=1 frames_written=0 PASS
@@ -16,14 +18,17 @@
 [release-test] flag=pick-tick args="--pick-tick=1" refused_logged=1 frames_written=0 PASS
 [release-test] flag=place args="--place=1:0:0" refused_logged=1 frames_written=0 PASS
 [release-test] flag=place-near args="--place-near=1:rock:0:0" refused_logged=1 frames_written=0 PASS
+[release-test] flag=proof-from args="--proof-from=1" refused_logged=1 frames_written=0 PASS
+[release-test] flag=proof-to args="--proof-to=1" refused_logged=1 frames_written=0 PASS
+[release-test] flag=proof-topdown args="--proof-topdown=/tmp/tmp.85mdKxS3Se --proof-from=1" refused_logged=1 frames_written=0 PASS
 [release-test] flag=quit-after-round-end args="--quit-after-round-end=1" refused_logged=1 frames_written=0 PASS
 [release-test] flag=quit-after-shot args="--quit-after-shot=1" refused_logged=1 frames_written=0 PASS
-[release-test] flag=screenshot args="--screenshot=/tmp/tmp.8UzDTVHEnE/shot_screenshot.png --shot-tick=1 --shot-select-tick=1" refused_logged=1 frames_written=0 PASS
+[release-test] flag=screenshot args="--screenshot=/tmp/tmp.85mdKxS3Se/shot_screenshot.png --shot-tick=1 --shot-select-tick=1" refused_logged=1 frames_written=0 PASS
 [release-test] flag=select-seed args="--select-seed=1" refused_logged=1 frames_written=0 PASS
 [release-test] flag=set-hp args="--set-hp=1:1" refused_logged=1 frames_written=0 PASS
-[release-test] flag=shot-global-tick args="--shot-global-tick=1 --screenshot=/tmp/tmp.8UzDTVHEnE/shot_shot-global-tick.png" refused_logged=1 frames_written=0 PASS
-[release-test] flag=shot-range args="--shot-range=0:99999:/tmp/tmp.8UzDTVHEnE" refused_logged=1 frames_written=0 PASS
-[release-test] flag=shot-select-tick args="--shot-select-tick=1 --screenshot=/tmp/tmp.8UzDTVHEnE/shot_shot-select-tick.png" refused_logged=1 frames_written=0 PASS
-[release-test] flag=shot-tick args="--shot-tick=1 --screenshot=/tmp/tmp.8UzDTVHEnE/shot_shot-tick.png" refused_logged=1 frames_written=0 PASS
+[release-test] flag=shot-global-tick args="--shot-global-tick=1 --screenshot=/tmp/tmp.85mdKxS3Se/shot_shot-global-tick.png" refused_logged=1 frames_written=0 PASS
+[release-test] flag=shot-range args="--shot-range=0:99999:/tmp/tmp.85mdKxS3Se" refused_logged=1 frames_written=0 PASS
+[release-test] flag=shot-select-tick args="--shot-select-tick=1 --screenshot=/tmp/tmp.85mdKxS3Se/shot_shot-select-tick.png" refused_logged=1 frames_written=0 PASS
+[release-test] flag=shot-tick args="--shot-tick=1 --screenshot=/tmp/tmp.85mdKxS3Se/shot_shot-tick.png" refused_logged=1 frames_written=0 PASS
 [release-test] flag=tree-hp args="--tree-hp=1" refused_logged=1 frames_written=0 PASS
 [release-test] RESULT PASS

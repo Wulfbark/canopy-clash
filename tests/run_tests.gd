@@ -12,6 +12,7 @@ func check(id: String, ok: bool, detail := "") -> void:
 	print("%s %s %s" % ["PASS" if ok else "FAIL", id, detail])
 
 func _initialize() -> void:
+	t_q_3d_view_layer()
 	t_g1_ac4_move_orders()
 	t_g1_ac4_controls_unbound()
 	t_pm35_fixture_guard()
@@ -1058,3 +1059,66 @@ func t_g1_ac37_telegraph_arrow() -> void:
 		a2.tick(t, 2)
 		if a2.telegraphing(t) and Indicators.telegraph_arrow(v2, C, a2.radius, a2.radius - 12.0, 10.0) != null: any = true
 	check("T-G1-AC37-no-arrow-when-ring-visible", not any)
+
+## AMEND-Q (3D view layer) headless checks: pure math (WorldMap) and source/settings; no 3D node is instanced.
+func t_q_3d_view_layer() -> void:
+	var r := GameRules.new()
+	var wm := WorldMap.new()
+	check("T-Q-AC3-compatibility-renderer-ui-640x360-integer", ProjectSettings.get_setting("rendering/renderer/rendering_method") == "gl_compatibility" and ProjectSettings.get_setting("display/window/stretch/mode") == "canvas_items" and ProjectSettings.get_setting("display/window/stretch/scale_mode") == "integer" and int(ProjectSettings.get_setting("display/window/size/viewport_width")) == 640 and int(ProjectSettings.get_setting("display/window/size/viewport_height")) == 360)
+	wm.set_look(C)
+	var d1 := wm.project(C + Vector2(1, 0)) - wm.project(C)
+	check("T-Q-AC14-perspective-fov70-pitch56-yaw0-1wu-1px-at-centre", WorldMap.FOV_DEG == 70.0 and WorldMap.PITCH_DEG == 56.0 and absf(d1.x - 1.0) < 1e-6 and absf(d1.y) < 1e-9 and wm.project(C).distance_to(Vector2(320, 180)) < 1e-6 and absf(wm.project(C + Vector2(0, -50)).x - 320.0) < 1e-6 and wm.project(C + Vector2(0, -50)).y < 180.0, "dist=%.3f" % wm.dist)
+	var cam := CameraRig.new(r, 2); cam.start_on(C)
+	cam.step(Vector2(1, 0)); wm.set_look(cam.centre)
+	check("T-Q-AC14-pan-4wu-per-tick-moves-3d-look", absf(wm.look.x - C.x - 4.0) < 1e-9 and wm.camera_transform().origin.distance_to(WorldMap.to3(C + Vector2(4, 0)) - wm.fwd * wm.dist) < 1e-6)
+	# G1-AC52: WU <-> (x, 0, y) and screen -> ray -> y=0 -> WU round trips over the whole screen
+	var worst_wu := 0.0; var worst_px := 0.0; var n := 0
+	for sy in range(0, 361, 12):
+		for sx in range(0, 641, 16):
+			var w = wm.unproject(Vector2(sx, sy))
+			if w == null: continue
+			n += 1
+			worst_px = maxf(worst_px, wm.project(w).distance_to(Vector2(sx, sy)))
+			var s2 := wm.project(w)
+			worst_wu = maxf(worst_wu, Vector2(wm.unproject(s2)).distance_to(w))
+	check("T-Q-AC52-screen-ray-ground-roundtrip-within-0.5wu", n == 31 * 41 and worst_wu <= 0.5 and worst_px < 1e-3 and WorldMap.to3(Vector2(3, 4)) == Vector3(3, 0, 4) and WorldMap.to2(Vector3(3, 9, 4)) == Vector2(3, 4), "points=%d worst_wu=%.9f worst_px=%.9f" % [n, worst_wu, worst_px])
+	var gsrc := FileAccess.get_file_as_string("res://scripts/client/game.gd")
+	check("T-Q-AC52-move-order-via-unproject-same-command-path", gsrc.contains("wm.unproject(_logical_mouse())") and gsrc.contains("pending[\"order\"] = w") and not gsrc.contains("get_global_mouse_position()"))
+	# Q-A1 visibility on y=0: on_screen == inside the projected rect; ring visibility == brute force over ring points
+	var agree := true
+	for k in 400:
+		var w := C + Vector2.from_angle(k * 0.7) * (k * 1.7)
+		var sp := wm.project(w)
+		agree = agree and (wm.on_screen(w) == (wm.depth(WorldMap.to3(w)) > 0.0 and Rect2(0, 0, 640, 360).grow(1e-6).has_point(sp)))
+	var ring_ok := true
+	for look in [C, C + Vector2(250, 0), C + Vector2(0, -300), C + Vector2(-200, 200), C + Vector2(300, 300)]:
+		wm.set_look(look)
+		for rr in [20.0, 80.0, 150.0, 288.0]:
+			var brute := false
+			for j in 720:
+				for q in [rr, rr - 6.0, maxf(rr - 12.0, 0.0)]:
+					if wm.on_screen(C + Vector2.from_angle(TAU * j / 720.0) * q): brute = true
+			ring_ok = ring_ok and (brute == wm.ring_on_screen(C, rr, maxf(rr - 12.0, 0.0)))
+	check("T-Q-AC35-AC37-visibility-world-space-y0-frustum", agree and ring_ok)
+	# G1-AC51 / Invariant Q1: no 3D in shared/server/data; headless tests never instance a 3D node
+	var bad := []
+	for dir in ["res://scripts/shared/", "res://scripts/server/"]:
+		for f in DirAccess.get_files_at(dir):
+			if not f.ends_with(".gd"): continue
+			var src := FileAccess.get_file_as_string(dir + f)
+			for tok in ["Node3D", "Camera3D", "MeshInstance3D", "view3d", "WorldMap"]:
+				if src.contains(tok): bad.append(f + ":" + tok)
+	var me := FileAccess.get_file_as_string("res://tests/run_tests.gd")
+	var inst := false
+	for tok in ["Node3D", "Camera3D", "MeshInstance3D", "Arena3D", "DirectionalLight3D"]:
+		if me.contains(tok + "." + "new(") or me.contains("arena3d" + ".gd\").new"): inst = true
+	check("T-Q-AC51-no-3d-in-shared-server-tests-instance-none", bad.is_empty() and not inst and DisplayServer.get_name() == "headless", str(bad) + " inst=%s ds=%s" % [inst, DisplayServer.get_name()])
+	# G1-AC55: 3D proof flags are stripped in release builds, kept in debug
+	var G = load("res://scripts/client/game.gd")
+	var a := {"proof-topdown": "/tmp/x", "proof-from": "1", "log-proj": true, "log-canopy": true, "proof-to": "2", "players": "2"}
+	var removed: Array = G._release_strip_3d(a, false)
+	var a2 := {"log-proj": true}
+	check("T-Q-AC55-3d-proof-flags-stripped-in-release-kept-in-debug", removed.size() == 5 and a.keys() == ["players"] and G._release_strip_3d(a2, true).is_empty() and a2.has("log-proj"))
+	# Q-A5 sun: azimuth 135 (from north, clockwise), elevation 50, one shadow-casting light
+	var a3 := FileAccess.get_file_as_string("res://scripts/client/view3d/arena3d.gd")
+	check("T-Q-A5-fixed-sun-135-50-one-shadow-light", a3.contains("SUN_AZIMUTH := 135.0") and a3.contains("SUN_ELEVATION := 50.0") and a3.count("DirectionalLight3D" + ".new()") == 1 and a3.contains("shadow_enabled = true"))

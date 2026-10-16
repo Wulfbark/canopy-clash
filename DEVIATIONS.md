@@ -93,3 +93,30 @@ Each item is the safest literal reading; items marked **PM-Q** are open question
 - **AMEND-M/N/O Gate 1 build.** G1-AC40: random rock+tree layout per round (seed = match_seed + round_index), live client/server default; all fixtures, unit tests and the D/J2/K3 proofs use the fixture-injected layout (`--fixture-layout`, the previous D/C fixed positions) or a fixed `--match-seed`; both flags are fixture-only (live server rejects). Stage built in Gate 1 is pool1 (rocks+trees); the 28 pool2/pool3 Gate 1 fallbacks are stored but unused until palms/boulders/mud/wrecks/grass exist. Fixed sink ticks 930/990, 3108/3168 (#50) now hold for the injected layout only; live ticks are per seed and logged. G1-AC38 ramp strength 0.45 toward wet_sand is a render value in data (PM may tune). Floor variants within ±0.82% of base (G1-AC39).
 - **QA 5be52d8 fixes.** G1-AC35/36 (M addendum): each edge arrow now carries its player glyph from Art's hud_markers_sheet (p1..p8), glyph_gap_px 11 inward along the centre line; ~~arrows spread along the edge~~ **RESOLVED by M-QC2 (supersedes M-QC1):** arrows whose bearings are within group_bearing_deg 3 (circular, inclusive, wraps across 0°) form a group on ONE shared line at the circular mean of their bearings; the nearest target's arrow sits at the edge (10 px inset on that line) and the rest stack inward, each step = the arrow sprite's opaque extent along the line (from ui_edge_arrow_tintable.png pixels at each arrow's own rotation, 13 px at 0°) + stack_gap_px 2 (data/ui_layout.json), so no two arrows overlap; each arrow keeps its own pointing angle and lies ≤ 3 px off the shared line after rounding; glyph beside the arrow (glyph_gap_px 9, perpendicular). stack_spacing_px 14 removed. Tests T-G1-AC35-M-QC2-* (8 on one bearing, QA 7-off-screen repro with monkeys 4/5 1.20° apart, 358.5°/1.5° wrap). No separate arrow-glyph asset exists in 903d342 (that commit is a verifier/register change); the hud markers sheet is the M "HUD marker glyph per player". G1-AC38 (N-QC1): flash rows no longer drawn (they were opaque and hid the ramp); pulse = crack_0/crack_1 alternating every 10 ticks; luminance scales linearly to 0.55 x base at telegraph tick 60 (data platform.telegraph_end_luma_frac); per-frame log logs/g1_ac38_n_qc1_per_frame.log via tools/ac38_ramp_log.py, measured in display grey (sRGB-encoded, N-QC2) (fixture flag --shot-range, one tick per frame).
 - **QA 939394e release client.** A non-debug build (OS.is_debug_build() false) strips every fixture/proof flag (FixtureGuard FIXTURE_ONLY + CLIENT_PROOF) and logs `[release] REFUSED ...`; only `players` and `quit-after-ticks` remain. Debug/editor runs keep them for the proof tools. tools/test_release_flags.sh exports a release build and checks each of 26 flags (refused + 0 frames), with a debug control run proving frames would be detected (logs/release_fixture_flags.log). CI runs the unit test (T-QA939-*); the export test runs locally because CI has no export templates.
+
+## AMEND-Q 3D port (branch q-3d), milestone 1-2 + proof pipeline (2026-10-16)
+- Q-1 FOV axis: "about 70 deg FOV" is implemented as Godot's default VERTICAL FOV 70 deg (keep_height). Horizontal is
+  then ~102 deg at 16:9. Camera distance 257.07 so the ground at the look point is 640 WU across 640 logical px.
+  Perspective ground footprint at the look point L: top edge ~411 WU north, bottom ~147 WU south, top width ~1213 WU
+  (logged as [proj] footprint). On-screen / edge-arrow / telegraph-arrow behaviour follows this footprint (Q note).
+  PM/owner: confirm vertical vs horizontal 70 deg.
+- Q-2 Viewport: stretch mode changed viewport -> canvas_items (integer scale kept) so the 3D world renders at native
+  resolution and the 2D UI keeps 640x360 logical px integer-scaled (Q-A2). Captures are now 1920x1080 native.
+  tools/check_integer_scale.py / check_nearest_scale.py (2D-era) are not re-run yet (milestone 5).
+- Q-3 Engine note (4.7.2 Compatibility): an offscreen SubViewport 3D render target holds the shaded value without
+  the final sRGB encode. The proof copy shader therefore writes display (sRGB) values directly; the AC38 log proves
+  it (base frame: 5280/5280 sampled pixels equal a floor-sheet texel exactly). Gameplay view unaffected.
+- Q-4 Placeholders (Q milestone 1): monkeys = cylinder at the body radius + nose cone + ground identity ring, procedural
+  idle/run bob and eliminate sink (no AnimationPlayer until glTF, milestone 6); rock = squashed sphere r 10; trunk =
+  cylinder r 6; canopy = sphere r 30, alpha 0.45 when a monkey is under/behind it; water = plane. No splash/debris
+  particles yet. No third-party assets.
+- Q-5 3D proof flags (log-proj, log-canopy, proof-topdown, proof-from, proof-to) are stripped in release builds by
+  game.gd (CLIENT_PROOF_3D, same logged line as FixtureGuard), because scripts/shared is frozen by G1-AC51.
+- Q-6 [GUESS, owner OK pending] golden tolerance: >= 99.5% pixels within 8/255 per channel, max 64 (tools/img_tol.py).
+  CI gates on two consecutive runs; the box golden vs CI comparison is informational (different Mesa builds).
+- Q-7 G1-AC8 (b) classifies the live frame by colour distance to the rendered water colour (median of samples 30 WU
+  outside the radius), marching 0.25 WU along each of 36 bearings whose edge point is on screen (19 at the start view).
+- Q-8 G1-AC52: the round trip is exact in maths (worst 2e-4 WU, float32); Camera3D.unproject_position vs WorldMap
+  differs by <= 7.2e-5 px. Mouse orders land on WorldMap.unproject(mouse) and go through the same order command.
+  Far-field ground resolution is coarser than 1 WU/px (perspective), so a 1-px mouse step near the top edge moves the
+  order point several WU; inherent to Q-A1.

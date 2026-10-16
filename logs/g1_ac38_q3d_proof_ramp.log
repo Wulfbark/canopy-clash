@@ -1,0 +1,67 @@
+[n-qc1-3d] render: top-down orthographic proof render, 1 WU = 1 px, 592x592, unshaded, shadows off, fixed sun irrelevant (lighting baked)
+[n-qc1-3d] sample pixels=5280 (fixed set) base_mean_grey=174.428; crack texels masked per frame by the ID pass (R channel)
+[n-qc1-3d] base frame texel check: 5280/5280 sample pixels equal a floor-sheet grass texel exactly (display values, no lighting)
+[n-qc1-3d] telegraph_tick= 1 round_tick=138 lum_frac=0.9902 pixels_used=3478 crack_masked=1802
+[n-qc1-3d] telegraph_tick= 2 round_tick=139 lum_frac=0.9834 pixels_used=3478 crack_masked=1802
+[n-qc1-3d] telegraph_tick= 3 round_tick=140 lum_frac=0.9776 pixels_used=3478 crack_masked=1802
+[n-qc1-3d] telegraph_tick= 4 round_tick=141 lum_frac=0.9713 pixels_used=3478 crack_masked=1802
+[n-qc1-3d] telegraph_tick= 5 round_tick=142 lum_frac=0.9610 pixels_used=3478 crack_masked=1802
+[n-qc1-3d] telegraph_tick= 6 round_tick=143 lum_frac=0.9547 pixels_used=3478 crack_masked=1802
+[n-qc1-3d] telegraph_tick= 7 round_tick=144 lum_frac=0.9483 pixels_used=3478 crack_masked=1802
+[n-qc1-3d] telegraph_tick= 8 round_tick=145 lum_frac=0.9426 pixels_used=3478 crack_masked=1802
+[n-qc1-3d] telegraph_tick= 9 round_tick=146 lum_frac=0.9318 pixels_used=3478 crack_masked=1802
+[n-qc1-3d] telegraph_tick=10 round_tick=147 lum_frac=0.9260 pixels_used=3478 crack_masked=1802
+[n-qc1-3d] telegraph_tick=11 round_tick=148 lum_frac=0.9202 pixels_used=2622 crack_masked=2658
+[n-qc1-3d] telegraph_tick=12 round_tick=149 lum_frac=0.9139 pixels_used=2622 crack_masked=2658
+[n-qc1-3d] telegraph_tick=13 round_tick=150 lum_frac=0.9030 pixels_used=2622 crack_masked=2658
+[n-qc1-3d] telegraph_tick=14 round_tick=151 lum_frac=0.8967 pixels_used=2622 crack_masked=2658
+[n-qc1-3d] telegraph_tick=15 round_tick=152 lum_frac=0.8910 pixels_used=2622 crack_masked=2658
+[n-qc1-3d] telegraph_tick=16 round_tick=153 lum_frac=0.8806 pixels_used=2622 crack_masked=2658
+[n-qc1-3d] telegraph_tick=17 round_tick=154 lum_frac=0.8737 pixels_used=2622 crack_masked=2658
+[n-qc1-3d] telegraph_tick=18 round_tick=155 lum_frac=0.8680 pixels_used=2622 crack_masked=2658
+[n-qc1-3d] telegraph_tick=19 round_tick=156 lum_frac=0.8618 pixels_used=2622 crack_masked=2658
+[n-qc1-3d] telegraph_tick=20 round_tick=157 lum_frac=0.8514 pixels_used=2622 crack_masked=2658
+[n-qc1-3d] telegraph_tick=21 round_tick=158 lum_frac=0.8450 pixels_used=3478 crack_masked=1802
+[n-qc1-3d] telegraph_tick=22 round_tick=159 lum_frac=0.8393 pixels_used=3478 crack_masked=1802
+[n-qc1-3d] telegraph_tick=23 round_tick=160 lum_frac=0.8335 pixels_used=3478 crack_masked=1802
+[n-qc1-3d] telegraph_tick=24 round_tick=161 lum_frac=0.8221 pixels_used=3478 crack_masked=1802
+[n-qc1-3d] telegraph_tick=25 round_tick=162 lum_frac=0.8164 pixels_used=3478 crack_masked=1802
+[n-qc1-3d] telegraph_tick=26 round_tick=163 lum_frac=0.8101 pixels_used=3478 crack_masked=1802
+[n-qc1-3d] telegraph_tick=27 round_tick=164 lum_frac=0.7997 pixels_used=3478 crack_masked=1802
+[n-qc1-3d] telegraph_tick=28 round_tick=165 lum_frac=0.7939 pixels_used=3478 crack_masked=1802
+[n-qc1-3d] telegraph_tick=29 round_tick=166 lum_frac=0.7877 pixels_used=3478 crack_masked=1802
+[n-qc1-3d] telegraph_tick=30 round_tick=167 lum_frac=0.7814 pixels_used=3478 crack_masked=1802
+[n-qc1-3d] telegraph_tick=31 round_tick=168 lum_frac=0.7705 pixels_used=2622 crack_masked=2658
+[n-qc1-3d] telegraph_tick=32 round_tick=169 lum_frac=0.7647 pixels_used=2622 crack_masked=2658
+[n-qc1-3d] telegraph_tick=33 round_tick=170 lum_frac=0.7539 pixels_used=2622 crack_masked=2658
+[n-qc1-3d] telegraph_tick=34 round_tick=171 lum_frac=0.7522 pixels_used=2622 crack_masked=2658
+[n-qc1-3d] telegraph_tick=35 round_tick=172 lum_frac=0.7417 pixels_used=2622 crack_masked=2658
+[n-qc1-3d] telegraph_tick=36 round_tick=173 lum_frac=0.7355 pixels_used=2622 crack_masked=2658
+[n-qc1-3d] telegraph_tick=37 round_tick=174 lum_frac=0.7298 pixels_used=2622 crack_masked=2658
+[n-qc1-3d] telegraph_tick=38 round_tick=175 lum_frac=0.7189 pixels_used=2622 crack_masked=2658
+[n-qc1-3d] telegraph_tick=39 round_tick=176 lum_frac=0.7131 pixels_used=2622 crack_masked=2658
+[n-qc1-3d] telegraph_tick=40 round_tick=177 lum_frac=0.7068 pixels_used=2622 crack_masked=2658
+[n-qc1-3d] telegraph_tick=41 round_tick=178 lum_frac=0.6965 pixels_used=3478 crack_masked=1802
+[n-qc1-3d] telegraph_tick=42 round_tick=179 lum_frac=0.6901 pixels_used=3478 crack_masked=1802
+[n-qc1-3d] telegraph_tick=43 round_tick=180 lum_frac=0.6838 pixels_used=3478 crack_masked=1802
+[n-qc1-3d] telegraph_tick=44 round_tick=181 lum_frac=0.6735 pixels_used=3478 crack_masked=1802
+[n-qc1-3d] telegraph_tick=45 round_tick=182 lum_frac=0.6671 pixels_used=3478 crack_masked=1802
+[n-qc1-3d] telegraph_tick=46 round_tick=183 lum_frac=0.6609 pixels_used=3478 crack_masked=1802
+[n-qc1-3d] telegraph_tick=47 round_tick=184 lum_frac=0.6551 pixels_used=3478 crack_masked=1802
+[n-qc1-3d] telegraph_tick=48 round_tick=185 lum_frac=0.6448 pixels_used=3478 crack_masked=1802
+[n-qc1-3d] telegraph_tick=49 round_tick=186 lum_frac=0.6379 pixels_used=3478 crack_masked=1802
+[n-qc1-3d] telegraph_tick=50 round_tick=187 lum_frac=0.6316 pixels_used=3478 crack_masked=1802
+[n-qc1-3d] telegraph_tick=51 round_tick=188 lum_frac=0.6258 pixels_used=2622 crack_masked=2658
+[n-qc1-3d] telegraph_tick=52 round_tick=189 lum_frac=0.6155 pixels_used=2622 crack_masked=2658
+[n-qc1-3d] telegraph_tick=53 round_tick=190 lum_frac=0.6092 pixels_used=2622 crack_masked=2658
+[n-qc1-3d] telegraph_tick=54 round_tick=191 lum_frac=0.6029 pixels_used=2622 crack_masked=2658
+[n-qc1-3d] telegraph_tick=55 round_tick=192 lum_frac=0.5925 pixels_used=2622 crack_masked=2658
+[n-qc1-3d] telegraph_tick=56 round_tick=193 lum_frac=0.5863 pixels_used=2622 crack_masked=2658
+[n-qc1-3d] telegraph_tick=57 round_tick=194 lum_frac=0.5754 pixels_used=2622 crack_masked=2658
+[n-qc1-3d] telegraph_tick=58 round_tick=195 lum_frac=0.5696 pixels_used=2622 crack_masked=2658
+[n-qc1-3d] telegraph_tick=59 round_tick=196 lum_frac=0.5633 pixels_used=2622 crack_masked=2658
+[n-qc1-3d] telegraph_tick=60 round_tick=197 lum_frac=0.5571 pixels_used=2622 crack_masked=2658
+[n-qc1-3d] end tick60=0.5571 target 0.55+-0.03 PASS
+[n-qc1-3d] never brighter (tol 0.005) PASS
+[n-qc1-3d] max 10-tick change=0.0797 limit 0.12 PASS
+[n-qc1-3d] RESULT PASS

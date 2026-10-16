@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# AMEND-Q G1-AC50 + G1-AC51. Replays the fixtures (tools/replay_hash.gd) through the simulation of the 2D baseline
+# (1683a51, QA-passed) and of HEAD; every per-tick hash and the final hashes must be identical. Also the G1-AC51
+# diff: scripts/server, scripts/shared and data/*.json gameplay files unchanged since the baseline.
+set -u; cd "$(dirname "$0")/.."; G="${1:-$HOME/bin/godot}"; BASE=${BASE:-1683a51}; W=$(mktemp -d); fail=0
+OUT=logs/g1_ac50_replay_hash.log; mkdir -p logs
+git worktree add -q "$W/base" "$BASE" && cp tools/replay_hash.gd "$W/rh.gd"
+"$G" --headless --path "$W/base" --import >/dev/null 2>&1
+"$G" --headless --path "$W/base" -s "$W/rh.gd" -- --out="$W/base.log" >/dev/null 2>&1
+"$G" --headless --path . -s "$W/rh.gd" -- --out="$W/head.log" >/dev/null 2>&1
+{ echo "[ac50] baseline=$(git rev-parse --short $BASE) head=$(git rev-parse --short HEAD) per_tick_lines=$(wc -l < $W/head.log)"
+  grep FINAL "$W/base.log" | sed 's/^/[ac50] base /'; grep FINAL "$W/head.log" | sed 's/^/[ac50] head /'
+  if cmp -s "$W/base.log" "$W/head.log"; then echo "[ac50] every per-tick hash identical PASS"; else echo "[ac50] MISMATCH FAIL"; diff "$W/base.log" "$W/head.log" | head; fi
+  ds=$(git diff --stat "$BASE"..HEAD -- scripts/server scripts/shared data | tail -1)
+  echo "[ac51] git diff $BASE..HEAD -- scripts/server scripts/shared data: '${ds:-empty}' $([ -z "$ds" ] && echo PASS || echo FAIL)"
+} > $OUT
+cp "$W/head.log" logs/g1_ac50_replay_per_tick_head.log
+git worktree remove --force "$W/base"; rm -rf "$W"
+cat $OUT; ! grep -q FAIL $OUT

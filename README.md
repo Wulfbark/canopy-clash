@@ -54,3 +54,12 @@ python3 tools/floor_value_log.py  # G1-AC39 floor variant values vs base (logs/g
 - Proof commands: `bash tools/capture_shots.sh`, `bash tools/record_session.sh`, `bash tools/record_obstacles.sh`,
   `python3 tools/check_integer_scale.py proof/g1_screen_1920x1080.png`,
   `python3 tools/check_nearest_scale.py proof/g1_ac23_8p_720x405_screen_1920x1080.png 720 405`.
+
+## AMEND-Q 3D client (branch q-3d)
+- Client: Compatibility renderer (OpenGL 3.3), 3D world at native resolution, 2D UI at 640x360 logical (integer).
+  View layer: `scripts/client/view3d/` (world_map.gd = WU <-> 3D + camera maths, arena3d.gd, camera3d_rig.gd).
+  Server, `scripts/shared/` and `data/` are unchanged from the 2D baseline 1683a51.
+- Headless tests (unchanged command): `~/bin/godot --headless -s tests/run_tests.gd`
+- G1-AC50/51 replay hashes vs 1683a51: `tools/ac50_replay_compare.sh`
+- G1-AC53 3D proof job (Xvfb + opengl3; consecutive captures, AC8 a+b, AC38 top-down ramp): `tools/proof3d_ci.sh`
+- G1-AC55 release flag refusal (incl. 3D proof flags): `tools/test_release_flags.sh`

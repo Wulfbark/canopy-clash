@@ -34,6 +34,14 @@ var marker_at := Vector2.ZERO
 var marker_tick := -1000000
 var arrow_inset := 10.0
 var arrows_drawn: Array = []    # last frame's arrows (for logs): [kind, id, pos, angle]
+## AMEND-Q: when wm is set this node is the 2D UI layer over the 3D world (view3d/arena3d.gd draws the world):
+## only move marker, HP bars + identity markers, edge / telegraph arrows and HUD are drawn, at positions projected
+## through the 3D camera (WorldMap.project), in 640x360 logical px. Without wm it is the 2D build's renderer.
+var wm: WorldMap = null
+const BAR_H := 24.0     # = Arena3D.BAR_H, cosmetic anchor height of the HP bar
+
+func _s(w: Vector2, h := 0.0) -> Vector2:
+	return (wm.project(w, h) if wm else w).round()
 @onready var platform: ColorRect = $Platform
 @onready var actors: Node2D = $Actors
 
@@ -118,7 +126,7 @@ func _process(_d: float) -> void:
 			debris.append([sim.rules.center + Vector2.from_angle(TAU * i / n) * (r + 4.0), t + 1])
 	last_radius = r
 	debris = debris.filter(func(e): return t - int(e[1]) < int(4 * 60 / DEBRIS_FPS))
-	update_shader(platform.material as ShaderMaterial)
+	if wm == null: update_shader(platform.material as ShaderMaterial)
 	queue_redraw()
 	actors.queue_redraw()
 
@@ -131,7 +139,7 @@ func update_shader(mat: ShaderMaterial) -> void:
 	mat.set_shader_parameter("telegraph_t", t - sim.arena.telegraph_start_tick if sim.arena.telegraphing(t) else -1)
 
 func _draw() -> void:  # water layer, tiled over the current camera view
-	if sim == null: return
+	if sim == null or wm != null: return
 	var secs := sim.global_tick / float(sim.rules.hz)
 	var wsrc := Rect2(tile_cols["water_0" if int(secs * float(ui.anim.water_tiles_fps)) % 2 == 0 else "water_1"] * tile, 0, tile, tile)
 	var x0 := int(floor(view_rect.position.x / tile)) * tile
@@ -146,6 +154,15 @@ func is_water_pixel(c: Color) -> bool:
 func _draw_actors() -> void:
 	if sim == null: return
 	var t := sim.tick_n
+	if wm != null:
+		_draw_move_marker()
+		for p in sim.players:
+			if p.alive: _draw_bar_and_marker(p)
+		arrows_drawn = []
+		_draw_edge_arrows()
+		_draw_telegraph_arrow()
+		_draw_hud()
+		return
 	var dtex := _t(spec.arena.debris.file)
 	for e in debris:
 		if t < int(e[1]): continue
@@ -169,7 +186,7 @@ func _draw_move_marker() -> void:
 	var f := int((sim.global_tick - marker_tick) * float(d.fps) / sim.rules.hz)
 	if f < 0 or f >= d.cols.size(): return
 	var fw := int(d.frame[0]); var fh := int(d.frame[1])
-	actors.draw_texture_rect_region(_t(d.file), Rect2(marker_at.round() - Vector2(d.pivot[0], d.pivot[1]), Vector2(fw, fh)), Rect2(f * fw, 0, fw, fh))
+	actors.draw_texture_rect_region(_t(d.file), Rect2(_s(marker_at) - Vector2(d.pivot[0], d.pivot[1]), Vector2(fw, fh)), Rect2(f * fw, 0, fw, fh))
 
 func _draw_ring(p: PlayerState) -> void:
 	var d: Dictionary = spec.roster.rings
@@ -222,6 +239,7 @@ func _draw_bar_and_marker(p: PlayerState) -> void:
 	var mo: Array = spec.roster.marker_offset[p.char_id]
 	var mk: Dictionary = spec.hud.markers
 	var mc := s + Vector2(mo[0], mo[1])     # marker centre, relative to the anchor
+	if wm != null: mc = _s(p.pos, BAR_H)    # Q G1-AC16: unproject_position(monkey_pos + up x h), integer px
 	actors.draw_texture_rect_region(_t(mk.file), Rect2(mc - Vector2(mk.pivot[0], mk.pivot[1]), Vector2(mk.frame[0], mk.frame[1])), Rect2((p.id - 1) * int(mk.frame[0]), 0, mk.frame[0], mk.frame[1]))
 	var hb: Dictionary = spec.hud.hpbar
 	var fw := int(hb.frame[0]); var fh := int(hb.frame[1])
@@ -260,7 +278,11 @@ func _draw_edge_arrows() -> void:
 	var ea: Dictionary = ui.edge_arrows
 	var targets := []
 	for p in sim.players:
-		if p.alive: targets.append({"id": p.id, "pos": p.pos})
+		if not p.alive: continue
+		if wm == null: targets.append({"id": p.id, "pos": p.pos})
+		else:   # Q-A1: off-screen = outside the frustum on y = 0; nearest = world distance to the look point
+			var sp := wm.project(p.pos) if wm.on_screen(p.pos) else _offscreen_proxy(p.pos)
+			targets.append({"id": p.id, "pos": sp, "dist": p.pos.distance_to(wm.look)})
 	for e in Indicators.edge_arrows(view_rect, targets, arrow_inset, float(ea.glyph_gap_px), float(ea.stack_gap_px), float(ea.group_bearing_deg), _arrow_pts(d)):
 		var p: PlayerState = sim.players[e.id - 1]
 		var at: Vector2 = Vector2(e.pos).round()
@@ -275,8 +297,19 @@ func _draw_telegraph_arrow() -> void:
 	var t := sim.tick_n
 	if not sim.arena.telegraphing(t): return
 	var r := sim.arena.radius
+	if wm != null:
+		var ri := maxf(r - sim.rules.ring_width, 0.0)
+		if wm.ring_on_screen(sim.rules.center, r, ri): return
+		var np := Indicators.nearest_ring_point(wm.look, sim.rules.center, r, ri)
+		var a3 = Indicators.edge_arrow(view_rect, _offscreen_proxy(np), arrow_inset)
+		if a3 == null: return
+		_telegraph_sprite(a3, t)
+		return
 	var a = Indicators.telegraph_arrow(view_rect, sim.rules.center, r, maxf(r - sim.rules.ring_width, 0.0), arrow_inset)
 	if a == null: return
+	_telegraph_sprite(a, t)
+
+func _telegraph_sprite(a, t: int) -> void:
 	var d: Dictionary = spec.ui.telegraph_arrow
 	var fw := int(d.frame[0]); var fh := int(d.frame[1])
 	var f := int((t - sim.arena.telegraph_start_tick) * float(d.fps) / sim.rules.hz) % 2
@@ -336,3 +369,12 @@ func _draw_canopy(o: Obstacle) -> void:
 	var fw := int(d.frame[0]); var fh := int(d.frame[1])
 	var at := o.pos.round()
 	actors.draw_texture_rect_region(_t(d.file), Rect2(at - Vector2(d.pivot[0], d.pivot[1]), Vector2(fw, fh)), Rect2(0, 0, fw, fh), Color(1, 1, 1, float(d.engine_alpha)))
+
+## Q-A1: projected screen point of an off-screen ground point, guaranteed outside the 640x360 rect so the 2D
+## edge-arrow geometry (bearing from screen centre, inset edge point) applies. Behind-camera points keep their
+## lateral side and point down.
+func _offscreen_proxy(w: Vector2) -> Vector2:
+	var sp := wm.project(w)
+	var c := view_rect.get_center()
+	if view_rect.has_point(sp): sp = c + (sp - c) * 1e4 if sp != c else c + Vector2(0, 1e4)
+	return sp
