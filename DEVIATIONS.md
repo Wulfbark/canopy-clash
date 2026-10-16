@@ -25,3 +25,14 @@ Each item is the safest literal reading; items marked **PM-Q** are open question
 20. Tree "damaged" trunk frame (optional) is shown at HP <= 15. The canopy is drawn only while the tree stands (not as a stump, not sunk), with modulate alpha 0.55 (art spec engine_alpha), above monkeys and props and below HP bars and markers.
 21. Monkey-monkey collision isn't in Gate 1 (no AC); monkeys can overlap.
 22. Sinking: an obstacle sinks on the step tick where the new radius < centre distance. A stump also sinks with its ring. Sink frames are visual only, for 10 ticks per frame after removal.
+
+## Amendment F prep (signed off by Warlock Sage, awaiting owner) — 2026-10-15
+- F rules: every ray at most 5 WU inside the edge, median gap ≤ 2 WU, nothing drawn outside the server radius.
+- Platform shader discards every pixel whose centre is past r (same pixel-centre test QA uses). The self-check now logs `max_outside_gap` and `nonwater_beyond_r` against r itself, not r+0.5.
+- The 60-tick telegraph now follows the true server ring: inside the doomed band (r-12..r), gaps in the jagged rim are filled with platform_fill and overlaid with crack/flash, so the highlight reaches r exactly. Rim art unchanged.
+- Re-measured (logs/g1_ac8_edge_vs_server.log, 360 rays, monkeys hidden): worst ray -4.927 WU (tick 1017, r=84); largest median gap 1.393 WU (r=12); max outside gap 0.000, 0 pixels beyond r on every step; radius 0 → 0 platform pixels. Passes F's numbers; AC8 stays FAILED until F is owner-approved.
+
+## PM rulings on Amendment D (2026-10-15)
+- #16: the rock is fixed straight up from centre and the tree straight down. PM-approved as built.
+- #18: collision speed is knockback velocity only (not walk velocity), and the milli-HP rounding is correct. PM-approved.
+- #19: no sub-tick sweep is accepted for Gate 1; re-check in Gate 2 when real knockback speeds exist.

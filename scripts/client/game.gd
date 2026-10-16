@@ -90,7 +90,7 @@ func _physics_process(_d: float) -> void:
 		last_radius = r
 		await RenderingServer.frame_post_draw
 		var m := _measure_edge(r)
-		print("[edge] tick=%d server_radius=%.3f rays=360 worst_ray_gap=%.3f median_edge=%.3f min_ray=%.3f max_ray=%.3f platform_pixels=%d nonwater_beyond_r+0.5=%d water_inside_r-3=%d monkeys_hidden=%s" % [t, r, m[0], m[1], m[2], m[3], m[4], m[5], m[6], not $ArenaView/Actors.visible])
+		print("[edge] tick=%d server_radius=%.3f rays=360 worst_ray_gap=%.3f median_edge=%.3f min_ray=%.3f max_ray=%.3f platform_pixels=%d max_outside_gap=%.3f nonwater_beyond_r=%d water_inside_r-3=%d monkeys_hidden=%s" % [t, r, m[0], m[1], m[2], m[3], m[4], m[7], m[5], m[6], not $ArenaView/Actors.visible])
 	if args.has("screenshot") and sim.tick_n == int(args.get("shot-tick", 30)):
 		await RenderingServer.frame_post_draw
 		var img := get_viewport().get_texture().get_image()
@@ -109,6 +109,7 @@ func _measure_edge(r: float) -> Array:
 	var c := sim.rules.center
 	var count := 0
 	var beyond := 0
+	var out_gap := 0.0
 	var water_in := 0
 	for y in 360:
 		for x in 640:
@@ -116,7 +117,9 @@ func _measure_edge(r: float) -> Array:
 			var w: bool = view.is_water_pixel(img.get_pixel(x, y))
 			if not w:
 				count += 1
-				if d > r + 0.5: beyond += 1
+				if d > r:
+					beyond += 1
+					out_gap = maxf(out_gap, d - r)
 			elif d < r - 3.0:
 				water_in += 1
 	var found := []
@@ -135,4 +138,4 @@ func _measure_edge(r: float) -> Array:
 	var worst := 0.0
 	for e in found:
 		if absf(e - r) > absf(worst): worst = e - r
-	return [worst, (found[179] + found[180]) / 2.0, found[0], found[-1], count, beyond, water_in]
+	return [worst, (found[179] + found[180]) / 2.0, found[0], found[-1], count, beyond, water_in, out_gap]

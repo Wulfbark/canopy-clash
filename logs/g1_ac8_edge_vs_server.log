@@ -1,23 +1,23 @@
-[edge] tick=0 server_radius=120.000 rays=360 worst_ray_gap=-0.977 median_edge=119.677 min_ray=119.023 max_ray=119.977 platform_pixels=45244 nonwater_beyond_r+0.5=0 water_inside_r-3=0 monkeys_hidden=true
+[edge] tick=0 server_radius=120.000 rays=360 worst_ray_gap=-0.977 median_edge=119.677 min_ray=119.023 max_ray=119.977 platform_pixels=45244 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=0 monkeys_hidden=true
 [server] step tick=339 t=5.650s radius=108.0 alive=2 next_step_tick=678
-[edge] tick=339 server_radius=108.000 rays=360 worst_ray_gap=-4.354 median_edge=106.717 min_ray=103.646 max_ray=107.919 platform_pixels=35770 nonwater_beyond_r+0.5=0 water_inside_r-3=33 monkeys_hidden=true
+[edge] tick=339 server_radius=108.000 rays=360 worst_ray_gap=-4.354 median_edge=106.717 min_ray=103.646 max_ray=107.919 platform_pixels=35770 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=33 monkeys_hidden=true
 [server] step tick=678 t=11.300s radius=96.0 alive=2 next_step_tick=1017
-[edge] tick=678 server_radius=96.000 rays=360 worst_ray_gap=-4.860 median_edge=94.723 min_ray=91.140 max_ray=95.971 platform_pixels=28180 nonwater_beyond_r+0.5=0 water_inside_r-3=32 monkeys_hidden=true
+[edge] tick=678 server_radius=96.000 rays=360 worst_ray_gap=-4.860 median_edge=94.723 min_ray=91.140 max_ray=95.971 platform_pixels=28180 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=32 monkeys_hidden=true
 [server] step tick=1017 t=16.950s radius=84.0 alive=2 next_step_tick=1356
-[edge] tick=1017 server_radius=84.000 rays=360 worst_ray_gap=-4.927 median_edge=82.731 min_ray=79.073 max_ray=83.943 platform_pixels=21484 nonwater_beyond_r+0.5=0 water_inside_r-3=35 monkeys_hidden=true
+[edge] tick=1017 server_radius=84.000 rays=360 worst_ray_gap=-4.927 median_edge=82.731 min_ray=79.073 max_ray=83.943 platform_pixels=21484 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=35 monkeys_hidden=true
 [server] step tick=1356 t=22.600s radius=72.0 alive=2 next_step_tick=1695
-[edge] tick=1356 server_radius=72.000 rays=360 worst_ray_gap=-4.870 median_edge=70.799 min_ray=67.130 max_ray=71.976 platform_pixels=15721 nonwater_beyond_r+0.5=0 water_inside_r-3=24 monkeys_hidden=true
+[edge] tick=1356 server_radius=72.000 rays=360 worst_ray_gap=-4.870 median_edge=70.799 min_ray=67.130 max_ray=71.976 platform_pixels=15721 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=24 monkeys_hidden=true
 [server] step tick=1695 t=28.250s radius=60.0 alive=2 next_step_tick=2034
-[edge] tick=1695 server_radius=60.000 rays=360 worst_ray_gap=-3.853 median_edge=58.707 min_ray=56.147 max_ray=59.971 platform_pixels=10821 nonwater_beyond_r+0.5=0 water_inside_r-3=18 monkeys_hidden=true
+[edge] tick=1695 server_radius=60.000 rays=360 worst_ray_gap=-3.853 median_edge=58.707 min_ray=56.147 max_ray=59.971 platform_pixels=10821 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=18 monkeys_hidden=true
 [server] step tick=2034 t=33.900s radius=48.0 alive=2 next_step_tick=2373
-[edge] tick=2034 server_radius=48.000 rays=360 worst_ray_gap=-4.451 median_edge=46.739 min_ray=43.549 max_ray=47.943 platform_pixels=6857 nonwater_beyond_r+0.5=0 water_inside_r-3=18 monkeys_hidden=true
+[edge] tick=2034 server_radius=48.000 rays=360 worst_ray_gap=-4.451 median_edge=46.739 min_ray=43.549 max_ray=47.943 platform_pixels=6857 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=18 monkeys_hidden=true
 [server] step tick=2373 t=39.550s radius=36.0 alive=2 next_step_tick=2712
-[edge] tick=2373 server_radius=36.000 rays=360 worst_ray_gap=-4.055 median_edge=34.677 min_ray=31.945 max_ray=35.924 platform_pixels=3790 nonwater_beyond_r+0.5=0 water_inside_r-3=14 monkeys_hidden=true
+[edge] tick=2373 server_radius=36.000 rays=360 worst_ray_gap=-4.055 median_edge=34.677 min_ray=31.945 max_ray=35.924 platform_pixels=3790 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=14 monkeys_hidden=true
 [server] step tick=2712 t=45.200s radius=24.0 alive=2 next_step_tick=3051
-[edge] tick=2712 server_radius=24.000 rays=360 worst_ray_gap=-4.188 median_edge=22.638 min_ray=19.812 max_ray=23.927 platform_pixels=1627 nonwater_beyond_r+0.5=0 water_inside_r-3=10 monkeys_hidden=true
+[edge] tick=2712 server_radius=24.000 rays=360 worst_ray_gap=-4.188 median_edge=22.638 min_ray=19.812 max_ray=23.927 platform_pixels=1627 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=10 monkeys_hidden=true
 [server] step tick=3051 t=50.850s radius=12.0 alive=2 next_step_tick=3390
-[edge] tick=3051 server_radius=12.000 rays=360 worst_ray_gap=-4.222 median_edge=10.607 min_ray=7.778 max_ray=11.853 platform_pixels=365 nonwater_beyond_r+0.5=0 water_inside_r-3=4 monkeys_hidden=true
+[edge] tick=3051 server_radius=12.000 rays=360 worst_ray_gap=-4.222 median_edge=10.607 min_ray=7.778 max_ray=11.853 platform_pixels=365 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=4 monkeys_hidden=true
 [server] step tick=3390 t=56.500s radius=0.0 alive=2 next_step_tick=-1
-[edge] tick=3390 server_radius=0.000 rays=360 worst_ray_gap=0.000 median_edge=0.000 min_ray=0.000 max_ray=0.000 platform_pixels=0 nonwater_beyond_r+0.5=0 water_inside_r-3=0 monkeys_hidden=true
+[edge] tick=3390 server_radius=0.000 rays=360 worst_ray_gap=0.000 median_edge=0.000 min_ray=0.000 max_ray=0.000 platform_pixels=0 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=0 monkeys_hidden=true
 [server] shrink stopped at round end tick=3591 radius=0.000
 [sim] round end tick=3591 winner=1

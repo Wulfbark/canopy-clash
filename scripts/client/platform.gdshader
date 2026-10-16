@@ -21,15 +21,15 @@ void fragment() {
 	vec2 px = floor(UV * view_size) + 0.5;
 	vec2 rel = px - center;
 	float d = length(rel);
-	if (d > radius) { discard; }                                   // water shows through
+	if (d > radius) { discard; }   // Amend F: nothing past the server radius (pixel centre test, same as QA)
 	float u = mod(floor((atan(rel.y, rel.x) + PI) * d), 64.0);
 	float inward = radius - d;
 	vec4 c = texture(tiles, (mod(floor(px), tile) + 0.5) / atlas_size);  // platform_fill
 	if (inward < 8.0) {
 		float row = radius < start_radius ? 2.0 : 0.0;             // rim_broken after first drop
 		vec4 r = texture(rim_strip, vec2(u + 0.5, row * 8.0 + floor(inward) + 0.5) / vec2(64.0, 24.0));
-		if (r.a < 0.5) { discard; }
-		c = vec4(r.rgb, 1.0);
+		// Jagged rim gaps show water, except during the telegraph, which follows the true server ring.
+		if (r.a < 0.5) { if (telegraph_t < 0) { discard; } }  // keep platform_fill so the band reaches r else { c = vec4(r.rgb, 1.0); }
 	} else {
 		float m = mod(start_radius - d, ring_w);
 		if (m < 8.0) {
@@ -43,5 +43,6 @@ void fragment() {
 		c = over(c, texture(ring_fx, vec2(u + 0.5, frow * 12.0 + v) / vec2(64.0, 48.0)));
 		c = over(c, texture(ring_fx, vec2(u + 0.5, crow * 12.0 + v) / vec2(64.0, 48.0)));
 	}
+	if (c.a < 0.5) { discard; }
 	COLOR = c;
 }
