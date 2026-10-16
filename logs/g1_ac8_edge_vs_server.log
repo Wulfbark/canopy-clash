@@ -1,0 +1,17 @@
+[edge] tick=0 server_radius=120.000 rendered_edge_radius=119.501
+[client] p1 water=true tick=72 hp_milli=99850
+[client] p1 water=false tick=131 hp_milli=91150
+[edge] tick=339 server_radius=108.000 rendered_edge_radius=106.637
+[edge] tick=678 server_radius=96.000 rendered_edge_radius=95.459
+[edge] tick=1017 server_radius=84.000 rendered_edge_radius=82.731
+[edge] tick=1356 server_radius=72.000 rendered_edge_radius=70.253
+[edge] tick=1695 server_radius=60.000 rendered_edge_radius=58.596
+[edge] tick=2034 server_radius=48.000 rendered_edge_radius=45.503
+[edge] tick=2373 server_radius=36.000 rendered_edge_radius=34.576
+[edge] tick=2712 server_radius=24.000 rendered_edge_radius=22.920
+[edge] tick=3051 server_radius=12.000 rendered_edge_radius=13.265
+[client] p1 water=true tick=3390 hp_milli=91000
+[edge] tick=3390 server_radius=0.000 rendered_edge_radius=6.021
+[sim] eliminated id=2 tick=3513
+[server] shrink stopped at round end tick=3513 radius=0.000
+[sim] round end tick=3513 winner=1

@@ -1,0 +1,47 @@
+shader_type canvas_item;
+// Server-radius ring cut per art/SPRITE_SPEC.md "Shrinking rings" (G1-AC8/AC11/AC12).
+// Lethality comes only from the sim radius; this shader only displays it.
+uniform sampler2D tiles : filter_nearest;
+uniform sampler2D rim_strip : filter_nearest;   // 64x24: rim_intact, seam, rim_broken
+uniform sampler2D ring_fx : filter_nearest;     // 64x48: crack_0, crack_1, flash_0, flash_1
+uniform vec2 atlas_size = vec2(80.0, 16.0);
+uniform float tile = 16.0;
+uniform vec2 view_size = vec2(640.0, 360.0);
+uniform vec2 center = vec2(320.0, 180.0);
+uniform float start_radius = 120.0;
+uniform float radius = 120.0;
+uniform float ring_w = 12.0;
+uniform int telegraph_t = -1;            // 0..59 while telegraphing, -1 off
+uniform int flash_half_period = 10;
+uniform int crack_half = 30;
+
+vec4 over(vec4 base, vec4 top) { return top.a > 0.5 ? vec4(top.rgb, 1.0) : base; }
+
+void fragment() {
+	vec2 px = floor(UV * view_size) + 0.5;
+	vec2 rel = px - center;
+	float d = length(rel);
+	if (d > radius) { discard; }                                   // water shows through
+	float u = mod(floor((atan(rel.y, rel.x) + PI) * d), 64.0);
+	float inward = radius - d;
+	vec4 c = texture(tiles, (mod(floor(px), tile) + 0.5) / atlas_size);  // platform_fill
+	if (inward < 8.0) {
+		float row = radius < start_radius ? 2.0 : 0.0;             // rim_broken after first drop
+		vec4 r = texture(rim_strip, vec2(u + 0.5, row * 8.0 + floor(inward) + 0.5) / vec2(64.0, 24.0));
+		if (r.a < 0.5) { discard; }
+		c = vec4(r.rgb, 1.0);
+	} else {
+		float m = mod(start_radius - d, ring_w);
+		if (m < 8.0) {
+			c = over(c, texture(rim_strip, vec2(u + 0.5, 8.0 + floor(m) + 0.5) / vec2(64.0, 24.0)));
+		}
+	}
+	if (telegraph_t >= 0 && inward < ring_w) {
+		float v = floor(inward) + 0.5;
+		float crow = telegraph_t < crack_half ? 0.0 : 1.0;
+		float frow = (telegraph_t / flash_half_period) % 2 == 0 ? 2.0 : 3.0;
+		c = over(c, texture(ring_fx, vec2(u + 0.5, frow * 12.0 + v) / vec2(64.0, 48.0)));
+		c = over(c, texture(ring_fx, vec2(u + 0.5, crow * 12.0 + v) / vec2(64.0, 48.0)));
+	}
+	COLOR = c;
+}
