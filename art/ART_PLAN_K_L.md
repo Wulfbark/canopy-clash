@@ -24,3 +24,9 @@
 - **Angle within 1° (G1-AC35/37):** pre-rasterised art is ±5.6°; the arrow's position on the edge carries the exact angle. If QA reads sprite orientation, the engine must rotate the tintable arrow instead.
 - **R 336 platform:** tiles/rim/seam strips tile procedurally; Python stand-in renders R 288/336 in the panned 640x360 view fine (mockups). No new tile art needed.
 - 640x360 ×3: all new mockups have 0 non-uniform 3×3 blocks.
+
+## Fix C — select cards + 5x7 bitmap font (PM-approved 2026-10-16)
+- 6 px vector card text (Godot fallback font, AA) failed legibility: cap 4 px, x-height 3 px, 168 AA colours in the panel, 1/l/I and e/a/s indistinguishable.
+- `ui_select_cards_sheet.png` re-laid (sheet 400x1200, rows/cols/states unchanged): header band 2,2 96x13; fur stripe 2,15 96x2; portrait box 8,17 84x45 with front idle_0 at **1x**, origin 30,17; text panel 6,64 88x82; locked tick 78,23. Spec `ui.cards.layout` (existing `portrait_box`, `text_panel` values updated, keys unchanged).
+- Font `ui_font_5x7.png` (96x54 atlas, 16x6 cells of 6x9, ASCII 32-126, 76 glyphs, fx_white, no AA) + `ui_font_5x7.json` metrics: advance 6, line height 9, ascent 7, descent 2, baseline 7, glyph 5x7, x-height 5. Spec `ui.font_5x7`.
+- Text: name upper-case at 5,4 (max 88 px); body = K card text exactly, word-wrapped to 84 px at 8,67, pitch 9: 5-7 lines, bottom ≤ 130 of panel bottom 146; no overflow (verifier).

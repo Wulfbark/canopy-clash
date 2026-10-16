@@ -71,15 +71,16 @@ def card(name, r, state):
     g = Grid(W_, H_)
     g.rect(0, 0, W_ - 1, H_ - 1, border); g.rect(2, 2, W_ - 3, H_ - 3, "wood")
     g.rect(2, 2, W_ - 3, 14, f"{name}_dom"); g.rect(2, 15, W_ - 3, 16, f"{name}_fur")       # header band (name text drawn by engine)
-    g.rect(8, 19, 91, 110, "leaf_dark")                                                         # portrait box 84x92
-    mon = anim_frame(name, "front", "idle", 0, r)
+    L = SPEC["ui"]["cards"]["layout"]                                                            # Fix C (PM-approved 2026-10-16)
+    bx, by, bw, bh = L["portrait_box"]; g.rect(bx, by, bx + bw - 1, by + bh - 1, "leaf_dark")    # portrait box 84x45
+    mon = anim_frame(name, "front", "idle", 0, r); mx, my = L["portrait_origin"]
     for y in range(44):
         for x in range(40):
             v = mon.p[y][x]
-            if v: g.rect(10 + 2 * x, 20 + 2 * y, 11 + 2 * x, 21 + 2 * y, v)
-    g.rect(6, 113, 93, 145, "wood_dark")                                                        # text panel (engine text)
+            if v and by <= my + y < by + bh: g.p[my + y][mx + x] = v                             # portrait at 1x
+    tx, ty, tw, th = L["text_panel"]; g.rect(tx, ty, tx + tw - 1, ty + th - 1, "wood_dark")     # text panel 88x82 (engine text, 5x7 font)
     if state == "locked":
-        for i, (x, y) in enumerate([(78, 26), (79, 27), (80, 28), (81, 27), (82, 26), (83, 25), (84, 24), (85, 23)]):
+        for i, (x, y) in enumerate([(78, 26), (79, 27), (80, 28), (81, 27), (82, 26), (83, 25), (84, 24), (85, 23)]):   # inside the 84x45 box
             g.rect(x, y, x + 1, y + 1, "fx_white")
     if state == "taken":
         for y in range(H_):
@@ -98,5 +99,7 @@ def build_kl():
     sheet([[telegraph_arrow(f, k) for k in range(NDIR)] for f in range(2)], 13, 13).save(j(u["telegraph_arrow"]["file"]))
     sheet([[move_marker(f) for f in range(4)]], 17, 11).save(j(u["move_marker"]["file"]))
     sheet([[reticle(s, f) for s in ("point", "hover") for f in range(2)]], 17, 17).save(j(u["reticle"]["file"]))
+    from pixfont import export_font_57
+    f5 = u["font_5x7"]; export_font_57(j(f5["file"]), j(f5["metrics"]))
     cs = u["cards"]
     sheet([[card(n, r, s) for s in cs["cols"]] for n, r in SPEC["roster"]["characters"].items()], 100, 150).save(j(cs["file"]))

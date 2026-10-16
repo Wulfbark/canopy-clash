@@ -949,11 +949,11 @@
       "file": "sprites/ui/ui_select_cards_sheet.png",
       "portrait_box": [
         8,
-        19,
+        17,
         84,
-        92
+        45
       ],
-      "portrait": "front idle_0 at x2 nearest, origin (10,20)",
+      "portrait": "front idle_0 at x1 nearest, origin (30,17)",
       "header_text_box": [
         2,
         2,
@@ -962,11 +962,71 @@
       ],
       "text_panel": [
         6,
-        113,
+        64,
         88,
-        33
+        82
       ],
-      "use": "select load screen 4x2 grid at 640x360 (x3 = 1080p). Name/role/HP/trait text is engine-rendered exactly per Amend K card texts; art has no text."
+      "use": "select load screen 4x2 grid at 640x360 (x3 = 1080p). Name/role/HP/trait text is engine-rendered with ui.font_5x7 per ui.cards.layout (Fix C); art has no text.",
+      "layout": {
+        "approved": "Fix C, PM-approved 2026-10-16 (replaces x2 portrait + 6 px vector text)",
+        "header_band": [
+          2,
+          2,
+          96,
+          13
+        ],
+        "fur_stripe": [
+          2,
+          15,
+          96,
+          2
+        ],
+        "portrait_box": [
+          8,
+          17,
+          84,
+          45
+        ],
+        "portrait_origin": [
+          30,
+          17
+        ],
+        "portrait_scale": 1,
+        "text_panel": [
+          6,
+          64,
+          88,
+          82
+        ],
+        "name_text": {
+          "font": "font_5x7",
+          "pos": [
+            5,
+            4
+          ],
+          "max_width": 88,
+          "case": "upper"
+        },
+        "body_text": {
+          "font": "font_5x7",
+          "pos": [
+            8,
+            67
+          ],
+          "max_width": 84,
+          "line_pitch": 9,
+          "max_lines": 8,
+          "wrap": "word",
+          "case": "as written (K card text exactly)"
+        },
+        "locked_check": [
+          78,
+          23,
+          9,
+          7
+        ],
+        "note": "rect = [x, y, w, h] on the 100x150 card; pos = top-left of the first glyph cell"
+      }
     },
     "move_marker": {
       "frame": [
@@ -1084,6 +1144,30 @@
       "fps": 6,
       "file": "sprites/ui/ui_reticle_sheet.png",
       "use": "G2-AC49 targeting reticle at cursor; hover = over a monkey"
+    },
+    "font_5x7": {
+      "file": "sprites/ui/ui_font_5x7.png",
+      "metrics": "sprites/ui/ui_font_5x7.json",
+      "cell": [
+        6,
+        9
+      ],
+      "glyph_box": [
+        5,
+        7
+      ],
+      "advance": 6,
+      "line_height": 9,
+      "baseline": 7,
+      "ascent": 7,
+      "descent": 2,
+      "atlas": [
+        96,
+        54
+      ],
+      "first_code": 32,
+      "cols": 16,
+      "use": "card name + body text (Fix C) and any small UI text; integer-only, nearest, no AA; glyphs fx_white, tint by modulate (recommend palette foam #e6f4f1 or fx_white)"
     }
   }
 }

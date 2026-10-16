@@ -627,6 +627,10 @@ pf4.convert("RGB").save(os.path.join(PV, "kl_proof_cards_marker_arrows_reticle.p
 # cards full sheet at x3 for review
 CD.resize((CD.width * 2, CD.height * 2), Image.NEAREST).convert("RGB").save(os.path.join(PV, "kl_cards_sheet_x2.png"))
 
+# ---------- Fix C: 5x7 font + card layout (verify_ui_font.py) ----------
+import verify_ui_font
+report["fixC"] = verify_ui_font.run(fail)
+
 json.dump(report, open(os.path.join(PV, "verify_report.json"), "w"), indent=2)
 print(json.dumps(report, indent=2))
 

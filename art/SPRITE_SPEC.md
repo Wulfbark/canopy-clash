@@ -151,3 +151,9 @@ D changes no prop sizes, states or radii: rock r 10 WU (sink telegraph state), t
 - No default monkey: the 8 roster sheets are the Gate 1 sprites (G1-AC29; idle + run wired; side_l = mirrored side_r). `monkey_p*` sheets are kept byte-identical but not loaded.
 - View fixed at 640x360, integer ×3 for 1080p; the 720x405 case is removed (L). The `roster_mockup_cam720x405_*` previews are superseded.
 - New UI art in `sprites/ui/` (spec `ui`): select cards 100x150 (normal/highlight/locked/taken; text engine-rendered), move marker 17x11 ×4, fur edge arrows 13x13 × 32 directions with foam rim, tintable arrow (mask + rim layers), telegraph arrow ×2 frames × 32 dirs, reticle 17x17 point/hover ×2. Details and risks: `ART_PLAN_K_L.md`.
+
+## Fix C — select cards + 5x7 bitmap font (PM-approved 2026-10-16)
+- 6 px vector card text (Godot fallback font, AA) failed legibility: cap 4 px, x-height 3 px, 168 AA colours in the panel, 1/l/I and e/a/s indistinguishable.
+- `ui_select_cards_sheet.png` re-laid (sheet 400x1200, rows/cols/states unchanged): header band 2,2 96x13; fur stripe 2,15 96x2; portrait box 8,17 84x45 with front idle_0 at **1x**, origin 30,17; text panel 6,64 88x82; locked tick 78,23. Spec `ui.cards.layout` (existing `portrait_box`, `text_panel` values updated, keys unchanged).
+- Font `ui_font_5x7.png` (96x54 atlas, 16x6 cells of 6x9, ASCII 32-126, 76 glyphs, fx_white, no AA) + `ui_font_5x7.json` metrics: advance 6, line height 9, ascent 7, descent 2, baseline 7, glyph 5x7, x-height 5. Spec `ui.font_5x7`.
+- Text: name upper-case at 5,4 (max 88 px); body = K card text exactly, word-wrapped to 84 px at 8,67, pitch 9: 5-7 lines, bottom ≤ 130 of panel bottom 146; no overflow (verifier).

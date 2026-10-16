@@ -1,5 +1,5 @@
 {
-  "files_checked": 81,
+  "files_checked": 82,
   "sizes_checked": 75,
   "slam_frame2_max_reach_px": 18.25,
   "slam_frame2_axis_reach_px": [
@@ -596,5 +596,84 @@
     "kl_mockup_2p_R288_start_non_uniform_3x3_blocks": 0,
     "kl_mockup_8p_R336_panned_arrows_non_uniform_3x3_blocks": 0,
     "kl_mockup_select_screen_non_uniform_3x3_blocks": 0
+  },
+  "fixC": {
+    "font": {
+      "glyphs": 76,
+      "cell": [
+        6,
+        9
+      ],
+      "advance": 6,
+      "baseline": 7,
+      "line_height": 9,
+      "missing_for_card_text": []
+    },
+    "cards_overflow": {
+      "boulder": {
+        "lines": 6,
+        "widest_px": 71,
+        "text_bottom_y": 121,
+        "panel_bottom_y": 146,
+        "header_px": 41,
+        "fits": true
+      },
+      "brutus": {
+        "lines": 6,
+        "widest_px": 77,
+        "text_bottom_y": 121,
+        "panel_bottom_y": 146,
+        "header_px": 35,
+        "fits": true
+      },
+      "tuck": {
+        "lines": 6,
+        "widest_px": 77,
+        "text_bottom_y": 121,
+        "panel_bottom_y": 146,
+        "header_px": 23,
+        "fits": true
+      },
+      "patch": {
+        "lines": 7,
+        "widest_px": 77,
+        "text_bottom_y": 130,
+        "panel_bottom_y": 146,
+        "header_px": 29,
+        "fits": true
+      },
+      "cinder": {
+        "lines": 6,
+        "widest_px": 83,
+        "text_bottom_y": 121,
+        "panel_bottom_y": 146,
+        "header_px": 35,
+        "fits": true
+      },
+      "sage": {
+        "lines": 6,
+        "widest_px": 83,
+        "text_bottom_y": 121,
+        "panel_bottom_y": 146,
+        "header_px": 23,
+        "fits": true
+      },
+      "flick": {
+        "lines": 7,
+        "widest_px": 83,
+        "text_bottom_y": 130,
+        "panel_bottom_y": 146,
+        "header_px": 29,
+        "fits": true
+      },
+      "kip": {
+        "lines": 5,
+        "widest_px": 71,
+        "text_bottom_y": 112,
+        "panel_bottom_y": 146,
+        "header_px": 17,
+        "fits": true
+      }
+    }
   }
 }
