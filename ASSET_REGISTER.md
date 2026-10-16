@@ -1,5 +1,5 @@
 # Canopy Clash asset register
-Required by the BRIEF ("Record the origin and rights of every asset and dependency") and by G1-AC11/G2-AC17 proofs. One row per asset. Update the sha256 prefix whenever a file is regenerated. Commit SHA: not yet. No project repo exists; add a `commit` column when the art lands in the Godot repo.
+Required by the BRIEF ("Record the origin and rights of every asset and dependency") and by G1-AC11/G2-AC17 proofs. One row per asset. Update the sha256 prefix whenever a file is regenerated. Commit SHAs: art landed in 87d9d39 (initial Gate 1 commit) and a114b3c (removed art/tools/__pycache__ from tracking). Repo: https://github.com/Wulfbark/canopy-clash (private).
 
 | asset id | path | type | AC | status | origin | rights / licence | dependencies | sha256 (12) | added |
 |---|---|---|---|---|---|---|---|---|---|
