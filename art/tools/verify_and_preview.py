@@ -844,6 +844,7 @@ def register_mismatches():
     rows = [l.rstrip("\n") for l in open(os.path.join(REPO, "ASSET_REGISTER.md")) if l.startswith("| ")]
     hdr = [c.strip() for c in rows[0].split("|")]
     hi = hdr.index("sha256 (12)"); bad = []
+    ti = hdr.index("tris") if "tris" in hdr else None
     for l in rows[1:]:
         c = [x.strip() for x in l.split("|")]
         m = re.search(r"`([^`]+)`", l)
@@ -853,6 +854,12 @@ def register_mismatches():
         if not os.path.exists(fp): bad.append(f"missing file {m.group(1)}"); continue
         want = hashlib.sha256(open(fp, "rb").read()).hexdigest()[:12]
         if c[hi] != want: bad.append(f"{m.group(1)} register {c[hi]} actual {want}")
+        # Optional "tris" column (AMEND-Q, added 2026-10-16). Located by header name; registers without it still pass.
+        # Value is "-" for non-mesh rows, else a non-negative integer triangle count. Required for .glb rows.
+        if ti is not None:
+            tv = c[ti]
+            if tv != "-" and not tv.isdigit(): bad.append(f"{m.group(1)} tris value {tv!r} is not '-' or an integer")
+            elif m.group(1).endswith(".glb") and tv == "-": bad.append(f"{m.group(1)} .glb row needs a tris count")
     return len(rows) - 1, bad
 nrows, bad = register_mismatches()
 print(f"REGISTER: {nrows} rows, {len(bad)} mismatches")
