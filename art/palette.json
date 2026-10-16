@@ -187,6 +187,11 @@
       "id": "leaf_light",
       "hex": "#8fc05a",
       "role": "Canopy highlight clusters"
+    },
+    {
+      "id": "fx_slam",
+      "hex": "#e0b860",
+      "role": "Canopy Slam shockwave dust band and Slam HUD icon (Amendment E)"
     }
   ],
   "players": [
@@ -231,5 +236,5 @@
       "marker": "tee"
     }
   ],
-  "amended": "2026-10-15 (Amendments A + C: HP bar, obstacles, ring FX)"
+  "amended": "2026-10-15 (Amendments A + C: HP bar, obstacles, ring FX; Amendment E: Canopy Slam)"
 }

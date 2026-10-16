@@ -26,7 +26,7 @@ def draw_marker(g, shape, color, x0, y0):
 def monkey(view, anim, f, player):
     g = Grid(32, 32)
     pc, shape = player["color"], player["marker"]
-    dy = 0; legL = legR = 0; armL = armR = 0; arms_up = False; sink = 0
+    dy = 0; legL = legR = 0; armL = armR = 0; arms_up = False; sink = 0; arms_out = False
     if anim == "idle":
         dy = f % 2
     elif anim == "run":
@@ -35,6 +35,8 @@ def monkey(view, anim, f, player):
         armL, armR = [(1, -1), (0, 0), (-1, 1), (0, 0)][f]
     elif anim == "splash":
         arms_up = True; sink = [2, 6, 11, 32][f]
+    elif anim == "crouch":   # Amendment E Canopy Slam tell (new anim; other anims unchanged)
+        dy = [2, 4, 4][f]; legL = legR = -dy; arms_out = f >= 1
     oy = dy + sink
     # tail
     if view == "back":
@@ -53,7 +55,13 @@ def monkey(view, anim, f, player):
     if view == "front":
         g.ellipse(16, 22 + oy, 3, 2, "skin")
     # arms
-    if arms_up:
+    if arms_out:   # crouch: arms flung out wide (widest silhouette in the game)
+        if view == "side_r":
+            g.rect(17, 21 + oy, 23, 22 + oy, "fur_dark"); g.set(24, 21 + oy, "skin"); g.set(24, 22 + oy, "skin")
+        else:
+            g.rect(4, 18 + oy, 10, 19 + oy, "fur"); g.rect(22, 18 + oy, 28, 19 + oy, "fur")
+            for y in (18, 19): g.set(3, y + oy, "skin"); g.set(29, y + oy, "skin")
+    elif arms_up:
         if view == "side_r":
             g.rect(16, 12 + oy, 17, 19 + oy, "fur"); g.set(16, 11 + oy, "skin"); g.set(17, 11 + oy, "skin")
         else:
@@ -111,6 +119,15 @@ def monkey(view, anim, f, player):
         for i, (x, y) in enumerate([(6, 20), (26, 19), (9, 16), (23, 15)]):
             if i < 4 - abs(f - 1):
                 g.set(x, y - f, "foam"); g.set(x, y - f + 1, "fx_white")
+    elif anim == "crouch":
+        if f == 2:   # wind-up ticks above the raised hands
+            for (x, y) in [(8, 7), (10, 6), (22, 6), (24, 7), (16, 4)]:
+                if g.get(x, y + dy) is None: g.set(x, y + dy, "fx_white")
+        g.outline()
+        g.ellipse(16, 29, 7 + f, 1, "shadow", only_empty=True)
+        if f >= 1:   # dust puffs at the feet (ground tell)
+            for x in (4, 5, 27, 28):
+                if g.get(x, 28) is None: g.set(x, 28, "fx_slam")
     else:
         g.outline()
         # ground shadow under the feet, never over the sprite
@@ -500,6 +517,158 @@ def debris(f):
 def marker_overlay(p):
     g = Grid(7, 7); draw_marker(g, p["marker"], p["color"], 1, 1); g.outline(); return g
 
+# ---------- Amendment E: Canopy Slam ----------
+def slam_wave(f):
+    g = Grid(48, 48); cx = cy = 24
+    if f == 0:
+        g.ellipse(cx, cy, 6, 6, "fx_slam"); g.ellipse(cx, cy, 3, 3, "fx_white")
+    elif f == 1:
+        polar_fill(g, cx - .5 + .5, cy, lambda r, a, dx, dy: "fx_white" if 9 <= r <= 12 else ("fx_slam" if r < 9 and (int(dx) + int(dy)) % 2 == 0 else None))
+    elif f == 2:   # max extent: outer edge incl. outline at 18
+        polar_fill(g, cx, cy, lambda r, a, dx, dy: "fx_white" if 16 <= r <= 17.4 else ("fx_slam" if 13.5 <= r < 16 else None))
+    elif f == 3:
+        polar_fill(g, cx, cy, lambda r, a, dx, dy: "fx_slam" if 16 <= r <= 17.4 and int(math.degrees(a) + 360) % 30 < 18 else None)
+    else:
+        polar_fill(g, cx, cy, lambda r, a, dx, dy: "fx_slam" if 16 <= r <= 17.4 and int(math.degrees(a) + 360) % 30 < 6 else None)
+    if f >= 2:   # leaf / dust burst flecks
+        for i in range(8):
+            ang = math.radians(i * 45 + 20); rr = 10 + (f - 2) * 3
+            g.set(cx + math.cos(ang) * rr, cy + math.sin(ang) * rr, "leaf_light" if i % 2 else "leaf")
+    g.outline()
+    return g
+
+ICON = {
+ "coconut": lambda g: (g.ellipse(9, 9, 5, 5, "fur_dark"), g.ellipse(8, 8, 3, 3, "fur"), [g.set(x, y, "outline") for x, y in [(7, 6), (10, 6), (8, 9)]], g.set(12, 12, "skin")),
+ "canopy_slam": lambda g: ([g.rect(8, 2, 10, 8, "fur")], g.rect(6, 7, 12, 10, "fur"), g.rect(7, 8, 11, 9, "skin"),
+                           [g.set(x, 13, "fx_slam") for x in range(2, 16)], [g.set(x, 12, "fx_white") for x in (3, 15)], [g.set(x, 14, "fx_slam") for x in (1, 16)],
+                           g.set(4, 11, "fx_slam"), g.set(14, 11, "fx_slam")),
+ "bananarang": lambda g: (polar_fill(g, 11, 12, lambda r, a, dx, dy: "fx_bolt" if 5 <= r <= 7.5 and -math.pi <= a <= -math.pi / 6 and not (r > 7 and a < -2.8) else None),
+                          g.set(4, 11, "fur_dark"), g.set(15, 6, "fur_dark"), g.set(14, 5, "fur_dark"),
+                          [g.set(11 + math.cos(t) * 6, 12 + math.sin(t) * 6, "fx_white") for t in (-2.2, -1.6)]),
+}
+def ability_icon(name, state):
+    g = Grid(18, 18)
+    g.rect(1, 1, 16, 16, "hp_empty")
+    ICON[name](g)
+    if state.startswith("cd_"):
+        k = int(state[3:]); rem = 1 - k / 8.0   # fraction still cooling down
+        for y in range(1, 17):
+            for x in range(1, 17):
+                a = (math.degrees(math.atan2(y - 8.5, x - 8.5)) + 90) % 360   # 0 = 12 o'clock, clockwise
+                if a >= 360 * (1 - rem) and (x + y) % 2 == 0: g.p[y][x] = "outline"
+    border = {"ready": "fx_white", "ready_flash": "fx_white"}.get(state, "outline")
+    for i in range(18):
+        for (x, y) in ((i, 0), (i, 17), (0, i), (17, i)): g.p[y][x] = border
+    if state == "ready_flash":
+        for i in range(1, 17):
+            for (x, y) in ((i, 1), (i, 16), (1, i), (16, i)): g.p[y][x] = "fx_white"
+    elif state.startswith("cd_"):
+        for i in range(1, 17):   # inner dark ring separates cooling icons from ready ones in grayscale
+            for (x, y) in ((i, 1), (i, 16), (1, i), (16, i)): g.p[y][x] = "outline"
+    return g
+
+# ---------- Amendment B: Coconut + Bananarang ----------
+def coconut_body(g, cx, cy, f):
+    g.ellipse(cx, cy, 2, 2, "fur_dark")
+    a = f * math.pi / 2   # the 3 "eyes" rotate 90 deg per frame = spin
+    for ex, ey in ((-1, -1), (1, -1), (0, 1)):
+        rx, ry = rot(ex, ey, a); g.set(cx + rx, cy + ry, "fur")
+    g.set(cx - 1, cy - 2, "skin")   # fixed top-left highlight
+
+def coconut_flight(d, f):
+    g = Grid(16, 16); ux, uy = DIRVEC[d]
+    for k, c in ((5, "foam"), (7, "fx_white")):   # detached puff dots behind
+        kk = k + (f % 2); g.set(8 - ux * kk, 8 - uy * kk, c)
+    coconut_body(g, 8, 8, f)
+    g.outline(); return g
+
+def coconut_impact(f):
+    g = Grid(24, 24); c = 12
+    if f == 0:
+        g.ellipse(c, c, 3, 3, "fur_dark"); g.rect(c - 1, c - 3, c, c + 3, "skin"); g.set(c, c, "fx_white")
+    else:
+        rr = [0, 4, 7, 9, 10][f]
+        for i in range(6):   # husk shards (2x2 chunks)
+            a = math.radians(i * 60 + 15); x, y = c + math.cos(a) * rr, c + math.sin(a) * rr
+            if f < 4 or i % 2 == 0:
+                g.set(x, y, "fur_dark"); g.set(x + 1, y, "fur_dark"); g.set(x, y + 1, "fur")
+        if f <= 3:   # milk splash: white drops between shards
+            for i in range(6):
+                a = math.radians(i * 60 + 45); r2 = rr - 2
+                g.set(c + math.cos(a) * r2, c + math.sin(a) * r2, "foam")
+            if f == 1: g.ellipse(c, c, 2, 2, "foam"); g.set(c, c, "fx_white")
+    g.outline(); return g
+
+def banana(g, cx, cy, ang):
+    pts = []
+    for t in range(-60, 61, 12):   # crescent arc, r=4 around an offset centre
+        a = math.radians(t)
+        for rr in (3.5, 4.5):
+            pts.append((math.cos(a) * rr - 2, math.sin(a) * rr))
+    for (x, y) in pts:
+        rx, ry = rot(x, y, ang); g.set(cx + rx, cy + ry, "fx_bolt")
+    for t in (-12, 0, 12):
+        a = math.radians(t); rx, ry = rot(math.cos(a) * 4.5 - 2, math.sin(a) * 4.5, ang); g.set(cx + rx, cy + ry, "fx_white")
+    for t in (-66, 66):
+        a = math.radians(t); rx, ry = rot(math.cos(a) * 4 - 2, math.sin(a) * 4, ang); g.set(cx + rx, cy + ry, "fur_dark")
+
+def banana_spin(i):
+    g = Grid(16, 16); banana(g, 8, 8, math.radians(45 * i)); g.outline(); return g
+
+def banana_trail(leg, d, f):
+    g = Grid(16, 16); ux, uy = (round(v) for v in DIRVEC[d]); px, py = -uy, ux   # integer steps keep diagonals clean
+    if leg == "out":
+        for k in range(3, 8):
+            if (k + f) % 2 == 0: g.set(8 - ux * k, 8 - uy * k, "fx_white")
+            else: g.set(8 - ux * k, 8 - uy * k, "fx_bolt")
+    else:   # chevrons ">" pointing along travel, spaced behind
+        diag = ux != 0 and uy != 0
+        for base in ((3, 6) if diag else (4, 7)):
+            b = base + (f % 2)
+            tipx, tipy = 8 - ux * (b - 1), 8 - uy * (b - 1)
+            g.set(tipx, tipy, "fx_white")
+            if diag:   # arrowhead corner: arms run back along x and along y
+                g.set(tipx - ux, tipy, "fx_white"); g.set(tipx, tipy - uy, "fx_white")
+                g.set(tipx - 2 * ux, tipy, "fx_bolt"); g.set(tipx, tipy - 2 * uy, "fx_bolt")
+            else:
+                for s in (-1, 1):
+                    g.set(tipx - ux + px * s, tipy - uy + py * s, "fx_white")
+                    g.set(tipx - 2 * ux + px * 2 * s, tipy - 2 * uy + py * 2 * s, "fx_bolt")
+    g.outline(); return g
+
+def banana_bounce(f):
+    g = Grid(24, 24); c = 12
+    r = [3, 6, 9, 10][f]
+    for i in range(4):   # 4 short contact rays (cross)
+        a = math.radians(i * 90 + 45)
+        for k in range(2):
+            if f < 3 or k == 0: g.set(c + math.cos(a) * (r - k), c + math.sin(a) * (r - k), "fx_white")
+    if f <= 1: g.ellipse(c, c, 1 + f, 1 + f, "fx_bolt"); g.set(c, c, "fx_white")
+    if f == 2:
+        for i in range(4):
+            a = math.radians(i * 90); g.set(c + math.cos(a) * 5, c + math.sin(a) * 5, "fx_bolt")
+    g.outline(); return g
+
+def build_v4():
+    S = SPEC["abilities"]; j = lambda rel: os.path.join(OUT, rel)
+    v = S["coconut_flight"]; sheet([[coconut_flight(d, f) for f in range(4)] for d in DIRS], 16, 16).save(j(v["file"]))
+    strip_sheet([coconut_impact(f) for f in range(5)], 24, 24).save(j(S["coconut_impact"]["file"]))
+    strip_sheet([banana_spin(i) for i in range(8)], 16, 16).save(j(S["bananarang_spin"]["file"]))
+    sheet([[banana_trail(leg, d, f) for f in range(3)] for leg in ("out", "ret") for d in DIRS], 16, 16).save(j(S["bananarang_trail"]["file"]))
+    strip_sheet([banana_bounce(f) for f in range(4)], 24, 24).save(j(S["bananarang_bounce"]["file"]))
+
+def build_v3():
+    S = SPEC
+    j = lambda rel: os.path.join(OUT, rel)
+    mc = S["monkey_crouch"]
+    for p in PLAYERS:
+        pl = {"color": p["color"], "marker": p["marker"]}
+        sheet([[monkey(v, "crouch", f, pl) for f in range(3)] for v in mc["rows"]], 32, 32).save(j(mc["file"].format(n=p["n"])))
+    sw = S["abilities"]["slam_shockwave"]
+    strip_sheet([slam_wave(f) for f in range(5)], 48, 48).save(j(sw["file"]))
+    ic = S["abilities"]["icons"]
+    sheet([[ability_icon(r, c) for c in ic["cols"]] for r in ic["rows"]], 18, 18).save(j(ic["file"]))
+
 def build_v2():
     S = SPEC
     j = lambda rel: os.path.join(OUT, rel)
@@ -520,4 +689,4 @@ def build_v2():
     strip_sheet([debris(f) for f in range(4)], 16, 16).save(j(A["debris"]["file"]))
 
 if __name__ == "__main__":
-    build(); build_v2(); print("built")
+    build(); build_v2(); build_v3(); build_v4(); print("built")

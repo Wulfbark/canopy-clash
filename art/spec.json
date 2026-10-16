@@ -343,7 +343,9 @@
         28
       ],
       "use": "pivot = collision centre; footprint circle r=10 px. telegraph_0/1 alternate every 10 ticks for the ring's 60-tick telegraph; sink_0/1 on the step tick (visual only, collision already gone)",
-      "file": "sprites/props/prop_rock_sheet.png"
+      "file": "sprites/props/prop_rock_sheet.png",
+      "gate": 1,
+      "ac": "G1-AC22 (Amendment D; was G2-AC30 / G3-AC22)"
     },
     "tree_trunk": {
       "frame": [
@@ -367,7 +369,9 @@
         24
       ],
       "use": "damaged when tree HP <= 15 (optional state)",
-      "file": "sprites/props/prop_tree_trunk_sheet.png"
+      "file": "sprites/props/prop_tree_trunk_sheet.png",
+      "gate": 1,
+      "ac": "G1-AC22 (Amendment D; was G2-AC30 / G3-AC22)"
     },
     "stump": {
       "frame": [
@@ -387,7 +391,9 @@
         32,
         16
       ],
-      "file": "sprites/props/prop_stump_sheet.png"
+      "file": "sprites/props/prop_stump_sheet.png",
+      "gate": 1,
+      "ac": "G1-AC22 (Amendment D; was G2-AC30 / G3-AC22)"
     },
     "canopy": {
       "frame": [
@@ -409,7 +415,9 @@
       "engine_alpha": 0.55,
       "z": "above monkeys and props, BELOW hp bars and the identity-marker overlay",
       "use": "pivot sits on the trunk pivot. Default: draw 'solid' with modulate alpha 0.55. Fallback if per-sprite alpha is unavailable: draw 'dither50' (checkerboard, every other pixel transparent) at full opacity. Source pixels are opaque in both.",
-      "file": "sprites/props/prop_canopy_sheet.png"
+      "file": "sprites/props/prop_canopy_sheet.png",
+      "gate": 1,
+      "ac": "G1-AC22 (Amendment D; was G2-AC30 / G3-AC22)"
     }
   },
   "arena": {
@@ -471,5 +479,263 @@
       "use": "spawn 1 per ~24 px of dropped arc on the step tick, 10 fps, once",
       "file": "sprites/arena/arena_plank_debris_sheet.png"
     }
+  },
+  "monkey_crouch": {
+    "frame": [
+      32,
+      32
+    ],
+    "pivot": [
+      16,
+      28
+    ],
+    "rows": [
+      "front",
+      "back",
+      "side_r"
+    ],
+    "cols": [
+      "crouch_0",
+      "crouch_1",
+      "crouch_2"
+    ],
+    "sheet": [
+      96,
+      96
+    ],
+    "file": "sprites/monkey/monkey_crouch_p{n}_sheet.png",
+    "players": 8,
+    "use": "Canopy Slam tell, 12 ticks from cast tick T: crouch_0 ticks T..T+3, crouch_1 T+4..T+7, crouch_2 T+8..T+11; shockwave frame 0 on T+12. Same pivot/marker position rules as the main monkey sheet (marker drops with the body). side_r is mirrored for left. Separate file so monkey_p{n}_sheet.png stays byte-identical.",
+    "ac": "G2-AC35, G2-AC33"
+  },
+  "abilities": {
+    "slam_shockwave": {
+      "frame": [
+        48,
+        48
+      ],
+      "pivot": [
+        24,
+        24
+      ],
+      "cols": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "sheet": [
+        240,
+        48
+      ],
+      "radius_wu": 18,
+      "use": "spawn at the caster pivot on the resolve tick (T+12), 15 fps, play once. Frame 2 outer edge (incl. outline) = 18 px = 18 WU = the hit radius. Thick bright core -> thin ring shows the 1 - d^2/324 falloff. Non-directional (circle), unlike projectiles/arcs/wedges.",
+      "file": "sprites/fx/fx_slam_shockwave_sheet.png",
+      "ac": "G2-AC35"
+    },
+    "icons": {
+      "frame": [
+        18,
+        18
+      ],
+      "rows": [
+        "coconut",
+        "canopy_slam",
+        "bananarang"
+      ],
+      "cols": [
+        "ready",
+        "cd_0",
+        "cd_1",
+        "cd_2",
+        "cd_3",
+        "cd_4",
+        "cd_5",
+        "cd_6",
+        "cd_7",
+        "ready_flash"
+      ],
+      "sheet": [
+        180,
+        54
+      ],
+      "use": "HUD ability icons (bottom bar, 3x integer scale). ready: white frame. cd_k (k=0..7): pick k = floor(8 * elapsed / cooldown_ticks); a dark dithered clockwise sweep covers the remaining fraction and the frame is dark. ready_flash: show for 6 ticks the moment the cooldown ends, then ready. Optional: hud_digits seconds-left under the icon. Cooldowns: coconut 288, canopy_slam 600, bananarang 960 ticks.",
+      "keys": {
+        "coconut": "LMB / RT",
+        "canopy_slam": "F / X-Square",
+        "bananarang": "RMB / LT"
+      },
+      "file": "sprites/hud/hud_ability_icons_sheet.png",
+      "ac": "G2-AC35"
+    },
+    "coconut_flight": {
+      "frame": [
+        16,
+        16
+      ],
+      "pivot": [
+        8,
+        8
+      ],
+      "rows": [
+        "e",
+        "se",
+        "s",
+        "sw",
+        "w",
+        "nw",
+        "n",
+        "ne"
+      ],
+      "cols": [
+        "spin_0",
+        "spin_1",
+        "spin_2",
+        "spin_3"
+      ],
+      "sheet": [
+        64,
+        128
+      ],
+      "hit_radius_wu": 2.3,
+      "use": "row = nearest of 8 travel directions (trail points backwards); spin frames at 15 fps loop. Shell is r=2 px + 1px outline (5px body, ~2.3 WU hit radius at 1 WU = 1 px). Despawn at 94 WU or first hit -> coconut_impact.",
+      "file": "sprites/fx/fx_coconut_flight_sheet.png",
+      "ac": "G2-AC17 (Amend B, replaces Seed Bolt)"
+    },
+    "coconut_impact": {
+      "frame": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "cols": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "sheet": [
+        120,
+        24
+      ],
+      "use": "at the missile position on the hit tick (or at range end / obstacle contact = smaller 'fizzle' use frames 2-4 only); 15 fps once. Cracked husk shards + milk splash, radial.",
+      "file": "sprites/fx/fx_coconut_impact_sheet.png",
+      "ac": "G2-AC17"
+    },
+    "bananarang_spin": {
+      "frame": [
+        16,
+        16
+      ],
+      "pivot": [
+        8,
+        8
+      ],
+      "cols": [
+        "rot_0",
+        "rot_45",
+        "rot_90",
+        "rot_135",
+        "rot_180",
+        "rot_225",
+        "rot_270",
+        "rot_315"
+      ],
+      "sheet": [
+        128,
+        16
+      ],
+      "use": "the banana itself, 20 fps loop (clockwise) on both legs; direction-independent. Hit radius 3.6 WU: crescent spans ~9 px.",
+      "file": "sprites/fx/fx_bananarang_spin_sheet.png",
+      "ac": "G2-AC17 (Amend B, replaces Swipe)"
+    },
+    "bananarang_trail": {
+      "frame": [
+        16,
+        16
+      ],
+      "pivot": [
+        8,
+        8
+      ],
+      "rows": [
+        "out_e",
+        "out_se",
+        "out_s",
+        "out_sw",
+        "out_w",
+        "out_nw",
+        "out_n",
+        "out_ne",
+        "ret_e",
+        "ret_se",
+        "ret_s",
+        "ret_sw",
+        "ret_w",
+        "ret_nw",
+        "ret_n",
+        "ret_ne"
+      ],
+      "cols": [
+        "0",
+        "1",
+        "2"
+      ],
+      "sheet": [
+        48,
+        256
+      ],
+      "use": "drawn under the banana, row = leg + nearest travel direction. OUT leg: solid dotted streak behind. RETURN leg (incl. homing): chevrons pointing along travel, i.e. toward the thrower, so the return reads by shape. 12 fps loop.",
+      "file": "sprites/fx/fx_bananarang_trail_sheet.png",
+      "ac": "G2-AC17"
+    },
+    "bananarang_bounce": {
+      "frame": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "cols": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "sheet": [
+        96,
+        24
+      ],
+      "use": "at the contact point on a monkey hit or obstacle contact (the 0.78 WU/tick bounce into return), 15 fps once; then switch the trail to ret_*.",
+      "file": "sprites/fx/fx_bananarang_bounce_sheet.png",
+      "ac": "G2-AC17"
+    }
+  },
+  "retired_fx": {
+    "names": [
+      "bolt",
+      "swipe",
+      "burst",
+      "shield"
+    ],
+    "status": "retired / unused (Amendment B: 'Remove or retire placeholder effects for Bolt, Swipe, Burst, and Shield from the active build (keep them in the register as unused)'). Files kept byte-identical; do not load in the active build.",
+    "mapping": {
+      "bolt": "Seed Bolt -> replaced by Coconut (abilities.coconut_flight / coconut_impact)",
+      "swipe": "Swipe -> replaced by Bananarang (abilities.bananarang_*)",
+      "burst": "Wand Burst -> removed (Out)",
+      "shield": "Leaf Shield -> Out (Gate 4+)"
+    },
+    "still_active_in_fx": [
+      "knockback",
+      "hit",
+      "splash"
+    ]
   }
 }

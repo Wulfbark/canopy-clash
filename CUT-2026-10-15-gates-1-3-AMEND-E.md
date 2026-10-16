@@ -1,8 +1,10 @@
+**STATUS: BINDING. Approved by owner 2026-10-15 11:04 PM PT. Order A → B → C → D → E.**
+
 Decision needed: approve Amendment E (Canopy Slam added to Gate 2; starting kit Coconut + Canopy Slam)
 
 # Canopy Clash — Amendment E to PRD Cut "Gates 1-3" (CUT-2026-10-15-gates-1-3.md)
 - Date: 2026-10-15
-- Status: DRAFT pending owner approval. Nothing here applies before then.
+- Status: BINDING. Approved by the owner 2026-10-15 11:04 PM PT.
 - Depends on: Amendments A, B, C (BINDING, 2026-10-15 10:48 PM PT) and Amendment D (DRAFT, pending). E assumes D is approved; its counts and AC ids are based on A-D. If D is rejected, only the counts change (Gate 1 −6, Gate 2 +4, Gate 3 +1).
 - Source: Warlock Sage (Game Design Lead), design call made at the owner's request, 2026-10-15. Edge cases E1-E7 and Q-E1 to Q-E8 resolved by Warlock Sage 2026-10-15 (E3 changed from the PM proposal; E2 adds a distance falloff).
 - Rules 1-6 of the binding cut apply. Unlock order unchanged. Units: 60 ticks = 1s, WU.

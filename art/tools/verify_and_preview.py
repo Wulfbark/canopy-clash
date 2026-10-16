@@ -2,7 +2,7 @@
 import glob, itertools, json, math, os, sys
 from PIL import Image, ImageDraw
 from common import *
-from gen_art import MARKERS, monkey, bolt, swipe, burst, shield, hit, water_tint
+from gen_art import MARKERS, monkey, bolt, swipe, burst, shield, hit, water_tint, slam_wave, ability_icon
 
 ok = True; report = {}
 def fail(msg):
@@ -40,7 +40,68 @@ for sec in ("hud", "status", "props", "arena"):
             p = os.path.join(ART, v["file"])
             if not os.path.exists(p): fail(f"missing {v['file']}")
             elif list(Image.open(p).size) != v["sheet"]: fail(f"{v['file']} size")
+# Amendment E sections
+mc = SPEC["monkey_crouch"]
+for p in PLAYERS:
+    exp[mc["file"].format(n=p["n"])] = mc["sheet"]
+    q = os.path.join(ART, mc["file"].format(n=p["n"]))
+    if not os.path.exists(q) or list(Image.open(q).size) != mc["sheet"]: fail(f"crouch sheet P{p['n']}")
+if [32 * len(mc["cols"]), 32 * len(mc["rows"])] != mc["sheet"]: fail("crouch grid")
+for k, v in SPEC["abilities"].items():
+    exp[v["file"]] = v["sheet"]
+    n = len(v.get("cols", [0])); m = len(v.get("rows", [0]))
+    if [v["frame"][0] * n, v["frame"][1] * m] != v["sheet"]: fail(f"spec grid mismatch abilities.{k}")
+    q = os.path.join(ART, v["file"])
+    if not os.path.exists(q) or list(Image.open(q).size) != v["sheet"]: fail(f"{v['file']} size")
 report["sizes_checked"] = len(exp)
+# Slam shockwave extent: frame 2 outer edge == radius_wu (1 WU = 1 px)
+sw = SPEC["abilities"]["slam_shockwave"]; swi = Image.open(os.path.join(ART, sw["file"])).convert("RGBA")
+f2 = swi.crop((2 * 48, 0, 3 * 48, 48)); px0, py0 = sw["pivot"]
+reach = max(math.hypot(x - px0, y - py0) for y in range(48) for x in range(48) if f2.getpixel((x, y))[3])
+report["slam_frame2_max_reach_px"] = round(reach, 2)
+row = [x for x in range(48) if f2.getpixel((x, py0))[3]]
+report["slam_frame2_axis_reach_px"] = [px0 - row[0], row[-1] - px0]
+if report["slam_frame2_axis_reach_px"] != [sw["radius_wu"]] * 2: fail("slam ring axis reach != 18")
+# crouch reads by silhouette: width and height vs idle
+def bbox_alpha(im):
+    b = im.split()[3].point(lambda a: 255 if a else 0).getbbox(); return (b[2] - b[0], b[3] - b[1])
+mi = Image.open(os.path.join(ART, SPEC["monkey"]["file"].format(n=1))).convert("RGBA").crop((0, 0, 32, 32))
+ci = Image.open(os.path.join(ART, mc["file"].format(n=1))).convert("RGBA")
+report["crouch_vs_idle_bbox_front"] = {"idle_0": bbox_alpha(mi), "crouch_2": bbox_alpha(ci.crop((64, 0, 96, 32)))}
+mi_s = Image.open(os.path.join(ART, SPEC["monkey"]["file"].format(n=1))).convert("RGBA").crop((0, 64, 32, 96))
+report["crouch_vs_idle_bbox_side"] = {"idle_0": bbox_alpha(mi_s), "crouch_2": bbox_alpha(ci.crop((64, 64, 96, 96)))}
+# icons: sweep coverage strictly decreases cd_0 -> cd_7; ready vs cooling border luminance
+ic = SPEC["abilities"]["icons"]; ii = Image.open(os.path.join(ART, ic["file"])).convert("RGBA")
+cov = {}
+for r, name in enumerate(ic["rows"]):
+    cnt = []
+    for c in range(1, 9):
+        fr = ii.crop((c * 18 + 2, r * 18 + 2, c * 18 + 16, r * 18 + 16))
+        cnt.append(sum(1 for p in fr.get_flattened_data() if p[:3] == COL["outline"][:3]))
+    cov[name] = cnt
+    if any(b >= a for a, b in zip(cnt, cnt[1:])): fail(f"icon sweep not monotonic {name}: {cnt}")
+report["icon_sweep_dark_px_cd0_to_cd7"] = cov
+report["icon_border_lum"] = {"ready": round(lum(COL["fx_white"]), 1), "cooling": round(lum(COL["outline"]), 1)}
+report["fx_slam_lum"] = round(lum(COL["fx_slam"]), 1)
+# Amendment B effects
+AB = SPEC["abilities"]
+cf = Image.open(os.path.join(ART, AB["coconut_flight"]["file"])).convert("RGBA").crop((0, 0, 16, 16))
+col = [y for y in range(16) if cf.getpixel((8, y))[3]]   # measure across the trail axis (row e trail is horizontal)
+report["coconut_body_halfwidth_px_incl_outline"] = round((max(col) - min(col) + 1) / 2, 1)
+report["coconut_body_halfwidth_px_fill_only"] = round(sum(1 for y in col if cf.getpixel((8, y))[:3] != COL["outline"][:3]) / 2, 1)
+report["coconut_hit_radius_wu"] = AB["coconut_flight"]["hit_radius_wu"]
+bs = Image.open(os.path.join(ART, AB["bananarang_spin"]["file"])).convert("RGBA")
+fr = [bytes(bs.crop((i * 16, 0, i * 16 + 16, 16)).tobytes()) for i in range(8)]
+report["bananarang_spin_unique_frames"] = len(set(fr))
+if len(set(fr)) != 8: fail("bananarang spin frames not unique")
+bt = Image.open(os.path.join(ART, AB["bananarang_trail"]["file"])).convert("RGBA")
+diffs = []
+for r in range(8):
+    a = bt.crop((0, r * 16, 16, r * 16 + 16)); b = bt.crop((0, (r + 8) * 16, 16, (r + 8) * 16 + 16))
+    diffs.append(sum(1 for p, q in zip(a.get_flattened_data(), b.get_flattened_data()) if (p[3] > 0) != (q[3] > 0)))
+report["bananarang_out_vs_return_trail_shape_diff_px_min"] = min(diffs)
+if min(diffs) < 5: fail("out/return trails too similar")
+report["retired_fx"] = SPEC["retired_fx"]["names"]
 # canopy: source pixels opaque (checked above for every file); transparency is an engine setting
 cp = SPEC["props"]["canopy"]
 if not (0 < cp["engine_alpha"] < 1): fail("canopy engine_alpha must be in (0,1)")
@@ -212,10 +273,76 @@ for i, (hp, pl) in enumerate([(61, None), (60, None), (31, None), (30, None), (2
 st = st.resize((800, 192), Image.NEAREST); st.convert("RGB").save(os.path.join(PV, "hp_states_61_60_31_30_water.png"))
 to_gray(st).convert("RGB").save(os.path.join(PV, "hp_states_61_60_31_30_water_gray.png"))
 
+# Amendment E proof sheet: crouch tell (3 views, 3 frames), slam on platform with a target inside 18 WU, HUD icons all states
+pf = Image.new("RGBA", (320, 200), (0, 0, 0, 0))
+for ty in range(0, 200, 16):
+    for tx in range(0, 320, 16): pf.paste(T(0), (tx, ty))
+crS = [ld(SPEC["monkey_crouch"]["file"].format(n=n)) for n in (1, 8)]
+for k, cs_ in enumerate(crS):
+    for r in range(3):
+        put(pf, frame_of(ld(SPEC["monkey"]["file"].format(n=1 if k == 0 else 8)), 32, 32, 0, r), 18 + r * 108 + 0, 34 + k * 40, (16, 28))
+        for f in range(3):
+            put(pf, frame_of(cs_, 32, 32, f, r), 18 + r * 108 + 26 * (f + 1), 34 + k * 40, (16, 28))
+swS = ld(SPEC["abilities"]["slam_shockwave"]["file"])
+for f in range(5):
+    cx_ = 30 + f * 60; cy_ = 132
+    put(pf, frame_of(swS, 48, 48, f), cx_, cy_, (24, 24))
+    put(pf, monkey("front", "crouch" if f == 0 else "idle", 2 if f == 0 else 0, PLAYERS[0]).image(), cx_, cy_ + 4, (16, 28))
+put(pf, monkey("side_r", "idle", 0, PLAYERS[4]).image(), 30 + 120 + 14, 132 + 4, (16, 28))   # target at d=14 < 18 on the max-extent frame
+icS = ld(SPEC["abilities"]["icons"]["file"])
+icrow = Image.new("RGBA", (10 * 20 + 4, 3 * 20 + 4), COL["hp_empty"])
+for r in range(3):
+    for c in range(10): icrow.alpha_composite(frame_of(icS, 18, 18, c, r), (3 + c * 20, 3 + r * 20))
+big = Image.new("RGBA", (960, 600 + 3 * (icrow.height) + 26), (60, 60, 60, 255))
+big.alpha_composite(pf.resize((960, 600), Image.NEAREST), (0, 0))
+big.alpha_composite(icrow.resize((icrow.width * 3, icrow.height * 3), Image.NEAREST), (6, 606))
+dr2 = ImageDraw.Draw(big)
+for c, lab in enumerate(SPEC["abilities"]["icons"]["cols"]): dr2.text((6 + (3 + c * 20) * 3, 606 + (3 * 20 + 4) * 3 - 2), lab, fill=(255, 255, 255, 255))
+for r, lab in enumerate(SPEC["abilities"]["icons"]["rows"]): dr2.text((640, 620 + r * 60), lab + "  (" + SPEC["abilities"]["icons"]["keys"][lab] + ")", fill=(255, 255, 255, 255))
+dr2.text((6, 4), "crouch tell: P1 / P8, views front | back | side_r: idle, crouch_0, crouch_1, crouch_2 (3x)", fill=(255, 255, 255, 255))
+dr2.text((6, 300), "Canopy Slam shockwave frames 0-4 (18 WU ring on frame 2; P5 at d=14 is inside)", fill=(255, 255, 255, 255))
+big.convert("RGB").save(os.path.join(PV, "proof_amendE_slam_hud.png")); to_gray(big).convert("RGB").save(os.path.join(PV, "proof_amendE_slam_hud_gray.png"))
+
+# Amendment B proof sheet: Coconut throw + impact, Bananarang out / bounce / return
+pb = Image.new("RGBA", (320, 180), (0, 0, 0, 0))
+for ty in range(0, 180, 16):
+    for tx in range(0, 320, 16): pb.paste(T(0), (tx, ty))
+cfS = ld(AB["coconut_flight"]["file"]); ciS = ld(AB["coconut_impact"]["file"])
+bsS = ld(AB["bananarang_spin"]["file"]); btS = ld(AB["bananarang_trail"]["file"]); bbS = ld(AB["bananarang_bounce"]["file"])
+# coconut lane (y=40): thrower P1 at x=20, target P5 at x=140
+put(pb, monkey("side_r", "idle", 0, PLAYERS[0]).image(), 20, 44, (16, 28))
+put(pb, monkey("front", "idle", 0, PLAYERS[4]).image(), 150, 44, (16, 28))
+for k, x in enumerate((44, 68, 92, 116)): put(pb, frame_of(cfS, 16, 16, k % 4, 0), x, 32, (8, 8))
+put(pb, frame_of(ciS, 24, 24, 2), 141, 32, (12, 12))
+for f in range(5): put(pb, frame_of(ciS, 24, 24, f), 180 + f * 26, 32, (12, 12))
+for k, d in enumerate(DIRS): put(pb, frame_of(cfS, 16, 16, 0, k), 186 + k * 16, 58, (8, 8))
+# bananarang (y=120): thrower P2 at x=24, target P6 at x=200; out leg arcs up, bounce, return arcs low with chevrons
+put(pb, monkey("side_r", "idle", 0, PLAYERS[1]).image(), 24, 136, (16, 28))
+put(pb, monkey("front", "idle", 0, PLAYERS[5]).image(), 206, 136, (16, 28))
+def nearest_dir(dx, dy):
+    a = (math.degrees(math.atan2(dy, dx)) + 360) % 360; return DIRS[int(round(a / 45)) % 8]
+pts_out = [(40 + t * 150, 124 - math.sin(t * math.pi) * 30) for t in [i / 6 for i in range(7)]]
+for i in range(1, len(pts_out)):
+    (x0, y0), (x1, y1) = pts_out[i - 1], pts_out[i]
+    put(pb, frame_of(btS, 16, 16, i % 3, DIRS.index(nearest_dir(x1 - x0, y1 - y0))), x1, y1, (8, 8))
+    put(pb, frame_of(bsS, 16, 16, i % 8), x1, y1, (8, 8))
+put(pb, frame_of(bbS, 24, 24, 1), 196, 124, (12, 12))
+pts_ret = [(190 - t * 150, 124 + math.sin(t * math.pi) * 22) for t in [i / 6 for i in range(1, 7)]]
+prev = (190, 124)
+for i, (x1, y1) in enumerate(pts_ret):
+    put(pb, frame_of(btS, 16, 16, i % 3, 8 + DIRS.index(nearest_dir(x1 - prev[0], y1 - prev[1]))), x1, y1, (8, 8))
+    put(pb, frame_of(bsS, 16, 16, (i * 3) % 8), x1, y1, (8, 8)); prev = (x1, y1)
+for f in range(4): put(pb, frame_of(bbS, 24, 24, f), 236 + (f % 2) * 30, 100 + (f // 2) * 30, (12, 12))
+bigb = Image.new("RGBA", (960, 540 + 20), (60, 60, 60, 255))
+bigb.alpha_composite(pb.resize((960, 540), Image.NEAREST), (0, 20))
+dr3 = ImageDraw.Draw(bigb)
+dr3.text((6, 4), "Amend B: Coconut (P1 -> P5: flight spin, impact; impact frames 0-4; 8 dirs) | Bananarang (P2 -> P6: out leg dotted streak, bounce on hit, return leg chevrons; bounce frames 0-3)", fill=(255, 255, 255, 255))
+bigb.convert("RGB").save(os.path.join(PV, "proof_amendB_coconut_bananarang.png")); to_gray(bigb).convert("RGB").save(os.path.join(PV, "proof_amendB_coconut_bananarang_gray.png"))
+
 # contact sheet
 items = [os.path.join(ART, SPEC["monkey"]["file"].format(n=p["n"])) for p in PLAYERS] + [os.path.join(ART, SPEC["tiles"]["file"])] + \
         [os.path.join(ART, SPEC["fx"]["file"].format(name=n)) for n in ("bolt", "knockback", "shield", "hit", "splash", "swipe", "burst")] + \
-        [os.path.join(ART, v["file"]) for sec in ("hud", "status", "props", "arena") for v in SPEC[sec].values() if isinstance(v, dict) and "file" in v]
+        [os.path.join(ART, v["file"]) for sec in ("hud", "status", "props", "arena", "abilities") for v in SPEC[sec].values() if isinstance(v, dict) and "file" in v] + [os.path.join(ART, SPEC["monkey_crouch"]["file"].format(n=p["n"])) for p in PLAYERS]
 ims = [Image.open(f).convert("RGBA") for f in items]
 sc_ = 2; pad = 12; x = y = pad; rowh = 0; placements = []
 for im in ims:

@@ -37,3 +37,9 @@ The shield rim is `fx_white` (luminance 255) with a dark outline, the highest-co
 - **Water:** steam puffs, flail marks and a dithered water tint while a monkey is in water. Splash on entry. The sink animation is the elimination.
 - **Rock:** a cool grey boulder. **Tree trunk:** dark bark (fur_dark/wood). **Stump:** a pale cut top (skin) with rings. **Canopy:** 3 leaf greens, opaque source pixels drawn at 0.55 alpha in the engine, under HP bars.
 - **Rings:** seams every 12 WU. The outer ring cracks and flashes edge_light/fx_white for 60 ticks, then drops into plank debris. The visible platform edge is the lethal edge.
+
+## Amendments D + E (2026-10-15)
+- **D:** the rock, trunk, canopy and stump art is unchanged and is now Gate 1 (G1-AC22).
+- **Canopy Slam crouch:** a squat with arms flung wide, the widest silhouette in the game, so it reads at a glance in grayscale.
+- **Shockwave:** a full, non-directional circle that fades from a thick, bright core to a thin dashed 18 WU ring, with leaf flecks. It is the only radial effect.
+- **HUD ability icons:** one silhouette per ability (round coconut, fist on a ground line, banana crescent) on a dark tile. A ready icon has a white frame. A cooling icon has a dark frame plus a dithered clockwise sweep.

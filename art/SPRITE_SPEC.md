@@ -89,3 +89,27 @@ For each fragment, compute `d = distance(px_center, center)`, `u = int(atan2 * d
 
 ## Identity marker overlay (canopy safety, Amendment C)
 `sprites/hud/hud_markers_sheet.png`, 56x7: 8 frames of 7x7 (p1..p8), pivot (3,3). Draw at monkey pivot + (0,-25) on the HUD layer above the canopy. It is pixel-identical to the marker baked into the monkey sheets, so no canopy can hide identity.
+
+---
+# Amendment D (2026-10-15): obstacle art moves to Gate 1
+D changes no prop sizes, states or radii: rock r 10 WU (sink telegraph state), trunk r 6 WU, canopy over monkeys with markers and HP bars readable, stump with no collision. D says "No new assets beyond Amendment C's list." The only change is the gate label. `spec.json` props entries gained `gate: 1` and `ac: G1-AC22`, and all existing keys and values are unchanged. Gate 1 places exactly 1 rock (r 96) and 1 tree (r 42) at 2 players, which is layout data for the build, not art.
+
+# Amendment E (2026-10-15): Canopy Slam and HUD ability icons
+## Crouch tell: `sprites/monkey/monkey_crouch_p{1-8}_sheet.png`, 96x96
+- Separate sheets, so `monkey_p{n}_sheet.png` stays byte-identical for the build. Frames are 32x32 with pivot (16,28), the same as the main monkey sheet.
+- Rows front, back, side_r (mirror side_r for left). Columns crouch_0, crouch_1, crouch_2.
+- 12-tick timing from cast tick T: crouch_0 for T..T+3, crouch_1 for T+4..T+7, crouch_2 for T+8..T+11. The shockwave starts at T+12. If the cast is cancelled (caster eliminated), return to idle or splash.
+- Grayscale cue: the silhouette, not colour. The body drops 4 px and the arms fling out to 29 px wide, the widest pose in the game (idle is 21x31, crouch_2 is 29x27). Dust puffs appear at the feet and white wind-up ticks above the hands. The cut says "every body shape". Gates 1-3 have one placeholder body, so it is covered in all 3 views for all 8 identity variants.
+
+## Shockwave: `sprites/fx/fx_slam_shockwave_sheet.png`, 240x48 (5 frames 48x48, pivot 24,24)
+- Spawn at the caster pivot on T+12. Play at 15 fps, once.
+- Frame 0 is a bright solid core (r 6). Frame 1 is a thick ring (r 9-12) with a dithered fill. Frame 2 is the full 18 WU ring: the outer pixel incl. outline is exactly 18 px from the pivot on both axes, which is the hit radius (d < 18). Frames 3-4 break into dashes with leaf/dust flecks.
+- Falloff reads as thick and bright in the centre, then thin at the edge.
+- Shape: a full concentric circle centred on the caster, with no direction. This is distinct from projectiles (Bolt, Coconut), the arc (Swipe), the wedge (Burst) and the spinning banana.
+
+## HUD ability icons: `sprites/hud/hud_ability_icons_sheet.png`, 180x54 (18x18 cells)
+- Rows coconut (LMB/RT, 288 ticks), canopy_slam (F/X-Square, 600 ticks), bananarang (RMB/LT, 960 ticks).
+- Columns: ready, cd_0..cd_7, ready_flash. Use k = floor(8 × elapsed / cooldown_ticks). A dithered dark clockwise sweep from 12 o'clock covers the remaining fraction.
+- Cooling icons have a 2px dark frame. Ready icons have a white frame, and ready_flash has a doubled white frame, shown for 6 ticks when the cooldown ends.
+- Optional seconds-left countdown: `hud_digits_sheet`.
+- Draw at 3x integer scale in the bottom HUD bar, in the order Coconut, Slam, Bananarang. Round start = ready (E7).
