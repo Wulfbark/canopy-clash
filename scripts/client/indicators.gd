@@ -36,36 +36,35 @@ static func telegraph_arrow(view: Rect2, centre: Vector2, r_out: float, r_in: fl
 	var a = edge_arrow(view, t, inset)
 	return a
 
-## AMEND-M addendum G1-AC35: every off-screen monkey's arrow + its player glyph (hud.markers column p<id>-1).
-## The glyph sits glyph_gap px inward from the arrow along the view-centre line. Arrows whose edge points are
-## closer than spacing px (e.g. same bearing at 8p) are spread along the screen edge, spacing px apart, centred on
-## their shared point; their angle still points exactly at their monkey. targets: [{id, pos}] -> [{id, pos, angle, glyph_pos, glyph_col}].
-static func edge_arrows(view: Rect2, targets: Array, inset: float, glyph_gap: float, spacing: float) -> Array:
+## AMEND-M addendum G1-AC35 + M-QC1: every off-screen monkey's arrow + its player glyph (hud.markers column id-1).
+## Arrows whose bearings are within group_deg form a group; the nearest target's arrow sits at the screen edge and
+## farther ones step inward by spacing px, each on its own bearing line (0 px off before integer rounding).
+## The glyph sits glyph_gap px beside the arrow, perpendicular to its bearing.
+## targets: [{id, pos}] -> [{id, pos, angle, glyph_pos, glyph_col, stack}].
+static func edge_arrows(view: Rect2, targets: Array, inset: float, glyph_gap: float, spacing: float, group_deg := 3.0) -> Array:
+	var vc := view.get_center()
 	var out := []
 	for t in targets:
 		var a = edge_arrow(view, t.pos, inset)
 		if a == null: continue
-		out.append({"id": int(t.id), "pos": Vector2(a.pos), "angle": float(a.angle), "base": Vector2(a.pos)})
+		out.append({"id": int(t.id), "pos": Vector2(a.pos), "angle": float(a.angle), "dist": (Vector2(t.pos) - vc).length()})
 	out.sort_custom(func(x, y): return x.angle < y.angle or (x.angle == y.angle and x.id < y.id))
 	var groups := []
 	for e in out:
-		if groups.size() > 0 and (groups[-1][-1].base as Vector2).distance_to(e.base) < spacing: groups[-1].append(e)
+		if groups.size() > 0 and absf(wrapf(e.angle - groups[-1][-1].angle, -PI, PI)) <= deg_to_rad(group_deg): groups[-1].append(e)
 		else: groups.append([e])
-	var inner := view.grow(-inset)
+	if groups.size() > 1 and absf(wrapf(groups[0][0].angle - groups[-1][-1].angle, -PI, PI)) <= deg_to_rad(group_deg):
+		groups[0] = groups[-1] + groups[0]; groups.pop_back()   # wrap-around at +-180 deg
 	for g in groups:
-		if g.size() < 2: continue
-		var p0: Vector2 = g[0].base
-		var on_side := absf(p0.x - inner.position.x) < 0.5 or absf(p0.x - inner.end.x) < 0.5
-		var tan := Vector2(0, 1) if on_side else Vector2(1, 0)
-		var c := Vector2.ZERO
-		for e in g: c += e.base
-		c /= g.size()
+		g.sort_custom(func(x, y): return x.dist < y.dist or (x.dist == y.dist and x.id < y.id))
+		var edge_len: float = (Vector2(g[0].pos) - vc).length()
 		for i in g.size():
-			var p: Vector2 = c + tan * spacing * (i - (g.size() - 1) / 2.0)
-			g[i].pos = Vector2(clampf(p.x, inner.position.x, inner.end.x), clampf(p.y, inner.position.y, inner.end.y))
-	var vc := view.get_center()
+			var dir := Vector2.from_angle(float(g[i].angle))
+			g[i].pos = vc + dir * maxf(edge_len - spacing * i, 0.0)
+			g[i].stack = i
 	for e in out:
-		e.glyph_pos = e.pos + (vc - e.pos).normalized() * glyph_gap
+		var dir := Vector2.from_angle(float(e.angle))
+		e.glyph_pos = e.pos + Vector2(-dir.y, dir.x) * glyph_gap
 		e.glyph_col = e.id - 1
-		e.erase("base")
+		e.erase("dist")
 	return out

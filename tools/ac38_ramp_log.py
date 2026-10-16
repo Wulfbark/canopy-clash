@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""AMEND-N N-QC1 (G1-AC38): per-frame grayscale luminance of the doomed-ring grass across the 60 telegraph ticks.
+"""AMEND-N N-QC1 + N-QC2 (G1-AC38): measured in DISPLAY GREY (sRGB-encoded 8-bit grey of the grayscale capture, N-QC2); per-frame grayscale luminance of the doomed-ring grass across the 60 telegraph ticks.
 Input: frames from  godot -- --fixture-picks=patch,cinder --pick-tick=2 --fixture-layout --no-dummy --grayscale
        --shot-range=130:200:DIR --quit-after-ticks=201   (2p, R 288, telegraph ticks 138..197, step 198).
 Sample: the same pixels every frame = grass part of the doomed ring (r 276.5..279.5 from the arena centre at screen
@@ -31,6 +31,7 @@ def is_crack(p, tt):
     return fx.getpixel((u, row * 12 + v))[3] > 127
 ratios = {t: [frames[t].getpixel(p) / base.getpixel(p) for p in pix] for t in frames}
 b = sum(base.getpixel(p) for p in pix) / len(pix)
+print("[n-qc1] measure: display grey = sRGB-encoded value (N-QC2), PNG L channel of the --grayscale frames")
 print(f"[n-qc1] sample pixels={len(pix)} (fixed set; monkeys/objects masked) base_mean_grey={b:.3f}; per frame, crack-overlay texels are masked from the ring_fx alpha with the shader's own U/V/row mapping; lum_frac = mean per-pixel ratio to base")
 vals = [1.0]
 for t in range(start, start + 60):

@@ -1,3 +1,4 @@
+[n-qc1] measure: display grey = sRGB-encoded value (N-QC2), PNG L channel of the --grayscale frames
 [n-qc1] sample pixels=1180 (fixed set; monkeys/objects masked) base_mean_grey=174.642; per frame, crack-overlay texels are masked from the ring_fx alpha with the shader's own U/V/row mapping; lum_frac = mean per-pixel ratio to base
 [n-qc1] telegraph_tick= 1 round_tick=138 lum_frac=0.9937 pixels_used=756 crack_masked=424
 [n-qc1] telegraph_tick= 2 round_tick=139 lum_frac=0.9829 pixels_used=756 crack_masked=424

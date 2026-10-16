@@ -33,6 +33,7 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		var kv := a.trim_prefix("--").split("=", true, 1)
 		args[kv[0]] = kv[1] if kv.size() > 1 else true
+	FixtureGuard.release_strip(args, OS.is_debug_build())   # QA 939394e: release builds ignore every fixture/proof flag
 	rules = GameRules.new()
 	var fx := FixtureGuard.found(args)
 	if not fx.is_empty(): print("[fixture] proof fixture flags in use: %s" % str(fx))   # PM #35: every proof logs it

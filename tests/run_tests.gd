@@ -54,6 +54,7 @@ func _initialize() -> void:
 	t_g1_ac34_orders_stop_knockback()
 	t_g1_ac35_edge_arrows()
 	t_g1_ac35_glyphs_bearings_spread()
+	t_release_strips_fixture_flags()
 	t_g1_ac36_ui_art()
 	t_g1_ac37_telegraph_arrow()
 	print("RESULT passes=%d fails=%d" % [passes, fails])
@@ -754,12 +755,13 @@ func t_g1_ac38_n_qc1_log() -> void:
 	for l in FileAccess.get_file_as_string("res://logs/g1_ac38_n_qc1_per_frame.log").split("\n"):
 		if l.contains("telegraph_tick=") and l.contains("lum_frac="):
 			vals.append(float(l.get_slice("lum_frac=", 1).get_slice(" ", 0)))
+	var srgb_stated := FileAccess.get_file_as_string("res://logs/g1_ac38_n_qc1_per_frame.log").contains("display grey = sRGB-encoded")
 	var mono := true
 	for k in range(1, vals.size()): mono = mono and vals[k] <= vals[k - 1] + 0.005
 	var win := 0.0
 	for k in range(0, vals.size() - 10): win = maxf(win, absf(vals[k + 10] - vals[k]))
 	var ui := DataLoader.load_json("res://data/ui_layout.json")
-	check("T-G1-AC38-N-QC1-60-frames-end-0.55-monotonic-window-0.12", vals.size() == 61 and absf(vals[60] - 0.55) <= 0.03 and mono and win <= 0.12 and float(ui.platform.telegraph_end_luma_frac) == 0.55, "end=%.4f win=%.4f n=%d" % [vals[-1], win, vals.size()])
+	check("T-G1-AC38-N-QC1-QC2-display-grey-60-frames-end-0.55-monotonic-window-0.12", srgb_stated and vals.size() == 61 and absf(vals[60] - 0.55) <= 0.03 and mono and win <= 0.12 and float(ui.platform.telegraph_end_luma_frac) == 0.55, "end=%.4f win=%.4f n=%d" % [vals[-1], win, vals.size()])
 
 func t_g1_ac11_no_seams_grass_floor() -> void:
 	var sh := FileAccess.get_file_as_string("res://scripts/client/platform.gdshader")
@@ -936,25 +938,49 @@ func t_g1_ac35_glyphs_bearings_spread() -> void:
 	for deg in [0.0, 13.0, 45.0, 137.0, 359.0]:
 		i += 1
 		var tgt := vr.get_center() + Vector2.from_angle(deg_to_rad(deg)) * 900.0
-		var r := Indicators.edge_arrows(vr, [{"id": i, "pos": tgt}], 10.0, gap, sp)
+		var r := Indicators.edge_arrows(vr, [{"id": i, "pos": tgt}], 10.0, gap, sp, float(ui.edge_arrows.group_bearing_deg))
 		var want := deg_to_rad(deg)
 		var diff := absf(wrapf(float(r[0].angle) - want, -PI, PI))
 		ok = ok and r.size() == 1 and diff < deg_to_rad(1.0) and int(r[0].glyph_col) == i - 1 and absf((Vector2(r[0].glyph_pos) - Vector2(r[0].pos)).length() - gap) < 1e-3
 	check("T-G1-AC35-M-bearings-0-13-45-137-359-within-1deg-glyph-is-player", ok)
-	# 8 players on the same bearing: spread along the edge, each >= spacing apart, all distinct glyphs, angles kept
+	# M-QC1: 8 arrows on one bearing (within 3 deg) stack inward, nearest at the edge, spacing from data, <= 3 px off line
+	var gdeg := float(ui.edge_arrows.group_bearing_deg)
 	var ts := []
-	for k in 8: ts.append({"id": k + 1, "pos": vr.get_center() + Vector2(900.0 + k * 3.0, 1.0 + k * 0.5)})
-	var rr := Indicators.edge_arrows(vr, ts, 10.0, gap, sp)
-	var min_d := 1e9
-	for a in rr.size():
-		for b in a:
-			min_d = minf(min_d, Vector2(rr[a].pos).distance_to(Vector2(rr[b].pos)))
+	var bear := deg_to_rad(20.0)
+	for k in 8: ts.append({"id": 8 - k, "pos": vr.get_center() + Vector2.from_angle(bear + deg_to_rad(0.3 * k)) * (400.0 + 60.0 * k)})
+	var rr := Indicators.edge_arrows(vr, ts, 10.0, gap, sp, gdeg)
+	var byid := {}
+	for e in rr: byid[int(e.id)] = e
+	var st_ok := rr.size() == 8
+	var edge0 = Indicators.edge_arrow(vr, ts[0].pos, 10.0)
+	st_ok = st_ok and Vector2(byid[8].pos).round().distance_to(Vector2(edge0.pos).round()) < 1.0 and int(byid[8].stack) == 0
+	for k in 8:
+		var e: Dictionary = byid[8 - k]
+		var tgt: Vector2 = ts[k].pos
+		var dirv := (tgt - vr.get_center()).normalized()
+		var rel := Vector2(e.pos).round() - vr.get_center()
+		var off := absf(rel.x * dirv.y - rel.y * dirv.x)
+		st_ok = st_ok and int(e.stack) == k and off <= 3.0 and absf(float(e.angle) - dirv.angle()) < deg_to_rad(1.0)
+		if k > 0:
+			var prev: Dictionary = byid[8 - k + 1]
+			var dd := (Vector2(prev.pos) - Vector2(e.pos)).length()
+			st_ok = st_ok and absf(dd - sp) < 1.0 and rel.length() < (Vector2(prev.pos) - vr.get_center()).length()
 	var cols := rr.map(func(e): return int(e.glyph_col))
 	cols.sort()
-	var angles_ok := rr.all(func(e): return absf(float(e.angle) - (Vector2(ts[e.id - 1].pos) - vr.get_center()).angle()) < 1e-9)
-	check("T-G1-AC35-M-8p-same-bearing-spread-by-data-spacing", rr.size() == 8 and min_d >= sp - 1e-6 and cols == [0, 1, 2, 3, 4, 5, 6, 7] and angles_ok and rr.all(func(e): return vr.grow(-10.0).has_point(Vector2(e.pos)) or vr.grow(-9.99).has_point(Vector2(e.pos))), "min_d=%.2f" % min_d)
+	check("T-G1-AC35-M-QC1-8-on-one-bearing-stack-inward-nearest-at-edge-le-3px-off-line", st_ok and cols == [0, 1, 2, 3, 4, 5, 6, 7] and gdeg == 3.0 and sp == 14.0)
+	var far := Indicators.edge_arrows(vr, [{"id": 1, "pos": vr.get_center() + Vector2.from_angle(0.0) * 900.0}, {"id": 2, "pos": vr.get_center() + Vector2.from_angle(deg_to_rad(3.5)) * 900.0}], 10.0, gap, sp, gdeg)
+	check("T-G1-AC35-M-QC1-bearings-3.5-apart-not-grouped", far.all(func(e): return int(e.stack) == 0))
 	var view := FileAccess.get_file_as_string("res://scripts/client/arena_view.gd")
 	check("T-G1-AC36-M-glyph-art-hud-markers-drawn-at-arrows", view.contains("Indicators.edge_arrows") and view.contains("glyph_pos") and view.contains("spec.hud.markers"))
+
+func t_release_strips_fixture_flags() -> void:
+	var all_flags := FixtureGuard.FIXTURE_ONLY + FixtureGuard.CLIENT_PROOF
+	var a := {"players": "4", "quit-after-ticks": "10"}
+	for f in all_flags: a[f] = "1"
+	var removed := FixtureGuard.release_strip(a, false)
+	var b := {"shot-range": "1:2:/tmp"}
+	FixtureGuard.release_strip(b, true)
+	check("T-QA939-release-build-strips-every-fixture-flag-debug-keeps", removed.size() == a.size() + removed.size() - 2 and a.keys().size() == 2 and all_flags.all(func(f): return not a.has(f)) and a.has("players") and b.has("shot-range"))
 
 func t_g1_ac36_ui_art() -> void:
 	var ok := true

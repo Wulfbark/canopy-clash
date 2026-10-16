@@ -36,9 +36,10 @@
     "_note": "label rect/font in scenes/main.tscn Overlay/Countdown: rect 290,150-350,210 logical px, font 48, outline 8"
   },
   "edge_arrows": {
-    "_source": "AMEND-M addendum G1-AC35: player glyph (art hud.markers) next to each edge arrow; arrows closer than stack_spacing_px spread along the edge",
-    "glyph_gap_px": 11,
-    "stack_spacing_px": 14
+    "_source": "AMEND-M addendum G1-AC35 + M-QC1: player glyph (art hud.markers) beside each edge arrow; arrows with bearings within group_bearing_deg stack inward along the bearing, nearest target at the edge, stack_spacing_px apart",
+    "glyph_gap_px": 9,
+    "stack_spacing_px": 14,
+    "group_bearing_deg": 3.0
   },
   "platform": {
     "_source": "AMEND-N G1-AC38: doomed band value ramps linearly to 0.55 x base over the 60-tick telegraph (N-QC1), hue toward palette wet_sand, plus Art ring_fx dark cracks alternating as the pulse",

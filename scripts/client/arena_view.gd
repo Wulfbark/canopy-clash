@@ -256,7 +256,7 @@ func _draw_edge_arrows() -> void:
 	var targets := []
 	for p in sim.players:
 		if p.alive: targets.append({"id": p.id, "pos": p.pos})
-	for e in Indicators.edge_arrows(view_rect, targets, arrow_inset, float(ea.glyph_gap_px), float(ea.stack_spacing_px)):
+	for e in Indicators.edge_arrows(view_rect, targets, arrow_inset, float(ea.glyph_gap_px), float(ea.stack_spacing_px), float(ea.group_bearing_deg)):
 		var p: PlayerState = sim.players[e.id - 1]
 		var at: Vector2 = Vector2(e.pos).round()
 		_rotated(tx, at, e.angle, pv, Rect2(0, 0, fw, fh), fur.get(p.char_id, Color.WHITE))
