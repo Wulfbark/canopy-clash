@@ -74,3 +74,4 @@ Each item is the safest literal reading; items marked **PM-Q** are open question
 47. **G1-AC13 test monkey.** Every 30 ticks it issues an ordinary move order: 40 WU in a seeded random direction, or towards the centre once it is farther than 0.5R. It takes a random untaken pick right after the human locks (PM ruling). There is no bot. Monkeys 3-8 in the 4p/8p fixtures stay idle.
 48. **Mass range check.** characters.json records outside 0.85-1.5 are rejected at load with push_error. The test feeds 0.84 on purpose, so one ERROR line in the test log is expected.
 49. Draft Amendments M and N (awaiting owner) are not applied.
+50. **Obstacle sink timing under L (PM ruling: placement scales with R).** Gate 1 2p (R 288): rock telegraph 930, sinks 990 (radius 228); tree telegraph 3108, sinks 3168 (radius 96). 3p 1210 / 3872; 4p (R 336) 1680 / 5320. Tests T-G1-AC21-*; logs/g1_ac21_obstacle_sink.log, logs/client_obstacles_session.log.
