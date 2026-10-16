@@ -15,158 +15,160 @@ ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
 WARNING: All audio drivers failed, falling back to the dummy driver.
      at: initialize (servers/audio/audio_server.cpp:258)
 
+[fixture] proof fixture flags in use: ["fixture-picks", "pick-tick", "autoplay-obstacles", "fixture-layout"]
+[fixture] fixture-injected layout (D/C fixed positions) in use
 [client] select screen open global_tick=0 players=2 (1 human, 1 test monkeys)
 [client] arena loaded behind select screen at global_tick=0 (rules, art, platform shader)
-[select] tick=29 id=1 highlight patch
-[select] tick=29 id=1 LOCK patch
-[select] tick=29 id=2 assigned cinder (test monkey after human lock)
-[select] start tick=29 picks=["patch", "cinder"]
+[select] tick=30 id=1 highlight patch
+[select] tick=30 id=1 LOCK patch
+[select] tick=31 id=2 assigned cinder (test monkey, tick after human lock)
+[select] start tick=32 picks=["patch", "cinder"]
 [fixture] picks forced to ["patch", "cinder"] (proof fixture, DEVIATIONS)
 [server] round start tick=0 players=2 start_radius=288.0 first_step_tick=198
-[server] obstacles reset tick=0 ["rock#1(320.0,-50.4) r=10 hp_milli=0", "tree#2(320.0,280.8) r=6 hp_milli=30000"]
-[client] select screen closed select_tick=29 global_tick=0 picks=["patch", "cinder"] countdown_ticks=180
+[server] obstacles reset tick=0 ["rock#1(320.0,-50.4) r=10 hp=0.000000", "tree#2(320.0,280.8) r=6 hp=30.000000"]
+[client] select screen closed select_tick=32 global_tick=0 picks=["patch", "cinder"] countdown_ticks=180
 [client] players=2 start_radius=288.0 spawn_ring=144.0 camera=pan start_on_own_monkey=(176.0,180.0) logical_view=640x360 integer_scale
 [client] countdown over global_tick=180 round tick 0 next
-[ring] tick=30 rule_radius=288.0000 p1_sim=(185.0681,168.0514) p1_render=(185.0, 168.0) p1_hp_milli=100000 cam=(176,180)
-[ring] tick=60 rule_radius=288.0000 p1_sim=(207.7384,138.1801) p1_render=(208.0, 138.0) p1_hp_milli=100000 cam=(176,180)
-[ring] tick=90 rule_radius=288.0000 p1_sim=(230.4087,108.3085) p1_render=(230.0, 108.0) p1_hp_milli=100000 cam=(176,152)
-[ring] tick=120 rule_radius=288.0000 p1_sim=(253.0790,78.4370) p1_render=(253.0, 78.0) p1_hp_milli=100000 cam=(176,124)
+[ring] tick=30 rule_radius=288.0000 p1_sim=(185.0681,168.0514) p1_render=(185.0, 168.0) p1_hp=100.000000 cam=(176,180)
+[ring] tick=60 rule_radius=288.0000 p1_sim=(207.7384,138.1801) p1_render=(208.0, 138.0) p1_hp=100.000000 cam=(176,180)
+[ring] tick=90 rule_radius=288.0000 p1_sim=(230.4087,108.3085) p1_render=(230.0, 108.0) p1_hp=100.000000 cam=(176,152)
+[ring] tick=120 rule_radius=288.0000 p1_sim=(253.0790,78.4370) p1_render=(253.0, 78.0) p1_hp=100.000000 cam=(176,124)
 [server] telegraph start tick=138 ring=288.0->276.0 step_tick=198
-[ring] tick=150 rule_radius=288.0000 p1_sim=(275.7493,48.5656) p1_render=(276.0, 49.0) p1_hp_milli=100000 cam=(196,92)
-[ring] tick=180 rule_radius=288.0000 p1_sim=(298.4196,18.6941) p1_render=(298.0, 19.0) p1_hp_milli=100000 cam=(220,64)
+[ring] tick=150 rule_radius=288.0000 p1_sim=(275.7493,48.5656) p1_render=(276.0, 49.0) p1_hp=100.000000 cam=(196,92)
+[ring] tick=180 rule_radius=288.0000 p1_sim=(298.4196,18.6941) p1_render=(298.0, 19.0) p1_hp=100.000000 cam=(220,64)
 [server] step tick=198 t=3.300s radius=276.0 alive=2 next_step_tick=396
-[ring] tick=210 rule_radius=276.0000 p1_sim=(320.5000,-10.4000) p1_render=(321.0, -10.0) p1_hp_milli=100000 cam=(244,32)
-[ring] tick=240 rule_radius=276.0000 p1_sim=(321.2099,-33.4431) p1_render=(321.0, -33.0) p1_hp_milli=100000 cam=(244,8)
-[ring] tick=270 rule_radius=276.0000 p1_sim=(330.6186,-37.1242) p1_render=(331.0, -37.0) p1_hp_milli=100000 cam=(252,8)
-[ring] tick=300 rule_radius=276.0000 p1_sim=(337.0000,-70.3906) p1_render=(337.0, -70.0) p1_hp_milli=100000 cam=(260,-28)
-[ring] tick=330 rule_radius=276.0000 p1_sim=(337.1401,-32.8909) p1_render=(337.0, -33.0) p1_hp_milli=100000 cam=(260,-28)
+[ring] tick=210 rule_radius=276.0000 p1_sim=(320.5000,-10.4000) p1_render=(321.0, -10.0) p1_hp=100.000000 cam=(244,32)
+[ring] tick=240 rule_radius=276.0000 p1_sim=(321.2099,-33.4431) p1_render=(321.0, -33.0) p1_hp=100.000000 cam=(244,8)
+[ring] tick=270 rule_radius=276.0000 p1_sim=(330.6186,-37.1242) p1_render=(331.0, -37.0) p1_hp=100.000000 cam=(252,8)
+[ring] tick=300 rule_radius=276.0000 p1_sim=(337.0000,-70.3906) p1_render=(337.0, -70.0) p1_hp=100.000000 cam=(260,-28)
+[ring] tick=330 rule_radius=276.0000 p1_sim=(337.1401,-32.8909) p1_render=(337.0, -33.0) p1_hp=100.000000 cam=(260,-28)
 [server] telegraph start tick=336 ring=276.0->264.0 step_tick=396
-[ring] tick=360 rule_radius=276.0000 p1_sim=(337.2800,4.6089) p1_render=(337.0, 5.0) p1_hp_milli=100000 cam=(260,-28)
-[ring] tick=390 rule_radius=276.0000 p1_sim=(337.4196,42.1086) p1_render=(337.0, 42.0) p1_hp_milli=100000 cam=(260,-4)
+[ring] tick=360 rule_radius=276.0000 p1_sim=(337.2800,4.6089) p1_render=(337.0, 5.0) p1_hp=100.000000 cam=(260,-28)
+[ring] tick=390 rule_radius=276.0000 p1_sim=(337.4196,42.1086) p1_render=(337.0, 42.0) p1_hp=100.000000 cam=(260,-4)
 [server] step tick=396 t=6.600s radius=264.0 alive=2 next_step_tick=594
-[ring] tick=420 rule_radius=264.0000 p1_sim=(337.5592,79.6084) p1_render=(338.0, 80.0) p1_hp_milli=100000 cam=(260,36)
-[ring] tick=450 rule_radius=264.0000 p1_sim=(337.6988,117.1082) p1_render=(338.0, 117.0) p1_hp_milli=100000 cam=(260,72)
-[ring] tick=480 rule_radius=264.0000 p1_sim=(337.8384,154.6078) p1_render=(338.0, 155.0) p1_hp_milli=100000 cam=(260,112)
-[ring] tick=510 rule_radius=264.0000 p1_sim=(337.9781,192.1073) p1_render=(338.0, 192.0) p1_hp_milli=100000 cam=(260,148)
+[ring] tick=420 rule_radius=264.0000 p1_sim=(337.5592,79.6084) p1_render=(338.0, 80.0) p1_hp=100.000000 cam=(260,36)
+[ring] tick=450 rule_radius=264.0000 p1_sim=(337.6988,117.1082) p1_render=(338.0, 117.0) p1_hp=100.000000 cam=(260,72)
+[ring] tick=480 rule_radius=264.0000 p1_sim=(337.8384,154.6078) p1_render=(338.0, 155.0) p1_hp=100.000000 cam=(260,112)
+[ring] tick=510 rule_radius=264.0000 p1_sim=(337.9781,192.1073) p1_render=(338.0, 192.0) p1_hp=100.000000 cam=(260,148)
 [server] telegraph start tick=534 ring=264.0->252.0 step_tick=594
-[ring] tick=540 rule_radius=264.0000 p1_sim=(327.1844,227.6993) p1_render=(327.0, 228.0) p1_hp_milli=100000 cam=(260,184)
-[ring] tick=570 rule_radius=264.0000 p1_sim=(319.5000,263.8000) p1_render=(320.0, 264.0) p1_hp_milli=100000 cam=(260,220)
+[ring] tick=540 rule_radius=264.0000 p1_sim=(327.1844,227.6993) p1_render=(327.0, 228.0) p1_hp=100.000000 cam=(260,184)
+[ring] tick=570 rule_radius=264.0000 p1_sim=(319.5000,263.8000) p1_render=(320.0, 264.0) p1_hp=100.000000 cam=(260,220)
 [server] step tick=594 t=9.900s radius=252.0 alive=2 next_step_tick=792
-[ring] tick=600 rule_radius=252.0000 p1_sim=(313.0992,269.7828) p1_render=(313.0, 270.0) p1_hp_milli=100000 cam=(260,228)
-[ring] tick=630 rule_radius=252.0000 p1_sim=(307.0077,302.4958) p1_render=(307.0, 302.0) p1_hp_milli=100000 cam=(260,260)
-[ring] tick=660 rule_radius=252.0000 p1_sim=(306.5103,310.0043) p1_render=(307.0, 310.0) p1_hp_milli=100000 cam=(260,280)
-[ring] tick=690 rule_radius=252.0000 p1_sim=(305.2671,272.5252) p1_render=(305.0, 273.0) p1_hp_milli=100000 cam=(260,280)
-[ring] tick=720 rule_radius=252.0000 p1_sim=(304.0243,235.0456) p1_render=(304.0, 235.0) p1_hp_milli=100000 cam=(260,280)
+[ring] tick=600 rule_radius=252.0000 p1_sim=(313.0992,269.7828) p1_render=(313.0, 270.0) p1_hp=100.000000 cam=(260,228)
+[ring] tick=630 rule_radius=252.0000 p1_sim=(307.0077,302.4958) p1_render=(307.0, 302.0) p1_hp=100.000000 cam=(260,260)
+[ring] tick=660 rule_radius=252.0000 p1_sim=(306.5103,310.0043) p1_render=(307.0, 310.0) p1_hp=100.000000 cam=(260,280)
+[ring] tick=690 rule_radius=252.0000 p1_sim=(305.2671,272.5252) p1_render=(305.0, 273.0) p1_hp=100.000000 cam=(260,280)
+[ring] tick=720 rule_radius=252.0000 p1_sim=(304.0243,235.0456) p1_render=(304.0, 235.0) p1_hp=100.000000 cam=(260,280)
 [server] telegraph start tick=732 ring=252.0->240.0 step_tick=792
-[ring] tick=750 rule_radius=252.0000 p1_sim=(302.7815,197.5662) p1_render=(303.0, 198.0) p1_hp_milli=100000 cam=(260,240)
-[ring] tick=780 rule_radius=252.0000 p1_sim=(306.4023,160.7935) p1_render=(306.0, 161.0) p1_hp_milli=100000 cam=(260,204)
+[ring] tick=750 rule_radius=252.0000 p1_sim=(302.7815,197.5662) p1_render=(303.0, 198.0) p1_hp=100.000000 cam=(260,240)
+[ring] tick=780 rule_radius=252.0000 p1_sim=(306.4023,160.7935) p1_render=(306.0, 161.0) p1_hp=100.000000 cam=(260,204)
 [server] step tick=792 t=13.200s radius=240.0 alive=2 next_step_tick=990
-[ring] tick=810 rule_radius=240.0000 p1_sim=(318.2607,125.2180) p1_render=(318.0, 125.0) p1_hp_milli=100000 cam=(260,168)
-[ring] tick=840 rule_radius=240.0000 p1_sim=(320.0000,120.0000) p1_render=(320.0, 120.0) p1_hp_milli=100000 cam=(260,164)
-[ring] tick=870 rule_radius=240.0000 p1_sim=(320.0000,120.0000) p1_render=(320.0, 120.0) p1_hp_milli=100000 cam=(260,164)
-[ring] tick=900 rule_radius=240.0000 p1_sim=(320.0000,120.0000) p1_render=(320.0, 120.0) p1_hp_milli=100000 cam=(260,164)
-[ring] tick=930 rule_radius=240.0000 p1_sim=(320.0000,120.0000) p1_render=(320.0, 120.0) p1_hp_milli=100000 cam=(260,164)
+[ring] tick=810 rule_radius=240.0000 p1_sim=(318.2607,125.2180) p1_render=(318.0, 125.0) p1_hp=100.000000 cam=(260,168)
+[ring] tick=840 rule_radius=240.0000 p1_sim=(320.0000,120.0000) p1_render=(320.0, 120.0) p1_hp=100.000000 cam=(260,164)
+[ring] tick=870 rule_radius=240.0000 p1_sim=(320.0000,120.0000) p1_render=(320.0, 120.0) p1_hp=100.000000 cam=(260,164)
+[ring] tick=900 rule_radius=240.0000 p1_sim=(320.0000,120.0000) p1_render=(320.0, 120.0) p1_hp=100.000000 cam=(260,164)
+[ring] tick=930 rule_radius=240.0000 p1_sim=(320.0000,120.0000) p1_render=(320.0, 120.0) p1_hp=100.000000 cam=(260,164)
 [server] telegraph start tick=930 ring=240.0->228.0 step_tick=990
 [server] obstacle telegraph start rock#1 tick=930 step_tick=990
-[ring] tick=960 rule_radius=240.0000 p1_sim=(320.0000,120.0000) p1_render=(320.0, 120.0) p1_hp_milli=100000 cam=(260,164)
-[ring] tick=990 rule_radius=240.0000 p1_sim=(320.0000,120.0000) p1_render=(320.0, 120.0) p1_hp_milli=100000 cam=(260,164)
+[ring] tick=960 rule_radius=240.0000 p1_sim=(320.0000,120.0000) p1_render=(320.0, 120.0) p1_hp=100.000000 cam=(260,164)
+[ring] tick=990 rule_radius=240.0000 p1_sim=(320.0000,120.0000) p1_render=(320.0, 120.0) p1_hp=100.000000 cam=(260,164)
 [server] step tick=990 t=16.500s radius=228.0 alive=2 next_step_tick=1188
 [server] obstacle removed (sunk) rock#1 tick=990 radius=228.0
-[ring] tick=1020 rule_radius=228.0000 p1_sim=(320.0000,120.0000) p1_render=(320.0, 120.0) p1_hp_milli=100000 cam=(260,164)
-[ring] tick=1050 rule_radius=228.0000 p1_sim=(320.0000,120.0000) p1_render=(320.0, 120.0) p1_hp_milli=100000 cam=(260,164)
-[ring] tick=1080 rule_radius=228.0000 p1_sim=(320.0000,120.0000) p1_render=(320.0, 120.0) p1_hp_milli=100000 cam=(260,164)
-[ring] tick=1110 rule_radius=228.0000 p1_sim=(320.0000,120.0000) p1_render=(320.0, 120.0) p1_hp_milli=100000 cam=(260,164)
+[ring] tick=1020 rule_radius=228.0000 p1_sim=(320.0000,120.0000) p1_render=(320.0, 120.0) p1_hp=100.000000 cam=(260,164)
+[ring] tick=1050 rule_radius=228.0000 p1_sim=(320.0000,120.0000) p1_render=(320.0, 120.0) p1_hp=100.000000 cam=(260,164)
+[ring] tick=1080 rule_radius=228.0000 p1_sim=(320.0000,120.0000) p1_render=(320.0, 120.0) p1_hp=100.000000 cam=(260,164)
+[ring] tick=1110 rule_radius=228.0000 p1_sim=(320.0000,120.0000) p1_render=(320.0, 120.0) p1_hp=100.000000 cam=(260,164)
 [server] telegraph start tick=1128 ring=228.0->216.0 step_tick=1188
-[ring] tick=1140 rule_radius=228.0000 p1_sim=(320.0000,120.0000) p1_render=(320.0, 120.0) p1_hp_milli=100000 cam=(260,164)
-[ring] tick=1170 rule_radius=228.0000 p1_sim=(320.0000,120.0000) p1_render=(320.0, 120.0) p1_hp_milli=100000 cam=(260,164)
+[ring] tick=1140 rule_radius=228.0000 p1_sim=(320.0000,120.0000) p1_render=(320.0, 120.0) p1_hp=100.000000 cam=(260,164)
+[ring] tick=1170 rule_radius=228.0000 p1_sim=(320.0000,120.0000) p1_render=(320.0, 120.0) p1_hp=100.000000 cam=(260,164)
 [server] step tick=1188 t=19.800s radius=216.0 alive=2 next_step_tick=1386
-[ring] tick=1200 rule_radius=216.0000 p1_sim=(320.0000,120.0000) p1_render=(320.0, 120.0) p1_hp_milli=100000 cam=(260,164)
-[ring] tick=1230 rule_radius=216.0000 p1_sim=(320.0000,120.0000) p1_render=(320.0, 120.0) p1_hp_milli=100000 cam=(260,164)
-[ring] tick=1260 rule_radius=216.0000 p1_sim=(322.9331,117.3440) p1_render=(323.0, 117.0) p1_hp_milli=100000 cam=(260,160)
-[ring] tick=1290 rule_radius=216.0000 p1_sim=(322.9331,117.3440) p1_render=(323.0, 117.0) p1_hp_milli=100000 cam=(260,160)
-[ring] tick=1320 rule_radius=216.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
+[ring] tick=1200 rule_radius=216.0000 p1_sim=(320.0000,120.0000) p1_render=(320.0, 120.0) p1_hp=100.000000 cam=(260,164)
+[ring] tick=1230 rule_radius=216.0000 p1_sim=(320.0000,120.0000) p1_render=(320.0, 120.0) p1_hp=100.000000 cam=(260,164)
+[ring] tick=1260 rule_radius=216.0000 p1_sim=(322.9331,117.3440) p1_render=(323.0, 117.0) p1_hp=100.000000 cam=(260,160)
+[ring] tick=1290 rule_radius=216.0000 p1_sim=(322.9331,117.3440) p1_render=(323.0, 117.0) p1_hp=100.000000 cam=(260,160)
+[ring] tick=1320 rule_radius=216.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
 [server] telegraph start tick=1326 ring=216.0->204.0 step_tick=1386
-[ring] tick=1350 rule_radius=216.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
-[ring] tick=1380 rule_radius=216.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
+[ring] tick=1350 rule_radius=216.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
+[ring] tick=1380 rule_radius=216.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
 [server] step tick=1386 t=23.100s radius=204.0 alive=2 next_step_tick=1584
-[ring] tick=1410 rule_radius=204.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
-[ring] tick=1440 rule_radius=204.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
-[ring] tick=1470 rule_radius=204.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
-[ring] tick=1500 rule_radius=204.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
+[ring] tick=1410 rule_radius=204.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
+[ring] tick=1440 rule_radius=204.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
+[ring] tick=1470 rule_radius=204.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
+[ring] tick=1500 rule_radius=204.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
 [server] telegraph start tick=1524 ring=204.0->192.0 step_tick=1584
-[ring] tick=1530 rule_radius=204.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
-[ring] tick=1560 rule_radius=204.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
+[ring] tick=1530 rule_radius=204.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
+[ring] tick=1560 rule_radius=204.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
 [server] step tick=1584 t=26.400s radius=192.0 alive=2 next_step_tick=1782
-[ring] tick=1590 rule_radius=192.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
-[ring] tick=1620 rule_radius=192.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
-[ring] tick=1650 rule_radius=192.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
-[ring] tick=1680 rule_radius=192.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
-[ring] tick=1710 rule_radius=192.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
+[ring] tick=1590 rule_radius=192.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
+[ring] tick=1620 rule_radius=192.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
+[ring] tick=1650 rule_radius=192.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
+[ring] tick=1680 rule_radius=192.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
+[ring] tick=1710 rule_radius=192.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
 [server] telegraph start tick=1722 ring=192.0->180.0 step_tick=1782
-[ring] tick=1740 rule_radius=192.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
-[ring] tick=1770 rule_radius=192.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
+[ring] tick=1740 rule_radius=192.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
+[ring] tick=1770 rule_radius=192.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
 [server] step tick=1782 t=29.700s radius=180.0 alive=2 next_step_tick=1980
-[ring] tick=1800 rule_radius=180.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
-[ring] tick=1830 rule_radius=180.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
-[ring] tick=1860 rule_radius=180.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
-[ring] tick=1890 rule_radius=180.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
-[ring] tick=1920 rule_radius=180.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
+[ring] tick=1800 rule_radius=180.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
+[ring] tick=1830 rule_radius=180.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
+[ring] tick=1860 rule_radius=180.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
+[ring] tick=1890 rule_radius=180.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
+[ring] tick=1920 rule_radius=180.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
 [server] telegraph start tick=1920 ring=180.0->168.0 step_tick=1980
-[ring] tick=1950 rule_radius=180.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
-[ring] tick=1980 rule_radius=180.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
+[ring] tick=1950 rule_radius=180.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
+[ring] tick=1980 rule_radius=180.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
 [server] step tick=1980 t=33.000s radius=168.0 alive=2 next_step_tick=2178
-[ring] tick=2010 rule_radius=168.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
-[ring] tick=2040 rule_radius=168.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
-[ring] tick=2070 rule_radius=168.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
-[ring] tick=2100 rule_radius=168.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
+[ring] tick=2010 rule_radius=168.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
+[ring] tick=2040 rule_radius=168.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
+[ring] tick=2070 rule_radius=168.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
+[ring] tick=2100 rule_radius=168.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
 [server] telegraph start tick=2118 ring=168.0->156.0 step_tick=2178
-[ring] tick=2130 rule_radius=168.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
-[ring] tick=2160 rule_radius=168.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
+[ring] tick=2130 rule_radius=168.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
+[ring] tick=2160 rule_radius=168.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
 [server] step tick=2178 t=36.300s radius=156.0 alive=2 next_step_tick=2376
-[ring] tick=2190 rule_radius=156.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
-[ring] tick=2220 rule_radius=156.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
-[ring] tick=2250 rule_radius=156.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
-[ring] tick=2280 rule_radius=156.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
-[ring] tick=2310 rule_radius=156.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
+[ring] tick=2190 rule_radius=156.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
+[ring] tick=2220 rule_radius=156.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
+[ring] tick=2250 rule_radius=156.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
+[ring] tick=2280 rule_radius=156.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
+[ring] tick=2310 rule_radius=156.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
 [server] telegraph start tick=2316 ring=156.0->144.0 step_tick=2376
-[ring] tick=2340 rule_radius=156.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
-[ring] tick=2370 rule_radius=156.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
+[ring] tick=2340 rule_radius=156.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
+[ring] tick=2370 rule_radius=156.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
 [server] step tick=2376 t=39.600s radius=144.0 alive=2 next_step_tick=2574
-[ring] tick=2400 rule_radius=144.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
-[ring] tick=2430 rule_radius=144.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
-[ring] tick=2460 rule_radius=144.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
-[ring] tick=2490 rule_radius=144.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
+[ring] tick=2400 rule_radius=144.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
+[ring] tick=2430 rule_radius=144.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
+[ring] tick=2460 rule_radius=144.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
+[ring] tick=2490 rule_radius=144.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
 [server] telegraph start tick=2514 ring=144.0->132.0 step_tick=2574
-[ring] tick=2520 rule_radius=144.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
-[ring] tick=2550 rule_radius=144.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
+[ring] tick=2520 rule_radius=144.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
+[ring] tick=2550 rule_radius=144.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
 [server] step tick=2574 t=42.900s radius=132.0 alive=2 next_step_tick=2772
-[ring] tick=2580 rule_radius=132.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
-[ring] tick=2610 rule_radius=132.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
-[ring] tick=2640 rule_radius=132.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
-[ring] tick=2670 rule_radius=132.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
-[ring] tick=2700 rule_radius=132.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
+[ring] tick=2580 rule_radius=132.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
+[ring] tick=2610 rule_radius=132.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
+[ring] tick=2640 rule_radius=132.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
+[ring] tick=2670 rule_radius=132.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
+[ring] tick=2700 rule_radius=132.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
 [server] telegraph start tick=2712 ring=132.0->120.0 step_tick=2772
-[ring] tick=2730 rule_radius=132.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
-[ring] tick=2760 rule_radius=132.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
+[ring] tick=2730 rule_radius=132.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
+[ring] tick=2760 rule_radius=132.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
 [server] step tick=2772 t=46.200s radius=120.0 alive=2 next_step_tick=2970
-[ring] tick=2790 rule_radius=120.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
-[ring] tick=2820 rule_radius=120.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
-[ring] tick=2850 rule_radius=120.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
-[ring] tick=2880 rule_radius=120.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
-[ring] tick=2910 rule_radius=120.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
+[ring] tick=2790 rule_radius=120.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
+[ring] tick=2820 rule_radius=120.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
+[ring] tick=2850 rule_radius=120.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
+[ring] tick=2880 rule_radius=120.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
+[ring] tick=2910 rule_radius=120.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
 [server] telegraph start tick=2910 ring=120.0->108.0 step_tick=2970
-[ring] tick=2940 rule_radius=120.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
-[ring] tick=2970 rule_radius=120.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
+[ring] tick=2940 rule_radius=120.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
+[ring] tick=2970 rule_radius=120.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
 [server] step tick=2970 t=49.500s radius=108.0 alive=2 next_step_tick=3168
-[ring] tick=3000 rule_radius=108.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
-[ring] tick=3030 rule_radius=108.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
-[ring] tick=3060 rule_radius=108.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
-[ring] tick=3090 rule_radius=108.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
+[ring] tick=3000 rule_radius=108.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
+[ring] tick=3030 rule_radius=108.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
+[ring] tick=3060 rule_radius=108.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
+[ring] tick=3090 rule_radius=108.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
 [server] telegraph start tick=3108 ring=108.0->96.0 step_tick=3168
 [server] obstacle telegraph start tree#2 tick=3108 step_tick=3168
-[ring] tick=3120 rule_radius=108.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
-[ring] tick=3150 rule_radius=108.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
+[ring] tick=3120 rule_radius=108.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
+[ring] tick=3150 rule_radius=108.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
 [server] step tick=3168 t=52.800s radius=96.0 alive=2 next_step_tick=3366
 [server] obstacle removed (sunk) tree#2 tick=3168 radius=96.0
-[ring] tick=3180 rule_radius=96.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
-[ring] tick=3210 rule_radius=96.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp_milli=100000 cam=(260,156)
+[ring] tick=3180 rule_radius=96.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)
+[ring] tick=3210 rule_radius=96.0000 p1_sim=(322.5642,112.6211) p1_render=(323.0, 113.0) p1_hp=100.000000 cam=(260,156)

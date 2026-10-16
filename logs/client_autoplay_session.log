@@ -15,393 +15,395 @@ ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
 WARNING: All audio drivers failed, falling back to the dummy driver.
      at: initialize (servers/audio/audio_server.cpp:258)
 
+[fixture] proof fixture flags in use: ["fixture-picks", "pick-tick", "autoplay", "fixture-layout"]
+[fixture] fixture-injected layout (D/C fixed positions) in use
 [client] select screen open global_tick=0 players=2 (1 human, 1 test monkeys)
 [client] arena loaded behind select screen at global_tick=0 (rules, art, platform shader)
-[select] tick=89 id=1 highlight patch
-[select] tick=89 id=1 LOCK patch
-[select] tick=89 id=2 assigned cinder (test monkey after human lock)
-[select] start tick=89 picks=["patch", "cinder"]
+[select] tick=90 id=1 highlight patch
+[select] tick=90 id=1 LOCK patch
+[select] tick=91 id=2 assigned cinder (test monkey, tick after human lock)
+[select] start tick=92 picks=["patch", "cinder"]
 [fixture] picks forced to ["patch", "cinder"] (proof fixture, DEVIATIONS)
 [server] round start tick=0 players=2 start_radius=288.0 first_step_tick=198
-[server] obstacles reset tick=0 ["rock#1(320.0,-50.4) r=10 hp_milli=0", "tree#2(320.0,280.8) r=6 hp_milli=30000"]
-[client] select screen closed select_tick=89 global_tick=0 picks=["patch", "cinder"] countdown_ticks=180
+[server] obstacles reset tick=0 ["rock#1(320.0,-50.4) r=10 hp=0.000000", "tree#2(320.0,280.8) r=6 hp=30.000000"]
+[client] select screen closed select_tick=92 global_tick=0 picks=["patch", "cinder"] countdown_ticks=180
 [client] players=2 start_radius=288.0 spawn_ring=144.0 camera=pan start_on_own_monkey=(176.0,180.0) logical_view=640x360 integer_scale
 [client] countdown over global_tick=180 round tick 0 next
 [edge] tick=0 server_radius=288.000 rays=360 worst_ray_gap=-1.029 median_edge=287.662 min_ray=286.971 max_ray=287.963 platform_pixels=260600 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=0 layer=platform_offscreen_624x624
-[ring] tick=30 rule_radius=288.0000 p1_sim=(176.0000,180.0000) p1_render=(176.0, 180.0) p1_hp_milli=100000 cam=(176,180)
+[ring] tick=30 rule_radius=288.0000 p1_sim=(176.0000,180.0000) p1_render=(176.0, 180.0) p1_hp=100.000000 cam=(176,180)
 [arrows] tick=30 view=[P: (-144.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=60 rule_radius=288.0000 p1_sim=(138.5000,180.0000) p1_render=(139.0, 180.0) p1_hp_milli=100000 cam=(176,180)
+[ring] tick=60 rule_radius=288.0000 p1_sim=(138.5000,180.0000) p1_render=(139.0, 180.0) p1_hp=100.000000 cam=(176,180)
 [arrows] tick=60 view=[P: (-144.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=90 rule_radius=288.0000 p1_sim=(101.0000,180.0000) p1_render=(101.0, 180.0) p1_hp_milli=100000 cam=(176,180)
+[ring] tick=90 rule_radius=288.0000 p1_sim=(101.0000,180.0000) p1_render=(101.0, 180.0) p1_hp=100.000000 cam=(176,180)
 [arrows] tick=90 view=[P: (-144.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=120 rule_radius=288.0000 p1_sim=(63.5000,180.0000) p1_render=(64.0, 180.0) p1_hp_milli=100000 cam=(144,180)
+[ring] tick=120 rule_radius=288.0000 p1_sim=(63.5000,180.0000) p1_render=(64.0, 180.0) p1_hp=100.000000 cam=(144,180)
 [arrows] tick=120 view=[P: (-176.0, 0.0), S: (640.0, 360.0)] drawn=[]
 [server] telegraph start tick=138 ring=288.0->276.0 step_tick=198
-[client] p1 water=true tick=139 hp_milli=99850
-[ring] tick=150 rule_radius=288.0000 p1_sim=(26.0000,180.0000) p1_render=(26.0, 180.0) p1_hp_milli=98350 cam=(104,180)
+[client] p1 water=true tick=139 hp=99.850000
+[ring] tick=150 rule_radius=288.0000 p1_sim=(26.0000,180.0000) p1_render=(26.0, 180.0) p1_hp=98.350000 cam=(104,180)
 [arrows] tick=150 view=[P: (-216.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[client] p1 water=false tick=160 hp_milli=96850
-[ring] tick=180 rule_radius=288.0000 p1_sim=(63.5000,180.0000) p1_render=(64.0, 180.0) p1_hp_milli=96850 cam=(104,180)
+[client] p1 water=false tick=160 hp=96.850000
+[ring] tick=180 rule_radius=288.0000 p1_sim=(63.5000,180.0000) p1_render=(64.0, 180.0) p1_hp=96.850000 cam=(104,180)
 [arrows] tick=180 view=[P: (-216.0, 0.0), S: (640.0, 360.0)] drawn=[]
 [server] step tick=198 t=3.300s radius=276.0 alive=2 next_step_tick=396
 [edge] tick=198 server_radius=276.000 rays=360 worst_ray_gap=-4.334 median_edge=274.566 min_ray=271.666 max_ray=275.976 platform_pixels=237070 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=102 layer=platform_offscreen_624x624
-[ring] tick=210 rule_radius=276.0000 p1_sim=(86.0000,180.0000) p1_render=(86.0, 180.0) p1_hp_milli=96850 cam=(104,180)
+[ring] tick=210 rule_radius=276.0000 p1_sim=(86.0000,180.0000) p1_render=(86.0, 180.0) p1_hp=96.850000 cam=(104,180)
 [arrows] tick=210 view=[P: (-216.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=240 rule_radius=276.0000 p1_sim=(86.0000,180.0000) p1_render=(86.0, 180.0) p1_hp_milli=96850 cam=(104,180)
+[ring] tick=240 rule_radius=276.0000 p1_sim=(86.0000,180.0000) p1_render=(86.0, 180.0) p1_hp=96.850000 cam=(104,180)
 [arrows] tick=240 view=[P: (-216.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=270 rule_radius=276.0000 p1_sim=(98.5000,180.0000) p1_render=(99.0, 180.0) p1_hp_milli=96850 cam=(104,180)
+[ring] tick=270 rule_radius=276.0000 p1_sim=(98.5000,180.0000) p1_render=(99.0, 180.0) p1_hp=96.850000 cam=(104,180)
 [arrows] tick=270 view=[P: (-216.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=300 rule_radius=276.0000 p1_sim=(136.0000,180.0000) p1_render=(136.0, 180.0) p1_hp_milli=96850 cam=(104,180)
+[ring] tick=300 rule_radius=276.0000 p1_sim=(136.0000,180.0000) p1_render=(136.0, 180.0) p1_hp=96.850000 cam=(104,180)
 [arrows] tick=300 view=[P: (-216.0, 0.0), S: (640.0, 360.0)] drawn=[["monkey", 2, (414.0, 153.0), -0.08773328363895]]
-[ring] tick=330 rule_radius=276.0000 p1_sim=(173.5000,180.0000) p1_render=(174.0, 180.0) p1_hp_milli=96850 cam=(104,180)
+[ring] tick=330 rule_radius=276.0000 p1_sim=(173.5000,180.0000) p1_render=(174.0, 180.0) p1_hp=96.850000 cam=(104,180)
 [arrows] tick=330 view=[P: (-216.0, 0.0), S: (640.0, 360.0)] drawn=[["monkey", 2, (414.0, 120.0), -0.1903510838747]]
 [server] telegraph start tick=336 ring=276.0->264.0 step_tick=396
-[ring] tick=360 rule_radius=276.0000 p1_sim=(211.0000,180.0000) p1_render=(211.0, 180.0) p1_hp_milli=96850 cam=(132,180)
+[ring] tick=360 rule_radius=276.0000 p1_sim=(211.0000,180.0000) p1_render=(211.0, 180.0) p1_hp=96.850000 cam=(132,180)
 [arrows] tick=360 view=[P: (-188.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=390 rule_radius=276.0000 p1_sim=(248.5000,180.0000) p1_render=(249.0, 180.0) p1_hp_milli=96850 cam=(168,180)
+[ring] tick=390 rule_radius=276.0000 p1_sim=(248.5000,180.0000) p1_render=(249.0, 180.0) p1_hp=96.850000 cam=(168,180)
 [arrows] tick=390 view=[P: (-152.0, 0.0), S: (640.0, 360.0)] drawn=[]
 [server] step tick=396 t=6.600s radius=264.0 alive=2 next_step_tick=594
 [edge] tick=396 server_radius=264.000 rays=360 worst_ray_gap=-4.326 median_edge=262.668 min_ray=259.674 max_ray=263.993 platform_pixels=216809 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=94 layer=platform_offscreen_624x624
-[ring] tick=420 rule_radius=264.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp_milli=96850 cam=(200,180)
+[ring] tick=420 rule_radius=264.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp=96.850000 cam=(200,180)
 [arrows] tick=420 view=[P: (-120.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=450 rule_radius=264.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp_milli=96850 cam=(200,180)
+[ring] tick=450 rule_radius=264.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp=96.850000 cam=(200,180)
 [arrows] tick=450 view=[P: (-120.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=480 rule_radius=264.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp_milli=96850 cam=(200,180)
+[ring] tick=480 rule_radius=264.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp=96.850000 cam=(200,180)
 [arrows] tick=480 view=[P: (-120.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=510 rule_radius=264.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp_milli=96850 cam=(200,180)
+[ring] tick=510 rule_radius=264.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp=96.850000 cam=(200,180)
 [arrows] tick=510 view=[P: (-120.0, 0.0), S: (640.0, 360.0)] drawn=[]
 [server] telegraph start tick=534 ring=264.0->252.0 step_tick=594
-[ring] tick=540 rule_radius=264.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp_milli=96850 cam=(200,180)
+[ring] tick=540 rule_radius=264.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp=96.850000 cam=(200,180)
 [arrows] tick=540 view=[P: (-120.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=570 rule_radius=264.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp_milli=96850 cam=(200,180)
+[ring] tick=570 rule_radius=264.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp=96.850000 cam=(200,180)
 [arrows] tick=570 view=[P: (-120.0, 0.0), S: (640.0, 360.0)] drawn=[]
 [server] step tick=594 t=9.900s radius=252.0 alive=2 next_step_tick=792
 [edge] tick=594 server_radius=252.000 rays=360 worst_ray_gap=-3.882 median_edge=250.736 min_ray=248.118 max_ray=251.977 platform_pixels=197466 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=101 layer=platform_offscreen_624x624
-[ring] tick=600 rule_radius=252.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp_milli=96850 cam=(200,180)
+[ring] tick=600 rule_radius=252.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp=96.850000 cam=(200,180)
 [arrows] tick=600 view=[P: (-120.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=630 rule_radius=252.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp_milli=96850 cam=(200,180)
+[ring] tick=630 rule_radius=252.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp=96.850000 cam=(200,180)
 [arrows] tick=630 view=[P: (-120.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=660 rule_radius=252.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp_milli=96850 cam=(200,180)
+[ring] tick=660 rule_radius=252.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp=96.850000 cam=(200,180)
 [arrows] tick=660 view=[P: (-120.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=690 rule_radius=252.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp_milli=96850 cam=(200,180)
+[ring] tick=690 rule_radius=252.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp=96.850000 cam=(200,180)
 [arrows] tick=690 view=[P: (-120.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=720 rule_radius=252.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp_milli=96850 cam=(200,180)
+[ring] tick=720 rule_radius=252.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp=96.850000 cam=(200,180)
 [arrows] tick=720 view=[P: (-120.0, 0.0), S: (640.0, 360.0)] drawn=[]
 [server] telegraph start tick=732 ring=252.0->240.0 step_tick=792
-[ring] tick=750 rule_radius=252.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp_milli=96850 cam=(200,180)
+[ring] tick=750 rule_radius=252.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp=96.850000 cam=(200,180)
 [arrows] tick=750 view=[P: (-120.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=780 rule_radius=252.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp_milli=96850 cam=(200,180)
+[ring] tick=780 rule_radius=252.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp=96.850000 cam=(200,180)
 [arrows] tick=780 view=[P: (-120.0, 0.0), S: (640.0, 360.0)] drawn=[]
 [server] step tick=792 t=13.200s radius=240.0 alive=2 next_step_tick=990
 [edge] tick=792 server_radius=240.000 rays=360 worst_ray_gap=-4.499 median_edge=238.685 min_ray=235.501 max_ray=239.951 platform_pixels=178980 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=100 layer=platform_offscreen_624x624
-[ring] tick=810 rule_radius=240.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp_milli=96850 cam=(200,180)
+[ring] tick=810 rule_radius=240.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp=96.850000 cam=(200,180)
 [arrows] tick=810 view=[P: (-120.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=840 rule_radius=240.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp_milli=96850 cam=(200,180)
+[ring] tick=840 rule_radius=240.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp=96.850000 cam=(200,180)
 [arrows] tick=840 view=[P: (-120.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=870 rule_radius=240.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp_milli=96850 cam=(200,180)
+[ring] tick=870 rule_radius=240.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp=96.850000 cam=(200,180)
 [arrows] tick=870 view=[P: (-120.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=900 rule_radius=240.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp_milli=96850 cam=(200,180)
+[ring] tick=900 rule_radius=240.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp=96.850000 cam=(200,180)
 [arrows] tick=900 view=[P: (-120.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=930 rule_radius=240.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp_milli=96850 cam=(200,180)
+[ring] tick=930 rule_radius=240.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp=96.850000 cam=(200,180)
 [arrows] tick=930 view=[P: (-120.0, 0.0), S: (640.0, 360.0)] drawn=[]
 [server] telegraph start tick=930 ring=240.0->228.0 step_tick=990
 [server] obstacle telegraph start rock#1 tick=930 step_tick=990
-[ring] tick=960 rule_radius=240.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp_milli=96850 cam=(200,180)
+[ring] tick=960 rule_radius=240.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp=96.850000 cam=(200,180)
 [arrows] tick=960 view=[P: (-120.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=990 rule_radius=240.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp_milli=96850 cam=(200,180)
+[ring] tick=990 rule_radius=240.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp=96.850000 cam=(200,180)
 [arrows] tick=990 view=[P: (-120.0, 0.0), S: (640.0, 360.0)] drawn=[]
 [server] step tick=990 t=16.500s radius=228.0 alive=2 next_step_tick=1188
 [server] obstacle removed (sunk) rock#1 tick=990 radius=228.0
 [edge] tick=990 server_radius=228.000 rays=360 worst_ray_gap=-3.963 median_edge=226.642 min_ray=224.037 max_ray=227.953 platform_pixels=161471 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=82 layer=platform_offscreen_624x624
-[ring] tick=1020 rule_radius=228.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp_milli=96850 cam=(200,180)
+[ring] tick=1020 rule_radius=228.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp=96.850000 cam=(200,180)
 [arrows] tick=1020 view=[P: (-120.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=1050 rule_radius=228.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp_milli=96850 cam=(200,180)
+[ring] tick=1050 rule_radius=228.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp=96.850000 cam=(200,180)
 [arrows] tick=1050 view=[P: (-120.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=1080 rule_radius=228.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp_milli=96850 cam=(200,180)
+[ring] tick=1080 rule_radius=228.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp=96.850000 cam=(200,180)
 [arrows] tick=1080 view=[P: (-120.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=1110 rule_radius=228.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp_milli=96850 cam=(200,180)
+[ring] tick=1110 rule_radius=228.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp=96.850000 cam=(200,180)
 [arrows] tick=1110 view=[P: (-120.0, 0.0), S: (640.0, 360.0)] drawn=[]
 [server] telegraph start tick=1128 ring=228.0->216.0 step_tick=1188
-[ring] tick=1140 rule_radius=228.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp_milli=96850 cam=(200,180)
+[ring] tick=1140 rule_radius=228.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp=96.850000 cam=(200,180)
 [arrows] tick=1140 view=[P: (-120.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=1170 rule_radius=228.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp_milli=96850 cam=(200,180)
+[ring] tick=1170 rule_radius=228.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp=96.850000 cam=(200,180)
 [arrows] tick=1170 view=[P: (-120.0, 0.0), S: (640.0, 360.0)] drawn=[]
 [server] step tick=1188 t=19.800s radius=216.0 alive=2 next_step_tick=1386
 [edge] tick=1188 server_radius=216.000 rays=360 worst_ray_gap=-4.046 median_edge=214.794 min_ray=211.954 max_ray=215.992 platform_pixels=144846 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=90 layer=platform_offscreen_624x624
-[ring] tick=1200 rule_radius=216.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp_milli=96850 cam=(200,180)
+[ring] tick=1200 rule_radius=216.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp=96.850000 cam=(200,180)
 [arrows] tick=1200 view=[P: (-120.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=1230 rule_radius=216.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp_milli=96850 cam=(200,180)
+[ring] tick=1230 rule_radius=216.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp=96.850000 cam=(200,180)
 [arrows] tick=1230 view=[P: (-120.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=1260 rule_radius=216.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp_milli=96850 cam=(200,180)
+[ring] tick=1260 rule_radius=216.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp=96.850000 cam=(200,180)
 [arrows] tick=1260 view=[P: (-120.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=1290 rule_radius=216.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp_milli=96850 cam=(200,180)
+[ring] tick=1290 rule_radius=216.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp=96.850000 cam=(200,180)
 [arrows] tick=1290 view=[P: (-120.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=1320 rule_radius=216.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp_milli=96850 cam=(200,180)
+[ring] tick=1320 rule_radius=216.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp=96.850000 cam=(200,180)
 [arrows] tick=1320 view=[P: (-120.0, 0.0), S: (640.0, 360.0)] drawn=[]
 [server] telegraph start tick=1326 ring=216.0->204.0 step_tick=1386
-[ring] tick=1350 rule_radius=216.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp_milli=96850 cam=(200,180)
+[ring] tick=1350 rule_radius=216.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp=96.850000 cam=(200,180)
 [arrows] tick=1350 view=[P: (-120.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=1380 rule_radius=216.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp_milli=96850 cam=(200,180)
+[ring] tick=1380 rule_radius=216.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp=96.850000 cam=(200,180)
 [arrows] tick=1380 view=[P: (-120.0, 0.0), S: (640.0, 360.0)] drawn=[]
 [server] step tick=1386 t=23.100s radius=204.0 alive=2 next_step_tick=1584
 [edge] tick=1386 server_radius=204.000 rays=360 worst_ray_gap=-4.494 median_edge=202.634 min_ray=199.506 max_ray=203.977 platform_pixels=129080 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=81 layer=platform_offscreen_624x624
-[ring] tick=1410 rule_radius=204.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp_milli=96850 cam=(200,180)
+[ring] tick=1410 rule_radius=204.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp=96.850000 cam=(200,180)
 [arrows] tick=1410 view=[P: (-120.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=1440 rule_radius=204.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp_milli=96850 cam=(200,180)
+[ring] tick=1440 rule_radius=204.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp=96.850000 cam=(200,180)
 [arrows] tick=1440 view=[P: (-120.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=1470 rule_radius=204.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp_milli=96850 cam=(200,180)
+[ring] tick=1470 rule_radius=204.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp=96.850000 cam=(200,180)
 [arrows] tick=1470 view=[P: (-120.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=1500 rule_radius=204.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp_milli=96850 cam=(200,180)
+[ring] tick=1500 rule_radius=204.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp=96.850000 cam=(200,180)
 [arrows] tick=1500 view=[P: (-120.0, 0.0), S: (640.0, 360.0)] drawn=[]
 [server] telegraph start tick=1524 ring=204.0->192.0 step_tick=1584
-[ring] tick=1530 rule_radius=204.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp_milli=96850 cam=(200,180)
+[ring] tick=1530 rule_radius=204.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp=96.850000 cam=(200,180)
 [arrows] tick=1530 view=[P: (-120.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=1560 rule_radius=204.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp_milli=96850 cam=(200,180)
+[ring] tick=1560 rule_radius=204.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp=96.850000 cam=(200,180)
 [arrows] tick=1560 view=[P: (-120.0, 0.0), S: (640.0, 360.0)] drawn=[]
 [server] step tick=1584 t=26.400s radius=192.0 alive=2 next_step_tick=1782
 [edge] tick=1584 server_radius=192.000 rays=360 worst_ray_gap=-4.259 median_edge=190.771 min_ray=187.741 max_ray=191.991 platform_pixels=114276 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=76 layer=platform_offscreen_624x624
-[ring] tick=1590 rule_radius=192.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp_milli=96850 cam=(200,180)
+[ring] tick=1590 rule_radius=192.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp=96.850000 cam=(200,180)
 [arrows] tick=1590 view=[P: (-120.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=1620 rule_radius=192.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp_milli=96850 cam=(200,180)
+[ring] tick=1620 rule_radius=192.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp=96.850000 cam=(200,180)
 [arrows] tick=1620 view=[P: (-120.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=1650 rule_radius=192.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp_milli=96850 cam=(200,180)
+[ring] tick=1650 rule_radius=192.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp=96.850000 cam=(200,180)
 [arrows] tick=1650 view=[P: (-120.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=1680 rule_radius=192.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp_milli=96850 cam=(200,180)
+[ring] tick=1680 rule_radius=192.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp=96.850000 cam=(200,180)
 [arrows] tick=1680 view=[P: (-120.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=1710 rule_radius=192.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp_milli=96850 cam=(200,180)
+[ring] tick=1710 rule_radius=192.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp=96.850000 cam=(200,180)
 [arrows] tick=1710 view=[P: (-120.0, 0.0), S: (640.0, 360.0)] drawn=[]
 [server] telegraph start tick=1722 ring=192.0->180.0 step_tick=1782
-[ring] tick=1740 rule_radius=192.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp_milli=96850 cam=(200,180)
+[ring] tick=1740 rule_radius=192.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp=96.850000 cam=(200,180)
 [arrows] tick=1740 view=[P: (-120.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=1770 rule_radius=192.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp_milli=96850 cam=(200,180)
+[ring] tick=1770 rule_radius=192.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp=96.850000 cam=(200,180)
 [arrows] tick=1770 view=[P: (-120.0, 0.0), S: (640.0, 360.0)] drawn=[]
 [server] step tick=1782 t=29.700s radius=180.0 alive=2 next_step_tick=1980
 [edge] tick=1782 server_radius=180.000 rays=360 worst_ray_gap=-4.243 median_edge=178.702 min_ray=175.757 max_ray=179.935 platform_pixels=100306 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=74 layer=platform_offscreen_624x624
-[ring] tick=1800 rule_radius=180.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp_milli=96850 cam=(200,180)
+[ring] tick=1800 rule_radius=180.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp=96.850000 cam=(200,180)
 [arrows] tick=1800 view=[P: (-120.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=1830 rule_radius=180.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp_milli=96850 cam=(200,180)
+[ring] tick=1830 rule_radius=180.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp=96.850000 cam=(200,180)
 [arrows] tick=1830 view=[P: (-120.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=1860 rule_radius=180.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp_milli=96850 cam=(200,180)
+[ring] tick=1860 rule_radius=180.0000 p1_sim=(280.0000,180.0000) p1_render=(280.0, 180.0) p1_hp=96.850000 cam=(200,180)
 [arrows] tick=1860 view=[P: (-120.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=1890 rule_radius=180.0000 p1_sim=(283.4585,187.9612) p1_render=(283.0, 188.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=1890 rule_radius=180.0000 p1_sim=(283.4585,187.9612) p1_render=(283.0, 188.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=1890 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=1920 rule_radius=180.0000 p1_sim=(283.4585,187.9612) p1_render=(283.0, 188.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=1920 rule_radius=180.0000 p1_sim=(283.4585,187.9612) p1_render=(283.0, 188.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=1920 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
 [server] telegraph start tick=1920 ring=180.0->168.0 step_tick=1980
-[ring] tick=1950 rule_radius=180.0000 p1_sim=(283.4585,187.9612) p1_render=(283.0, 188.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=1950 rule_radius=180.0000 p1_sim=(283.4585,187.9612) p1_render=(283.0, 188.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=1950 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=1980 rule_radius=180.0000 p1_sim=(283.4585,187.9612) p1_render=(283.0, 188.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=1980 rule_radius=180.0000 p1_sim=(283.4585,187.9612) p1_render=(283.0, 188.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=1980 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
 [server] step tick=1980 t=33.000s radius=168.0 alive=2 next_step_tick=2178
 [edge] tick=1980 server_radius=168.000 rays=360 worst_ray_gap=-4.499 median_edge=166.765 min_ray=163.501 max_ray=167.984 platform_pixels=87332 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=61 layer=platform_offscreen_624x624
-[ring] tick=2010 rule_radius=168.0000 p1_sim=(283.4585,187.9612) p1_render=(283.0, 188.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=2010 rule_radius=168.0000 p1_sim=(283.4585,187.9612) p1_render=(283.0, 188.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=2010 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=2040 rule_radius=168.0000 p1_sim=(283.4585,187.9612) p1_render=(283.0, 188.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=2040 rule_radius=168.0000 p1_sim=(283.4585,187.9612) p1_render=(283.0, 188.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=2040 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=2070 rule_radius=168.0000 p1_sim=(283.4585,187.9612) p1_render=(283.0, 188.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=2070 rule_radius=168.0000 p1_sim=(283.4585,187.9612) p1_render=(283.0, 188.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=2070 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=2100 rule_radius=168.0000 p1_sim=(283.4585,187.9612) p1_render=(283.0, 188.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=2100 rule_radius=168.0000 p1_sim=(283.4585,187.9612) p1_render=(283.0, 188.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=2100 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
 [server] telegraph start tick=2118 ring=168.0->156.0 step_tick=2178
-[ring] tick=2130 rule_radius=168.0000 p1_sim=(283.4585,187.9612) p1_render=(283.0, 188.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=2130 rule_radius=168.0000 p1_sim=(283.4585,187.9612) p1_render=(283.0, 188.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=2130 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=2160 rule_radius=168.0000 p1_sim=(283.4585,187.9612) p1_render=(283.0, 188.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=2160 rule_radius=168.0000 p1_sim=(283.4585,187.9612) p1_render=(283.0, 188.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=2160 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
 [server] step tick=2178 t=36.300s radius=156.0 alive=2 next_step_tick=2376
 [edge] tick=2178 server_radius=156.000 rays=360 worst_ray_gap=-3.900 median_edge=154.727 min_ray=152.100 max_ray=155.989 platform_pixels=75170 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=58 layer=platform_offscreen_624x624
-[ring] tick=2190 rule_radius=156.0000 p1_sim=(283.4585,187.9612) p1_render=(283.0, 188.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=2190 rule_radius=156.0000 p1_sim=(283.4585,187.9612) p1_render=(283.0, 188.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=2190 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=2220 rule_radius=156.0000 p1_sim=(283.4585,187.9612) p1_render=(283.0, 188.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=2220 rule_radius=156.0000 p1_sim=(283.4585,187.9612) p1_render=(283.0, 188.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=2220 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=2250 rule_radius=156.0000 p1_sim=(283.5321,187.9824) p1_render=(284.0, 188.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=2250 rule_radius=156.0000 p1_sim=(283.5321,187.9824) p1_render=(284.0, 188.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=2250 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=2280 rule_radius=156.0000 p1_sim=(283.5321,187.9824) p1_render=(284.0, 188.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=2280 rule_radius=156.0000 p1_sim=(283.5321,187.9824) p1_render=(284.0, 188.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=2280 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=2310 rule_radius=156.0000 p1_sim=(283.5321,187.9824) p1_render=(284.0, 188.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=2310 rule_radius=156.0000 p1_sim=(283.5321,187.9824) p1_render=(284.0, 188.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=2310 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
 [server] telegraph start tick=2316 ring=156.0->144.0 step_tick=2376
-[ring] tick=2340 rule_radius=156.0000 p1_sim=(281.0110,185.5773) p1_render=(281.0, 186.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=2340 rule_radius=156.0000 p1_sim=(281.0110,185.5773) p1_render=(281.0, 186.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=2340 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=2370 rule_radius=156.0000 p1_sim=(281.0110,185.5773) p1_render=(281.0, 186.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=2370 rule_radius=156.0000 p1_sim=(281.0110,185.5773) p1_render=(281.0, 186.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=2370 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
 [server] step tick=2376 t=39.600s radius=144.0 alive=2 next_step_tick=2574
 [edge] tick=2376 server_radius=144.000 rays=360 worst_ray_gap=-4.177 median_edge=142.718 min_ray=139.823 max_ray=143.967 platform_pixels=64013 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=59 layer=platform_offscreen_624x624
-[ring] tick=2400 rule_radius=144.0000 p1_sim=(281.0110,185.5773) p1_render=(281.0, 186.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=2400 rule_radius=144.0000 p1_sim=(281.0110,185.5773) p1_render=(281.0, 186.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=2400 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=2430 rule_radius=144.0000 p1_sim=(281.0110,185.5773) p1_render=(281.0, 186.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=2430 rule_radius=144.0000 p1_sim=(281.0110,185.5773) p1_render=(281.0, 186.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=2430 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=2460 rule_radius=144.0000 p1_sim=(281.0110,185.5773) p1_render=(281.0, 186.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=2460 rule_radius=144.0000 p1_sim=(281.0110,185.5773) p1_render=(281.0, 186.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=2460 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=2490 rule_radius=144.0000 p1_sim=(281.0110,185.5773) p1_render=(281.0, 186.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=2490 rule_radius=144.0000 p1_sim=(281.0110,185.5773) p1_render=(281.0, 186.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=2490 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
 [server] telegraph start tick=2514 ring=144.0->132.0 step_tick=2574
-[ring] tick=2520 rule_radius=144.0000 p1_sim=(281.0110,185.5773) p1_render=(281.0, 186.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=2520 rule_radius=144.0000 p1_sim=(281.0110,185.5773) p1_render=(281.0, 186.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=2520 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=2550 rule_radius=144.0000 p1_sim=(281.0110,185.5773) p1_render=(281.0, 186.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=2550 rule_radius=144.0000 p1_sim=(281.0110,185.5773) p1_render=(281.0, 186.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=2550 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
 [server] step tick=2574 t=42.900s radius=132.0 alive=2 next_step_tick=2772
 [edge] tick=2574 server_radius=132.000 rays=360 worst_ray_gap=-3.982 median_edge=130.784 min_ray=128.018 max_ray=131.987 platform_pixels=53658 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=53 layer=platform_offscreen_624x624
-[ring] tick=2580 rule_radius=132.0000 p1_sim=(281.0110,185.5773) p1_render=(281.0, 186.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=2580 rule_radius=132.0000 p1_sim=(281.0110,185.5773) p1_render=(281.0, 186.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=2580 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=2610 rule_radius=132.0000 p1_sim=(281.0110,185.5773) p1_render=(281.0, 186.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=2610 rule_radius=132.0000 p1_sim=(281.0110,185.5773) p1_render=(281.0, 186.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=2610 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=2640 rule_radius=132.0000 p1_sim=(281.0110,185.5773) p1_render=(281.0, 186.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=2640 rule_radius=132.0000 p1_sim=(281.0110,185.5773) p1_render=(281.0, 186.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=2640 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=2670 rule_radius=132.0000 p1_sim=(281.0110,185.5773) p1_render=(281.0, 186.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=2670 rule_radius=132.0000 p1_sim=(281.0110,185.5773) p1_render=(281.0, 186.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=2670 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=2700 rule_radius=132.0000 p1_sim=(281.0110,185.5773) p1_render=(281.0, 186.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=2700 rule_radius=132.0000 p1_sim=(281.0110,185.5773) p1_render=(281.0, 186.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=2700 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
 [server] telegraph start tick=2712 ring=132.0->120.0 step_tick=2772
-[ring] tick=2730 rule_radius=132.0000 p1_sim=(281.0110,185.5773) p1_render=(281.0, 186.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=2730 rule_radius=132.0000 p1_sim=(281.0110,185.5773) p1_render=(281.0, 186.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=2730 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=2760 rule_radius=132.0000 p1_sim=(281.0110,185.5773) p1_render=(281.0, 186.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=2760 rule_radius=132.0000 p1_sim=(281.0110,185.5773) p1_render=(281.0, 186.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=2760 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
 [server] step tick=2772 t=46.200s radius=120.0 alive=2 next_step_tick=2970
 [edge] tick=2772 server_radius=120.000 rays=360 worst_ray_gap=-4.412 median_edge=118.754 min_ray=115.588 max_ray=119.977 platform_pixels=44259 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=38 layer=platform_offscreen_624x624
-[ring] tick=2790 rule_radius=120.0000 p1_sim=(281.0110,185.5773) p1_render=(281.0, 186.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=2790 rule_radius=120.0000 p1_sim=(281.0110,185.5773) p1_render=(281.0, 186.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=2790 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=2820 rule_radius=120.0000 p1_sim=(281.0110,185.5773) p1_render=(281.0, 186.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=2820 rule_radius=120.0000 p1_sim=(281.0110,185.5773) p1_render=(281.0, 186.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=2820 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=2850 rule_radius=120.0000 p1_sim=(281.0110,185.5773) p1_render=(281.0, 186.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=2850 rule_radius=120.0000 p1_sim=(281.0110,185.5773) p1_render=(281.0, 186.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=2850 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=2880 rule_radius=120.0000 p1_sim=(281.0110,185.5773) p1_render=(281.0, 186.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=2880 rule_radius=120.0000 p1_sim=(281.0110,185.5773) p1_render=(281.0, 186.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=2880 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=2910 rule_radius=120.0000 p1_sim=(281.0110,185.5773) p1_render=(281.0, 186.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=2910 rule_radius=120.0000 p1_sim=(281.0110,185.5773) p1_render=(281.0, 186.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=2910 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
 [server] telegraph start tick=2910 ring=120.0->108.0 step_tick=2970
-[ring] tick=2940 rule_radius=120.0000 p1_sim=(281.4567,182.6620) p1_render=(281.0, 183.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=2940 rule_radius=120.0000 p1_sim=(281.4567,182.6620) p1_render=(281.0, 183.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=2940 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=2970 rule_radius=120.0000 p1_sim=(265.7664,172.6466) p1_render=(266.0, 173.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=2970 rule_radius=120.0000 p1_sim=(265.7664,172.6466) p1_render=(266.0, 173.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=2970 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
 [server] step tick=2970 t=49.500s radius=108.0 alive=2 next_step_tick=3168
 [edge] tick=2970 server_radius=108.000 rays=360 worst_ray_gap=-4.354 median_edge=106.717 min_ray=103.646 max_ray=107.919 platform_pixels=35770 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=33 layer=platform_offscreen_624x624
-[ring] tick=3000 rule_radius=108.0000 p1_sim=(265.1965,172.5330) p1_render=(265.0, 173.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=3000 rule_radius=108.0000 p1_sim=(265.1965,172.5330) p1_render=(265.0, 173.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=3000 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=3030 rule_radius=108.0000 p1_sim=(265.1965,172.5330) p1_render=(265.0, 173.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=3030 rule_radius=108.0000 p1_sim=(265.1965,172.5330) p1_render=(265.0, 173.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=3030 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=3060 rule_radius=108.0000 p1_sim=(265.1965,172.5330) p1_render=(265.0, 173.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=3060 rule_radius=108.0000 p1_sim=(265.1965,172.5330) p1_render=(265.0, 173.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=3060 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=3090 rule_radius=108.0000 p1_sim=(265.1965,172.5330) p1_render=(265.0, 173.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=3090 rule_radius=108.0000 p1_sim=(265.1965,172.5330) p1_render=(265.0, 173.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=3090 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
 [server] telegraph start tick=3108 ring=108.0->96.0 step_tick=3168
 [server] obstacle telegraph start tree#2 tick=3108 step_tick=3168
-[ring] tick=3120 rule_radius=108.0000 p1_sim=(265.1965,172.5330) p1_render=(265.0, 173.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=3120 rule_radius=108.0000 p1_sim=(265.1965,172.5330) p1_render=(265.0, 173.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=3120 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=3150 rule_radius=108.0000 p1_sim=(265.1965,172.5330) p1_render=(265.0, 173.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=3150 rule_radius=108.0000 p1_sim=(265.1965,172.5330) p1_render=(265.0, 173.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=3150 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
 [server] step tick=3168 t=52.800s radius=96.0 alive=2 next_step_tick=3366
 [server] obstacle removed (sunk) tree#2 tick=3168 radius=96.0
 [edge] tick=3168 server_radius=96.000 rays=360 worst_ray_gap=-4.860 median_edge=94.723 min_ray=91.140 max_ray=95.971 platform_pixels=28180 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=32 layer=platform_offscreen_624x624
-[ring] tick=3180 rule_radius=96.0000 p1_sim=(265.1965,172.5330) p1_render=(265.0, 173.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=3180 rule_radius=96.0000 p1_sim=(265.1965,172.5330) p1_render=(265.0, 173.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=3180 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=3210 rule_radius=96.0000 p1_sim=(265.1965,172.5330) p1_render=(265.0, 173.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=3210 rule_radius=96.0000 p1_sim=(265.1965,172.5330) p1_render=(265.0, 173.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=3210 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=3240 rule_radius=96.0000 p1_sim=(265.1965,172.5330) p1_render=(265.0, 173.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=3240 rule_radius=96.0000 p1_sim=(265.1965,172.5330) p1_render=(265.0, 173.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=3240 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=3270 rule_radius=96.0000 p1_sim=(265.1965,172.5330) p1_render=(265.0, 173.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=3270 rule_radius=96.0000 p1_sim=(265.1965,172.5330) p1_render=(265.0, 173.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=3270 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=3300 rule_radius=96.0000 p1_sim=(265.1965,172.5330) p1_render=(265.0, 173.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=3300 rule_radius=96.0000 p1_sim=(265.1965,172.5330) p1_render=(265.0, 173.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=3300 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
 [server] telegraph start tick=3306 ring=96.0->84.0 step_tick=3366
-[ring] tick=3330 rule_radius=96.0000 p1_sim=(265.1965,172.5330) p1_render=(265.0, 173.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=3330 rule_radius=96.0000 p1_sim=(265.1965,172.5330) p1_render=(265.0, 173.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=3330 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=3360 rule_radius=96.0000 p1_sim=(265.1965,172.5330) p1_render=(265.0, 173.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=3360 rule_radius=96.0000 p1_sim=(265.1965,172.5330) p1_render=(265.0, 173.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=3360 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
 [server] step tick=3366 t=56.100s radius=84.0 alive=2 next_step_tick=3564
 [edge] tick=3366 server_radius=84.000 rays=360 worst_ray_gap=-4.927 median_edge=82.731 min_ray=79.073 max_ray=83.943 platform_pixels=21484 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=35 layer=platform_offscreen_624x624
-[ring] tick=3390 rule_radius=84.0000 p1_sim=(265.1965,172.5330) p1_render=(265.0, 173.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=3390 rule_radius=84.0000 p1_sim=(265.1965,172.5330) p1_render=(265.0, 173.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=3390 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=3420 rule_radius=84.0000 p1_sim=(265.1965,172.5330) p1_render=(265.0, 173.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=3420 rule_radius=84.0000 p1_sim=(265.1965,172.5330) p1_render=(265.0, 173.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=3420 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=3450 rule_radius=84.0000 p1_sim=(265.1965,172.5330) p1_render=(265.0, 173.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=3450 rule_radius=84.0000 p1_sim=(265.1965,172.5330) p1_render=(265.0, 173.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=3450 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=3480 rule_radius=84.0000 p1_sim=(265.1965,172.5330) p1_render=(265.0, 173.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=3480 rule_radius=84.0000 p1_sim=(265.1965,172.5330) p1_render=(265.0, 173.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=3480 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
 [server] telegraph start tick=3504 ring=84.0->72.0 step_tick=3564
-[ring] tick=3510 rule_radius=84.0000 p1_sim=(265.1965,172.5330) p1_render=(265.0, 173.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=3510 rule_radius=84.0000 p1_sim=(265.1965,172.5330) p1_render=(265.0, 173.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=3510 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=3540 rule_radius=84.0000 p1_sim=(265.1965,172.5330) p1_render=(265.0, 173.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=3540 rule_radius=84.0000 p1_sim=(265.1965,172.5330) p1_render=(265.0, 173.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=3540 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
 [server] step tick=3564 t=59.400s radius=72.0 alive=2 next_step_tick=3762
 [edge] tick=3564 server_radius=72.000 rays=360 worst_ray_gap=-4.870 median_edge=70.799 min_ray=67.130 max_ray=71.976 platform_pixels=15721 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=24 layer=platform_offscreen_624x624
-[ring] tick=3570 rule_radius=72.0000 p1_sim=(265.1965,172.5330) p1_render=(265.0, 173.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=3570 rule_radius=72.0000 p1_sim=(265.1965,172.5330) p1_render=(265.0, 173.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=3570 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=3600 rule_radius=72.0000 p1_sim=(264.2952,173.7179) p1_render=(264.0, 174.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=3600 rule_radius=72.0000 p1_sim=(264.2952,173.7179) p1_render=(264.0, 174.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=3600 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=3630 rule_radius=72.0000 p1_sim=(264.2952,173.7179) p1_render=(264.0, 174.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=3630 rule_radius=72.0000 p1_sim=(264.2952,173.7179) p1_render=(264.0, 174.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=3630 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=3660 rule_radius=72.0000 p1_sim=(261.4700,175.1143) p1_render=(261.0, 175.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=3660 rule_radius=72.0000 p1_sim=(261.4700,175.1143) p1_render=(261.0, 175.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=3660 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=3690 rule_radius=72.0000 p1_sim=(261.4700,175.1143) p1_render=(261.0, 175.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=3690 rule_radius=72.0000 p1_sim=(261.4700,175.1143) p1_render=(261.0, 175.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=3690 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
 [server] telegraph start tick=3702 ring=72.0->60.0 step_tick=3762
-[ring] tick=3720 rule_radius=72.0000 p1_sim=(261.4700,175.1143) p1_render=(261.0, 175.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=3720 rule_radius=72.0000 p1_sim=(261.4700,175.1143) p1_render=(261.0, 175.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=3720 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=3750 rule_radius=72.0000 p1_sim=(261.4700,175.1143) p1_render=(261.0, 175.0) p1_hp_milli=96850 cam=(204,180)
+[ring] tick=3750 rule_radius=72.0000 p1_sim=(261.4700,175.1143) p1_render=(261.0, 175.0) p1_hp=96.850000 cam=(204,180)
 [arrows] tick=3750 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
 [server] step tick=3762 t=62.700s radius=60.0 alive=2 next_step_tick=3960
-[client] p1 water=true tick=3762 hp_milli=96700
+[client] p1 water=true tick=3762 hp=96.700000
 [edge] tick=3762 server_radius=60.000 rays=360 worst_ray_gap=-3.853 median_edge=58.707 min_ray=56.147 max_ray=59.971 platform_pixels=10821 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=18 layer=platform_offscreen_624x624
-[ring] tick=3780 rule_radius=60.0000 p1_sim=(261.4700,175.1143) p1_render=(261.0, 175.0) p1_hp_milli=94150 cam=(204,180)
+[ring] tick=3780 rule_radius=60.0000 p1_sim=(261.4700,175.1143) p1_render=(261.0, 175.0) p1_hp=94.150000 cam=(204,180)
 [arrows] tick=3780 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=3810 rule_radius=60.0000 p1_sim=(261.4700,175.1143) p1_render=(261.0, 175.0) p1_hp_milli=89650 cam=(204,180)
+[ring] tick=3810 rule_radius=60.0000 p1_sim=(261.4700,175.1143) p1_render=(261.0, 175.0) p1_hp=89.650000 cam=(204,180)
 [arrows] tick=3810 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=3840 rule_radius=60.0000 p1_sim=(261.4700,175.1143) p1_render=(261.0, 175.0) p1_hp_milli=85150 cam=(204,180)
+[ring] tick=3840 rule_radius=60.0000 p1_sim=(261.4700,175.1143) p1_render=(261.0, 175.0) p1_hp=85.150000 cam=(204,180)
 [arrows] tick=3840 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=3870 rule_radius=60.0000 p1_sim=(261.4700,175.1143) p1_render=(261.0, 175.0) p1_hp_milli=80650 cam=(204,180)
+[ring] tick=3870 rule_radius=60.0000 p1_sim=(261.4700,175.1143) p1_render=(261.0, 175.0) p1_hp=80.650000 cam=(204,180)
 [arrows] tick=3870 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=3900 rule_radius=60.0000 p1_sim=(261.4700,175.1143) p1_render=(261.0, 175.0) p1_hp_milli=76150 cam=(204,180)
+[ring] tick=3900 rule_radius=60.0000 p1_sim=(261.4700,175.1143) p1_render=(261.0, 175.0) p1_hp=76.150000 cam=(204,180)
 [arrows] tick=3900 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
 [server] telegraph start tick=3900 ring=60.0->48.0 step_tick=3960
-[ring] tick=3930 rule_radius=60.0000 p1_sim=(261.4700,175.1143) p1_render=(261.0, 175.0) p1_hp_milli=71650 cam=(204,180)
+[ring] tick=3930 rule_radius=60.0000 p1_sim=(261.4700,175.1143) p1_render=(261.0, 175.0) p1_hp=71.650000 cam=(204,180)
 [arrows] tick=3930 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=3960 rule_radius=60.0000 p1_sim=(261.4700,175.1143) p1_render=(261.0, 175.0) p1_hp_milli=67150 cam=(204,180)
+[ring] tick=3960 rule_radius=60.0000 p1_sim=(261.4700,175.1143) p1_render=(261.0, 175.0) p1_hp=67.150000 cam=(204,180)
 [arrows] tick=3960 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
 [server] step tick=3960 t=66.000s radius=48.0 alive=2 next_step_tick=4158
 [edge] tick=3960 server_radius=48.000 rays=360 worst_ray_gap=-4.451 median_edge=46.739 min_ray=43.549 max_ray=47.943 platform_pixels=6857 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=18 layer=platform_offscreen_624x624
-[ring] tick=3990 rule_radius=48.0000 p1_sim=(261.4700,175.1143) p1_render=(261.0, 175.0) p1_hp_milli=62650 cam=(204,180)
+[ring] tick=3990 rule_radius=48.0000 p1_sim=(261.4700,175.1143) p1_render=(261.0, 175.0) p1_hp=62.650000 cam=(204,180)
 [arrows] tick=3990 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=4020 rule_radius=48.0000 p1_sim=(261.4700,175.1143) p1_render=(261.0, 175.0) p1_hp_milli=58150 cam=(204,180)
+[ring] tick=4020 rule_radius=48.0000 p1_sim=(261.4700,175.1143) p1_render=(261.0, 175.0) p1_hp=58.150000 cam=(204,180)
 [arrows] tick=4020 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=4050 rule_radius=48.0000 p1_sim=(261.4700,175.1143) p1_render=(261.0, 175.0) p1_hp_milli=53650 cam=(204,180)
+[ring] tick=4050 rule_radius=48.0000 p1_sim=(261.4700,175.1143) p1_render=(261.0, 175.0) p1_hp=53.650000 cam=(204,180)
 [arrows] tick=4050 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=4080 rule_radius=48.0000 p1_sim=(261.4700,175.1143) p1_render=(261.0, 175.0) p1_hp_milli=49150 cam=(204,180)
+[ring] tick=4080 rule_radius=48.0000 p1_sim=(261.4700,175.1143) p1_render=(261.0, 175.0) p1_hp=49.150000 cam=(204,180)
 [arrows] tick=4080 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
 [server] telegraph start tick=4098 ring=48.0->36.0 step_tick=4158
-[ring] tick=4110 rule_radius=48.0000 p1_sim=(261.4700,175.1143) p1_render=(261.0, 175.0) p1_hp_milli=44650 cam=(204,180)
+[ring] tick=4110 rule_radius=48.0000 p1_sim=(261.4700,175.1143) p1_render=(261.0, 175.0) p1_hp=44.650000 cam=(204,180)
 [arrows] tick=4110 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=4140 rule_radius=48.0000 p1_sim=(261.4700,175.1143) p1_render=(261.0, 175.0) p1_hp_milli=40150 cam=(204,180)
+[ring] tick=4140 rule_radius=48.0000 p1_sim=(261.4700,175.1143) p1_render=(261.0, 175.0) p1_hp=40.150000 cam=(204,180)
 [arrows] tick=4140 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
 [server] step tick=4158 t=69.300s radius=36.0 alive=2 next_step_tick=4356
 [edge] tick=4158 server_radius=36.000 rays=360 worst_ray_gap=-4.055 median_edge=34.677 min_ray=31.945 max_ray=35.924 platform_pixels=3790 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=14 layer=platform_offscreen_624x624
-[ring] tick=4170 rule_radius=36.0000 p1_sim=(261.4700,175.1143) p1_render=(261.0, 175.0) p1_hp_milli=35650 cam=(204,180)
+[ring] tick=4170 rule_radius=36.0000 p1_sim=(261.4700,175.1143) p1_render=(261.0, 175.0) p1_hp=35.650000 cam=(204,180)
 [arrows] tick=4170 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=4200 rule_radius=36.0000 p1_sim=(261.4700,175.1143) p1_render=(261.0, 175.0) p1_hp_milli=31150 cam=(204,180)
+[ring] tick=4200 rule_radius=36.0000 p1_sim=(261.4700,175.1143) p1_render=(261.0, 175.0) p1_hp=31.150000 cam=(204,180)
 [arrows] tick=4200 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=4230 rule_radius=36.0000 p1_sim=(261.4700,175.1143) p1_render=(261.0, 175.0) p1_hp_milli=26650 cam=(204,180)
+[ring] tick=4230 rule_radius=36.0000 p1_sim=(261.4700,175.1143) p1_render=(261.0, 175.0) p1_hp=26.650000 cam=(204,180)
 [arrows] tick=4230 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=4260 rule_radius=36.0000 p1_sim=(261.4700,175.1143) p1_render=(261.0, 175.0) p1_hp_milli=22150 cam=(204,180)
+[ring] tick=4260 rule_radius=36.0000 p1_sim=(261.4700,175.1143) p1_render=(261.0, 175.0) p1_hp=22.150000 cam=(204,180)
 [arrows] tick=4260 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=4290 rule_radius=36.0000 p1_sim=(261.4700,175.1143) p1_render=(261.0, 175.0) p1_hp_milli=17650 cam=(204,180)
+[ring] tick=4290 rule_radius=36.0000 p1_sim=(261.4700,175.1143) p1_render=(261.0, 175.0) p1_hp=17.650000 cam=(204,180)
 [arrows] tick=4290 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
 [server] telegraph start tick=4296 ring=36.0->24.0 step_tick=4356
-[ring] tick=4320 rule_radius=36.0000 p1_sim=(261.4700,175.1143) p1_render=(261.0, 175.0) p1_hp_milli=13150 cam=(204,180)
+[ring] tick=4320 rule_radius=36.0000 p1_sim=(261.4700,175.1143) p1_render=(261.0, 175.0) p1_hp=13.150000 cam=(204,180)
 [arrows] tick=4320 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=4350 rule_radius=36.0000 p1_sim=(261.4700,175.1143) p1_render=(261.0, 175.0) p1_hp_milli=8650 cam=(204,180)
+[ring] tick=4350 rule_radius=36.0000 p1_sim=(261.4700,175.1143) p1_render=(261.0, 175.0) p1_hp=8.650000 cam=(204,180)
 [arrows] tick=4350 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
 [server] step tick=4356 t=72.600s radius=24.0 alive=2 next_step_tick=4554
 [edge] tick=4356 server_radius=24.000 rays=360 worst_ray_gap=-4.188 median_edge=22.638 min_ray=19.812 max_ray=23.927 platform_pixels=1627 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=10 layer=platform_offscreen_624x624
-[ring] tick=4380 rule_radius=24.0000 p1_sim=(261.4700,175.1143) p1_render=(261.0, 175.0) p1_hp_milli=4150 cam=(204,180)
+[ring] tick=4380 rule_radius=24.0000 p1_sim=(261.4700,175.1143) p1_render=(261.0, 175.0) p1_hp=4.150000 cam=(204,180)
 [arrows] tick=4380 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
 [sim] eliminated id=1 tick=4407
 [server] shrink stopped at round end tick=4407 radius=24.000
 [sim] round end tick=4407 winner=2
-[client] p1 water=false tick=4407 hp_milli=-50
-[ring] tick=4410 rule_radius=24.0000 p1_sim=(261.4700,175.1143) p1_render=(261.0, 175.0) p1_hp_milli=-50 cam=(204,180)
+[client] p1 water=false tick=4407 hp=-0.050000
+[ring] tick=4410 rule_radius=24.0000 p1_sim=(261.4700,175.1143) p1_render=(261.0, 175.0) p1_hp=-0.050000 cam=(204,180)
 [arrows] tick=4410 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=4440 rule_radius=24.0000 p1_sim=(261.4700,175.1143) p1_render=(261.0, 175.0) p1_hp_milli=-50 cam=(204,180)
+[ring] tick=4440 rule_radius=24.0000 p1_sim=(261.4700,175.1143) p1_render=(261.0, 175.0) p1_hp=-0.050000 cam=(204,180)
 [arrows] tick=4440 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=4470 rule_radius=24.0000 p1_sim=(261.4700,175.1143) p1_render=(261.0, 175.0) p1_hp_milli=-50 cam=(204,180)
+[ring] tick=4470 rule_radius=24.0000 p1_sim=(261.4700,175.1143) p1_render=(261.0, 175.0) p1_hp=-0.050000 cam=(204,180)
 [arrows] tick=4470 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
-[ring] tick=4500 rule_radius=24.0000 p1_sim=(261.4700,175.1143) p1_render=(261.0, 175.0) p1_hp_milli=-50 cam=(204,180)
+[ring] tick=4500 rule_radius=24.0000 p1_sim=(261.4700,175.1143) p1_render=(261.0, 175.0) p1_hp=-0.050000 cam=(204,180)
 [arrows] tick=4500 view=[P: (-116.0, 0.0), S: (640.0, 360.0)] drawn=[]
