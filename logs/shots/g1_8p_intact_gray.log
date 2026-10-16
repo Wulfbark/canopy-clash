@@ -1,1 +1,1 @@
-[shot-log] 2026-10-16T11:36:41Z shot=g1_8p_intact_gray seed=1 layout=injected fixture-picks=false args=--screenshot=/workspace/canopy-clash/proof/g1_8p_intact_gray.png --shot-tick=30 --quit-after-ticks=32 --grayscale --players=8 --fixture-layout
+[shot-log] 2026-10-16T17:45:21Z shot=g1_8p_intact_gray seed=1 layout=injected fixture-picks=false args=--screenshot=/workspace/canopy-clash/proof/g1_8p_intact_gray.png --shot-tick=30 --quit-after-ticks=32 --grayscale --players=8 --fixture-layout

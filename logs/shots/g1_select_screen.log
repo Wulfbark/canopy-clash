@@ -1,1 +1,1 @@
-[shot-log] 2026-10-16T11:34:48Z shot=g1_select_screen seed=1 layout=random(unseeded) fixture-picks=false args=--screenshot=/workspace/canopy-clash/proof/g1_select_screen.png --shot-select-tick=60 --quit-after-shot
+[shot-log] 2026-10-16T17:43:28Z shot=g1_select_screen seed=1 layout=random(unseeded) fixture-picks=false args=--screenshot=/workspace/canopy-clash/proof/g1_select_screen.png --shot-select-tick=60 --quit-after-shot

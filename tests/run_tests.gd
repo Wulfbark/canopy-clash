@@ -929,46 +929,81 @@ func t_g1_ac35_edge_arrows() -> void:
 	var view := FileAccess.get_file_as_string("res://scripts/client/arena_view.gd")
 	check("T-G1-AC35-tintable-rotated-not-32dir", view.contains("edge_arrow_tintable") and view.contains("draw_set_transform") and not view.contains("ui_edge_arrows_sheet"))
 
+## M-QC2 checker: groups share the circular-mean line, nearest target at the edge, <= 3 px off the shared line,
+## consecutive arrows' sprite extents along the line separated by >= gap px (no overlap). Returns "" or a reason.
+func _qc2_check(vr: Rect2, ts: Array, rr: Array, pts: PackedVector2Array, gapd: float, gdeg: float) -> String:
+	var vc := vr.get_center()
+	var groups := {}
+	for e in rr: groups[snappedf(float(e.line_angle), 1e-6)] = groups.get(snappedf(float(e.line_angle), 1e-6), []) + [e]
+	var tpos := {}
+	for t in ts: tpos[int(t.id)] = Vector2(t.pos)
+	for k in groups:
+		var g: Array = groups[k]
+		g.sort_custom(func(x, y): return int(x.stack) < int(y.stack))
+		var m := Indicators.circular_mean(g.map(func(e): return (tpos[int(e.id)] - vc).angle()))
+		if absf(wrapf(m - float(g[0].line_angle), -PI, PI)) > 1e-6: return "line not circular mean"
+		var dir := Vector2.from_angle(m)
+		var edge = Indicators.edge_arrow(vr, vc + dir * 1e5, 10.0)
+		if Vector2(g[0].pos).round().distance_to(Vector2(edge.pos)) > 1.5: return "nearest not at edge"
+		for i in g.size():
+			var rel := Vector2(g[i].pos).round() - vc
+			if absf(rel.x * dir.y - rel.y * dir.x) > 3.0: return "id %d %.2f px off line" % [g[i].id, absf(rel.x * dir.y - rel.y * dir.x)]
+			if absf(float(g[i].angle) - (tpos[int(g[i].id)] - vc).angle()) > deg_to_rad(1.0) and absf(wrapf(float(g[i].angle) - (tpos[int(g[i].id)] - vc).angle(), -PI, PI)) > deg_to_rad(1.0): return "angle"
+			if i > 0:
+				if (tpos[int(g[i].id)] - vc).length() < (tpos[int(g[i - 1].id)] - vc).length(): return "not nearest-first"
+				var sep: float = (Vector2(g[i - 1].pos) - Vector2(g[i].pos)).dot(dir)
+				var need: float = (Indicators.extent_along(pts, float(g[i - 1].angle) - m) + Indicators.extent_along(pts, float(g[i].angle) - m)) / 2.0 + gapd
+				if sep < need - 1e-3: return "overlap id %d sep %.2f < %.2f" % [g[i].id, sep, need]
+	for i in rr.size():
+		for j in i:
+			if int(rr[i].stack) == 0 and int(rr[j].stack) == 0: continue
+	return ""
+
 func t_g1_ac35_glyphs_bearings_spread() -> void:
 	var vr := Rect2(0, 0, 640, 360)
 	var ui := DataLoader.load_json("res://data/ui_layout.json")
-	var gap := float(ui.edge_arrows.glyph_gap_px); var sp := float(ui.edge_arrows.stack_spacing_px)
+	var spec := DataLoader.load_json("res://art/spec.json")
+	var d: Dictionary = spec.ui.edge_arrow_tintable
+	var img := Image.load_from_file(ProjectSettings.globalize_path("res://art/" + String(d.file)))
+	var pts := Indicators.sprite_points(img, int(d.frame[0]), int(d.frame[1]), Vector2(d.pivot[0], d.pivot[1]))
+	var gap := float(ui.edge_arrows.glyph_gap_px); var gapd := float(ui.edge_arrows.stack_gap_px); var gdeg := float(ui.edge_arrows.group_bearing_deg)
 	var ok := true
 	var i := 0
 	for deg in [0.0, 13.0, 45.0, 137.0, 359.0]:
 		i += 1
 		var tgt := vr.get_center() + Vector2.from_angle(deg_to_rad(deg)) * 900.0
-		var r := Indicators.edge_arrows(vr, [{"id": i, "pos": tgt}], 10.0, gap, sp, float(ui.edge_arrows.group_bearing_deg))
-		var want := deg_to_rad(deg)
-		var diff := absf(wrapf(float(r[0].angle) - want, -PI, PI))
+		var r := Indicators.edge_arrows(vr, [{"id": i, "pos": tgt}], 10.0, gap, gapd, gdeg, pts)
+		var diff := absf(wrapf(float(r[0].angle) - deg_to_rad(deg), -PI, PI))
 		ok = ok and r.size() == 1 and diff < deg_to_rad(1.0) and int(r[0].glyph_col) == i - 1 and absf((Vector2(r[0].glyph_pos) - Vector2(r[0].pos)).length() - gap) < 1e-3
 	check("T-G1-AC35-M-bearings-0-13-45-137-359-within-1deg-glyph-is-player", ok)
-	# M-QC1: 8 arrows on one bearing (within 3 deg) stack inward, nearest at the edge, spacing from data, <= 3 px off line
-	var gdeg := float(ui.edge_arrows.group_bearing_deg)
+	var spc := Indicators.extent_along(pts, 0.0) + gapd
+	# 8 on one bearing
 	var ts := []
-	var bear := deg_to_rad(20.0)
-	for k in 8: ts.append({"id": 8 - k, "pos": vr.get_center() + Vector2.from_angle(bear + deg_to_rad(0.3 * k)) * (400.0 + 60.0 * k)})
-	var rr := Indicators.edge_arrows(vr, ts, 10.0, gap, sp, gdeg)
-	var byid := {}
-	for e in rr: byid[int(e.id)] = e
-	var st_ok := rr.size() == 8
-	var edge0 = Indicators.edge_arrow(vr, ts[0].pos, 10.0)
-	st_ok = st_ok and Vector2(byid[8].pos).round().distance_to(Vector2(edge0.pos).round()) < 1.0 and int(byid[8].stack) == 0
-	for k in 8:
-		var e: Dictionary = byid[8 - k]
-		var tgt: Vector2 = ts[k].pos
-		var dirv := (tgt - vr.get_center()).normalized()
-		var rel := Vector2(e.pos).round() - vr.get_center()
-		var off := absf(rel.x * dirv.y - rel.y * dirv.x)
-		st_ok = st_ok and int(e.stack) == k and off <= 3.0 and absf(float(e.angle) - dirv.angle()) < deg_to_rad(1.0)
-		if k > 0:
-			var prev: Dictionary = byid[8 - k + 1]
-			var dd := (Vector2(prev.pos) - Vector2(e.pos)).length()
-			st_ok = st_ok and absf(dd - sp) < 1.0 and rel.length() < (Vector2(prev.pos) - vr.get_center()).length()
+	for k in 8: ts.append({"id": 8 - k, "pos": vr.get_center() + Vector2.from_angle(deg_to_rad(20.0 + 0.3 * k)) * (400.0 + 60.0 * k)})
+	var rr := Indicators.edge_arrows(vr, ts, 10.0, gap, gapd, gdeg, pts)
+	var e8 := _qc2_check(vr, ts, rr, pts, gapd, gdeg)
 	var cols := rr.map(func(e): return int(e.glyph_col))
 	cols.sort()
-	check("T-G1-AC35-M-QC1-8-on-one-bearing-stack-inward-nearest-at-edge-le-3px-off-line", st_ok and cols == [0, 1, 2, 3, 4, 5, 6, 7] and gdeg == 3.0 and sp == 14.0)
-	var far := Indicators.edge_arrows(vr, [{"id": 1, "pos": vr.get_center() + Vector2.from_angle(0.0) * 900.0}, {"id": 2, "pos": vr.get_center() + Vector2.from_angle(deg_to_rad(3.5)) * 900.0}], 10.0, gap, sp, gdeg)
+	check("T-G1-AC35-M-QC2-8-on-one-bearing-shared-mean-line-nearest-edge-no-overlap", e8 == "" and rr.all(func(e): return int(e.stack) < 8) and cols == [0, 1, 2, 3, 4, 5, 6, 7] and spc == 15.0, e8 + " spacing=%.1f" % spc)
+	# QA 7-off-screen case (e5c5893 repro): 8p R336 spawns, p1 at (320,-100), camera (320,-180) -> view (0,-360)-(640,0)
+	var r := GameRules.new()
+	var sim := Simulation.new(r)
+	var sp8 := sim.spawn_points(8)
+	var ts7 := []
+	var v7 := Rect2(0, -360, 640, 360)
+	for k in 8:
+		var pos: Vector2 = Vector2(320, -100) if k == 0 else sp8[k]
+		ts7.append({"id": k + 1, "pos": pos})
+	var r7 := Indicators.edge_arrows(v7, ts7, 10.0, gap, gapd, gdeg, pts)
+	var e7 := _qc2_check(v7, ts7, r7, pts, gapd, gdeg)
+	var g45 := r7.filter(func(e): return int(e.id) == 4 or int(e.id) == 5)
+	check("T-G1-AC35-M-QC2-QA-7-off-screen-4-5-share-mean-line-le-3px", r7.size() == 7 and e7 == "" and g45.size() == 2 and float(g45[0].line_angle) == float(g45[1].line_angle), e7)
+	# group across 0 deg: 358.5 and 1.5 -> mean 0
+	var tw := [{"id": 1, "pos": vr.get_center() + Vector2.from_angle(deg_to_rad(358.5)) * 700.0}, {"id": 2, "pos": vr.get_center() + Vector2.from_angle(deg_to_rad(1.5)) * 900.0}]
+	var rw := Indicators.edge_arrows(vr, tw, 10.0, gap, gapd, gdeg, pts)
+	var ew := _qc2_check(vr, tw, rw, pts, gapd, gdeg)
+	check("T-G1-AC35-M-QC2-group-wraps-0deg-358.5-1.5-mean-0", rw.size() == 2 and ew == "" and absf(wrapf(float(rw[0].line_angle), -PI, PI)) < 1e-6 and int(rw.filter(func(e): return int(e.id) == 1)[0].stack) == 0, ew)
+	var far := Indicators.edge_arrows(vr, [{"id": 1, "pos": vr.get_center() + Vector2.from_angle(0.0) * 900.0}, {"id": 2, "pos": vr.get_center() + Vector2.from_angle(deg_to_rad(3.5)) * 900.0}], 10.0, gap, gapd, gdeg, pts)
 	check("T-G1-AC35-M-QC1-bearings-3.5-apart-not-grouped", far.all(func(e): return int(e.stack) == 0))
 	var view := FileAccess.get_file_as_string("res://scripts/client/arena_view.gd")
 	check("T-G1-AC36-M-glyph-art-hud-markers-drawn-at-arrows", view.contains("Indicators.edge_arrows") and view.contains("glyph_pos") and view.contains("spec.hud.markers"))

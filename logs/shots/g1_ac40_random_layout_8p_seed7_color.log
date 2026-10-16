@@ -1,1 +1,1 @@
-[shot-log] 2026-10-16T11:40:21Z shot=g1_ac40_random_layout_8p_seed7_color seed=1 layout=random(match_seed=7) fixture-picks=false args=--screenshot=/workspace/canopy-clash/proof/g1_ac40_random_layout_8p_seed7_color.png --shot-tick=30 --quit-after-ticks=32 --players=8 --match-seed=7
+[shot-log] 2026-10-16T17:49:08Z shot=g1_ac40_random_layout_8p_seed7_color seed=1 layout=random(match_seed=7) fixture-picks=false args=--screenshot=/workspace/canopy-clash/proof/g1_ac40_random_layout_8p_seed7_color.png --shot-tick=30 --quit-after-ticks=32 --players=8 --match-seed=7

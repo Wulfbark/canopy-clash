@@ -46,6 +46,7 @@ run --fixture-picks=patch,cinder --pick-tick=2 --fixture-layout --no-dummy --gra
 python3 tools/ac38_ramp_log.py /tmp/ac38_frames > logs/g1_ac38_n_qc1_per_frame.log
 # M addendum G1-AC35: 8p, 7 monkeys off-screen with glyphs (camera parked at the bound)
 shot g1_ac35_glyph_arrows_8p 40 --players=8 $FL --no-dummy --cam=600:-200 --log-arrows
+shot g1_ac35_m_qc2_qa_7off 40 --players=8 --cam=320:-180 --place=1:320:-100 --fixture-picks=patch,cinder --pick-tick=2 --fixture-layout --no-dummy --log-arrows
 # AMEND-N G1-AC40: random per-round layout on fixed seeds (2p R288 and 8p R336)
 shot g1_ac40_random_layout_2p_seed7 30 --fixture-picks=patch,cinder --pick-tick=2 --match-seed=7
 shot g1_ac40_random_layout_8p_seed7 30 --players=8 --match-seed=7

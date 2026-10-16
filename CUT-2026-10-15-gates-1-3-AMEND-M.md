@@ -154,3 +154,8 @@ Why: fur colour alone can't separate Brutus and Cinder, or Boulder/Brutus and Tu
 - Those arrows stack inward along that line, 14 px apart. The nearest target's arrow sits at the edge.
 - Each arrow may sit at most 3 px off the line, to allow for rounding.
 - Proof: a screenshot of the 8-on-one-bearing fixture, plus a test.
+
+## M-QC2: G1-AC35 shared line and spacing (2026-10-16 5:22 AM PT, Warlock Sage [J]; replaces the 14 px spacing in M-QC1)
+- Grouped arrows share one line, set by the circular mean of their bearings. This handles groups that cross 0°.
+- Spacing between stacked arrows is the arrow sprite's length along the line plus 2 px, so no two arrows overlap.
+- The arrow for the nearest target sits at the edge. The 3 px perpendicular limit from M-QC1 still applies, measured from the shared line.

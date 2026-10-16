@@ -246,6 +246,11 @@ func _rotated(texture: Texture2D, at: Vector2, angle: float, pivot: Vector2, src
 	actors.draw_texture_rect_region(texture, Rect2(-pivot, src.size), src, mod)
 	actors.draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
 
+var _apts := PackedVector2Array()
+func _arrow_pts(d: Dictionary) -> PackedVector2Array:
+	if _apts.is_empty(): _apts = Indicators.sprite_points(_t(d.file).get_image(), int(d.frame[0]), int(d.frame[1]), Vector2(d.pivot[0], d.pivot[1]))
+	return _apts
+
 func _draw_edge_arrows() -> void:
 	var d: Dictionary = spec.ui.edge_arrow_tintable
 	var fw := int(d.frame[0]); var fh := int(d.frame[1])
@@ -256,7 +261,7 @@ func _draw_edge_arrows() -> void:
 	var targets := []
 	for p in sim.players:
 		if p.alive: targets.append({"id": p.id, "pos": p.pos})
-	for e in Indicators.edge_arrows(view_rect, targets, arrow_inset, float(ea.glyph_gap_px), float(ea.stack_spacing_px), float(ea.group_bearing_deg)):
+	for e in Indicators.edge_arrows(view_rect, targets, arrow_inset, float(ea.glyph_gap_px), float(ea.stack_gap_px), float(ea.group_bearing_deg), _arrow_pts(d)):
 		var p: PlayerState = sim.players[e.id - 1]
 		var at: Vector2 = Vector2(e.pos).round()
 		_rotated(tx, at, e.angle, pv, Rect2(0, 0, fw, fh), fur.get(p.char_id, Color.WHITE))
