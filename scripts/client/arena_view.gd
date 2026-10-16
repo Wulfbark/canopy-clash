@@ -13,6 +13,8 @@ const DEBRIS_SPACING := 24.0
 const PULSE_HALF_TICKS := 8
 const WATER_MODULATE := Color(0.75, 0.85, 1.0)
 const SHADOW_HEX := "3a2e3f"
+const PROP_TELEGRAPH_HALF := 10
+const PROP_SINK_FRAME_TICKS := 10
 
 var sim: Simulation
 var hud_player := 1
@@ -107,7 +109,9 @@ func _draw_actors() -> void:
 		if t < int(e[1]): continue
 		var f := mini(int((t - int(e[1])) / 60.0 * DEBRIS_FPS), 3)
 		actors.draw_texture_rect_region(dtex, Rect2(Vector2(e[0]).round() - Vector2(8, 8), Vector2(16, 16)), Rect2(f * 16, 0, 16, 16))
+	for o in sim.obstacles: _draw_obstacle(o, t)
 	for p in sim.players: _draw_monkey(p, secs)
+	for o in sim.obstacles: _draw_canopy(o)
 	for p in sim.players:
 		if p.alive: _draw_bar_and_marker(p)
 	_draw_hud()
@@ -186,3 +190,35 @@ func _draw_hud() -> void:
 		var msg := "ROUND OVER - " + ("DRAW" if sim.winner_id < 0 else "P%d WINS" % sim.winner_id)
 		actors.draw_rect(Rect2(250, 8, 140, 16), Color("140c1c"))
 		actors.draw_string(ThemeDB.fallback_font, Vector2(258, 20), msg, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color.WHITE)
+
+func _prop_frame(name: String, col_name: String, at: Vector2) -> void:
+	var d: Dictionary = spec.props[name]
+	var fw := int(d.frame[0]); var fh := int(d.frame[1])
+	var ci: int = d.cols.find(col_name)
+	if ci < 0: ci = 0
+	actors.draw_texture_rect_region(_t(d.file), Rect2(at - Vector2(d.pivot[0], d.pivot[1]), Vector2(fw, fh)), Rect2(ci * fw, 0, fw, fh))
+
+func _draw_obstacle(o: Obstacle, t: int) -> void:
+	var at := o.pos.round()
+	var tele := sim.arena.telegraphing(t) and sim.obstacle_will_sink(o)
+	var tf := "telegraph_%d" % ((t / PROP_TELEGRAPH_HALF) % 2)
+	if o.sunk:
+		var k := (t - o.sunk_tick) / PROP_SINK_FRAME_TICKS
+		if o.is_stump() or k > 1: return
+		if o.kind == "rock": _prop_frame("rock", "sink_%d" % k, at)
+		elif k == 0: _prop_frame("tree_trunk", "sink_0", at)
+		return
+	if o.kind == "rock":
+		_prop_frame("rock", tf if tele else "idle", at)
+	elif o.is_stump():
+		_prop_frame("stump", "telegraph_0" if tele and (t / PROP_TELEGRAPH_HALF) % 2 == 0 else "idle", at)
+	else:
+		var base := "damaged" if o.hp_milli <= o.max_hp_milli / 2 else "idle"
+		_prop_frame("tree_trunk", tf if tele else base, at)
+
+func _draw_canopy(o: Obstacle) -> void:
+	if o.kind != "tree" or not o.collides(): return
+	var d: Dictionary = spec.props.canopy
+	var fw := int(d.frame[0]); var fh := int(d.frame[1])
+	var at := o.pos.round()
+	actors.draw_texture_rect_region(_t(d.file), Rect2(at - Vector2(d.pivot[0], d.pivot[1]), Vector2(fw, fh)), Rect2(0, 0, fw, fh), Color(1, 1, 1, float(d.engine_alpha)))

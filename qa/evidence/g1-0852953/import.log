@@ -1,0 +1,146 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Started Project initialization (5 steps)[39m[0m
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Scanning file structure...[39m[0m
+[  16% ] [90m[1mfirst_scan_filesystem[22m | Loading global class names...[39m[0m
+[  33% ] [90m[1mfirst_scan_filesystem[22m | Verifying GDExtensions...[39m[0m
+[  50% ] [90m[1mfirst_scan_filesystem[22m | Creating autoload scripts...[39m[0m
+[  66% ] [90m[1mfirst_scan_filesystem[22m | Initializing plugins...[39m[0m
+[  83% ] [90m[1mfirst_scan_filesystem[22m | Starting file scan...[39m[0m
+[92m[ DONE ][39m [1mfirst_scan_filesystem[22m
+[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | Started Registering global classes... (10 steps)[39m[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   9% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  18% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  27% ] [90m[1mupdate_scripts_classes[22m | ArenaState[39m[0m
+[  36% ] [90m[1mupdate_scripts_classes[22m | DataLoader[39m[0m
+[  45% ] [90m[1mupdate_scripts_classes[22m | DummyDriver[39m[0m
+[  54% ] [90m[1mupdate_scripts_classes[22m | GameRules[39m[0m
+[  63% ] [90m[1mupdate_scripts_classes[22m | PlayerState[39m[0m
+[  72% ] [90m[1mupdate_scripts_classes[22m | Simulation[39m[0m
+[  81% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[92m[ DONE ][39m [1mupdate_scripts_classes[22m
+[0m
+[   0% ] [90m[1m_update_scan_actions[22m | Started Scanning actions... (35 steps)[39m[0m
+[   0% ] [90m[1m_update_scan_actions[22m | contact_sheet_color.png[39m[0m
+[   2% ] [90m[1m_update_scan_actions[22m | contact_sheet_gray.png[39m[0m
+[   5% ] [90m[1m_update_scan_actions[22m | hp_states_61_60_31_30_water.png[39m[0m
+[   8% ] [90m[1m_update_scan_actions[22m | hp_states_61_60_31_30_water_gray.png[39m[0m
+[  11% ] [90m[1m_update_scan_actions[22m | mockup_1080p_8monkeys.png[39m[0m
+[  13% ] [90m[1m_update_scan_actions[22m | mockup_1080p_8monkeys_gray.png[39m[0m
+[  16% ] [90m[1m_update_scan_actions[22m | mockup_1080p_amendAC.png[39m[0m
+[  19% ] [90m[1m_update_scan_actions[22m | mockup_1080p_amendAC_gray.png[39m[0m
+[  22% ] [90m[1m_update_scan_actions[22m | arena_plank_debris_sheet.png[39m[0m
+[  25% ] [90m[1m_update_scan_actions[22m | arena_rim_strip.png[39m[0m
+[  27% ] [90m[1m_update_scan_actions[22m | arena_ring_fx_strip.png[39m[0m
+[  30% ] [90m[1m_update_scan_actions[22m | fx_bolt_sheet.png[39m[0m
+[  33% ] [90m[1m_update_scan_actions[22m | fx_burst_sheet.png[39m[0m
+[  36% ] [90m[1m_update_scan_actions[22m | fx_hit_sheet.png[39m[0m
+[  38% ] [90m[1m_update_scan_actions[22m | fx_knockback_sheet.png[39m[0m
+[  41% ] [90m[1m_update_scan_actions[22m | fx_shield_sheet.png[39m[0m
+[  44% ] [90m[1m_update_scan_actions[22m | fx_splash_sheet.png[39m[0m
+[  47% ] [90m[1m_update_scan_actions[22m | fx_swipe_sheet.png[39m[0m
+[  50% ] [90m[1m_update_scan_actions[22m | hud_digits_sheet.png[39m[0m
+[  52% ] [90m[1m_update_scan_actions[22m | hud_hpbar_sheet.png[39m[0m
+[  55% ] [90m[1m_update_scan_actions[22m | hud_markers_sheet.png[39m[0m
+[  58% ] [90m[1m_update_scan_actions[22m | monkey_p1_sheet.png[39m[0m
+[  61% ] [90m[1m_update_scan_actions[22m | monkey_p2_sheet.png[39m[0m
+[  63% ] [90m[1m_update_scan_actions[22m | monkey_p3_sheet.png[39m[0m
+[  66% ] [90m[1m_update_scan_actions[22m | monkey_p4_sheet.png[39m[0m
+[  69% ] [90m[1m_update_scan_actions[22m | monkey_p5_sheet.png[39m[0m
+[  72% ] [90m[1m_update_scan_actions[22m | monkey_p6_sheet.png[39m[0m
+[  75% ] [90m[1m_update_scan_actions[22m | monkey_p7_sheet.png[39m[0m
+[  77% ] [90m[1m_update_scan_actions[22m | monkey_p8_sheet.png[39m[0m
+[  80% ] [90m[1m_update_scan_actions[22m | prop_canopy_sheet.png[39m[0m
+[  83% ] [90m[1m_update_scan_actions[22m | prop_rock_sheet.png[39m[0m
+[  86% ] [90m[1m_update_scan_actions[22m | prop_stump_sheet.png[39m[0m
+[  88% ] [90m[1m_update_scan_actions[22m | prop_tree_trunk_sheet.png[39m[0m
+[  91% ] [90m[1m_update_scan_actions[22m | status_water_tint_sheet.png[39m[0m
+[  94% ] [90m[1m_update_scan_actions[22m | tiles_jungle_placeholder.png[39m[0m
+[92m[ DONE ][39m [1m_update_scan_actions[22m
+[0m
+[   0% ] [90m[1mreimport[22m | Started (Re)Importing Assets (35 steps)[39m[0m
+[   0% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   2% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   5% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   8% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  11% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  13% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  16% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  19% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  22% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  25% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  27% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  30% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  33% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  36% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  38% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  41% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  44% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  47% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  50% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  52% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  55% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  58% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  61% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  63% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  66% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  69% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  72% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  75% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  77% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  80% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  83% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  86% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  88% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  91% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  94% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   0% ] [90m[1mreimport[22m | Executing pre-reimport operations...[39m[0m
+[   0% ] [90m[1mreimport[22m | hud_digits_sheet.png[39m[0m
+[   2% ] [90m[1mreimport[22m | hud_hpbar_sheet.png[39m[0m
+[   5% ] [90m[1mreimport[22m | hud_markers_sheet.png[39m[0m
+[   8% ] [90m[1mreimport[22m | monkey_p1_sheet.png[39m[0m
+[  11% ] [90m[1mreimport[22m | monkey_p2_sheet.png[39m[0m
+[  13% ] [90m[1mreimport[22m | monkey_p3_sheet.png[39m[0m
+[  16% ] [90m[1mreimport[22m | monkey_p4_sheet.png[39m[0m
+[  19% ] [90m[1mreimport[22m | monkey_p5_sheet.png[39m[0m
+[  22% ] [90m[1mreimport[22m | monkey_p6_sheet.png[39m[0m
+[  25% ] [90m[1mreimport[22m | monkey_p7_sheet.png[39m[0m
+[  27% ] [90m[1mreimport[22m | monkey_p8_sheet.png[39m[0m
+[  30% ] [90m[1mreimport[22m | prop_canopy_sheet.png[39m[0m
+[  33% ] [90m[1mreimport[22m | prop_rock_sheet.png[39m[0m
+[  36% ] [90m[1mreimport[22m | prop_stump_sheet.png[39m[0m
+[  38% ] [90m[1mreimport[22m | prop_tree_trunk_sheet.png[39m[0m
+[  41% ] [90m[1mreimport[22m | status_water_tint_sheet.png[39m[0m
+[  44% ] [90m[1mreimport[22m | tiles_jungle_placeholder.png[39m[0m
+[  47% ] [90m[1mreimport[22m | contact_sheet_color.png[39m[0m
+[  50% ] [90m[1mreimport[22m | contact_sheet_gray.png[39m[0m
+[  52% ] [90m[1mreimport[22m | hp_states_61_60_31_30_water.png[39m[0m
+[  55% ] [90m[1mreimport[22m | hp_states_61_60_31_30_water_gray.png[39m[0m
+[  58% ] [90m[1mreimport[22m | mockup_1080p_8monkeys.png[39m[0m
+[  61% ] [90m[1mreimport[22m | mockup_1080p_8monkeys_gray.png[39m[0m
+[  63% ] [90m[1mreimport[22m | mockup_1080p_amendAC.png[39m[0m
+[  66% ] [90m[1mreimport[22m | mockup_1080p_amendAC_gray.png[39m[0m
+[  69% ] [90m[1mreimport[22m | arena_plank_debris_sheet.png[39m[0m
+[  72% ] [90m[1mreimport[22m | arena_rim_strip.png[39m[0m
+[  75% ] [90m[1mreimport[22m | arena_ring_fx_strip.png[39m[0m
+[  77% ] [90m[1mreimport[22m | fx_bolt_sheet.png[39m[0m
+[  80% ] [90m[1mreimport[22m | fx_burst_sheet.png[39m[0m
+[  83% ] [90m[1mreimport[22m | fx_hit_sheet.png[39m[0m
+[  86% ] [90m[1mreimport[22m | fx_knockback_sheet.png[39m[0m
+[  88% ] [90m[1mreimport[22m | fx_shield_sheet.png[39m[0m
+[  91% ] [90m[1mreimport[22m | fx_splash_sheet.png[39m[0m
+[  94% ] [90m[1mreimport[22m | fx_swipe_sheet.png[39m[0m
+[  97% ] [90m[1mreimport[22m | Finalizing Asset Import...[39m[0m
+[92m[ DONE ][39m [1mreimport[22m
+[0m
+[   0% ] [90m[1mreimport[22m | Started (Re)Importing Assets (35 steps)[39m[0m
+[   0% ] [90m[1mreimport[22m | Executing post-reimport operations...[39m[0m
+[92m[ DONE ][39m [1mreimport[22m
+[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Started Loading editor (5 steps)[39m[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Loading editor layout...[39m[0m
+[  16% ] [90m[1mloading_editor_layout[22m | Loading docks...[39m[0m
+[92m[ DONE ][39m [1mloading_editor_layout[22m
+[0m

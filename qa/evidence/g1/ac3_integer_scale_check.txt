@@ -1,0 +1,3 @@
+ac3_ac11_color_1920x1080.png size 1920 1080 3x3 blocks 230400 non-uniform 35 unique colors 31
+ac11_gray_1920x1080.png size 1920 1080 3x3 blocks 230400 non-uniform 35 unique colors 28
+Note: the 35 non-uniform blocks all sit at x957-972,y540-561 = the X11 arrow cursor at screen centre (white/black antialiased arrow), not game pixels. All 230365 game blocks are uniform 3x3 => integer 3x nearest.

@@ -1,6 +1,6 @@
 extends Node2D
 ## Client entry (Gate 1 test build). P1 = WASD + mouse. P2 = deterministic moving dummy (G1-AC13).
-## Flags (after --): --players=N  --dummy-seed=S  --no-dummy  --autoplay  --log-edge  --log-ring  --hide-monkeys
+## Flags (after --): --players=N  --dummy-seed=S  --no-dummy  --autoplay  --autoplay-obstacles  --tree-hp=MILLI  --log-edge  --log-ring  --hide-monkeys
 ##   --screenshot=PATH --shot-tick=N  --set-hp=id:milli,...  --place=id:x:y,...  --quit-after-ticks=N  --quit-after-round-end  --grayscale
 
 var sim: Simulation
@@ -25,6 +25,9 @@ func _ready() -> void:
 	if args.has("set-hp"):
 		for e in String(args["set-hp"]).split(","):
 			var q := e.split(":"); sim.players[int(q[0]) - 1].hp_milli = int(q[1])
+	if args.has("tree-hp"):
+		for o in sim.obstacles:
+			if o.kind == "tree": o.hp_milli = int(args["tree-hp"])
 	if args.has("place"):
 		for e in String(args["place"]).split(","):
 			var q := e.split(":"); sim.players[int(q[0]) - 1].pos = Vector2(float(q[1]), float(q[2]))
@@ -50,10 +53,25 @@ func _autoplay_p1(t: int) -> Vector2:
 	if p1.pos.distance_to(sim.rules.center) > 2.0: return sim.rules.center - p1.pos
 	return Vector2.ZERO
 
+## G1-AC18 walking-contact demo: walk up into the rock (blocked), slide off diagonally, then down into the tree.
+func _autoplay_obstacles(t: int) -> Vector2:
+	var s := t / 60.0
+	if s < 0.3: return Vector2.ZERO
+	if s < 1.6: return (Vector2(320.5, 140) - p1.pos) if p1.pos.distance_to(Vector2(320.5, 140)) > 1.5 else Vector2.ZERO
+	if s < 3.0: return Vector2(0, -1)        # into rock bottom: blocked, slides right (x offset 0.5)
+	if s < 4.0: return Vector2(1, 1)
+	if s < 5.2: return (Vector2(319.5, 190) - p1.pos) if p1.pos.distance_to(Vector2(319.5, 190)) > 1.5 else Vector2.ZERO
+	if s < 6.6: return Vector2(0, 1)         # into tree top: blocked, slides left
+	if s < 7.5: return Vector2(0, -1)
+	return Vector2.ZERO
+
 func _physics_process(_d: float) -> void:
 	var mv := Vector2(Input.get_axis("move_left", "move_right"), Input.get_axis("move_up", "move_down"))
 	var aim := get_global_mouse_position() - p1.pos
-	if args.has("autoplay"):
+	if args.has("autoplay-obstacles"):
+		mv = _autoplay_obstacles(sim.tick_n)
+		aim = Vector2.from_angle(sim.tick_n / 60.0 * 1.3)
+	elif args.has("autoplay"):
 		mv = _autoplay_p1(sim.tick_n)
 		aim = Vector2.from_angle(sim.tick_n / 60.0 * 1.3)
 	var inputs := {1: {"move": mv, "aim": aim}}
@@ -72,7 +90,7 @@ func _physics_process(_d: float) -> void:
 		last_radius = r
 		await RenderingServer.frame_post_draw
 		var m := _measure_edge(r)
-		print("[edge] tick=%d server_radius=%.3f rendered_edge_radius=%.3f gap=%.3f platform_pixels=%d monkeys_hidden=%s" % [t, r, m[0], m[0] - r, m[1], not $ArenaView/Actors.visible])
+		print("[edge] tick=%d server_radius=%.3f rays=360 worst_ray_gap=%.3f median_edge=%.3f min_ray=%.3f max_ray=%.3f platform_pixels=%d nonwater_beyond_r+0.5=%d water_inside_r-3=%d monkeys_hidden=%s" % [t, r, m[0], m[1], m[2], m[3], m[4], m[5], m[6], not $ArenaView/Actors.visible])
 	if args.has("screenshot") and sim.tick_n == int(args.get("shot-tick", 30)):
 		await RenderingServer.frame_post_draw
 		var img := get_viewport().get_texture().get_image()
@@ -83,17 +101,27 @@ func _physics_process(_d: float) -> void:
 	if args.has("quit-after-ticks") and sim.tick_n >= int(args["quit-after-ticks"]):
 		get_tree().quit()
 
-## Reads the rendered 640x360 frame and finds the platform's outer edge along 8 rays (median).
+## G1-AC8 self-check (QA method): reads the rendered 640x360 frame, casts 360 rays (1 deg) from the centre,
+## takes the outermost non-water pixel centre per ray, and judges the WORST ray. Also counts non-water
+## pixels beyond r+0.5 and water pixels inside r-3. Returns [worst_ray_gap, median, min_ray, max_ray, platform_px, beyond, water_inside].
 func _measure_edge(r: float) -> Array:
 	var img := get_viewport().get_texture().get_image()
+	var c := sim.rules.center
 	var count := 0
+	var beyond := 0
+	var water_in := 0
 	for y in 360:
 		for x in 640:
-			if not view.is_water_pixel(img.get_pixel(x, y)): count += 1
-	var c := sim.rules.center
+			var d := Vector2(x + 0.5, y + 0.5).distance_to(c)
+			var w: bool = view.is_water_pixel(img.get_pixel(x, y))
+			if not w:
+				count += 1
+				if d > r + 0.5: beyond += 1
+			elif d < r - 3.0:
+				water_in += 1
 	var found := []
-	for k in 8:
-		var dir := Vector2.from_angle(TAU * k / 8.0)
+	for k in 360:
+		var dir := Vector2.from_angle(deg_to_rad(k))
 		var edge := 0.0
 		var d := sim.rules.start_radius(sim.players.size()) + 20.0
 		while d >= 0.0:
@@ -104,4 +132,7 @@ func _measure_edge(r: float) -> Array:
 			d -= 0.25
 		found.append(edge)
 	found.sort()
-	return [(found[3] + found[4]) / 2.0, count]
+	var worst := 0.0
+	for e in found:
+		if absf(e - r) > absf(worst): worst = e - r
+	return [worst, (found[179] + found[180]) / 2.0, found[0], found[-1], count, beyond, water_in]

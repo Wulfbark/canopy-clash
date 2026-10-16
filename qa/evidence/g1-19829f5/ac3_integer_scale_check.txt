@@ -1,0 +1,1 @@
+size 1920 1080 blocks 230400 non-uniform 36 bbox (957, 540, 972, 561)

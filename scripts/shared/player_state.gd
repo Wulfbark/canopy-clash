@@ -11,6 +11,8 @@ var hp_milli: int         # integer thousandths of HP
 var in_water := false
 var water_entry_tick := -1
 var water_ticks := 0      # consecutive ticks in water
+var kb := Vector2.ZERO    # knockback velocity, WU/tick (Gate 1: fixture-injected only)
+var dp_milli := 0         # damage points, stored from Gate 1 (HUD from Gate 2)
 
 func _init(pid: int, p: Vector2, max_milli := 100000) -> void:
 	id = pid

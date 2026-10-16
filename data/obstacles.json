@@ -1,0 +1,12 @@
+{
+  "_source": "AMEND-C (numbers) + AMEND-D (Gate 1: 1 rock + 1 tree, fixed sides), binding 2026-10-15 11:04 PM PT",
+  "gate1": {
+    "rock": {"count": 1, "r_frac_of_start_radius": 0.8, "angle_offset_from_spawn1_deg": 90, "collision_radius_wu": 10, "destructible": false},
+    "tree": {"count": 1, "r_frac_of_start_radius": 0.35, "angle_offset_from_spawn1_deg": -90, "collision_radius_wu": 6, "hp_milli": 30000}
+  },
+  "checks": {"min_dist_from_spawn_wu": 25, "min_gap_edge_to_edge_wu": 20},
+  "knockback_bounce": {"normal_restitution": 0.5},
+  "knockback_friction_per_tick": 0.978,
+  "collision_damage": {"threshold_wu_per_tick": 1.56, "coeff": 4.0, "cap_hp": 10.0, "formula": "min(cap, coeff*sqrt(speed - threshold))", "adds_dp": true, "tree_takes_same": true},
+  "sink": "when new radius < centre distance, on the ring's step tick (60-tick telegraph)"
+}

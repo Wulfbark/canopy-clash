@@ -1,0 +1,22 @@
+[server] obstacles reset tick=0 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
+[server] obstacle telegraph start rock#1 tick=957 step_tick=1017
+[server] obstacle removed (sunk) rock#1 tick=1017 radius=84.0
+[server] obstacle telegraph start tree#2 tick=2313 step_tick=2373
+[server] obstacle removed (sunk) tree#2 tick=2373 radius=36.0
+[server] obstacles reset tick=2400 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
+[server] round start tick=0 players=2 start_radius=120.0 first_step_tick=339
+[server] telegraph start tick=279 ring=120.0->108.0 step_tick=339
+[server] step tick=339 t=5.650s radius=108.0 alive=2 next_step_tick=678
+[server] telegraph start tick=618 ring=108.0->96.0 step_tick=678
+[server] step tick=678 t=11.300s radius=96.0 alive=2 next_step_tick=1017
+[server] telegraph start tick=957 ring=96.0->84.0 step_tick=1017
+[server] step tick=1017 t=16.950s radius=84.0 alive=2 next_step_tick=1356
+[server] telegraph start tick=1296 ring=84.0->72.0 step_tick=1356
+[server] step tick=1356 t=22.600s radius=72.0 alive=2 next_step_tick=1695
+[server] telegraph start tick=1635 ring=72.0->60.0 step_tick=1695
+[server] step tick=1695 t=28.250s radius=60.0 alive=2 next_step_tick=2034
+[server] telegraph start tick=1974 ring=60.0->48.0 step_tick=2034
+[server] step tick=2034 t=33.900s radius=48.0 alive=2 next_step_tick=2373
+[server] telegraph start tick=2313 ring=48.0->36.0 step_tick=2373
+[server] step tick=2373 t=39.550s radius=36.0 alive=2 next_step_tick=2712
+[server] round start tick=2400 players=2 start_radius=120.0 first_step_tick=2739

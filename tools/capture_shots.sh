@@ -13,6 +13,9 @@ shot g1_2p_telegraph 300
 shot g1_2p_dropped 345
 shot g1_8p_intact 30 --players=8
 shot g1_hp_bars_61_60_31_30_water 20 --players=5 --no-dummy --set-hp=1:61000,2:60000,3:31000,4:30000 --place=5:452:180
+shot g1_obst_monkey_under_canopy 30 --no-dummy --place=2:320:214
+shot g1_obst_stump 30 --no-dummy --tree-hp=0 --place=2:320:205
+shot g1_obst_rock_telegraph 985 --no-dummy
 # live 1920x1080 X grab for integer-scale check
 DISPLAY=:78 "$G" --rendering-driver opengl3 --resolution 1920x1080 --position 0,0 -- --quit-after-ticks=400 >/dev/null 2>&1 & GP=$!
 sleep 3; ffmpeg -y -loglevel error -draw_mouse 0 -f x11grab -video_size 1920x1080 -i :78 -frames:v 1 proof/g1_screen_1920x1080.png; wait $GP

@@ -65,21 +65,26 @@ PASS T-G1-AC6-8p-first-step-679
 PASS T-G1-AC6-4p-elim-changes-only-next [[480, 120.0], [960, 108.0], [1376, 96.0]]
 PASS T-G1-AC6-no-136-50-14-or-3.5-in-code-data 
 [server] round start tick=0 players=2 start_radius=120.0 first_step_tick=339
+[server] obstacles reset tick=0 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
 PASS T-G1-AC7-dist113-safe 
 PASS T-G1-AC7-dist113.01-drains-150 
 [server] round start tick=0 players=2 start_radius=120.0 first_step_tick=339
+[server] obstacles reset tick=0 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
 [server] telegraph start tick=279 ring=120.0->108.0 step_tick=339
 [server] step tick=339 t=5.650s radius=108.0 alive=2 next_step_tick=678
 PASS T-G1-AC7-after-step-108 hp=100000,99850
 [server] round start tick=0 players=3 start_radius=120.0 first_step_tick=416
+[server] obstacles reset tick=0 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
 [server] telegraph start tick=356 ring=120.0->108.0 step_tick=416
 [server] step tick=416 t=6.933s radius=108.0 alive=3 next_step_tick=832
 PASS T-G1-AC7-death-667th-water-tick died_tick=666 water_ticks=667
 PASS T-G1-AC7-666-ticks-alive-at-100 tick=665 id=1 dist+7=122.0000 radius=108.0000 water=true hp_milli=100
 [server] round start tick=0 players=2 start_radius=120.0 first_step_tick=339
+[server] obstacles reset tick=0 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
 PASS T-G1-AC7-walkout-85hp hp_after_100=85000 final=85000
 PASS T-G1-AC7-no-slow-in-water 
 [server] round start tick=0 players=1 start_radius=120.0 first_step_tick=240
+[server] obstacles reset tick=0 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
 PASS T-G1-AC9-sim-unrounded pos=(326.187164,186.187164) render=(326.0, 186.0)
 [server] telegraph start tick=279 ring=120.0->108.0 step_tick=339
 [server] step tick=339 t=5.650s radius=108.0 alive=2 next_step_tick=678
@@ -89,43 +94,56 @@ PASS T-G1-AC12-60-ticks-279-338 279..338 n=60
 PASS T-G1-AC12-drop-on-step-tick-not-early 
 PASS T-G1-AC12-server-log ["[server] telegraph start tick=279 ring=120.0->108.0 step_tick=339", "[server] telegraph start tick=618 ring=108.0->96.0 step_tick=678"]
 [server] round start tick=0 players=2 start_radius=120.0 first_step_tick=339
+[server] obstacles reset tick=0 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
 [server] telegraph start tick=279 ring=120.0->108.0 step_tick=339
 [server] step tick=339 t=5.650s radius=108.0 alive=2 next_step_tick=678
 [server] telegraph start tick=618 ring=108.0->96.0 step_tick=678
 [server] step tick=678 t=11.300s radius=96.0 alive=2 next_step_tick=1017
 [server] telegraph start tick=957 ring=96.0->84.0 step_tick=1017
+[server] obstacle telegraph start rock#1 tick=957 step_tick=1017
 [server] step tick=1017 t=16.950s radius=84.0 alive=2 next_step_tick=1356
+[server] obstacle removed (sunk) rock#1 tick=1017 radius=84.0
 [server] round start tick=0 players=2 start_radius=120.0 first_step_tick=339
+[server] obstacles reset tick=0 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
 [server] telegraph start tick=279 ring=120.0->108.0 step_tick=339
 [server] step tick=339 t=5.650s radius=108.0 alive=2 next_step_tick=678
 [server] telegraph start tick=618 ring=108.0->96.0 step_tick=678
 [server] step tick=678 t=11.300s radius=96.0 alive=2 next_step_tick=1017
 [server] telegraph start tick=957 ring=96.0->84.0 step_tick=1017
+[server] obstacle telegraph start rock#1 tick=957 step_tick=1017
 [server] step tick=1017 t=16.950s radius=84.0 alive=2 next_step_tick=1356
+[server] obstacle removed (sunk) rock#1 tick=1017 radius=84.0
 PASS T-G1-AC13-dummy-deterministic 
 [server] round start tick=0 players=2 start_radius=120.0 first_step_tick=339
+[server] obstacles reset tick=0 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
 [server] telegraph start tick=279 ring=120.0->108.0 step_tick=339
 [server] step tick=339 t=5.650s radius=108.0 alive=2 next_step_tick=678
 PASS T-G1-AC13-other-seed-differs 
 PASS T-G1-AC14-static-camera-fits-8p max_r=132
 [server] round start tick=0 players=2 start_radius=120.0 first_step_tick=339
+[server] obstacles reset tick=0 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
 PASS T-G1-AC15-start-100 
 [server] telegraph start tick=279 ring=120.0->108.0 step_tick=339
 [server] step tick=339 t=5.650s radius=108.0 alive=2 next_step_tick=678
 [server] telegraph start tick=618 ring=108.0->96.0 step_tick=678
 PASS T-G1-AC15-no-regen-600 hp=98500
 [server] round start tick=640 players=2 start_radius=120.0 first_step_tick=979
+[server] obstacles reset tick=640 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
 PASS T-G1-AC15-reset-next-round 
 [server] round start tick=0 players=3 start_radius=120.0 first_step_tick=416
+[server] obstacles reset tick=0 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
 PASS T-G1-AC15-elim-at-exactly-0 
 PASS T-G1-AC16-bands-61-60-31-30 
 [server] round start tick=0 players=2 start_radius=120.0 first_step_tick=339
+[server] obstacles reset tick=0 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
 [server] telegraph start tick=279 ring=120.0->108.0 step_tick=339
 [server] step tick=339 t=5.650s radius=108.0 alive=2 next_step_tick=678
 [server] telegraph start tick=618 ring=108.0->96.0 step_tick=678
 [server] step tick=678 t=11.300s radius=96.0 alive=2 next_step_tick=1017
 [server] telegraph start tick=957 ring=96.0->84.0 step_tick=1017
+[server] obstacle telegraph start rock#1 tick=957 step_tick=1017
 [server] step tick=1017 t=16.950s radius=84.0 alive=2 next_step_tick=1356
+[server] obstacle removed (sunk) rock#1 tick=1017 radius=84.0
 [server] telegraph start tick=1296 ring=84.0->72.0 step_tick=1356
 [server] step tick=1356 t=22.600s radius=72.0 alive=2 next_step_tick=1695
 [server] telegraph start tick=1635 ring=72.0->60.0 step_tick=1695
@@ -133,7 +151,9 @@ PASS T-G1-AC16-bands-61-60-31-30
 [server] telegraph start tick=1974 ring=60.0->48.0 step_tick=2034
 [server] step tick=2034 t=33.900s radius=48.0 alive=2 next_step_tick=2373
 [server] telegraph start tick=2313 ring=48.0->36.0 step_tick=2373
+[server] obstacle telegraph start tree#2 tick=2313 step_tick=2373
 [server] step tick=2373 t=39.550s radius=36.0 alive=2 next_step_tick=2712
+[server] obstacle removed (sunk) tree#2 tick=2373 radius=36.0
 [server] telegraph start tick=2652 ring=36.0->24.0 step_tick=2712
 [server] step tick=2712 t=45.200s radius=24.0 alive=2 next_step_tick=3051
 [server] telegraph start tick=2991 ring=24.0->12.0 step_tick=3051
@@ -145,12 +165,15 @@ PASS T-G1-AC16-bands-61-60-31-30
 PASS T-ROUND-END-2p-centre-draw-4056 [[4056, -1]]
 PASS T-ROUND-END-no-step-after 
 [server] round start tick=0 players=2 start_radius=120.0 first_step_tick=339
+[server] obstacles reset tick=0 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
 [server] telegraph start tick=279 ring=120.0->108.0 step_tick=339
 [server] step tick=339 t=5.650s radius=108.0 alive=2 next_step_tick=678
 [server] telegraph start tick=618 ring=108.0->96.0 step_tick=678
 [server] step tick=678 t=11.300s radius=96.0 alive=2 next_step_tick=1017
 [server] telegraph start tick=957 ring=96.0->84.0 step_tick=1017
+[server] obstacle telegraph start rock#1 tick=957 step_tick=1017
 [server] step tick=1017 t=16.950s radius=84.0 alive=2 next_step_tick=1356
+[server] obstacle removed (sunk) rock#1 tick=1017 radius=84.0
 [server] telegraph start tick=1296 ring=84.0->72.0 step_tick=1356
 [server] step tick=1356 t=22.600s radius=72.0 alive=2 next_step_tick=1695
 [server] telegraph start tick=1635 ring=72.0->60.0 step_tick=1695
@@ -158,7 +181,9 @@ PASS T-ROUND-END-no-step-after
 [server] telegraph start tick=1974 ring=60.0->48.0 step_tick=2034
 [server] step tick=2034 t=33.900s radius=48.0 alive=2 next_step_tick=2373
 [server] telegraph start tick=2313 ring=48.0->36.0 step_tick=2373
+[server] obstacle telegraph start tree#2 tick=2313 step_tick=2373
 [server] step tick=2373 t=39.550s radius=36.0 alive=2 next_step_tick=2712
+[server] obstacle removed (sunk) tree#2 tick=2373 radius=36.0
 [server] telegraph start tick=2652 ring=36.0->24.0 step_tick=2712
 [server] step tick=2712 t=45.200s radius=24.0 alive=2 next_step_tick=3051
 [server] telegraph start tick=2991 ring=24.0->12.0 step_tick=3051
@@ -169,6 +194,114 @@ PASS T-ROUND-END-no-step-after
 [sim] round end tick=3723 winner=2
 PASS T-ROUND-END-unequal-hp-winner [[3723, 2]]
 [server] round start tick=0 players=3 start_radius=120.0 first_step_tick=416
+[server] obstacles reset tick=0 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
 PASS T-G1-AC16-hud-hp-rounds-up-0-only-on-elim 
 PASS T-G1-AC11-art-sheets-load 
-RESULT passes=51 fails=0
+[server] round start tick=0 players=2 start_radius=120.0 first_step_tick=339
+[server] obstacles reset tick=0 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
+PASS T-G1-AC17-exactly-2-obstacles 
+PASS T-G1-AC17-rock-r96 rock=(320.0, 84.0)
+PASS T-G1-AC17-tree-r42 tree=(320.0, 222.0)
+PASS T-G1-AC17-rock-113.2-from-each-spawn [113.20777130127, 113.207786560059]
+PASS T-G1-AC17-tree-73.2-from-each-spawn [73.2393341064453, 73.2393264770508]
+PASS T-G1-AC17-122-edge-to-edge 122.000
+PASS T-G1-AC17-checks 
+[server] round start tick=0 players=2 start_radius=120.0 first_step_tick=339
+[server] obstacles reset tick=0 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
+PASS T-G1-AC17-fixed-side-no-seed 
+[server] round start tick=0 players=3 start_radius=120.0 first_step_tick=416
+[server] obstacles reset tick=0 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
+[server] collision tick=0 monkey=3 rock#1 speed=2.0000 dmg_milli=2653 monkey_hp_milli=97347 dp_milli=2653
+PASS T-G1-AC18-rock-headon-2.0-to-1.0 kb_after=(0.0, 1.0)
+[server] round start tick=0 players=3 start_radius=120.0 first_step_tick=416
+[server] obstacles reset tick=0 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
+[server] collision tick=0 monkey=3 tree#2 speed=2.0000 dmg_milli=2653 monkey_hp_milli=97347 dp_milli=2653 tree_hp_milli=27347
+PASS T-G1-AC18-tree-headon-2.0-to-1.0 kb_after=(0.0, 1.0)
+[server] round start tick=0 players=3 start_radius=120.0 first_step_tick=416
+[server] obstacles reset tick=0 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
+[server] collision tick=0 monkey=3 rock#1 speed=2.0000 dmg_milli=2653 monkey_hp_milli=97347 dp_milli=2653
+PASS T-G1-AC18-45deg-keeps-tangential got=(-0.761729, 1.47699) want=(-0.76173, 1.476989)
+[server] round start tick=0 players=3 start_radius=120.0 first_step_tick=416
+[server] obstacles reset tick=0 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
+PASS T-G1-AC18-walk-blocked-and-slides min_d=17.0000 x=335.44
+[server] round start tick=0 players=3 start_radius=120.0 first_step_tick=416
+[server] obstacles reset tick=0 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
+PASS T-G1-AC18-walk-tree-blocked-and-slides min_d=13.0000
+[server] round start tick=0 players=2 start_radius=120.0 first_step_tick=339
+[server] obstacles reset tick=0 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
+[server] telegraph start tick=279 ring=120.0->108.0 step_tick=339
+[server] step tick=339 t=5.650s radius=108.0 alive=2 next_step_tick=678
+[server] telegraph start tick=618 ring=108.0->96.0 step_tick=678
+[server] step tick=678 t=11.300s radius=96.0 alive=2 next_step_tick=1017
+[server] telegraph start tick=957 ring=96.0->84.0 step_tick=1017
+[server] obstacle telegraph start rock#1 tick=957 step_tick=1017
+[server] step tick=1017 t=16.950s radius=84.0 alive=2 next_step_tick=1356
+[server] obstacle removed (sunk) rock#1 tick=1017 radius=84.0
+[server] telegraph start tick=1296 ring=84.0->72.0 step_tick=1356
+[server] step tick=1356 t=22.600s radius=72.0 alive=2 next_step_tick=1695
+[server] telegraph start tick=1635 ring=72.0->60.0 step_tick=1695
+[server] step tick=1695 t=28.250s radius=60.0 alive=2 next_step_tick=2034
+[server] telegraph start tick=1974 ring=60.0->48.0 step_tick=2034
+[server] step tick=2034 t=33.900s radius=48.0 alive=2 next_step_tick=2373
+[server] telegraph start tick=2313 ring=48.0->36.0 step_tick=2373
+[server] obstacle telegraph start tree#2 tick=2313 step_tick=2373
+[server] shrink stopped at round end tick=2361 radius=48.000
+[sim] round end tick=2361 winner=2
+PASS T-G1-AC18-dummy-same-collision-no-penetration 
+PASS T-G1-AC19-formula-table 
+[server] round start tick=0 players=3 start_radius=120.0 first_step_tick=416
+[server] obstacles reset tick=0 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
+[server] collision tick=0 monkey=3 rock#1 speed=2.0000 dmg_milli=2653 monkey_hp_milli=97347 dp_milli=2653
+PASS T-G1-AC19-rock-2.0-damage-2653-dp hp=97347 dp=2653
+[server] round start tick=0 players=3 start_radius=120.0 first_step_tick=416
+[server] obstacles reset tick=0 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
+PASS T-G1-AC19-rock-1.4-no-damage 
+[server] round start tick=0 players=3 start_radius=120.0 first_step_tick=416
+[server] obstacles reset tick=0 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
+[server] collision tick=0 monkey=3 tree#2 speed=2.5600 dmg_milli=4000 monkey_hp_milli=96000 dp_milli=4000 tree_hp_milli=26000
+PASS T-G1-AC19-tree-2.56-both-take-4 m=96000 t=26000
+[server] round start tick=0 players=3 start_radius=120.0 first_step_tick=416
+[server] obstacles reset tick=0 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
+[server] collision tick=0 monkey=3 rock#1 speed=9.0000 dmg_milli=10000 monkey_hp_milli=90000 dp_milli=10000
+PASS T-G1-AC19-9.0-cap-10 
+[server] round start tick=0 players=3 start_radius=120.0 first_step_tick=416
+[server] obstacles reset tick=0 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
+PASS T-G1-AC19-1.56-no-damage 
+[server] round start tick=0 players=3 start_radius=120.0 first_step_tick=416
+[server] obstacles reset tick=0 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
+[server] collision tick=0 monkey=3 tree#2 speed=9.0000 dmg_milli=10000 monkey_hp_milli=90000 dp_milli=10000 tree_hp_milli=20000
+[server] collision tick=1 monkey=3 tree#2 speed=9.0000 dmg_milli=10000 monkey_hp_milli=80000 dp_milli=20000 tree_hp_milli=10000
+[server] collision tick=2 monkey=3 tree#2 speed=9.0000 dmg_milli=10000 monkey_hp_milli=70000 dp_milli=30000 tree_hp_milli=0 -> STUMP
+PASS T-G1-AC20-3-cap-hits-to-stump hits=3 hp=0
+PASS T-G1-AC20-walk-through-stump min_d=0.000
+[server] round start tick=43 players=3 start_radius=120.0 first_step_tick=459
+[server] obstacles reset tick=43 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
+PASS T-G1-AC20-reset-30hp 
+[server] round start tick=0 players=2 start_radius=120.0 first_step_tick=339
+[server] obstacles reset tick=0 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
+[server] telegraph start tick=279 ring=120.0->108.0 step_tick=339
+[server] step tick=339 t=5.650s radius=108.0 alive=2 next_step_tick=678
+[server] telegraph start tick=618 ring=108.0->96.0 step_tick=678
+[server] step tick=678 t=11.300s radius=96.0 alive=2 next_step_tick=1017
+[server] telegraph start tick=957 ring=96.0->84.0 step_tick=1017
+[server] obstacle telegraph start rock#1 tick=957 step_tick=1017
+[server] step tick=1017 t=16.950s radius=84.0 alive=2 next_step_tick=1356
+[server] obstacle removed (sunk) rock#1 tick=1017 radius=84.0
+[server] telegraph start tick=1296 ring=84.0->72.0 step_tick=1356
+[server] step tick=1356 t=22.600s radius=72.0 alive=2 next_step_tick=1695
+[server] telegraph start tick=1635 ring=72.0->60.0 step_tick=1695
+[server] step tick=1695 t=28.250s radius=60.0 alive=2 next_step_tick=2034
+[server] telegraph start tick=1974 ring=60.0->48.0 step_tick=2034
+[server] step tick=2034 t=33.900s radius=48.0 alive=2 next_step_tick=2373
+[server] telegraph start tick=2313 ring=48.0->36.0 step_tick=2373
+[server] obstacle telegraph start tree#2 tick=2313 step_tick=2373
+[server] step tick=2373 t=39.550s radius=36.0 alive=2 next_step_tick=2712
+[server] obstacle removed (sunk) tree#2 tick=2373 radius=36.0
+PASS T-G1-AC21-rock-telegraph-957-removed-1017 
+PASS T-G1-AC21-tree-telegraph-2313-removed-2373 
+PASS T-G1-AC21-no-obstacle-in-water 
+[server] round start tick=2400 players=2 start_radius=120.0 first_step_tick=2739
+[server] obstacles reset tick=2400 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
+PASS T-G1-AC21-reset-restores 
+PASS T-G1-AC22-prop-sheets-load 
+RESULT passes=79 fails=0

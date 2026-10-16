@@ -18,6 +18,12 @@ var bar_red_milli: int
 var collision_radius: float
 var move_speed: float
 var dummy: Dictionary
+var obs: Dictionary
+var restitution: float
+var kb_friction: float
+var dmg_threshold: float
+var dmg_coeff: float
+var dmg_cap: float
 
 func _init(rules_path := "res://data/game_rules.json", player_path := "res://data/player_state.json") -> void:
 	var r := DataLoader.load_json(rules_path)
@@ -36,6 +42,12 @@ func _init(rules_path := "res://data/game_rules.json", player_path := "res://dat
 	bar_yellow_milli = int(r.health.bar.yellow_at_or_below_milli_hp)
 	bar_red_milli = int(r.health.bar.red_at_or_below_milli_hp)
 	dummy = r.gate1_test_opponent
+	obs = DataLoader.load_json("res://data/obstacles.json")
+	restitution = float(obs.knockback_bounce.normal_restitution)
+	kb_friction = float(obs.knockback_friction_per_tick)
+	dmg_threshold = float(obs.collision_damage.threshold_wu_per_tick)
+	dmg_coeff = float(obs.collision_damage.coeff)
+	dmg_cap = float(obs.collision_damage.cap_hp)
 	collision_radius = float(p.defaults.collision_radius_wu)
 	move_speed = float(p.defaults.move_speed_wu_s)
 
@@ -71,3 +83,11 @@ func move_delta(input_dir: Vector2) -> Vector2:
 ## HUD HP readout: rounded up, so 0 is shown only once hp <= 0 (eliminated). PM-approved 2026-10-15.
 static func display_hp(milli_hp: int) -> int:
 	return int(ceil(maxi(milli_hp, 0) / 1000.0))
+
+## Collision damage in HP (float): 0 at or below threshold, else min(cap, coeff*sqrt(speed-threshold)).
+func collision_damage_hp(speed: float) -> float:
+	if speed <= dmg_threshold: return 0.0
+	return minf(dmg_cap, dmg_coeff * sqrt(speed - dmg_threshold))
+
+static func hp_to_milli(hp: float) -> int:
+	return int(round(hp * 1000.0))

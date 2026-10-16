@@ -23,11 +23,18 @@ func _initialize() -> void:
 	t_round_end()
 	t_g1_ac16_hud_display_hp()
 	t_g1_ac11_sprites_wired()
+	t_g1_ac17_placement()
+	t_g1_ac18_collision()
+	t_g1_ac19_damage()
+	t_g1_ac20_stump()
+	t_g1_ac21_sinking()
+	t_g1_ac22_art()
 	print("RESULT passes=%d fails=%d" % [passes, fails])
 	quit(1 if fails else 0)
 
-func sim_with(n: int, positions: Array = []) -> Simulation:
+func sim_with(n: int, positions: Array = [], obstacles := true) -> Simulation:
 	var s := Simulation.new()
+	s.obstacles_enabled = obstacles
 	var sp := positions if positions.size() == n else s.spawn_points(n)
 	for p in sp: s.add_player(p)
 	s.start_round(sp)
@@ -36,13 +43,13 @@ func sim_with(n: int, positions: Array = []) -> Simulation:
 func t_g1_ac4_movement() -> void:
 	var dirs := [Vector2(1,0),Vector2(1,1),Vector2(0,1),Vector2(-1,1),Vector2(-1,0),Vector2(-1,-1),Vector2(0,-1),Vector2(1,-1)]
 	for d in dirs:
-		var sim := sim_with(1, [C])
+		var sim := sim_with(1, [C], false)
 		var p := sim.players[0]
 		for i in 60: sim.step({1: {"move": d}})
 		var disp: Vector2 = p.pos - C
 		var ok: bool = absf(disp.length() - 75.0) <= 0.01 and disp.normalized().is_equal_approx(d.normalized())
 		check("T-G1-AC4-move-%s" % d, ok, "disp=%.5f" % disp.length())
-	var sim2 := sim_with(1, [C])
+	var sim2 := sim_with(1, [C], false)
 	for i in 60: sim2.step({1: {"move": Vector2(0.3, 0.9)}})
 	check("T-G1-AC4-8dir-only", absf((sim2.players[0].pos - C).angle() - PI/4) < 1e-4)
 
@@ -244,3 +251,155 @@ func t_g1_ac16_hud_display_hp() -> void:
 	s.step()
 	ok = ok and alive_a and shown_alive == 1 and not s.players[0].alive and GameRules.display_hp(s.players[0].hp_milli) == 0
 	check("T-G1-AC16-hud-hp-rounds-up-0-only-on-elim", ok)
+
+func rock_of(s: Simulation) -> Obstacle:
+	return s.obstacles.filter(func(o): return o.kind == "rock")[0]
+func tree_of(s: Simulation) -> Obstacle:
+	return s.obstacles.filter(func(o): return o.kind == "tree")[0]
+
+func t_g1_ac17_placement() -> void:
+	var s := sim_with(2)
+	var r := rock_of(s); var t := tree_of(s)
+	var sp := s.spawn_points(2)
+	check("T-G1-AC17-exactly-2-obstacles", s.obstacles.size() == 2 and r.radius == 10.0 and t.radius == 6.0)
+	check("T-G1-AC17-rock-r96", is_equal_approx(r.pos.distance_to(C), 96.0), "rock=%s" % r.pos)
+	check("T-G1-AC17-tree-r42", is_equal_approx(t.pos.distance_to(C), 42.0), "tree=%s" % t.pos)
+	var dr := [r.pos.distance_to(sp[0]), r.pos.distance_to(sp[1])]
+	var dt := [t.pos.distance_to(sp[0]), t.pos.distance_to(sp[1])]
+	check("T-G1-AC17-rock-113.2-from-each-spawn", absf(dr[0] - 113.2) < 0.05 and absf(dr[1] - 113.2) < 0.05, str(dr))
+	check("T-G1-AC17-tree-73.2-from-each-spawn", absf(dt[0] - 73.2) < 0.05 and absf(dt[1] - 73.2) < 0.05, str(dt))
+	var gap := r.pos.distance_to(t.pos) - r.radius - t.radius
+	check("T-G1-AC17-122-edge-to-edge", is_equal_approx(gap, 122.0), "%.3f" % gap)
+	var ok := true
+	for o in s.obstacles:
+		for q in sp: ok = ok and o.pos.distance_to(q) >= float(s.rules.obs.checks.min_dist_from_spawn_wu)
+	check("T-G1-AC17-checks", ok and gap >= float(s.rules.obs.checks.min_gap_edge_to_edge_wu))
+	var s2 := sim_with(2)
+	check("T-G1-AC17-fixed-side-no-seed", rock_of(s2).pos == r.pos and tree_of(s2).pos == t.pos)
+
+## Place monkey 3 just outside obstacle o along direction n (unit, from obstacle), inject kb into it.
+func kb_fixture(kind: String, kb: Vector2, n: Vector2, gap := 0.5) -> Array:
+	var s := sim_with(3, [C + Vector2(-60, 0), C + Vector2(60, 0), C])
+	var o := rock_of(s) if kind == "rock" else tree_of(s)
+	var p := s.players[2]
+	p.pos = o.pos + n * (o.radius + 7.0 + gap)
+	p.kb = kb
+	s.step({3: {"move": Vector2.ZERO}})
+	return [s, o, p]
+
+func t_g1_ac18_collision() -> void:
+	for kind in ["rock", "tree"]:
+		var n := Vector2(0, 1)
+		var f := kb_fixture(kind, Vector2(0, -2.0), n)
+		var p: PlayerState = f[2]
+		# kb after bounce is 1.0 outward, then friction applied once at end of tick
+		var out := p.kb / 0.978
+		check("T-G1-AC18-%s-headon-2.0-to-1.0" % kind, out.is_equal_approx(Vector2(0, 1.0)), "kb_after=%s" % out)
+	var n45 := Vector2(1, 1).normalized()
+	var f2 := kb_fixture("rock", Vector2(-2, 0), n45)
+	var o45: Obstacle = f2[1]
+	var p45: PlayerState = f2[2]
+	var v := Vector2(-2, 0)
+	var nc := (p45.pos - o45.pos).normalized()   # actual contact normal (monkey pushed to the surface)
+	var vn := v.dot(nc)
+	var want := (v - vn * nc) + (-0.5 * vn) * nc
+	var tang_kept := absf((p45.kb / 0.978).dot(nc.orthogonal()) - v.dot(nc.orthogonal())) < 1e-4 and absf(nc.angle_to(n45)) < 0.2
+	check("T-G1-AC18-45deg-keeps-tangential", (p45.kb / 0.978).is_equal_approx(want) and tang_kept, "got=%s want=%s" % [p45.kb / 0.978, want])
+	# walking into rock: blocked (never inside), slides along
+	var s := sim_with(3, [C + Vector2(-60, 0), C + Vector2(60, 0), C])
+	var r := rock_of(s)
+	var p := s.players[2]
+	p.pos = r.pos + Vector2(0.5, 30)
+	var min_d := 1e9
+	for i in 60:
+		s.step({3: {"move": Vector2(0, -1)}})
+		min_d = minf(min_d, p.pos.distance_to(r.pos))
+	check("T-G1-AC18-walk-blocked-and-slides", min_d >= 17.0 - 1e-4 and p.pos.x > r.pos.x + 5.0 and p.hp_milli == 100000, "min_d=%.4f x=%.2f" % [min_d, p.pos.x])
+	var s2 := sim_with(3, [C + Vector2(-60, 0), C + Vector2(60, 0), C])
+	var t := tree_of(s2)
+	var q := s2.players[2]
+	q.pos = t.pos + Vector2(-0.5, 25)
+	var md := 1e9
+	for i in 60:
+		s2.step({3: {"move": Vector2(0, -1)}})
+		md = minf(md, q.pos.distance_to(t.pos))
+	check("T-G1-AC18-walk-tree-blocked-and-slides", md >= 13.0 - 1e-4 and q.pos.x < t.pos.x - 3.0, "min_d=%.4f" % md)
+	# moving dummy uses the same collision: drive a dummy-controlled monkey and assert it never penetrates
+	var s3 := sim_with(2)
+	var d := DummyDriver.new(s3.rules, 3)
+	var pen := false
+	for i in 3000:
+		s3.step({2: {"move": d.input_for(s3.players[1], s3.tick_n, s3.arena.radius)}})
+		for o in s3.obstacles:
+			if o.collides() and s3.players[1].pos.distance_to(o.pos) < o.radius + 7.0 - 1e-4: pen = true
+	check("T-G1-AC18-dummy-same-collision-no-penetration", not pen)
+
+func t_g1_ac19_damage() -> void:
+	var r := GameRules.new()
+	var cases := [[2.0, 2.653], [1.4, 0.0], [1.56, 0.0], [2.56, 4.0], [3.56, 5.657], [9.0, 10.0], [1.25, 0.0]]
+	var ok := true
+	for c in cases: ok = ok and absf(r.collision_damage_hp(c[0]) - c[1]) < 0.001
+	check("T-G1-AC19-formula-table", ok)
+	var f := kb_fixture("rock", Vector2(0, -2.0), Vector2(0, 1))
+	var p: PlayerState = f[2]
+	check("T-G1-AC19-rock-2.0-damage-2653-dp", p.hp_milli == 100000 - 2653 and p.dp_milli == 2653 and is_equal_approx(p.kb.y / 0.978, 1.0), "hp=%d dp=%d" % [p.hp_milli, p.dp_milli])
+	var f2 := kb_fixture("rock", Vector2(0, -1.4), Vector2(0, 1))
+	check("T-G1-AC19-rock-1.4-no-damage", f2[2].hp_milli == 100000 and f2[2].dp_milli == 0)
+	var f3 := kb_fixture("tree", Vector2(0, -2.56), Vector2(0, 1))
+	check("T-G1-AC19-tree-2.56-both-take-4", f3[2].hp_milli == 96000 and f3[1].hp_milli == 26000, "m=%d t=%d" % [f3[2].hp_milli, f3[1].hp_milli])
+	var f4 := kb_fixture("rock", Vector2(0, -9.0), Vector2(0, 1), 0.1)
+	check("T-G1-AC19-9.0-cap-10", f4[2].hp_milli == 90000)
+	var f5 := kb_fixture("rock", Vector2(0, -1.56), Vector2(0, 1))
+	check("T-G1-AC19-1.56-no-damage", f5[2].hp_milli == 100000)
+
+func t_g1_ac20_stump() -> void:
+	var s := sim_with(3, [C + Vector2(-60, 0), C + Vector2(60, 0), C])
+	var t := tree_of(s)
+	var p := s.players[2]
+	var hits := 0
+	while t.hp_milli > 0 and hits < 10:
+		p.pos = t.pos + Vector2(0, 13.2)
+		p.kb = Vector2(0, -9.0)
+		s.step({3: {"move": Vector2.ZERO}})
+		p.kb = Vector2.ZERO
+		hits += 1
+	check("T-G1-AC20-3-cap-hits-to-stump", hits == 3 and t.hp_milli == 0 and t.is_stump() and not t.collides(), "hits=%d hp=%d" % [hits, t.hp_milli])
+	p.pos = t.pos + Vector2(0, 20)
+	var min_d := 1e9
+	for i in 40:
+		s.step({3: {"move": Vector2(0, -1)}})
+		min_d = minf(min_d, p.pos.distance_to(t.pos))
+	check("T-G1-AC20-walk-through-stump", min_d < 1.0, "min_d=%.3f" % min_d)
+	s.start_round(s.spawn_points(3))
+	check("T-G1-AC20-reset-30hp", t.hp_milli == 30000 and t.collides() and not t.sunk)
+	var f := FileAccess.open("res://logs/g1_ac20_tree_state.log", FileAccess.WRITE)
+	for l in s.obstacle_log: f.store_line(l)
+	f.close()
+
+func t_g1_ac21_sinking() -> void:
+	var s := sim_with(2, [C, C + Vector2(1, 0)])
+	for i in 2400: s.step()
+	var L := "\n".join(s.obstacle_log)
+	var rock_t := L.contains("obstacle telegraph start rock#1 tick=957 step_tick=1017")
+	var rock_s := L.contains("obstacle removed (sunk) rock#1 tick=1017 radius=84.0")
+	var tree_t := L.contains("obstacle telegraph start tree#2 tick=2313 step_tick=2373")
+	var tree_s := L.contains("obstacle removed (sunk) tree#2 tick=2373 radius=36.0")
+	var survived_96 := not L.contains("tick=678 radius=96")
+	check("T-G1-AC21-rock-telegraph-957-removed-1017", rock_t and rock_s and survived_96)
+	check("T-G1-AC21-tree-telegraph-2313-removed-2373", tree_t and tree_s)
+	var none_wet := true
+	for o in s.obstacles: none_wet = none_wet and (o.sunk or o.pos.distance_to(C) <= s.arena.radius)
+	check("T-G1-AC21-no-obstacle-in-water", none_wet)
+	s.start_round(s.spawn_points(2))
+	check("T-G1-AC21-reset-restores", s.obstacles.all(func(o): return not o.sunk and o.hp_milli == o.max_hp_milli))
+	var f := FileAccess.open("res://logs/g1_ac21_obstacle_sink.log", FileAccess.WRITE)
+	for l in s.obstacle_log: f.store_line(l)
+	for l in s.arena.log_lines: f.store_line(l)
+	f.close()
+
+func t_g1_ac22_art() -> void:
+	var ok := true
+	for pair in [["prop_rock_sheet", Vector2(120, 28)], ["prop_tree_trunk_sheet", Vector2(100, 24)], ["prop_stump_sheet", Vector2(32, 16)], ["prop_canopy_sheet", Vector2(128, 56)]]:
+		var t: Texture2D = load("res://art/sprites/props/%s.png" % pair[0])
+		ok = ok and t != null and t.get_size() == pair[1]
+	check("T-G1-AC22-prop-sheets-load", ok)
