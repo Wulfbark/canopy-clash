@@ -113,3 +113,36 @@ D changes no prop sizes, states or radii: rock r 10 WU (sink telegraph state), t
 - Cooling icons have a 2px dark frame. Ready icons have a white frame, and ready_flash has a doubled white frame, shown for 6 ticks when the cooldown ends.
 - Optional seconds-left countdown: `hud_digits_sheet`.
 - Draw at 3x integer scale in the bottom HUD bar, in the order Coconut, Slam, Bananarang. Round start = ready (E7).
+
+---
+# Amendment B (2026-10-15): Coconut and Bananarang (G2-AC17)
+## Retired, not deleted
+`fx_bolt`, `fx_swipe`, `fx_burst` and `fx_shield` are **retired/unused** (`spec.json` `retired_fx`). The files and the `fx` spec entries are unchanged byte-for-byte. Don't load them in the active build. `fx_knockback`, `fx_hit` and `fx_splash` stay active.
+
+| old file | cut name (old) | replaced by |
+|---|---|---|
+| fx_bolt_sheet | Seed Bolt | Coconut: `fx_coconut_flight_sheet` and `fx_coconut_impact_sheet` |
+| fx_swipe_sheet | Swipe | Bananarang: `fx_bananarang_spin_sheet`, `_trail_sheet` and `_bounce_sheet` |
+| fx_burst_sheet | Wand Burst | removed (Out) |
+| fx_shield_sheet | Leaf Shield | Out (Gate 4+) |
+
+## Coconut
+- **Flight:** `sprites/fx/fx_coconut_flight_sheet.png`, 64x128. Rows are the 8 travel directions e…ne, columns are 4 spin frames (15 fps loop), 16x16 with pivot (8,8).
+- The shell fill is 5 px across (radius 2.5 px fill, 3.5 px with outline), which matches the 2.3 WU hit radius at 1 WU = 1 px. Two detached puff dots trail behind.
+- It despawns at 94 WU or on the first hit.
+- **Impact:** `sprites/fx/fx_coconut_impact_sheet.png`, 120x24. 5 frames of 24x24, pivot (12,12), 15 fps, played once.
+  - Frame 0 is a cracked coconut. Frames 1-4 show 6 husk shards flying out radially with milk drops.
+  - Spawn it at the missile position on the hit tick. For a range-end despawn or a hit on a rock or tree, play frames 2-4 only.
+
+## Bananarang
+- **Spin:** `sprites/fx/fx_bananarang_spin_sheet.png`, 128x16. 8 rotations at 45° steps, 16x16, pivot (8,8), 20 fps clockwise loop.
+  - The same spin is used on both legs, regardless of direction.
+  - The crescent is about 9 px across, matching the 3.6 WU hit radius.
+- **Trail:** `sprites/fx/fx_bananarang_trail_sheet.png`, 48x256, drawn under the banana.
+  - Rows `out_<dir>` (8): a dotted streak behind.
+  - Rows `ret_<dir>` (8): chevrons pointing along travel, i.e. toward the thrower. Use these for the mirrored return and the homing phase.
+  - 3 frames at 12 fps. Pick the row from the leg and the nearest of the 8 travel directions.
+- **Bounce:** `sprites/fx/fx_bananarang_bounce_sheet.png`, 96x24. 4 frames of 24x24, pivot (12,12), 15 fps, played once.
+  - Play it at the contact point on a hit, or on an obstacle contact (Amendment C). Then switch the trail to `ret_*`.
+  - If the thrower is eliminated, the banana flies straight for 90 ticks. Keep the trail as it was at that moment.
+- **Grayscale:** the legs are told apart by shape (dots vs chevrons), not colour.

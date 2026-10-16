@@ -43,3 +43,8 @@ The shield rim is `fx_white` (luminance 255) with a dark outline, the highest-co
 - **Canopy Slam crouch:** a squat with arms flung wide, the widest silhouette in the game, so it reads at a glance in grayscale.
 - **Shockwave:** a full, non-directional circle that fades from a thick, bright core to a thin dashed 18 WU ring, with leaf flecks. It is the only radial effect.
 - **HUD ability icons:** one silhouette per ability (round coconut, fist on a ground line, banana crescent) on a dark tile. A ready icon has a white frame. A cooling icon has a dark frame plus a dithered clockwise sweep.
+
+## Amendment B (2026-10-15)
+- **Coconut:** a small round dark-brown shell (5 px) with rotating "eyes" and a light highlight, trailing puff dots. On impact it bursts into husk shards and milk drops, unlike the white star hit spark.
+- **Bananarang:** a yellow crescent with brown tips that spins in 8 steps. The out leg has a dotted streak. The return leg has white chevrons pointing home. A bounce shows as a 4-ray contact flash.
+- **Retired:** Bolt, Swipe, Burst and Shield are no longer used. Don't reference them in new art.
