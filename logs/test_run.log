@@ -44,9 +44,25 @@ PASS T-G1-AC4-path-around-rock-no-contact-stall waypoints=3 ticks=90 min_gap=1.0
 PASS T-G1-AC4-water-dest-accepted 
 PASS T-G1-AC4-dest-clamped-to-312 
 PASS T-G1-AC4-W-A-Q-Z-X-V-B-Space-unbound 
+PASS T-PM46-no-ui-action-bound-to-game-action 
 PASS T-G1-AC4-S-is-stop-D-is-hotkey-not-move 
 [server] round start tick=0 players=2 start_radius=288.0 first_step_tick=198
 PASS T-G1-AC4-WAD-60-ticks-zero-displacement 
+ERROR: [server] REJECTED fixture-only flags on a live server: ["fixture-picks"]
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] reject_live (res://scripts/shared/fixture_guard.gd:14)
+       [1] t_pm35_fixture_guard (res://tests/run_tests.gd:140)
+       [2] _initialize (res://tests/run_tests.gd:17)
+ERROR: [server] REJECTED fixture-only flags on a live server: ["place"]
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] reject_live (res://scripts/shared/fixture_guard.gd:14)
+       [1] t_pm35_fixture_guard (res://tests/run_tests.gd:140)
+       [2] _initialize (res://tests/run_tests.gd:17)
+PASS T-PM35-live-server-rejects-fixture-picks 
+PASS T-PM35-live-server-accepts-clean-args 
+PASS T-PM35-server-calls-guard-client-logs-fixture 
 [server] round start tick=0 players=2 start_radius=288.0 first_step_tick=198
 [server] obstacles reset tick=0 ["rock#1(320.0,-50.4) r=10 hp_milli=0", "tree#2(320.0,280.8) r=6 hp_milli=30000"]
 PASS T-G1-AC5-dest-equals-cursor-world-0.01 dest=(257.37, 122.61) cursor_world=(257.37, 122.61)
@@ -52086,8 +52102,8 @@ ERROR: character kip mass 0.84 outside range
    at: push_error (core/variant/variant_utility.cpp:1023)
    GDScript backtrace (most recent call first):
        [0] _init (res://scripts/shared/game_rules.gd:71)
-       [1] t_g1_ac26_character_data (res://tests/run_tests.gd:610)
-       [2] _initialize (res://tests/run_tests.gd:40)
+       [1] t_g1_ac26_character_data (res://tests/run_tests.gd:623)
+       [2] _initialize (res://tests/run_tests.gd:41)
 PASS T-G1-AC26-load-rejects-0.84-record 
 [server] round start tick=0 players=2 start_radius=288.0 first_step_tick=198
 [server] obstacles reset tick=0 ["rock#1(320.0,-50.4) r=10 hp_milli=0", "tree#2(320.0,280.8) r=6 hp_milli=30000"]
@@ -52268,4 +52284,4 @@ PASS T-G1-AC37-angle-to-nearest-ring-point-within-1deg n=180
 [server] telegraph start tick=138 ring=288.0->276.0 step_tick=198
 [server] step tick=198 t=3.300s radius=276.0 alive=2 next_step_tick=396
 PASS T-G1-AC37-no-arrow-when-ring-visible 
-RESULT passes=131 fails=0
+RESULT passes=135 fails=0

@@ -75,3 +75,12 @@ Each item is the safest literal reading; items marked **PM-Q** are open question
 48. **Mass range check.** characters.json records outside 0.85-1.5 are rejected at load with push_error. The test feeds 0.84 on purpose, so one ERROR line in the test log is expected.
 49. Draft Amendments M and N (awaiting owner) are not applied.
 50. **Obstacle sink timing under L (PM ruling: placement scales with R).** Gate 1 2p (R 288): rock telegraph 930, sinks 990 (radius 228); tree telegraph 3108, sinks 3168 (radius 96). 3p 1210 / 3872; 4p (R 336) 1680 / 5320. Tests T-G1-AC21-*; logs/g1_ac21_obstacle_sink.log, logs/client_obstacles_session.log.
+
+## PM rulings on 4bb8af0 (2026-10-16)
+- #35 fixture picks: approved as fixture-only. Live servers reject every fixture flag (scripts/shared/fixture_guard.gd; server_main refuses to start; tests T-PM35-*). The client prints `[fixture] proof fixture flags in use: [...]` at start. Every committed proof log that used --fixture-picks also has its `[fixture] picks forced` line: client_autoplay_session, client_obstacles_session, g1_ac33, g1_ac37 and both g1_ac8 logs. The PNG screenshots from tools/capture_shots.sh have no per-shot log; the script states the fixture picks in its header.
+- #36 card text: 6 px is **provisionally accepted**. It is logged as a deviation from K's card layout: the 8 px header size doesn't fit the 88x33 text panel.
+- #38 HP bands: these stay absolute for every monkey (green > 60 HP, yellow > 30 to 60, red ≤ 30), from GameRules.bar_band in milli-HP (data health thresholds). Only the bar fill length uses the character's max.
+- #39, #40: approved as built.
+- #41 diagonal pan: each axis pans 4 WU/tick on its own, so a diagonal moves 4*sqrt(2) ≈ 5.66 WU/tick. Approved and logged.
+- #46 ui_* actions: approved. Verified that no game action (stop, cam_*, hotkey_*) is a ui_* action, and that the client never reads a ui_* action (test T-PM46-no-ui-action-bound-to-game-action). The arrow keys are also bound to Godot's built-in ui_left/right/up/down for GUI focus, but the game only reads cam_*.
+- Also fixed: server_main.gd (Gate 1 headless stub) still used the pre-K API. It now adds players in roster order and drives the test monkey with move orders.

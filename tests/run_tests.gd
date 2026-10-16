@@ -14,6 +14,7 @@ func check(id: String, ok: bool, detail := "") -> void:
 func _initialize() -> void:
 	t_g1_ac4_move_orders()
 	t_g1_ac4_controls_unbound()
+	t_pm35_fixture_guard()
 	t_g1_ac5_continuous_dest()
 	t_g1_ac6_start_and_steps()
 	t_g1_ac6_no_old_timeline()
@@ -135,12 +136,24 @@ func t_g1_ac4_move_orders() -> void:
 	check("T-G1-AC4-dest-clamped-to-312", s5.players[0].order_dest.distance_to(C) <= 312.0 + 1e-3 and absf(s5.players[0].order_dest.distance_to(C) - 312.0) < 1e-3)
 	save_log("res://logs/g1_ac4_orders.log", s4.order_log + s5.order_log)
 
+func t_pm35_fixture_guard() -> void:
+	check("T-PM35-live-server-rejects-fixture-picks", FixtureGuard.reject_live({"fixture-picks": "patch,cinder", "players": "2"}) and FixtureGuard.reject_live({"place": "1:0:0"}))
+	check("T-PM35-live-server-accepts-clean-args", not FixtureGuard.reject_live({"players": "2", "dummy-seed": "1"}))
+	var sm := FileAccess.get_file_as_string("res://scripts/server/server_main.gd")
+	var gm := FileAccess.get_file_as_string("res://scripts/client/game.gd")
+	check("T-PM35-server-calls-guard-client-logs-fixture", sm.contains("FixtureGuard.reject_live(args)") and gm.contains("[fixture] proof fixture flags in use"))
+
 func t_g1_ac4_controls_unbound() -> void:
 	var r := GameRules.new()
 	Controls.bind(r)
 	var ok := true
 	for k in [KEY_W, KEY_A, KEY_Q, KEY_Z, KEY_X, KEY_V, KEY_B, KEY_SPACE]: ok = ok and Controls.actions_for_key(k).is_empty()
 	check("T-G1-AC4-W-A-Q-Z-X-V-B-Space-unbound", ok)
+	# PM #46: no game action is a ui_* action and the client never reads ui_* actions
+	var game_acts := InputMap.get_actions().filter(func(a): return ["stop", "cam_left", "cam_right", "cam_up", "cam_down"].has(String(a)) or String(a).begins_with("hotkey_"))
+	var src := ""
+	for f in ["game.gd", "select_view.gd", "arena_view.gd", "camera_rig.gd", "controls.gd"]: src += FileAccess.get_file_as_string("res://scripts/client/" + f)
+	check("T-PM46-no-ui-action-bound-to-game-action", game_acts.size() == 10 and game_acts.all(func(a): return not String(a).begins_with("ui_")) and not (src.contains("pressed(\"ui_") or src.contains("get_axis(\"ui_") or src.contains("get_vector(\"ui_") or src.contains("released(\"ui_")))
 	check("T-G1-AC4-S-is-stop-D-is-hotkey-not-move", Controls.actions_for_key(KEY_S) == [&"stop"] and Controls.actions_for_key(KEY_D) == [&"hotkey_bananarang"])
 	# W/A/D held 60 ticks -> 0 displacement: those keys produce no sim command at all (no action), so the sim gets none
 	var s := sim_with(2, [C, C + Vector2(0, 200)], false)

@@ -33,6 +33,8 @@ func _ready() -> void:
 		var kv := a.trim_prefix("--").split("=", true, 1)
 		args[kv[0]] = kv[1] if kv.size() > 1 else true
 	rules = GameRules.new()
+	var fx := FixtureGuard.found(args)
+	if not fx.is_empty(): print("[fixture] proof fixture flags in use: %s" % str(fx))   # PM #35: every proof logs it
 	Controls.bind(rules)
 	n = clampi(int(args.get("players", 2)), 2, rules.max_players)
 	# K: the select screen is the load screen; the arena (sim, art, platform) loads behind it.
