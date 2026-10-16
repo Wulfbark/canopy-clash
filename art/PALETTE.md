@@ -105,3 +105,10 @@ Appended 32 roster colours: fur, fur shade, dominant and accent for each of the 
 | kip_acc | `#ffd23f` | 209.0 | Roster Kip accent: long yellow scarf (Amendment I, G2-AC46) |
 
 - 2026-10-16: sage_acc (sand belt) and flick_acc (yellow collar) are owner-approved FINAL. No new colours in pass 3.
+
+- 2026-10-16 (AMEND-N, LIVE since 2026-10-16 ship): appended grass #a8c060, grass_shade #8aa84a, grass_dry #6e7a3a, earth #7a5030, earth_dark #4a2e1a for the live grass-island terrain (formerly the `art/variants/grass/` variant; not used by live sheets).
+- 2026-10-16 (AMEND-N extension, LIVE): appended grass_light #bcd070, dirt_light #c8a878, sand #e8d49c, mud #8c6c48, mud_dark #6e5236, mud_light #a88a62 (live terrain).
+
+## Terrain status (AMEND-N shipped 2026-10-16)
+- **Current:** grass island. Floor = grass / grass_shade / grass_light / dirt_light (+ grass_dry tufts); shore rim = sand + wet_sand; mud = mud / mud_dark / mud_light; debris = earth / earth_dark clods.
+- **Superseded:** the plank floor, plank rim, plank ring fx and plank debris. Their roles (plank fill / plank seam / plank edge) are no longer used by live terrain; copies live only in `art/superseded/planks/` (not loaded by Godot, `.gdignore`). The `wood*` colours stay in the palette because select cards and props still use them.

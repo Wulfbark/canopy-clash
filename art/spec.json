@@ -478,7 +478,8 @@
       ],
       "use": "spawn 1 per ~24 px of dropped arc on the step tick, 10 fps, once",
       "file": "sprites/arena/arena_plank_debris_sheet.png"
-    }
+    },
+    "terrain": "grass island (AMEND-N); planks superseded, kept under art/superseded/planks/ (not loaded)"
   },
   "monkey_crouch": {
     "frame": [
@@ -1169,5 +1170,69 @@
       "cols": 16,
       "use": "card name + body text (Fix C) and any small UI text; integer-only, nearest, no AA; glyphs fx_white, tint by modulate (recommend palette foam #e6f4f1 or fx_white)"
     }
+  },
+  "floor": {
+    "tile": [
+      16,
+      16
+    ],
+    "rows": [
+      "grass",
+      "mud"
+    ],
+    "cols_grass": [
+      "g0",
+      "g1",
+      "g2",
+      "g3",
+      "g4",
+      "g5"
+    ],
+    "cols_mud": [
+      "fill_0",
+      "fill_1",
+      "edge_n",
+      "corner_out_ne",
+      "corner_in_ne",
+      "blob"
+    ],
+    "sheet": [
+      96,
+      32
+    ],
+    "file": "sprites/tiles/tiles_grass_floor_sheet.png",
+    "seams_drawn": false,
+    "pick": "grass variant k = ((tx * 73856093) ^ (ty * 19349663)) mod 6 for world tile (tx, ty) = floor(world / 16); deterministic, same on every client",
+    "mud": "tileable fill_0/1 (alternate by the same hash mod 2); edge_n = grass top -> mud; rotate 90/180/270 or flip for other sides (lossless on 16x16); corner_out_ne / corner_in_ne likewise; blob = 1-tile patch. Size/shape agnostic: any tile-aligned region. Slow amount set by Warlock Sage (not in art).",
+    "telegraph": "unchanged keys: arena.ring_fx on the outer 12 WU ring; arena.rim_strip at the current edge",
+    "mud_ring_fx": {
+      "frame": [
+        64,
+        12
+      ],
+      "rows": [
+        "crack_0",
+        "crack_1",
+        "flash_0",
+        "flash_1"
+      ],
+      "sheet": [
+        64,
+        48
+      ],
+      "file": "sprites/arena/arena_mud_ring_fx_strip.png",
+      "use": "replaces arena.ring_fx on mud pixels inside the doomed band (same U/V mapping and 4-frame timing); mud does not darken; pale cracks + pulse"
+    },
+    "draw_order": [
+      "water",
+      "floor",
+      "mud",
+      "rim_over_mud",
+      "tall_grass",
+      "debris",
+      "monkeys"
+    ],
+    "mud_placement": "per round from the M/N layout generator: r 24 WU, centre in [0.15R, 0.75R], >= 40 WU from every spawn, no overlap; Gate 1 = 2 patches. Clipped at the shoreline, rim drawn over; parts in sunk rings disappear",
+    "status": "LIVE (AMEND-N binding 2026-10-16, Warlock Sage as owner delegate)"
   }
 }

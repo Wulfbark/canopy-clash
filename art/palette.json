@@ -352,6 +352,66 @@
       "id": "kip_acc",
       "hex": "#ffd23f",
       "role": "Roster Kip accent: long yellow scarf (Amendment I, G2-AC46)"
+    },
+    {
+      "id": "grass",
+      "hex": "#a8c060",
+      "role": "grass variant (AMEND-N prep): platform top fill; luma ~180, far above Patch/Sage robes (~101-107)"
+    },
+    {
+      "id": "grass_shade",
+      "hex": "#98b452",
+      "role": "grass variant: tufts/clumps; luma 166.9, inside the N floor band (base 180 +-10%)"
+    },
+    {
+      "id": "grass_dry",
+      "hex": "#6e7a3a",
+      "role": "grass variant: darkening grass in the 60-tick shrink telegraph"
+    },
+    {
+      "id": "earth",
+      "hex": "#7a5030",
+      "role": "grass variant: earth cliff face at the platform edge; dirt clods"
+    },
+    {
+      "id": "earth_dark",
+      "hex": "#4a2e1a",
+      "role": "grass variant: cliff shadow, cracks in earth, clod undersides"
+    },
+    {
+      "id": "grass_light",
+      "hex": "#bcd070",
+      "role": "grass variant: light grass shade in floor variants"
+    },
+    {
+      "id": "dirt_light",
+      "hex": "#c8a878",
+      "role": "grass variant: light dirt specks in the floor"
+    },
+    {
+      "id": "sand",
+      "hex": "#e8d49c",
+      "role": "grass variant (island): shore sand on the rim / edge tile"
+    },
+    {
+      "id": "mud",
+      "hex": "#8c6c48",
+      "role": "grass variant: mud patch fill (slows monkeys; numbers by Warlock Sage)"
+    },
+    {
+      "id": "mud_dark",
+      "hex": "#6e5236",
+      "role": "grass variant: mud ruts, mud edge lip"
+    },
+    {
+      "id": "mud_light",
+      "hex": "#a88a62",
+      "role": "grass variant: wet mud sheen"
+    },
+    {
+      "id": "wet_sand",
+      "hex": "#7a6a50",
+      "role": "grass variant (AMEND-N): doomed outer ring darkens toward wet sand during the 60-tick telegraph"
     }
   ],
   "players": [

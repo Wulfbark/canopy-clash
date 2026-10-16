@@ -1,5 +1,5 @@
 {
-  "files_checked": 82,
+  "files_checked": 84,
   "sizes_checked": 75,
   "slam_frame2_max_reach_px": 18.25,
   "slam_frame2_axis_reach_px": [
@@ -596,6 +596,321 @@
     "kl_mockup_2p_R288_start_non_uniform_3x3_blocks": 0,
     "kl_mockup_8p_R336_panned_arrows_non_uniform_3x3_blocks": 0,
     "kl_mockup_select_screen_non_uniform_3x3_blocks": 0
+  },
+  "grass_variant": {
+    "seam_row_identical_to_intact": true,
+    "files_ok": 5,
+    "shore_sand_vs_water_deep": 159.1,
+    "edge_vs_water_deep": 151.2,
+    "grass_vs_water_deep": 126.8,
+    "earth_cliff_vs_water_deep": 33.5,
+    "luma": {
+      "grass": 180.0,
+      "grass_shade": 167.0,
+      "grass_dry": 114.8,
+      "earth": 86.6,
+      "earth_dark": 50.5,
+      "wood": 100.3,
+      "wood_dark": 61.0,
+      "water_deep": 53.2
+    },
+    "roster_min_luma_gap_vs_grass": {
+      "boulder": 75.0,
+      "brutus": 39.5,
+      "tuck": 15.8,
+      "patch": 41.8,
+      "cinder": 25.2,
+      "sage": 25.4,
+      "flick": 80.3,
+      "kip": 13.9
+    },
+    "roster_min_luma_gap_vs_planks": {
+      "boulder": 4.7,
+      "brutus": 28.8,
+      "tuck": 63.8,
+      "patch": 6.4,
+      "cinder": 48.2,
+      "sage": 0.9,
+      "flick": 0.7,
+      "kip": 4.1
+    },
+    "patch_dom_vs_grass": 73.2,
+    "sage_dom_vs_grass": 78.7,
+    "patch_dom_vs_grass_shade": 60.2,
+    "sage_dom_vs_grass_shade": 65.7,
+    "telegraph_grass_dry_vs_grass": 65.1,
+    "outline_vs_grass": 165.1,
+    "floor_shades": {
+      "grass_shade": 167.0,
+      "dirt_light": 171.3,
+      "grass": 180.0,
+      "grass_light": 196.8
+    },
+    "floor_band": [
+      162.0,
+      198.0
+    ],
+    "floor_variant_mean_luma": [
+      181.2,
+      180.1,
+      181.2,
+      180.2,
+      180.4,
+      179.8
+    ],
+    "floor_variant_mean_spread": 1.5,
+    "mud_light_vs_dirt_light": 29.8,
+    "mud_vs_dirt_light": 59.1,
+    "telegraph_band_mean_luma_over_grass": {
+      "crack_0": 152.4,
+      "crack_1": 134.2,
+      "flash_0": 101.1,
+      "flash_1": 107.0
+    },
+    "telegraph_wet_sand_luma": 107.5,
+    "telegraph_drop_full": 78.9,
+    "mud_telegraph": {
+      "crack_0": {
+        "crack_px": 114,
+        "crack_luma_min": 171.3,
+        "crack_minus_mud": 59.1,
+        "band_mean_shift": 11.9
+      },
+      "crack_1": {
+        "crack_px": 172,
+        "crack_luma_min": 171.3,
+        "crack_minus_mud": 59.1,
+        "band_mean_shift": 16.3
+      },
+      "flash_0": {
+        "crack_px": 226,
+        "crack_luma_min": 171.3,
+        "crack_minus_mud": 59.1,
+        "band_mean_shift": 20.5
+      },
+      "flash_1": {
+        "crack_px": 240,
+        "crack_luma_min": 171.3,
+        "crack_minus_mud": 59.1,
+        "band_mean_shift": 25.4
+      }
+    },
+    "mud_edge_lip_vs_floor_min": 81.0,
+    "mud_fill_vs_floor_min": 54.8,
+    "mud_outside_floor_band": true,
+    "mud_patch": {
+      "centre": [
+        0,
+        0
+      ],
+      "r_wu": 24,
+      "touches_shore_when_ring_radius_le": 32,
+      "gate1_2p_last_steps_affected": [
+        24,
+        12,
+        0
+      ]
+    },
+    "mud_shades": {
+      "mud_dark": 85.9,
+      "mud": 112.2,
+      "mud_light": 141.5
+    },
+    "kip_tuck_vs_every_floor_and_mud_shade": {
+      "kip": {
+        "grass_shade": {
+          "fur": 0.9,
+          "dom": 62.6,
+          "acc": 42.0
+        },
+        "dirt_light": {
+          "fur": 5.2,
+          "dom": 66.9,
+          "acc": 37.6
+        },
+        "grass": {
+          "fur": 13.9,
+          "dom": 75.6,
+          "acc": 29.0
+        },
+        "grass_light": {
+          "fur": 30.7,
+          "dom": 92.4,
+          "acc": 12.1
+        },
+        "mud_dark": {
+          "fur": 80.2,
+          "dom": 18.5,
+          "acc": 123.0
+        },
+        "mud": {
+          "fur": 53.9,
+          "dom": 7.8,
+          "acc": 96.7
+        },
+        "mud_light": {
+          "fur": 24.6,
+          "dom": 37.1,
+          "acc": 67.5
+        }
+      },
+      "tuck": {
+        "grass_shade": {
+          "fur": 2.8,
+          "dom": 59.3,
+          "acc": 76.8
+        },
+        "dirt_light": {
+          "fur": 7.2,
+          "dom": 55.0,
+          "acc": 81.2
+        },
+        "grass": {
+          "fur": 15.8,
+          "dom": 46.3,
+          "acc": 89.8
+        },
+        "grass_light": {
+          "fur": 32.7,
+          "dom": 29.5,
+          "acc": 106.7
+        },
+        "mud_dark": {
+          "fur": 78.2,
+          "dom": 140.4,
+          "acc": 4.2
+        },
+        "mud": {
+          "fur": 51.9,
+          "dom": 114.1,
+          "acc": 22.0
+        },
+        "mud_light": {
+          "fur": 22.6,
+          "dom": 84.8,
+          "acc": 51.3
+        }
+      }
+    },
+    "patch_sage_dom_min_vs_floor": {
+      "patch": 60.2,
+      "sage": 65.7
+    },
+    "all8_vs_mud_best_fur_or_dom": {
+      "boulder": 43.0,
+      "brutus": 40.6,
+      "tuck": 114.1,
+      "patch": 26.0,
+      "cinder": 60.1,
+      "sage": 42.4,
+      "flick": 49.2,
+      "kip": 53.9
+    },
+    "all8_vs_mud_detail": {
+      "boulder": {
+        "fur": 43.0,
+        "dom": 7.2,
+        "acc": 79.0
+      },
+      "brutus": {
+        "fur": 40.6,
+        "dom": 28.2,
+        "acc": 98.6
+      },
+      "tuck": {
+        "fur": 51.9,
+        "dom": 114.1,
+        "acc": 22.0
+      },
+      "patch": {
+        "fur": 26.0,
+        "dom": 5.4,
+        "acc": 129.6
+      },
+      "cinder": {
+        "fur": 60.1,
+        "dom": 42.6,
+        "acc": 98.2
+      },
+      "sage": {
+        "fur": 42.4,
+        "dom": 10.9,
+        "acc": 84.8
+      },
+      "flick": {
+        "fur": 12.5,
+        "dom": 49.2,
+        "acc": 80.8
+      },
+      "kip": {
+        "fur": 53.9,
+        "dom": 7.8,
+        "acc": 96.7
+      }
+    },
+    "mud_vs_grass_shade": 54.8,
+    "mud_vs_water": 16.3,
+    "ac8_planks": {
+      "r168": {
+        "worst": 0.55,
+        "median": -0.05,
+        "outside_px": 0
+      },
+      "r156": {
+        "worst": 3.45,
+        "median": 0.85,
+        "outside_px": 0
+      },
+      "r84": {
+        "worst": 4.45,
+        "median": 0.9,
+        "outside_px": 0
+      }
+    },
+    "ac8_grass": {
+      "r168": {
+        "worst": 0.55,
+        "median": -0.05,
+        "outside_px": 0
+      },
+      "r156": {
+        "worst": 3.45,
+        "median": 0.85,
+        "outside_px": 0
+      },
+      "r84": {
+        "worst": 4.45,
+        "median": 0.9,
+        "outside_px": 0
+      }
+    },
+    "mud_mockup": {
+      "seed": 3,
+      "R": 288,
+      "ring_radius": 192,
+      "patches": [
+        [
+          12.2,
+          161.5,
+          24,
+          0.562
+        ],
+        [
+          -116.4,
+          124.0,
+          24,
+          0.59
+        ]
+      ],
+      "clipped_patch": 1,
+      "doomed_band_patch": 0,
+      "band": [
+        180,
+        192
+      ],
+      "spawn_dist_min": 127.0
+    },
+    "mockup_int3_bad_blocks": 0
   },
   "fixC": {
     "font": {

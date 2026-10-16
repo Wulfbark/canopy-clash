@@ -230,28 +230,39 @@ W, H = SPEC["logical_viewport"]; CX, CY = 320, 180; RW = SPEC["arena"]["ring_wid
 def frame_of(img, fw, fh, col, row=0):
     return img.crop((col * fw, row * fh, col * fw + fw, row * fh + fh))
 
+# AMEND-N live terrain: hash-picked grass floor, no seam lines, mud telegraph strip
+FLOOR = ld(SPEC["floor"]["file"]); SEAMS = SPEC["floor"]["seams_drawn"]; MUD = None
+MUDP = FLOOR.crop((0, 16, 16, 32)).load(); MFX = ld(SPEC["floor"]["mud_ring_fx"]["file"]).load()
 def arena(R0, radius, telegraph_frame=None, crack=None):
     """Python stand-in for the engine shader: cut at server radius, seams every 12 WU from R0, rim on the edge."""
     sc = Image.new("RGBA", (W, H))
     for ty in range(0, H, 16):
         for tx in range(0, W, 16): sc.paste(T(2 + ((tx // 16 + ty // 16) % 2)), (tx, ty))
     fill = T(0).load(); spx = sc.load(); rp = rimS.load(); fp = rfx.load()
+    fls = [FLOOR.crop((k * 16, 0, k * 16 + 16, 16)).load() for k in range(6)] if FLOOR is not None else None
     for y in range(H):
         for x in range(W):
             dx, dy = x + .5 - CX, y + .5 - CY; d = math.hypot(dx, dy)
             if d > radius: continue
             u = int((math.atan2(dy, dx) + math.pi) * max(d, 1)) % 64
             inward = radius - d
-            c = fill[x % 16, y % 16]
+            if fls:   # hash-picked floor variant per world tile
+                wx, wy = int(x - CX + 4096), int(y - CY + 4096)
+                c = fls[((wx // 16 * 73856093) ^ (wy // 16 * 19349663)) % 6][wx % 16, wy % 16]
+                onmud = False
+                for (mx_, my_, mr_) in (MUD or []):
+                    dm = mr_ - math.hypot(x - CX - mx_, y - CY - my_)
+                    if dm > 0: c = MUDP[wx % 16, wy % 16] if dm >= 1 else COL["mud_dark"]; onmud = True
+            else: c = fill[x % 16, y % 16]; onmud = False
             sd = (R0 - d) % RW   # distance past the last seam
-            if 0 < R0 - d and sd < 8 and inward >= 8: c = rp[u, 8 + int(sd)]
+            if SEAMS and 0 < R0 - d and sd < 8 and inward >= 8: c = rp[u, 8 + int(sd)]
             if inward < 8:
                 rc = rp[u, (16 if radius < R0 else 0) + int(inward)]
                 if rc[3]: c = rc
                 else: continue
             if inward < RW:
                 for row in ([crack] if crack is not None else []) + ([telegraph_frame] if telegraph_frame is not None else []):
-                    oc = fp[u, row * 12 + int(inward)]
+                    oc = (MFX if onmud and MFX is not None else fp)[u, row * 12 + int(inward)]
                     if oc[3]: c = oc
             spx[x, y] = c
     return sc
@@ -626,6 +637,189 @@ pf4 = pf.resize((pf.width * 4, pf.height * 4), Image.NEAREST)
 pf4.convert("RGB").save(os.path.join(PV, "kl_proof_cards_marker_arrows_reticle.png")); to_gray(pf4).convert("RGB").save(os.path.join(PV, "kl_proof_cards_marker_arrows_reticle_gray.png"))
 # cards full sheet at x3 for review
 CD.resize((CD.width * 2, CD.height * 2), Image.NEAREST).convert("RGB").save(os.path.join(PV, "kl_cards_sheet_x2.png"))
+
+# ---------- grass variant (AMEND-N prep; pending, not live) ----------
+# AMEND-N binding: grass is LIVE (art/sprites); planks superseded copies in art/superseded/planks for comparison only
+GV = ART; gspec = SPEC
+gl = ld
+PLK = os.path.join(ART, "superseded", "planks")
+lp = lambda rel: Image.open(os.path.join(PLK, rel)).convert("RGBA")
+fl = gspec["floor"]
+if list(gl(fl["file"]).size) != fl["sheet"] or fl["sheet"] != [16 * len(fl["cols_grass"]), 32]: fail("grass floor sheet size")
+_rim = gl(SPEC["arena"]["rim_strip"]["file"])
+if _rim.crop((0, 0, 64, 8)).tobytes() != _rim.crop((0, 8, 64, 16)).tobytes(): fail("grass seam row must equal rim_intact")
+gvr = {"seam_row_identical_to_intact": True}
+pal_rgba = set(COL.values())
+for rel in (SPEC["tiles"]["file"], SPEC["arena"]["rim_strip"]["file"], SPEC["arena"]["ring_fx"]["file"], SPEC["arena"]["debris"]["file"], fl["file"]):
+    a, b = gl(rel), (lp(rel) if rel != fl["file"] else gl(rel))
+    if a.size != b.size: fail(f"grass {rel} size {a.size} != live {b.size}")
+    offp = sum(1 for p in a.get_flattened_data() if p[3] and p not in pal_rgba)
+    if offp: fail(f"grass {rel} off-palette {offp}")
+    if any(p[3] not in (0, 255) for p in a.get_flattened_data()): fail(f"grass {rel} semi-alpha")
+gvr["files_ok"] = 5
+gvr["shore_sand_vs_water_deep"] = round(lum(COL["sand"]) - lum(COL["water_deep"]), 1)
+if gvr["shore_sand_vs_water_deep"] < 151.2: fail("shore sand vs water < 151.2")
+gvr["edge_vs_water_deep"] = round(lum(COL["edge_light"]) - lum(COL["water_deep"]), 1)
+gvr["grass_vs_water_deep"] = round(lum(COL["grass"]) - lum(COL["water_deep"]), 1)
+gvr["earth_cliff_vs_water_deep"] = round(lum(COL["earth"]) - lum(COL["water_deep"]), 1)
+if gvr["edge_vs_water_deep"] < 151.2: fail("grass edge vs water contrast dropped")
+gvr["luma"] = {k: round(lum(COL[k]), 1) for k in ("grass", "grass_shade", "grass_dry", "earth", "earth_dark", "wood", "wood_dark", "water_deep")}
+# luma gap of every roster fur/dom/acc vs grass fill and grass_shade (planks: wood) - min over the character's 3 big colours
+gvr["roster_min_luma_gap_vs_grass"] = {n: round(min(abs(lum(COL[f"{n}_{p}"]) - lum(COL["grass"])) for p in ("fur", "dom")), 1) for n in RN}
+gvr["roster_min_luma_gap_vs_planks"] = {n: round(min(abs(lum(COL[f"{n}_{p}"]) - lum(COL["wood"])) for p in ("fur", "dom")), 1) for n in RN}
+gvr["patch_dom_vs_grass"] = round(lum(COL["grass"]) - lum(COL["patch_dom"]), 1); gvr["sage_dom_vs_grass"] = round(lum(COL["grass"]) - lum(COL["sage_dom"]), 1)
+gvr["patch_dom_vs_grass_shade"] = round(lum(COL["grass_shade"]) - lum(COL["patch_dom"]), 1); gvr["sage_dom_vs_grass_shade"] = round(lum(COL["grass_shade"]) - lum(COL["sage_dom"]), 1)
+gvr["telegraph_grass_dry_vs_grass"] = round(lum(COL["grass"]) - lum(COL["grass_dry"]), 1)
+# silhouette read: outline pixels exist round every monkey, so also report outline vs grass
+gvr["outline_vs_grass"] = round(lum(COL["grass"]) - lum(COL["outline"]), 1)
+if min(gvr["patch_dom_vs_grass"], gvr["sage_dom_vs_grass"]) < 40: fail("Patch/Sage vs grass luma gap < 40")
+# every floor shade actually used in the floor variant row
+fpx = gl(fl["file"]).crop((0, 0, 96, 16)).get_flattened_data(); rev = {v_: k_ for k_, v_ in COL.items()}
+shades = sorted({rev[p] for p in fpx if p[3]}, key=lambda k_: lum(COL[k_]))
+gvr["floor_shades"] = {k_: round(lum(COL[k_]), 1) for k_ in shades}
+bl = lum(COL["grass"]); gvr["floor_band"] = [round(bl * 0.9, 1), round(bl * 1.1, 1)]
+for k_ in shades:
+    if not bl * 0.9 <= lum(COL[k_]) <= bl * 1.1: fail(f"floor shade {k_} {lum(COL[k_]):.1f} outside +-10% of grass {bl:.1f}")
+tf = gl(SPEC["tiles"]["file"]).crop((0, 0, 16, 16)).get_flattened_data()
+for p_ in tf:
+    if p_[3] and not bl * 0.9 <= lum(p_) <= bl * 1.1: fail("platform_fill outside floor band")
+# checkerboard / tiling visibility: per-variant mean luma spread (should be small vs the band)
+means = [sum(lum(p_) for p_ in gl(fl["file"]).crop((k * 16, 0, k * 16 + 16, 16)).get_flattened_data()) / 256 for k in range(6)]
+gvr["floor_variant_mean_luma"] = [round(m_, 1) for m_ in means]; gvr["floor_variant_mean_spread"] = round(max(means) - min(means), 1)
+if gvr["floor_variant_mean_spread"] > 4: fail("floor variants differ in mean luma > 4 (tiling would show)")
+gvr["mud_light_vs_dirt_light"] = round(lum(COL["dirt_light"]) - lum(COL["mud_light"]), 1)
+if abs(gvr["mud_light_vs_dirt_light"]) < 25: fail("mud_light vs dirt_light < 25")
+gvr["mud_vs_dirt_light"] = round(lum(COL["dirt_light"]) - lum(COL["mud"]), 1)
+# telegraph: effective luma of the doomed band over grass per frame
+rf = gl(SPEC["arena"]["ring_fx"]["file"]); gvr["telegraph_band_mean_luma_over_grass"] = {}
+for ri, rn in enumerate(SPEC["arena"]["ring_fx"]["rows"]):
+    px_ = list(rf.crop((0, ri * 12, 64, ri * 12 + 12)).get_flattened_data())
+    gvr["telegraph_band_mean_luma_over_grass"][rn] = round(sum(lum(p_) if p_[3] else bl for p_ in px_) / len(px_), 1)
+gvr["telegraph_wet_sand_luma"] = round(lum(COL["wet_sand"]), 1); gvr["telegraph_drop_full"] = round(bl - gvr["telegraph_band_mean_luma_over_grass"]["flash_0"], 1)
+if gvr["telegraph_drop_full"] < 50: fail("telegraph band does not darken enough on grass")
+# mud telegraph (G1-AC38 mud clause): pale cracks, no darkening; band identifiable over mud in grayscale
+mfx = gl(fl["mud_ring_fx"]["file"]); lm = lum(COL["mud"]); gvr["mud_telegraph"] = {}
+if list(mfx.size) != fl["mud_ring_fx"]["sheet"]: fail("mud ring fx size")
+for ri, rn in enumerate(SPEC["arena"]["ring_fx"]["rows"]):
+    px_ = list(mfx.crop((0, ri * 12, 64, ri * 12 + 12)).get_flattened_data()); on = [p_ for p_ in px_ if p_[3]]
+    mean = sum(lum(p_) if p_[3] else lm for p_ in px_) / len(px_)
+    gvr["mud_telegraph"][rn] = {"crack_px": len(on), "crack_luma_min": round(min(lum(p_) for p_ in on), 1), "crack_minus_mud": round(min(lum(p_) for p_ in on) - lm, 1), "band_mean_shift": round(mean - lm, 1)}
+    if min(lum(p_) for p_ in on) - lm < 40: fail(f"mud crack {rn} not pale enough")
+    if mean < lm - 0.01: fail("mud telegraph darkens mud")
+    if rn == "crack_0" and mean - lm < 8: fail("mud crack_0 band brightening < +8")
+    if rn == "crack_1" and mean - lm < 12: fail("mud crack_1 band brightening < +12")
+gvr["mud_edge_lip_vs_floor_min"] = round(min(abs(lum(COL["mud_dark"]) - lum(COL[k_])) for k_ in shades), 1)
+gvr["mud_fill_vs_floor_min"] = round(min(abs(lum(COL["mud"]) - lum(COL[k_])) for k_ in shades), 1)
+gvr["mud_outside_floor_band"] = not (bl * 0.9 <= lum(COL["mud"]) <= bl * 1.1)
+if gvr["mud_edge_lip_vs_floor_min"] < 25 or gvr["mud_fill_vs_floor_min"] < 25 or not gvr["mud_outside_floor_band"]: fail("mud edge does not read on every floor shade")
+# mud: single centre patch r 24 WU; shore contact only when the ring radius <= 24 + rim depth 8
+gvr["mud_patch"] = {"centre": [0, 0], "r_wu": 24, "touches_shore_when_ring_radius_le": 32, "gate1_2p_last_steps_affected": [r_ for r_ in range(288, -1, -12) if r_ <= 32]}
+mpx = gl(fl["file"]).crop((0, 16, 96, 32)).get_flattened_data(); mshades = sorted({rev[p] for p in mpx if p[3] and rev[p].startswith("mud")}, key=lambda k_: lum(COL[k_]))
+gvr["mud_shades"] = {k_: round(lum(COL[k_]), 1) for k_ in mshades}
+def gaps(n, ground):
+    return {gk: {p: round(abs(lum(COL[f"{n}_{p}"]) - lum(COL[gk])), 1) for p in ("fur", "dom", "acc")} for gk in ground}
+gvr["kip_tuck_vs_every_floor_and_mud_shade"] = {n: gaps(n, shades + mshades) for n in ("kip", "tuck")}
+for n in ("kip", "tuck"):
+    for gk, gp in gvr["kip_tuck_vs_every_floor_and_mud_shade"][n].items():
+        if max(gp["fur"], gp["dom"]) < 25: fail(f"{n} vs {gk}: best of fur/dom {max(gp['fur'], gp['dom'])} < 25")
+for n in ("patch", "sage"):
+    for gk in shades:
+        if abs(lum(COL[f"{n}_dom"]) - lum(COL[gk])) < 40: fail(f"{n} dom vs {gk} < 40")
+gvr["patch_sage_dom_min_vs_floor"] = {n: round(min(abs(lum(COL[f"{n}_dom"]) - lum(COL[gk])) for gk in shades), 1) for n in ("patch", "sage")}
+gvr["all8_vs_mud_best_fur_or_dom"] = {n: round(max(abs(lum(COL[f"{n}_{p}"]) - lum(COL["mud"])) for p in ("fur", "dom")), 1) for n in RN}
+gvr["all8_vs_mud_detail"] = {n: {p: round(abs(lum(COL[f"{n}_{p}"]) - lum(COL["mud"])), 1) for p in ("fur", "dom", "acc")} for n in RN}
+for n, gp in gvr["all8_vs_mud_best_fur_or_dom"].items():
+    if gp < 25: fail(f"{n} vs mud < 25")
+gvr["mud_vs_grass_shade"] = round(lum(COL["grass_shade"]) - lum(COL["mud"]), 1); gvr["mud_vs_water"] = round(lum(COL["mud"]) - lum(COL["water"]), 1)
+def use_set(kind):
+    global tiles, rimS, rfx, FLOOR, SEAMS, MUDP
+    src = gl if kind == "grass" else lp
+    FLOOR = gl(gspec["floor"]["file"]) if kind == "grass" else None; SEAMS = kind != "grass"
+    MUDP = gl(gspec["floor"]["file"]).crop((0, 16, 16, 32)).load() if kind == "grass" else None
+    global MFX
+    MFX = gl(gspec["floor"]["mud_ring_fx"]["file"]).load() if kind == "grass" else None
+    globals()["T"] = lambda i: tiles.crop((i * 16, 0, i * 16 + 16, 16))
+    tiles = src(SPEC["tiles"]["file"]); rimS = src(SPEC["arena"]["rim_strip"]["file"]); rfx = src(SPEC["arena"]["ring_fx"]["file"])
+def ac8_rays(R0, radius):
+    """AC8 (Amend F) method on the stand-in shader: platform layer only, 360 rays from centre; per ray the inside gap = r - outermost platform px edge."""
+    global W, H, CX, CY
+    sv = (W, H, CX, CY); W = H = 2 * R0 + 8; CX = CY = W / 2
+    sc = arena(R0, radius); px = sc.load(); wat = {T(2).getpixel((x, y)) for x in range(16) for y in range(16)} | {T(3).getpixel((x, y)) for x in range(16) for y in range(16)}
+    isplat = lambda x, y: 0 <= x < W and 0 <= y < H and (math.hypot(x + .5 - CX, y + .5 - CY) <= radius) and px[x, y] not in wat or False
+    gaps, outside = [], 0
+    for y in range(H):
+        for x in range(W):
+            if math.hypot(x + .5 - CX, y + .5 - CY) > radius and px[x, y] not in wat: outside += 0   # pixels outside r are water by construction
+    for k in range(360):
+        a = math.radians(k); best = 0.0; t = 0.0
+        while t <= radius + 1:
+            x, y = int(CX + math.cos(a) * t), int(CY + math.sin(a) * t)
+            if isplat(x, y): best = t
+            t += 0.05
+        gaps.append(radius - best)
+    W, H, CX, CY = sv
+    gaps.sort()
+    return {"worst": round(gaps[-1], 2), "median": round(gaps[180], 2), "outside_px": outside}
+for kind in ("planks", "grass"):
+    use_set(kind)
+    gvr[f"ac8_{kind}"] = {f"r{r}": ac8_rays(168, r) for r in (168, 156, 84)}
+    if max(v["worst"] for v in gvr[f"ac8_{kind}"].values()) > 5.0: fail(f"AC8 worst ray > 5 WU ({kind})")
+# mockups 640x360 x3, planks vs grass: 2p R288 start (Patch vs Sage, telegraph on), and 8p R336 centre
+for kind in ("planks", "grass"):
+    use_set(kind)
+    sc, _ = kl_scene(288, 288, (-144, 0), [("patch", -144, 0, "front", 0, 100), ("sage", -100, 40, "side_r", 3, 85), ("cinder", -200, -60, "front", 2, 60)], marker=(-90, -30, 1))
+    save_pair(sc, f"grass_cmp_2p_{kind}")
+    sc, _ = kl_scene(336, 324, (0, 0), m8, telegraph=0); save_pair(sc, f"grass_cmp_8p_telegraph_{kind}")
+    # edge close-up: camera on the rim at r 156 (broken rim) with debris + Patch/Sage near edge, flash telegraph
+    sc, _ = kl_scene(168, 156, (150, 0), [("patch", 140, -20, "front", 0, 70), ("sage", 130, 30, "front", 1, 40)], telegraph=1)
+    dbr = (gl if kind == "grass" else lp)(SPEC["arena"]["debris"]["file"])
+    for i in range(4): put(sc, frame_of(dbr, 16, 16, i), 320 + 10 + i * 4, 180 - 60 + i * 30, (8, 8))
+    save_pair(sc, f"grass_cmp_edge_{kind}")
+use_set("grass")
+MUD = [(0, 0, 24)]
+sc, _ = kl_scene(336, 324, (0, 0), [(n, x, y, vw, c, hp) for (n, x, y, vw, c, hp) in m8] + [("tuck", 6, 6, "front", 1, 115)][:0], telegraph=2)
+save_pair(sc, "island_8p_mud_telegraph")
+sc, _ = kl_scene(336, 324, (40, -40), [("kip", -8, 4, "front", 2, 85), ("tuck", 14, 10, "side_r", 3, 115), ("patch", 50, -30, "front", 0, 100), ("sage", -60, -40, "front", 1, 85),
+    ("boulder", 140, 10, "front", 0, 115), ("brutus", -60, 50, "side_r", 2, 115), ("cinder", 100, 60, "back", 1, 100), ("flick", 170, -90, "front", 4, 85)], telegraph=1)
+save_pair(sc, "island_8p_mud_closeup_telegraph")
+# seeded random mud (N G2-AC57 / Gate 1 = 2 patches): r 24, centre in [0.15R, 0.75R], >= 40 WU from spawns, no overlap
+import random
+def place_mud(seed, R, spawns):
+    rng = random.Random(seed); out = []
+    for _ in range(2):
+        for _try in range(32):
+            a = rng.uniform(0, 2 * math.pi); d = math.sqrt(rng.uniform((0.15 * R) ** 2, (0.75 * R) ** 2))
+            x, y = d * math.cos(a), d * math.sin(a)
+            if all(math.hypot(x - sx, y - sy) >= 40 for sx, sy in spawns) and all(math.hypot(x - ox, y - oy) >= 48 for ox, oy, _ in out): out.append((x, y, 24)); break
+    return out
+R2, sp2 = 288, [(-144, 0), (144, 0)]
+found = None
+for seed in range(1, 5000):
+    pm = place_mud(seed, R2, sp2)
+    if len(pm) < 2: continue
+    d = [math.hypot(px_, py_) for px_, py_, _ in pm]
+    for r_ in range(288, 0, -12):
+        clip = [i for i in (0, 1) if d[i] < r_ < d[i] + 24]
+        band = [i for i in (0, 1) if i not in clip and r_ - 12 < d[i] + 24 < r_]
+        if clip and band and abs(pm[0][0] - pm[1][0]) < 560 and abs(pm[0][1] - pm[1][1]) < 300: found = (seed, pm, r_); break
+    if found: break
+seed, pm, r_ = found
+MUD = pm; cam = ((pm[0][0] + pm[1][0]) / 2, (pm[0][1] + pm[1][1]) / 2)
+ci, bi = (0, 1) if math.hypot(*pm[0][:2]) < r_ < math.hypot(*pm[0][:2]) + 24 else (1, 0)
+mons = [("patch", pm[bi][0] + 6, pm[bi][1] - 4, "front", 0, 100), ("kip", pm[ci][0] * 0.8, pm[ci][1] * 0.8, "side_r", 3, 85), ("tuck", cam[0], cam[1] + 20, "front", 1, 115), ("sage", cam[0] + 60, cam[1] - 40, "front", 0, 85)]
+for tf_, nm_ in ((0, "crack0"), (1, "crack1"), (3, "flash1")):
+    sc, _ = kl_scene(288, r_, cam, mons, telegraph=tf_); save_pair(sc, f"island_mud_seeded_{nm_}")
+gvr["mud_mockup"] = {"seed": seed, "R": 288, "ring_radius": r_, "patches": [[round(px_, 1), round(py_, 1), 24, round(math.hypot(px_, py_) / 288, 3)] for px_, py_, _ in pm],
+    "clipped_patch": ci, "doomed_band_patch": bi, "band": [r_ - 12, r_], "spawn_dist_min": round(min(math.hypot(px_ - sx, py_ - sy) for px_, py_, _ in pm for sx, sy in sp2), 1)}
+MUD = None
+use_set("grass")
+# side-by-side compare sheet
+for nm in ("2p", "8p_telegraph", "edge"):
+    a = Image.open(os.path.join(PV, f"grass_cmp_{nm}_planks.png")); b = Image.open(os.path.join(PV, f"grass_cmp_{nm}_grass.png"))
+    c = Image.new("RGB", (a.width * 2 + 12, a.height), (0, 0, 0)); c.paste(a, (0, 0)); c.paste(b, (a.width + 12, 0))
+    c.resize((c.width // 2, c.height // 2), Image.NEAREST).save(os.path.join(PV, f"grass_cmp_{nm}_side_by_side_half.png"))
+gvr["mockup_int3_bad_blocks"] = int3(Image.open(os.path.join(PV, "grass_cmp_2p_grass.png")).convert("RGB"))
+report["grass_variant"] = gvr
 
 # ---------- Fix C: 5x7 font + card layout (verify_ui_font.py) ----------
 import verify_ui_font

@@ -36,7 +36,7 @@ The shield rim is `fx_white` (luminance 255) with a dark outline, the highest-co
 - **HP bar:** a small outlined bar above the marker. Fill length, brightness and pattern (solid, ticks, dashed) each tell the state, so colour is never the only cue. In water, the border pulses red and white.
 - **Water:** steam puffs, flail marks and a dithered water tint while a monkey is in water. Splash on entry. The sink animation is the elimination.
 - **Rock:** a cool grey boulder. **Tree trunk:** dark bark (fur_dark/wood). **Stump:** a pale cut top (skin) with rings. **Canopy:** 3 leaf greens, opaque source pixels drawn at 0.55 alpha in the engine, under HP bars.
-- **Rings:** seams every 12 WU. The outer ring cracks and flashes edge_light/fx_white for 60 ticks, then drops into plank debris. The visible platform edge is the lethal edge.
+- **Rings:** 12 WU rings, no seam lines drawn (`floor.seams_drawn: false`). The outer ring telegraphs with the wet_sand/crack strip (pale-crack mud strip on mud) for 60 ticks, then drops into earth-clod debris. The visible platform edge is the lethal edge.
 
 ## Amendments D + E (2026-10-15)
 - **D:** the rock, trunk, canopy and stump art is unchanged and is now Gate 1 (G1-AC22).
@@ -53,3 +53,6 @@ The shield rim is `fx_white` (luminance 255) with a dark outline, the highest-co
 - No default monkey: the 8 roster sheets are the Gate 1 sprites (G1-AC29; idle + run wired; side_l = mirrored side_r). `monkey_p*` sheets are kept byte-identical but not loaded.
 - View fixed at 640x360, integer ×3 for 1080p; the 720x405 case is removed (L). The `roster_mockup_cam720x405_*` previews are superseded.
 - New UI art in `sprites/ui/` (spec `ui`): select cards 100x150 (normal/highlight/locked/taken; text engine-rendered), move marker 17x11 ×4, fur edge arrows 13x13 × 32 directions with foam rim, tintable arrow (mask + rim layers), telegraph arrow ×2 frames × 32 dirs, reticle 17x17 point/hover ×2. Details and risks: `ART_PLAN_K_L.md`.
+
+## Grass island terrain (AMEND-N, LIVE)
+The live tiles / rim / ring fx / debris files are now grass (same filenames, sizes and frame layout as the superseded planks, which are kept in `art/superseded/planks/`). Full spec: `art/TERRAIN_GRASS.md` and `spec.json` key `floor`. Grass luma 180 sits well above Patch's poncho (106.8) and Sage's robe (101.4) and far above water_deep (53.2); the edge lip stays edge_light (151.2 vs water). See the README there.
