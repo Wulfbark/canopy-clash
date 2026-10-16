@@ -1,6 +1,6 @@
 {
-  "files_checked": 84,
-  "sizes_checked": 75,
+  "files_checked": 88,
+  "sizes_checked": 78,
   "slam_frame2_max_reach_px": 18.25,
   "slam_frame2_axis_reach_px": [
     18,
@@ -56,6 +56,16 @@
       37,
       25,
       16
+    ],
+    "lightning": [
+      98,
+      86,
+      74,
+      65,
+      49,
+      37,
+      25,
+      16
     ]
   },
   "icon_border_lum": {
@@ -63,9 +73,9 @@
     "cooling": 14.9
   },
   "fx_slam_lum": 186.2,
-  "coconut_body_halfwidth_px_incl_outline": 3.5,
-  "coconut_body_halfwidth_px_fill_only": 2.5,
-  "coconut_hit_radius_wu": 2.3,
+  "coconut_body_halfwidth_px_incl_outline": 5.5,
+  "coconut_body_halfwidth_px_fill_only": 4.5,
+  "coconut_hit_radius_wu": 4.6,
   "bananarang_spin_unique_frames": 8,
   "bananarang_out_vs_return_trail_shape_diff_px_min": 10,
   "retired_fx": [
@@ -990,5 +1000,273 @@
         "fits": true
       }
     }
+  },
+  "amend_o": {
+    "coconut": {
+      "frame": [
+        32,
+        32
+      ],
+      "fill_px": 69,
+      "fill_r_eq_px": 4.69,
+      "incl_outline_r_eq_px": 5.56,
+      "hit_radius_wu": 4.6,
+      "fill_width_px": 9,
+      "luma_fur_dark_vs_grass": 116.9,
+      "luma_fur_dark_vs_mud": 49.1
+    },
+    "coconut_bomb": {
+      "frames": 16,
+      "ticks_per_frame": 2,
+      "unique_frames": 16,
+      "flash_r_px_frame0": 20.4,
+      "blast_radius_wu": 21,
+      "shards": 10,
+      "shard_px_by_frame": [
+        0,
+        0,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "milk_px_by_frame": [
+        0,
+        0,
+        52,
+        79,
+        108,
+        109,
+        110,
+        110,
+        110,
+        110,
+        110,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "dust_ring_r_by_frame": [
+        0,
+        0,
+        6.4,
+        7.3,
+        8.5,
+        9.5,
+        10.8,
+        11.7,
+        12.6,
+        14.0,
+        15.1,
+        16.1,
+        17.1,
+        18.2,
+        19.2,
+        20.4
+      ],
+      "max_reach_by_frame": [
+        21.4,
+        21.4,
+        11.0,
+        13.9,
+        15.5,
+        17.1,
+        19.3,
+        19.9,
+        21.2,
+        21.5,
+        21.2,
+        17.1,
+        18.1,
+        19.2,
+        20.2,
+        21.4
+      ],
+      "luma_vs_grass": {
+        "fx_white": 75.0,
+        "fx_bolt": 29.0,
+        "foam": 60.8,
+        "sand": 32.2,
+        "wood_dark": -118.9,
+        "fur_dark": -116.9,
+        "outline": -165.1
+      },
+      "screen_shake": {
+        "amplitude_px": 2,
+        "ticks": 8,
+        "only_if_in_view": true,
+        "units": "logical px of the 640x360 view (6 px at 1080p), integer offsets",
+        "offsets_by_tick": [
+          [
+            2,
+            0
+          ],
+          [
+            -2,
+            1
+          ],
+          [
+            1,
+            -2
+          ],
+          [
+            -1,
+            2
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            -2,
+            -1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            -1
+          ]
+        ],
+        "in_view_rule": "blast centre inside the client's 640x360 camera rect (incl. 21 WU margin)",
+        "source": "AMEND-O coconut_bomb_fx.shake {px 2, ticks 8, only_if_in_view}"
+      }
+    },
+    "crater": {
+      "px_by_stage_s0_to_s5": {
+        "ground": [
+          414,
+          336,
+          285,
+          208,
+          127,
+          77
+        ],
+        "mud": [
+          361,
+          293,
+          250,
+          181,
+          113,
+          68
+        ]
+      },
+      "s5_over_s0": {
+        "ground": 0.186,
+        "mud": 0.188
+      },
+      "mean_luma_s0": {
+        "ground": 93.1,
+        "mud": 82.9
+      },
+      "floor_luma": {
+        "grass": 180.0,
+        "mud": 112.2
+      },
+      "fade_ticks": 600,
+      "stage_at_tick": {
+        "0": "s0",
+        "300": "s3",
+        "599": "s5",
+        "600": "removed"
+      }
+    },
+    "d_pick_toggle": {
+      "frame": [
+        100,
+        14
+      ],
+      "label_px": {
+        "Lightning": 53,
+        "Bananarang": 59
+      },
+      "label_box_w": 70,
+      "fits": true,
+      "toggle_bottoms_y": [
+        188,
+        356
+      ],
+      "next_row_top_y": 190,
+      "screen_h": 360,
+      "fits_under_cards": true,
+      "tile_mean_luma": {
+        "lit": 115.4,
+        "dim": 46.5,
+        "lit_locked": 115.4
+      },
+      "unique_states": 5
+    },
+    "mud_shape": {
+      "samples": 5000,
+      "circle_count": {
+        "3": 1681,
+        "4": 1626,
+        "5": 1693
+      },
+      "length_wu": [
+        60.0,
+        80.0
+      ],
+      "fat_width_wu": [
+        25.0,
+        40.0
+      ],
+      "disconnected_pct": 0.9
+    },
+    "hud_icons": {
+      "rows": [
+        "coconut",
+        "canopy_slam",
+        "bananarang",
+        "lightning"
+      ],
+      "sheet": [
+        180,
+        72
+      ],
+      "lightning_bolt_luma": 209.0,
+      "icon_bg_luma": 35.3
+    },
+    "mockups": [
+      "art/preview/o_bomb_t00.png",
+      "art/preview/o_bomb_t00_gray.png",
+      "art/preview/o_bomb_t04.png",
+      "art/preview/o_bomb_t04_gray.png",
+      "art/preview/o_bomb_t12.png",
+      "art/preview/o_bomb_t12_gray.png",
+      "art/preview/o_bomb_t20.png",
+      "art/preview/o_bomb_t20_gray.png",
+      "art/preview/o_bomb_t30.png",
+      "art/preview/o_bomb_t30_gray.png",
+      "art/preview/o_crater_t000.png",
+      "art/preview/o_crater_t000_gray.png",
+      "art/preview/o_crater_t300.png",
+      "art/preview/o_crater_t300_gray.png",
+      "art/preview/o_crater_t600.png",
+      "art/preview/o_crater_t600_gray.png",
+      "art/preview/o_mud_elongated_shore_telegraph.png",
+      "art/preview/o_mud_elongated_shore_telegraph_gray.png",
+      "art/preview/o_mud_elongated_shore_flash.png",
+      "art/preview/o_mud_elongated_shore_flash_gray.png",
+      "art/preview/o_select_d_pick_toggle.png",
+      "art/preview/o_select_d_pick_toggle_gray.png",
+      "art/preview/o_proof_sprites_x4.png",
+      "art/preview/o_proof_sprites_x4_gray.png"
+    ],
+    "mockups_non_uniform_3x3_blocks": 0
   }
 }

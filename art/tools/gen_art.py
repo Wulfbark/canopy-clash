@@ -542,6 +542,9 @@ ICON = {
  "canopy_slam": lambda g: ([g.rect(8, 2, 10, 8, "fur")], g.rect(6, 7, 12, 10, "fur"), g.rect(7, 8, 11, 9, "skin"),
                            [g.set(x, 13, "fx_slam") for x in range(2, 16)], [g.set(x, 12, "fx_white") for x in (3, 15)], [g.set(x, 14, "fx_slam") for x in (1, 16)],
                            g.set(4, 11, "fx_slam"), g.set(14, 11, "fx_slam")),
+ "lightning": lambda g: (   # AMEND-O: D = Lightning (zigzag bolt, white core)
+                         [g.set(x, y, "fx_bolt") for (x, y) in [(11,2),(12,2),(10,3),(11,3),(9,4),(10,4),(8,5),(9,5),(7,6),(8,6),(6,7),(7,7),(6,8),(7,8),(8,8),(9,8),(10,8),(11,8),(10,9),(11,9),(9,10),(10,10),(8,11),(9,11),(7,12),(8,12),(6,13),(7,13),(6,14)]],
+                         [g.set(x, y, "fx_white") for (x, y) in [(11,3),(10,4),(9,5),(8,6),(7,7),(8,8),(9,8),(10,9),(9,10),(8,11),(7,12)]]),
  "bananarang": lambda g: (polar_fill(g, 11, 12, lambda r, a, dx, dy: "fx_bolt" if 5 <= r <= 7.5 and -math.pi <= a <= -math.pi / 6 and not (r > 7 and a < -2.8) else None),
                           g.set(4, 11, "fur_dark"), g.set(15, 6, "fur_dark"), g.set(14, 5, "fur_dark"),
                           [g.set(11 + math.cos(t) * 6, 12 + math.sin(t) * 6, "fx_white") for t in (-2.2, -1.6)]),
@@ -575,11 +578,35 @@ def coconut_body(g, cx, cy, f):
         rx, ry = rot(ex, ey, a); g.set(cx + rx, cy + ry, "fur")
     g.set(cx - 1, cy - 2, "skin")   # fixed top-left highlight
 
+def coconut_body2(g, cx, cy, f):
+    """AMEND-O 2x coconut: fill disk r=4 (+0.5) = 9 px across ~ 4.6 WU hit radius; 2x2 'eyes' rotate 90 deg per frame."""
+    g.ellipse(cx, cy, 4, 4, "fur_dark")
+    a = f * math.pi / 2
+    for ex, ey in ((-1, -1), (1, -1), (0, 1)):
+        rx, ry = rot(ex * 2, ey * 2, a); bx, by = int(round(cx + rx)), int(round(cy + ry))
+        for ox in (0, 1):
+            for oy in (0, 1): g.set(bx + ox - (1 if rx < 0 else 0), by + oy - (1 if ry < 0 else 0), "fur")
+    g.set(cx - 2, cy - 3, "skin"); g.set(cx - 1, cy - 3, "skin"); g.set(cx - 2, cy - 2, "skin")   # fixed top-left highlight
+
 def coconut_flight(d, f):
-    g = Grid(16, 16); ux, uy = DIRVEC[d]
-    for k, c in ((5, "foam"), (7, "fx_white")):   # detached puff dots behind
-        kk = k + (f % 2); g.set(8 - ux * kk, 8 - uy * kk, c)
-    coconut_body(g, 8, 8, f)
+    """AMEND-O: 2x size, frame 32x32, pivot (16,16). Was 16x16 / r 2.3 WU (Amend B)."""
+    g = Grid(32, 32); ux, uy = DIRVEC[d]
+    for k, c in ((10, "foam"), (14, "fx_white")):   # detached 2x2 puff dots behind
+        kk = k + 2 * (f % 2)
+        for ox in (0, 1):
+            for oy in (0, 1): g.set(16 - ux * kk + ox - .5, 16 - uy * kk + oy - .5, c)
+    coconut_body2(g, 16, 16, f)
+    g.outline(); return g
+
+def coconut_impact2(f):
+    """AMEND-O: Amend B impact upscaled 2x (nearest) to 48x48 so it matches the 2x coconut; outline redrawn at 1 px."""
+    src = coconut_impact(f); g = Grid(48, 48)
+    for y in range(24):
+        for x in range(24):
+            c = src.p[y][x]
+            if c and c != "outline":
+                for oy in (0, 1):
+                    for ox in (0, 1): g.p[2 * y + oy][2 * x + ox] = c
     g.outline(); return g
 
 def coconut_impact(f):
@@ -651,8 +678,8 @@ def banana_bounce(f):
 
 def build_v4():
     S = SPEC["abilities"]; j = lambda rel: os.path.join(OUT, rel)
-    v = S["coconut_flight"]; sheet([[coconut_flight(d, f) for f in range(4)] for d in DIRS], 16, 16).save(j(v["file"]))
-    strip_sheet([coconut_impact(f) for f in range(5)], 24, 24).save(j(S["coconut_impact"]["file"]))
+    v = S["coconut_flight"]; sheet([[coconut_flight(d, f) for f in range(4)] for d in DIRS], *v["frame"]).save(j(v["file"]))   # AMEND-O 2x
+    strip_sheet([coconut_impact2(f) for f in range(5)], *S["coconut_impact"]["frame"]).save(j(S["coconut_impact"]["file"]))
     strip_sheet([banana_spin(i) for i in range(8)], 16, 16).save(j(S["bananarang_spin"]["file"]))
     sheet([[banana_trail(leg, d, f) for f in range(3)] for leg in ("out", "ret") for d in DIRS], 16, 16).save(j(S["bananarang_trail"]["file"]))
     strip_sheet([banana_bounce(f) for f in range(4)], 24, 24).save(j(S["bananarang_bounce"]["file"]))
@@ -692,4 +719,5 @@ if __name__ == "__main__":
     build(); build_v2(); build_v3(); build_v4()
     from roster import build_roster, build_roster_full; build_roster(); build_roster_full()
     from ui_kl import build_kl; build_kl()
-    from variant_grass import build_grass; build_grass(); print("built")
+    from variant_grass import build_grass; build_grass()
+    from amend_o import build_o; build_o(); print("built")

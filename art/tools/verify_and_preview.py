@@ -85,10 +85,11 @@ report["icon_border_lum"] = {"ready": round(lum(COL["fx_white"]), 1), "cooling":
 report["fx_slam_lum"] = round(lum(COL["fx_slam"]), 1)
 # Amendment B effects
 AB = SPEC["abilities"]
-cf = Image.open(os.path.join(ART, AB["coconut_flight"]["file"])).convert("RGBA").crop((0, 0, 16, 16))
-col = [y for y in range(16) if cf.getpixel((8, y))[3]]   # measure across the trail axis (row e trail is horizontal)
+CFW = AB["coconut_flight"]["frame"][0]; CFC = AB["coconut_flight"]["pivot"][0]   # AMEND-O: 2x frame
+cf = Image.open(os.path.join(ART, AB["coconut_flight"]["file"])).convert("RGBA").crop((0, 0, CFW, CFW))
+col = [y for y in range(CFW) if cf.getpixel((CFC, y))[3]]   # measure across the trail axis (row e trail is horizontal)
 report["coconut_body_halfwidth_px_incl_outline"] = round((max(col) - min(col) + 1) / 2, 1)
-report["coconut_body_halfwidth_px_fill_only"] = round(sum(1 for y in col if cf.getpixel((8, y))[:3] != COL["outline"][:3]) / 2, 1)
+report["coconut_body_halfwidth_px_fill_only"] = round(sum(1 for y in col if cf.getpixel((CFC, y))[:3] != COL["outline"][:3]) / 2, 1)
 report["coconut_hit_radius_wu"] = AB["coconut_flight"]["hit_radius_wu"]
 bs = Image.open(os.path.join(ART, AB["bananarang_spin"]["file"])).convert("RGBA")
 fr = [bytes(bs.crop((i * 16, 0, i * 16 + 16, 16)).tobytes()) for i in range(8)]
@@ -374,14 +375,15 @@ for f in range(5):
     put(pf, monkey("front", "crouch" if f == 0 else "idle", 2 if f == 0 else 0, PLAYERS[0]).image(), cx_, cy_ + 4, (16, 28))
 put(pf, monkey("side_r", "idle", 0, PLAYERS[4]).image(), 30 + 120 + 14, 132 + 4, (16, 28))   # target at d=14 < 18 on the max-extent frame
 icS = ld(SPEC["abilities"]["icons"]["file"])
-icrow = Image.new("RGBA", (10 * 20 + 4, 3 * 20 + 4), COL["hp_empty"])
-for r in range(3):
+NIR = len(SPEC["abilities"]["icons"]["rows"])
+icrow = Image.new("RGBA", (10 * 20 + 4, NIR * 20 + 4), COL["hp_empty"])
+for r in range(NIR):
     for c in range(10): icrow.alpha_composite(frame_of(icS, 18, 18, c, r), (3 + c * 20, 3 + r * 20))
 big = Image.new("RGBA", (960, 600 + 3 * (icrow.height) + 26), (60, 60, 60, 255))
 big.alpha_composite(pf.resize((960, 600), Image.NEAREST), (0, 0))
 big.alpha_composite(icrow.resize((icrow.width * 3, icrow.height * 3), Image.NEAREST), (6, 606))
 dr2 = ImageDraw.Draw(big)
-for c, lab in enumerate(SPEC["abilities"]["icons"]["cols"]): dr2.text((6 + (3 + c * 20) * 3, 606 + (3 * 20 + 4) * 3 - 2), lab, fill=(255, 255, 255, 255))
+for c, lab in enumerate(SPEC["abilities"]["icons"]["cols"]): dr2.text((6 + (3 + c * 20) * 3, 606 + (NIR * 20 + 4) * 3 - 2), lab, fill=(255, 255, 255, 255))
 for r, lab in enumerate(SPEC["abilities"]["icons"]["rows"]): dr2.text((640, 620 + r * 60), lab + "  (" + SPEC["abilities"]["icons"]["keys"][lab] + ")", fill=(255, 255, 255, 255))
 dr2.text((6, 4), "crouch tell: P1 / P8, views front | back | side_r: idle, crouch_0, crouch_1, crouch_2 (3x)", fill=(255, 255, 255, 255))
 dr2.text((6, 300), "Canopy Slam shockwave frames 0-4 (18 WU ring on frame 2; P5 at d=14 is inside)", fill=(255, 255, 255, 255))
@@ -392,14 +394,15 @@ pb = Image.new("RGBA", (320, 180), (0, 0, 0, 0))
 for ty in range(0, 180, 16):
     for tx in range(0, 320, 16): pb.paste(T(0), (tx, ty))
 cfS = ld(AB["coconut_flight"]["file"]); ciS = ld(AB["coconut_impact"]["file"])
+CF, CFP = AB["coconut_flight"]["frame"], AB["coconut_flight"]["pivot"]; CI, CIP = AB["coconut_impact"]["frame"], AB["coconut_impact"]["pivot"]
 bsS = ld(AB["bananarang_spin"]["file"]); btS = ld(AB["bananarang_trail"]["file"]); bbS = ld(AB["bananarang_bounce"]["file"])
 # coconut lane (y=40): thrower P1 at x=20, target P5 at x=140
 put(pb, monkey("side_r", "idle", 0, PLAYERS[0]).image(), 20, 44, (16, 28))
 put(pb, monkey("front", "idle", 0, PLAYERS[4]).image(), 150, 44, (16, 28))
-for k, x in enumerate((44, 68, 92, 116)): put(pb, frame_of(cfS, 16, 16, k % 4, 0), x, 32, (8, 8))
-put(pb, frame_of(ciS, 24, 24, 2), 141, 32, (12, 12))
-for f in range(5): put(pb, frame_of(ciS, 24, 24, f), 180 + f * 26, 32, (12, 12))
-for k, d in enumerate(DIRS): put(pb, frame_of(cfS, 16, 16, 0, k), 186 + k * 16, 58, (8, 8))
+for k, x in enumerate((44, 68, 92, 116)): put(pb, frame_of(cfS, *CF, k % 4, 0), x, 32, CFP)
+put(pb, frame_of(ciS, *CI, 2), 141, 32, CIP)
+for f in range(5): put(pb, frame_of(ciS, *CI, f), 180 + f * 26, 32, CIP)
+for k, d in enumerate(DIRS): put(pb, frame_of(cfS, *CF, 0, k), 186 + k * 16, 58, CFP)
 # bananarang (y=120): thrower P2 at x=24, target P6 at x=200; out leg arcs up, bounce, return arcs low with chevrons
 put(pb, monkey("side_r", "idle", 0, PLAYERS[1]).image(), 24, 136, (16, 28))
 put(pb, monkey("front", "idle", 0, PLAYERS[5]).image(), 206, 136, (16, 28))
@@ -824,6 +827,10 @@ report["grass_variant"] = gvr
 # ---------- Fix C: 5x7 font + card layout (verify_ui_font.py) ----------
 import verify_ui_font
 report["fixC"] = verify_ui_font.run(fail)
+
+# ---------- AMEND-O: 2x coconut, Coconut Bomb + crater, D-pick toggle, elongated mud, HUD icons (verify_amend_o.py) ----------
+import verify_amend_o
+report["amend_o"] = verify_amend_o.run(fail)
 
 json.dump(report, open(os.path.join(PV, "verify_report.json"), "w"), indent=2)
 print(json.dumps(report, indent=2))

@@ -56,3 +56,11 @@ The shield rim is `fx_white` (luminance 255) with a dark outline, the highest-co
 
 ## Grass island terrain (AMEND-N, LIVE)
 The live tiles / rim / ring fx / debris files are now grass (same filenames, sizes and frame layout as the superseded planks, which are kept in `art/superseded/planks/`). Full spec: `art/TERRAIN_GRASS.md` and `spec.json` key `floor`. Grass luma 180 sits well above Patch's poncho (106.8) and Sage's robe (101.4) and far above water_deep (53.2); the edge lip stays edge_light (151.2 vs water). See the README there.
+
+## Amendment O (binding 2026-10-16)
+- Coconut is 2x (hit radius 4.6 WU): 32x32 frames, 9 px shell. Impact upscaled 2x to match.
+- Coconut Bomb reads by shape: white/yellow flash disk the size of the blast (21 WU), dark husk shards, white milk crown, a sand dust ring with outline. Small 2 px shake only when the blast is on screen.
+- Crater decal: dark scorched pit with a dry-grass rim and milk specks (dark splash on mud). Fades by dropping pixels in 6 steps over 600 ticks, never by alpha. No outline, so it stays flat.
+- Lightning: white core with a yellow glow and outline, tiled along the ray.
+- D pick toggle: two icon tiles (bolt / banana) under each select card; lit tile = white frame on blue; dim tile = dark dither. Names are engine text in the 5x7 font.
+- Mud is an elongated blob of 3-5 circles; one 1 px dark lip around the outer edge only. Full detail: `ART_PLAN_O.md`.

@@ -543,7 +543,8 @@
       "rows": [
         "coconut",
         "canopy_slam",
-        "bananarang"
+        "bananarang",
+        "lightning"
       ],
       "cols": [
         "ready",
@@ -559,25 +560,26 @@
       ],
       "sheet": [
         180,
-        54
+        72
       ],
-      "use": "HUD ability icons (bottom bar, 3x integer scale). ready: white frame. cd_k (k=0..7): pick k = floor(8 * elapsed / cooldown_ticks); a dark dithered clockwise sweep covers the remaining fraction and the frame is dark. ready_flash: show for 6 ticks the moment the cooldown ends, then ready. Optional: hud_digits seconds-left under the icon. Cooldowns: coconut 288, canopy_slam 600, bananarang 960 ticks.",
+      "use": "HUD ability icons (bottom bar, 3x integer scale). ready: white frame. cd_k (k=0..7): pick k = floor(8 * elapsed / cooldown_ticks); a dark dithered clockwise sweep covers the remaining fraction and the frame is dark. ready_flash: show for 6 ticks the moment the cooldown ends, then ready. Optional: hud_digits seconds-left under the icon. Cooldowns are read from AbilityData (coconut 288, canopy_slam 600, bananarang 960; lightning per AbilityData). AMEND-O (G2-AC65): HUD shows 2 slots in Gate 2: G = coconut, D = the owned D pick (lightning OR bananarang row); Gate 3 adds F = canopy_slam (and R Teleport, no icon in this sheet yet). Row 4 (lightning) appended so rows 0-2 keep their indices.",
       "keys": {
-        "coconut": "LMB / RT",
-        "canopy_slam": "F / X-Square",
-        "bananarang": "RMB / LT"
+        "coconut": "G (fixed, Gate 2+)",
+        "canopy_slam": "F (fixed, Gate 3+, AMEND-O)",
+        "bananarang": "D (pick, Gate 2+)",
+        "lightning": "D (pick, default, Gate 2+)"
       },
       "file": "sprites/hud/hud_ability_icons_sheet.png",
-      "ac": "G2-AC35"
+      "ac": "G2-AC35 (Amend E) -> G2-AC65 (AMEND-O)"
     },
     "coconut_flight": {
       "frame": [
-        16,
-        16
+        32,
+        32
       ],
       "pivot": [
-        8,
-        8
+        16,
+        16
       ],
       "rows": [
         "e",
@@ -596,22 +598,23 @@
         "spin_3"
       ],
       "sheet": [
-        64,
-        128
+        128,
+        256
       ],
-      "hit_radius_wu": 2.3,
-      "use": "row = nearest of 8 travel directions (trail points backwards); spin frames at 15 fps loop. Shell is r=2 px + 1px outline (5px body, ~2.3 WU hit radius at 1 WU = 1 px). Despawn at 94 WU or first hit -> coconut_impact.",
+      "hit_radius_wu": 4.6,
+      "use": "AMEND-O (Q-O14): 2x size. row = nearest of 8 travel directions (2x2 puff dots trail backwards); spin frames at 15 fps loop. Shell fill = disk r 4.5 px (9 px across) + 1 px outline (11 px); hit / contact radius 4.6 WU (hit = 4.6 + monkey r) at 1 WU = 1 px. Cast time 18 ticks (AbilityData) before spawn. Despawn at 94 WU or first hit -> coconut_impact, or -> coconut_bomb when the caster's own Lightning hits it.",
       "file": "sprites/fx/fx_coconut_flight_sheet.png",
-      "ac": "G2-AC17 (Amend B, replaces Seed Bolt)"
+      "ac": "G2-AC17 (Amend B), AMEND-O 2x (G2-AC2/AC22/AC45)",
+      "sprite_scale": 2.0
     },
     "coconut_impact": {
       "frame": [
-        24,
-        24
+        48,
+        48
       ],
       "pivot": [
-        12,
-        12
+        24,
+        24
       ],
       "cols": [
         "0",
@@ -621,10 +624,10 @@
         "4"
       ],
       "sheet": [
-        120,
-        24
+        240,
+        48
       ],
-      "use": "at the missile position on the hit tick (or at range end / obstacle contact = smaller 'fizzle' use frames 2-4 only); 15 fps once. Cracked husk shards + milk splash, radial.",
+      "use": "at the missile position on the hit tick (or at range end / obstacle contact = smaller 'fizzle' use frames 2-4 only); 15 fps once. Cracked husk shards + milk splash, radial. AMEND-O: Amend B frames upscaled 2x (nearest) to match the 2x coconut.",
       "file": "sprites/fx/fx_coconut_impact_sheet.png",
       "ac": "G2-AC17"
     },
@@ -717,6 +720,171 @@
       "use": "at the contact point on a monkey hit or obstacle contact (the 0.78 WU/tick bounce into return), 15 fps once; then switch the trail to ret_*.",
       "file": "sprites/fx/fx_bananarang_bounce_sheet.png",
       "ac": "G2-AC17"
+    },
+    "lightning_line": {
+      "frame": [
+        16,
+        11
+      ],
+      "pivot": [
+        0,
+        5
+      ],
+      "rows": [
+        "flicker_0",
+        "flicker_1",
+        "flicker_2"
+      ],
+      "cols": [
+        "seg"
+      ],
+      "sheet": [
+        16,
+        33
+      ],
+      "file": "sprites/fx/fx_lightning_line_strip.png",
+      "ac": "G2-AC65 (AMEND-O; moved from B G3-AC16)",
+      "use": "instant line from the caster to the first hit (monkey, obstacle or own coconut, Q-O8). Tile the 16 px segment along the ray: U = along-ray px mod 16, V = px across (row 5 = ray centre), rotate the quad to the ray angle (nearest filter). Show for 6 ticks, flicker row = floor(tick/2) mod 3. Ends tileable (centre row 5 at x=0 and x=15). On an own-coconut hit the line stops at the coconut and coconut_bomb spawns there the same tick."
+    },
+    "coconut_bomb": {
+      "frame": [
+        48,
+        48
+      ],
+      "pivot": [
+        24,
+        24
+      ],
+      "cols": [
+        "t00",
+        "t02",
+        "t04",
+        "t06",
+        "t08",
+        "t10",
+        "t12",
+        "t14",
+        "t16",
+        "t18",
+        "t20",
+        "t22",
+        "t24",
+        "t26",
+        "t28",
+        "t30"
+      ],
+      "sheet": [
+        768,
+        48
+      ],
+      "ticks_per_frame": 2,
+      "file": "sprites/fx/fx_coconut_bomb_sheet.png",
+      "radius_wu": 21,
+      "ac": "G2-AC65 (AMEND-O C1)",
+      "timeline_ticks": {
+        "flash": [
+          0,
+          3
+        ],
+        "shards": [
+          0,
+          20
+        ],
+        "milk_splash": [
+          0,
+          20
+        ],
+        "dust_ring": [
+          4,
+          30
+        ],
+        "end": 31
+      },
+      "layers": {
+        "flash": "white disk + yellow (fx_bolt) outer band, outline at r 21 = blast radius, frames t00-t02",
+        "shards": "10 brown husk shards (wood_dark/fur_dark 2x2, tumbling) fly out to ~20 px by t20",
+        "milk_splash": "6-drop white (fx_white/foam) crown arc out to ~14 px + centre splat, t02-t20",
+        "dust_ring": "sand ring + outline growing from r 6 (t04) to r 21 (t30), dashes thin out from t18 (fade by pixel removal; no alpha)"
+      },
+      "use": "spawn at the coconut position on the bomb tick (same tick as the Lightning hit, Q-O8); frame = floor(age_ticks / 2), play once (16 frames = ticks 0-31); then spawn coconut_bomb_crater at the same point on the ground layer. Sound crack_boom_plus_slosh (not art).",
+      "screen_shake": {
+        "amplitude_px": 2,
+        "ticks": 8,
+        "only_if_in_view": true,
+        "units": "logical px of the 640x360 view (6 px at 1080p), integer offsets",
+        "offsets_by_tick": [
+          [
+            2,
+            0
+          ],
+          [
+            -2,
+            1
+          ],
+          [
+            1,
+            -2
+          ],
+          [
+            -1,
+            2
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            -2,
+            -1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            -1
+          ]
+        ],
+        "in_view_rule": "blast centre inside the client's 640x360 camera rect (incl. 21 WU margin)",
+        "source": "AMEND-O coconut_bomb_fx.shake {px 2, ticks 8, only_if_in_view}"
+      }
+    },
+    "coconut_bomb_crater": {
+      "frame": [
+        32,
+        32
+      ],
+      "pivot": [
+        16,
+        16
+      ],
+      "rows": [
+        "ground",
+        "mud"
+      ],
+      "cols": [
+        "s0",
+        "s1",
+        "s2",
+        "s3",
+        "s4",
+        "s5"
+      ],
+      "sheet": [
+        192,
+        64
+      ],
+      "file": "sprites/fx/fx_coconut_bomb_crater_sheet.png",
+      "ac": "G2-AC66 (AMEND-O)",
+      "fade_ticks": 600,
+      "stage_ticks": 100,
+      "stages": "col = floor(age / 100) for age 0..599 (s0 full .. s5 1/6 of pixels, ordered 4x4 Bayer dither, no alpha); age >= 600: remove (gone by tick 601)",
+      "rows_use": {
+        "ground": "grass or ground (scorched earth_dark/earth pit, grass_dry rim, white milk stain)",
+        "mud": "dark_splash variant on mud: outline/mud_dark splash + milk specks"
+      },
+      "use": "ground decal layer: after floor/mud, before rim_over_mud and monkeys (row picked by the floor under the blast centre). Cosmetic only: no collision, speed, A* or visibility effect; cleared at round end; clipped by the shoreline / sunk rings like mud. Engine option: modulate alpha 1 -> 0 over 600 ticks on s0 instead of the dither stages (pick one; art default = stages)."
     }
   },
   "retired_fx": {
@@ -1169,6 +1337,65 @@
       "first_code": 32,
       "cols": 16,
       "use": "card name + body text (Fix C) and any small UI text; integer-only, nearest, no AA; glyphs fx_white, tint by modulate (recommend palette foam #e6f4f1 or fx_white)"
+    },
+    "d_pick_toggle": {
+      "frame": [
+        100,
+        14
+      ],
+      "rows": [
+        "lightning",
+        "bananarang",
+        "lightning_locked",
+        "bananarang_locked",
+        "disabled"
+      ],
+      "cols": [
+        "f"
+      ],
+      "sheet": [
+        100,
+        70
+      ],
+      "file": "sprites/ui/ui_d_pick_toggle_sheet.png",
+      "ac": "G2-AC61 (AMEND-O Q-O15)",
+      "placement": "directly under each 100x150 select card: toggle top-left = card top-left + (0, 152) (select grid cards at y 22 / 190 leave 18 px / 20 px below each row; toggle bottom = card bottom + 16)",
+      "layout": {
+        "tile_lightning": [
+          1,
+          1,
+          13,
+          12
+        ],
+        "tile_bananarang": [
+          86,
+          1,
+          13,
+          12
+        ],
+        "label_box": [
+          15,
+          2,
+          70,
+          11
+        ],
+        "label": {
+          "font": "font_5x7",
+          "text": "selected option name, 'Lightning' or 'Bananarang' (mixed case, as written)",
+          "align": "centre in label_box",
+          "y": 3,
+          "max_width": 70,
+          "widest_px": 59
+        },
+        "rect_note": "[x, y, w, h] on the 100x14 frame"
+      },
+      "states": {
+        "lightning": "default; left tile lit (white frame, yellow bolt), right tile dim",
+        "bananarang": "right tile lit, left tile dim",
+        "*_locked": "locks with the monkey (K two-step lock); outline frame, lit tile keeps its icon, dim tile blanked; input ignored",
+        "disabled": "Gate 1 build / taken card: both tiles dim, no label"
+      },
+      "input": "click a tile or press D / left-right while the card is highlighted; timer auto-pick keeps Lightning. Homing not offered in Gates 1-3."
     }
   },
   "floor": {
@@ -1203,7 +1430,7 @@
     "file": "sprites/tiles/tiles_grass_floor_sheet.png",
     "seams_drawn": false,
     "pick": "grass variant k = ((tx * 73856093) ^ (ty * 19349663)) mod 6 for world tile (tx, ty) = floor(world / 16); deterministic, same on every client",
-    "mud": "tileable fill_0/1 (alternate by the same hash mod 2); edge_n = grass top -> mud; rotate 90/180/270 or flip for other sides (lossless on 16x16); corner_out_ne / corner_in_ne likewise; blob = 1-tile patch. Size/shape agnostic: any tile-aligned region. Slow amount set by Warlock Sage (not in art).",
+    "mud": "tileable fill_0/1 (alternate by the same hash mod 2); edge_n = grass top -> mud; rotate 90/180/270 or flip for other sides (lossless on 16x16); corner_out_ne / corner_in_ne likewise; blob = 1-tile patch. Size/shape agnostic: any tile-aligned region. Slow amount set by Warlock Sage (not in art). AMEND-O: elongated circle-union patches are drawn per pixel (floor.mud_shape), not tile-aligned; fill_0/fill_1 are the texture, edge/corner/blob tiles are only for tile-aligned use.",
     "telegraph": "unchanged keys: arena.ring_fx on the outer 12 WU ring; arena.rim_strip at the current edge",
     "mud_ring_fx": {
       "frame": [
@@ -1232,7 +1459,28 @@
       "debris",
       "monkeys"
     ],
-    "mud_placement": "per round from the M/N layout generator: r 24 WU, centre in [0.15R, 0.75R], >= 40 WU from every spawn, no overlap; Gate 1 = 2 patches. Clipped at the shoreline, rim drawn over; parts in sunk rings disappear",
-    "status": "LIVE (AMEND-N binding 2026-10-16, Warlock Sage as owner delegate)"
+    "mud_placement": "AMEND-O (changes N G2-AC57): one elongated patch per Gate 2+ round (2 in Gate 1 once built) = union of 3-5 circles per floor.mud_shape, rotation seeded; every circle centre in [0.15R, 0.75R]; nearest circle edge >= 40 WU from every spawn; no overlap with solids, tall grass or other mud. Clipped at the shoreline, rim drawn over; parts in sunk rings disappear.",
+    "status": "LIVE (AMEND-N binding 2026-10-16, Warlock Sage as owner delegate)",
+    "mud_shape": {
+      "source": "AMEND-O Q-O11/Q-O12/Q-O13 (BINDING 2026-10-16)",
+      "circles": "3, 4 or 5 (uniform)",
+      "fat_r_wu": [
+        12.5,
+        20
+      ],
+      "next_r": "prev x U(0.70, 0.85)",
+      "axis_offset": "(r_prev + r_next) x 0.55, perp jitter +-0.15 x r_prev",
+      "length_wu": [
+        60,
+        80
+      ],
+      "length_fit": "scale axis offsets so length = offsets + r_first + r_last lands on the nearest bound",
+      "rotation": "U(0, 2pi)",
+      "seed": "match_seed + round_index (+ patch index)",
+      "render": "per screen pixel inside the round's island: inside = any circle contains the pixel centre (union; the gameplay rule uses the monkey centre the same way). Fill colour = floor sheet mud fill_k at (world_px mod 16), k = tile hash mod 2. Lip: inside pixels whose 4-neighbour is outside the union -> mud_dark (1 px; never on internal circle overlaps). Then mud_ring_fx on mud pixels inside the doomed band, then rim_strip over everything within 8 px of the edge (rim_over_mud), nothing beyond the radius (shoreline clip).",
+      "reference_impl": "art/tools/amend_o.py mud_shape(seed) / mud_mask() (Python stand-in for the shader; same rule as PM q_o.py)",
+      "telegraph": "arena_mud_ring_fx_strip unchanged (shape-agnostic: per pixel, same U/V as ring_fx)",
+      "note": "~1.1% of shapes split into 2 pieces (AMEND-O conflict note); art draws each piece with its own lip, no special case"
+    }
   }
 }
