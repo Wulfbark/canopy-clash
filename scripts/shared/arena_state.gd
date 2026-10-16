@@ -7,12 +7,23 @@ var radius: float
 var step_index := 0          # index into final_steps of current radius (0 = 14)
 var next_step_tick := -1
 var log_lines: Array[String] = []
+var stopped := false
+var stopped_tick := -1
+
+func stop(t: int) -> void:
+	if stopped: return
+	stopped = true
+	stopped_tick = t
+	var line := "[server] shrink stopped at round end tick=%d radius=%.3f" % [t, radius]
+	log_lines.append(line)
+	print(line)
 
 func _init(r: GameRules) -> void:
 	rules = r
 	radius = r.linear_radius_at_tick(0)
 
 func tick(t: int, alive: int) -> void:
+	if stopped: return
 	if t < rules.final_start_tick:
 		radius = rules.linear_radius_at_tick(t)
 		return

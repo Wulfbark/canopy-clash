@@ -34,4 +34,16 @@ PASS T-G1-AC7-elim-tick elim=[3]
 PASS T-G1-AC7-no-slow 
 PASS T-G1-AC7-dead-stays-dead 
 PASS T-G1-AC9-sim-unrounded pos=(326.187164,186.187164) render=(326.0, 186.0)
-RESULT passes=28 fails=0
+[server] shrink stopped at round end tick=2313 radius=106.995
+[sim] round end tick=2313 winner=1
+PASS T-ROUND-END-fires-once [[2313, 1]]
+PASS T-ROUND-END-no-step-after radius=106.995 log=["[server] shrink stopped at round end tick=2313 radius=106.995"]
+PASS T-ROUND-END-before-final 
+[server] step tick=5400 t=90.000s radius=14.0 alive=2 next_interval_ticks=849
+[server] step tick=6249 t=104.150s radius=10.5 alive=2 next_interval_ticks=849
+[server] step tick=7098 t=118.300s radius=7.0 alive=2 next_interval_ticks=849
+[server] shrink stopped at round end tick=7098 radius=7.000
+[sim] round end tick=7098 winner=draw
+PASS T-ROUND-END-draw-same-tick [[7098, -1]]
+PASS T-ROUND-END-final-no-step-after end_tick=7098 radius=7.00
+RESULT passes=33 fails=0

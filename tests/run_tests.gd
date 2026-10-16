@@ -14,6 +14,7 @@ func _initialize() -> void:
 	t_g1_ac6_final_steps()
 	t_g1_ac7_water()
 	t_g1_ac9_no_rounding()
+	t_round_end_stops_shrink()
 	print("RESULT passes=%d fails=%d" % [passes, fails])
 	quit(1 if fails else 0)
 
@@ -96,3 +97,32 @@ func t_g1_ac9_no_rounding() -> void:
 	for i in 7: sim.step({1: {"move": Vector2(1, 1)}})
 	var frac: float = p.pos.x - floor(p.pos.x)
 	check("T-G1-AC9-sim-unrounded", frac > 0.001 and frac < 0.999, "pos=(%.6f,%.6f) render=%s" % [p.pos.x, p.pos.y, p.pos.round()])
+
+func t_round_end_stops_shrink() -> void:
+	var sim := Simulation.new()
+	var c := sim.rules.center
+	sim.add_player(c)
+	sim.add_player(c + Vector2(100, 0))
+	sim.add_player(c + Vector2(-100, 0))
+	var ends := []
+	sim.round_ended.connect(func(t, w): ends.append([t, w]))
+	var r_end := -1.0
+	for i in 12000:
+		sim.step()
+		if sim.round_over and r_end < 0: r_end = sim.arena.radius
+	check("T-ROUND-END-fires-once", ends.size() == 1 and ends[0][1] == 1, str(ends))
+	check("T-ROUND-END-no-step-after", sim.arena.radius == r_end and sim.arena.log_lines.size() == 1 and sim.arena.stopped_tick == sim.round_end_tick, "radius=%.3f log=%s" % [sim.arena.radius, sim.arena.log_lines])
+	check("T-ROUND-END-before-final", sim.round_end_tick < sim.rules.final_start_tick)
+	var s2 := Simulation.new()
+	s2.add_player(s2.rules.center - Vector2(0.5, 0))
+	s2.add_player(s2.rules.center + Vector2(0.5, 0))
+	var e2 := []
+	s2.round_ended.connect(func(t, w): e2.append([t, w]))
+	for i in 12000: s2.step()
+	var steps_after := 0
+	for l in s2.arena.log_lines:
+		if l.contains("step tick="):
+			var t := int(l.split("tick=")[1].split(" ")[0])
+			if t > s2.round_end_tick: steps_after += 1
+	check("T-ROUND-END-draw-same-tick", e2.size() == 1 and e2[0][1] == -1, str(e2))
+	check("T-ROUND-END-final-no-step-after", steps_after == 0 and s2.arena.radius > 0.0, "end_tick=%d radius=%.2f" % [s2.round_end_tick, s2.arena.radius])

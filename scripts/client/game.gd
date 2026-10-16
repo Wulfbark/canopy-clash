@@ -38,7 +38,11 @@ func _physics_process(_d: float) -> void:
 		mv = dirs[int(t / 0.5) % 8] if t < 12.0 else (sim.rules.center - p1.pos if p1.pos.distance_to(sim.rules.center) > 1.5 else Vector2.ZERO)
 		aim = Vector2.from_angle(t * 1.3)
 	var prev := sim.arena.radius
-	sim.step({1: {"move": mv, "aim": aim}})
+	var inputs := {1: {"move": mv, "aim": aim}}
+	if args.has("autoplay"):  # P2 walks to centre so the demo round lasts
+		var p2: PlayerState = sim.players[1]
+		inputs[2] = {"move": sim.rules.center - p2.pos if p2.pos.distance_to(sim.rules.center) > 1.5 else Vector2.ZERO, "aim": p1.pos - p2.pos}
+	sim.step(inputs)
 	if args.has("log-ring") and sim.tick_n % 30 == 0:
 		print("[ring] tick=%d rule_radius=%.4f last_draw_radius=%.4f p1_sim=(%.4f,%.4f) p1_render=%s aim_deg=%.3f" % [sim.tick_n, sim.arena.radius, view.drawn_radius, p1.pos.x, p1.pos.y, p1.pos.round(), rad_to_deg(p1.aim.angle())])
 	if args.has("screenshot") and sim.tick_n == 30:

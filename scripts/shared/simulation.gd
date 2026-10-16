@@ -1,13 +1,18 @@
 class_name Simulation
 extends RefCounted
-## 60 Hz authoritative sim. Gate 1 phases: arena radius -> inputs -> move -> water -> eliminations.
+## 60 Hz authoritative sim. Gate 1 phases: arena radius -> inputs -> move -> water -> eliminations and round end.
+## Round ends (PM ruling 2026-10-15) when a round started with >=2 players has <=1 alive; the shrink stops then.
 
 signal eliminated(player_id: int, tick: int)
+signal round_ended(tick: int, winner_id: int)  # winner_id -1 = same-tick draw
 
 var rules: GameRules
 var arena: ArenaState
 var players: Array[PlayerState] = []
 var tick_n := 0
+var round_over := false
+var round_end_tick := -1
+var winner_id := -1
 var trace := false
 var trace_lines: Array[String] = []
 
@@ -49,4 +54,12 @@ func step(inputs := {}) -> void:
 		p.alive = false
 		p.eliminated_tick = tick_n
 		eliminated.emit(p.id, tick_n)
+	if not round_over and players.size() >= 2 and alive_count() <= 1:
+		round_over = true
+		round_end_tick = tick_n
+		for p in players:
+			if p.alive: winner_id = p.id
+		arena.stop(tick_n)
+		print("[sim] round end tick=%d winner=%s" % [tick_n, str(winner_id) if winner_id > 0 else "draw"])
+		round_ended.emit(tick_n, winner_id)
 	tick_n += 1
