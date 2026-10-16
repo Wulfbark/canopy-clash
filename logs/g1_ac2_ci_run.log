@@ -1,490 +1,976 @@
-=== PASS run 38858754204 (push, 4.7.2-stable) on 6c98e55 ===
-gate1	Set up job	﻿2026-10-16T06:00:21.7154857Z Current runner version: '2.337.0'
-gate1	Set up job	2026-10-16T06:00:21.7240708Z ##[group]Runner Image Provisioner
-gate1	Set up job	2026-10-16T06:00:21.7241773Z Hosted Compute Agent
-gate1	Set up job	2026-10-16T06:00:21.7242700Z Version: 20261012.601
-gate1	Set up job	2026-10-16T06:00:21.7243577Z Commit: f3dc54e1fb89da6852db922499a0233137369e1d
-gate1	Set up job	2026-10-16T06:00:21.7244397Z Build Date: 2026-10-12T17:48:21Z
-gate1	Set up job	2026-10-16T06:00:21.7245503Z Worker ID: {e48a890a-6ad7-4483-9e3e-458febab2ed0}
-gate1	Set up job	2026-10-16T06:00:21.7246856Z Region: westus3
-gate1	Set up job	2026-10-16T06:00:21.7247411Z Cloud: Azure
-gate1	Set up job	2026-10-16T06:00:21.7249293Z ##[endgroup]
-gate1	Set up job	2026-10-16T06:00:21.7251641Z ##[group]Operating System
-gate1	Set up job	2026-10-16T06:00:21.7252834Z Ubuntu
-gate1	Set up job	2026-10-16T06:00:21.7253435Z 24.04.5
-gate1	Set up job	2026-10-16T06:00:21.7254489Z LTS
-gate1	Set up job	2026-10-16T06:00:21.7254996Z ##[endgroup]
-gate1	Set up job	2026-10-16T06:00:21.7256205Z ##[group]Runner Image
-gate1	Set up job	2026-10-16T06:00:21.7257200Z Image: ubuntu-24.04
-gate1	Set up job	2026-10-16T06:00:21.7258239Z Version: 20261012.334.1
-gate1	Set up job	2026-10-16T06:00:21.7279878Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261012.334/images/ubuntu/Ubuntu2404-Readme.md
-gate1	Set up job	2026-10-16T06:00:21.7282160Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261012.334
-gate1	Set up job	2026-10-16T06:00:21.7283463Z ##[endgroup]
-gate1	Set up job	2026-10-16T06:00:21.7284619Z ##[group]GITHUB_TOKEN Permissions
-gate1	Set up job	2026-10-16T06:00:21.7289672Z Contents: read
-gate1	Set up job	2026-10-16T06:00:21.7291296Z Metadata: read
-gate1	Set up job	2026-10-16T06:00:21.7292161Z Packages: read
-gate1	Set up job	2026-10-16T06:00:21.7292952Z ##[endgroup]
-gate1	Set up job	2026-10-16T06:00:21.7296823Z Secret source: Actions
-gate1	Set up job	2026-10-16T06:00:21.7298422Z Cache mode: write
-gate1	Set up job	2026-10-16T06:00:21.7320290Z Prepare workflow directory
-gate1	Set up job	2026-10-16T06:00:21.8297295Z Prepare all required actions
-gate1	Set up job	2026-10-16T06:00:21.8384168Z Getting action download info
-gate1	Set up job	2026-10-16T06:00:22.1840087Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
-gate1	Set up job	2026-10-16T06:00:22.3674431Z Complete job name: gate1
-gate1	Run actions/checkout@v4	﻿2026-10-16T06:00:22.4202861Z ##[group]Run actions/checkout@v4
-gate1	Run actions/checkout@v4	2026-10-16T06:00:22.4203320Z with:
-gate1	Run actions/checkout@v4	2026-10-16T06:00:22.4203588Z   repository: Wulfbark/canopy-clash
-gate1	Run actions/checkout@v4	2026-10-16T06:00:22.4205833Z   token: ***
-gate1	Run actions/checkout@v4	2026-10-16T06:00:22.4206078Z   ssh-strict: true
-gate1	Run actions/checkout@v4	2026-10-16T06:00:22.4206327Z   ssh-user: git
-gate1	Run actions/checkout@v4	2026-10-16T06:00:22.4206649Z   persist-credentials: true
-gate1	Run actions/checkout@v4	2026-10-16T06:00:22.4206924Z   clean: true
-gate1	Run actions/checkout@v4	2026-10-16T06:00:22.4207183Z   sparse-checkout-cone-mode: true
-gate1	Run actions/checkout@v4	2026-10-16T06:00:22.4207478Z   fetch-depth: 1
-gate1	Run actions/checkout@v4	2026-10-16T06:00:22.4207728Z   fetch-tags: false
-gate1	Run actions/checkout@v4	2026-10-16T06:00:22.4207979Z   show-progress: true
-gate1	Run actions/checkout@v4	2026-10-16T06:00:22.4208235Z   lfs: false
-gate1	Run actions/checkout@v4	2026-10-16T06:00:22.4208471Z   submodules: false
-gate1	Run actions/checkout@v4	2026-10-16T06:00:22.4208935Z   set-safe-directory: true
-gate1	Run actions/checkout@v4	2026-10-16T06:00:22.4209298Z   allow-unsafe-pr-checkout: false
-gate1	Run actions/checkout@v4	2026-10-16T06:00:22.4209687Z env:
-gate1	Run actions/checkout@v4	2026-10-16T06:00:22.4209926Z   GODOT_RELEASE: 4.7.2-stable
-gate1	Run actions/checkout@v4	2026-10-16T06:00:22.4210201Z ##[endgroup]
-gate1	Run actions/checkout@v4	2026-10-16T06:00:22.4964746Z Syncing repository: Wulfbark/canopy-clash
-gate1	Run actions/checkout@v4	2026-10-16T06:00:22.4967282Z ##[group]Getting Git version info
-gate1	Run actions/checkout@v4	2026-10-16T06:00:22.4968682Z Working directory is '/home/runner/work/canopy-clash/canopy-clash'
-gate1	Run actions/checkout@v4	2026-10-16T06:00:22.4996783Z [command]/usr/bin/git version
-gate1	Run actions/checkout@v4	2026-10-16T06:00:22.5144528Z git version 2.55.0
-gate1	Run actions/checkout@v4	2026-10-16T06:00:22.5150643Z ##[endgroup]
-gate1	Run actions/checkout@v4	2026-10-16T06:00:22.5158513Z Temporarily overriding HOME='/home/runner/work/_temp/79f88485-5563-43fb-9e4b-85a1b42efdde' before making global git config changes
-gate1	Run actions/checkout@v4	2026-10-16T06:00:22.5160469Z Adding repository directory to the temporary git global config as a safe directory
-gate1	Run actions/checkout@v4	2026-10-16T06:00:22.5161776Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/canopy-clash/canopy-clash
-gate1	Run actions/checkout@v4	2026-10-16T06:00:22.5228028Z Deleting the contents of '/home/runner/work/canopy-clash/canopy-clash'
-gate1	Run actions/checkout@v4	2026-10-16T06:00:22.5231837Z ##[group]Initializing the repository
-gate1	Run actions/checkout@v4	2026-10-16T06:00:22.5250718Z [command]/usr/bin/git init /home/runner/work/canopy-clash/canopy-clash
-gate1	Run actions/checkout@v4	2026-10-16T06:00:22.5400147Z hint: Using 'master' as the name for the initial branch. This default branch name
-gate1	Run actions/checkout@v4	2026-10-16T06:00:22.5412514Z hint: will change to "main" in Git 3.0. To configure the initial branch name
-gate1	Run actions/checkout@v4	2026-10-16T06:00:22.5414512Z hint: to use in all of your new repositories, which will suppress this warning,
-gate1	Run actions/checkout@v4	2026-10-16T06:00:22.5415460Z hint: call:
-gate1	Run actions/checkout@v4	2026-10-16T06:00:22.5416185Z hint:
-gate1	Run actions/checkout@v4	2026-10-16T06:00:22.5416879Z hint: 	git config --global init.defaultBranch <name>
-gate1	Run actions/checkout@v4	2026-10-16T06:00:22.5417798Z hint:
-gate1	Run actions/checkout@v4	2026-10-16T06:00:22.5418517Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
-gate1	Run actions/checkout@v4	2026-10-16T06:00:22.5420025Z hint: 'development'. The just-created branch can be renamed via this command:
-gate1	Run actions/checkout@v4	2026-10-16T06:00:22.5420850Z hint:
-gate1	Run actions/checkout@v4	2026-10-16T06:00:22.5421571Z hint: 	git branch -m <name>
-gate1	Run actions/checkout@v4	2026-10-16T06:00:22.5422170Z hint:
-gate1	Run actions/checkout@v4	2026-10-16T06:00:22.5423094Z hint: Disable this message with "git config set advice.defaultBranchName false"
-gate1	Run actions/checkout@v4	2026-10-16T06:00:22.5425429Z Initialized empty Git repository in /home/runner/work/canopy-clash/canopy-clash/.git/
-gate1	Run actions/checkout@v4	2026-10-16T06:00:22.5429290Z [command]/usr/bin/git remote add origin https://github.com/Wulfbark/canopy-clash
-gate1	Run actions/checkout@v4	2026-10-16T06:00:22.5504550Z ##[endgroup]
-gate1	Run actions/checkout@v4	2026-10-16T06:00:22.5505589Z ##[group]Disabling automatic garbage collection
-gate1	Run actions/checkout@v4	2026-10-16T06:00:22.5506633Z [command]/usr/bin/git config --local gc.auto 0
-gate1	Run actions/checkout@v4	2026-10-16T06:00:22.5635493Z ##[endgroup]
-gate1	Run actions/checkout@v4	2026-10-16T06:00:22.5636373Z ##[group]Setting up auth
-gate1	Run actions/checkout@v4	2026-10-16T06:00:22.5637194Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
-gate1	Run actions/checkout@v4	2026-10-16T06:00:22.5640487Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
-gate1	Run actions/checkout@v4	2026-10-16T06:00:22.5961520Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
-gate1	Run actions/checkout@v4	2026-10-16T06:00:22.5991581Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
-gate1	Run actions/checkout@v4	2026-10-16T06:00:22.6191701Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
-gate1	Run actions/checkout@v4	2026-10-16T06:00:22.6214805Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
-gate1	Run actions/checkout@v4	2026-10-16T06:00:22.6409440Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
-gate1	Run actions/checkout@v4	2026-10-16T06:00:22.6447978Z ##[endgroup]
-gate1	Run actions/checkout@v4	2026-10-16T06:00:22.6449360Z ##[group]Fetching the repository
-gate1	Run actions/checkout@v4	2026-10-16T06:00:22.6455988Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +6c98e55414d34a34c359404e0e31d2427b12437c:refs/remotes/origin/main
-gate1	Run actions/checkout@v4	2026-10-16T06:00:24.0952263Z From https://github.com/Wulfbark/canopy-clash
-gate1	Run actions/checkout@v4	2026-10-16T06:00:24.0955062Z  * [new ref]         6c98e55414d34a34c359404e0e31d2427b12437c -> origin/main
-gate1	Run actions/checkout@v4	2026-10-16T06:00:24.0965766Z ##[endgroup]
-gate1	Run actions/checkout@v4	2026-10-16T06:00:24.0967046Z ##[group]Determining the checkout info
-gate1	Run actions/checkout@v4	2026-10-16T06:00:24.0968633Z ##[endgroup]
-gate1	Run actions/checkout@v4	2026-10-16T06:00:24.0969708Z [command]/usr/bin/git sparse-checkout disable
-gate1	Run actions/checkout@v4	2026-10-16T06:00:24.1391210Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
-gate1	Run actions/checkout@v4	2026-10-16T06:00:24.1886012Z ##[group]Checking out the ref
-gate1	Run actions/checkout@v4	2026-10-16T06:00:24.1889502Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
-gate1	Run actions/checkout@v4	2026-10-16T06:00:24.3382007Z Switched to a new branch 'main'
-gate1	Run actions/checkout@v4	2026-10-16T06:00:24.3394136Z branch 'main' set up to track 'origin/main'.
-gate1	Run actions/checkout@v4	2026-10-16T06:00:24.3406729Z ##[endgroup]
-gate1	Run actions/checkout@v4	2026-10-16T06:00:24.3448330Z [command]/usr/bin/git log -1 --format=%H
-gate1	Run actions/checkout@v4	2026-10-16T06:00:24.3476531Z 6c98e55414d34a34c359404e0e31d2427b12437c
-gate1	Fetch Godot 4.7.2-stable	﻿2026-10-16T06:00:24.3903293Z ##[group]Run curl -sSLfo g.zip "https://github.com/godotengine/godot-builds/releases/download/${GODOT_RELEASE}/Godot_v${GODOT_RELEASE}_linux.x86_64.zip"
-gate1	Fetch Godot 4.7.2-stable	2026-10-16T06:00:24.3906288Z [36;1mcurl -sSLfo g.zip "https://github.com/godotengine/godot-builds/releases/download/${GODOT_RELEASE}/Godot_v${GODOT_RELEASE}_linux.x86_64.zip"[0m
-gate1	Fetch Godot 4.7.2-stable	2026-10-16T06:00:24.3908346Z [36;1munzip -q g.zip && mv Godot_v*_linux.x86_64 godot && chmod +x godot[0m
-gate1	Fetch Godot 4.7.2-stable	2026-10-16T06:00:24.5129713Z shell: /usr/bin/bash -e {0}
-gate1	Fetch Godot 4.7.2-stable	2026-10-16T06:00:24.5130899Z env:
-gate1	Fetch Godot 4.7.2-stable	2026-10-16T06:00:24.5131760Z   GODOT_RELEASE: 4.7.2-stable
-gate1	Fetch Godot 4.7.2-stable	2026-10-16T06:00:24.5132773Z ##[endgroup]
-gate1	Engine version gate (G1-AC2)	﻿2026-10-16T06:00:25.8747995Z ##[group]Run tools/check_engine_version.sh ./godot
-gate1	Engine version gate (G1-AC2)	2026-10-16T06:00:25.8748360Z [36;1mtools/check_engine_version.sh ./godot[0m
-gate1	Engine version gate (G1-AC2)	2026-10-16T06:00:25.8812228Z shell: /usr/bin/bash -e {0}
-gate1	Engine version gate (G1-AC2)	2026-10-16T06:00:25.8812556Z env:
-gate1	Engine version gate (G1-AC2)	2026-10-16T06:00:25.8812801Z   GODOT_RELEASE: 4.7.2-stable
-gate1	Engine version gate (G1-AC2)	2026-10-16T06:00:25.8813062Z ##[endgroup]
-gate1	Engine version gate (G1-AC2)	2026-10-16T06:00:26.3912054Z engine version: got=4.7.2.stable.official.ed1daf0bf want=4.7.2.stable.official.ed1daf0bf
-gate1	Engine version gate (G1-AC2)	2026-10-16T06:00:26.3917046Z engine sha256 : got=8d106cbe6144c2dc7e881d61d2429c1a8a76e6b22ef48bd5e48dcf934953f71e want=8d106cbe6144c2dc7e881d61d2429c1a8a76e6b22ef48bd5e48dcf934953f71e
-gate1	Engine version gate (G1-AC2)	2026-10-16T06:00:26.3919793Z OK: engine pinned
-gate1	Zip checksum	﻿2026-10-16T06:00:26.4126176Z ##[group]Run echo "$(grep binary_zip_sha512 ENGINE_VERSION | cut -d= -f2)  g.zip" | sha512sum -c -
-gate1	Zip checksum	2026-10-16T06:00:26.4126817Z [36;1mecho "$(grep binary_zip_sha512 ENGINE_VERSION | cut -d= -f2)  g.zip" | sha512sum -c -[0m
-gate1	Zip checksum	2026-10-16T06:00:26.4182155Z shell: /usr/bin/bash -e {0}
-gate1	Zip checksum	2026-10-16T06:00:26.4182318Z env:
-gate1	Zip checksum	2026-10-16T06:00:26.4182454Z   GODOT_RELEASE: 4.7.2-stable
-gate1	Zip checksum	2026-10-16T06:00:26.4182600Z ##[endgroup]
-gate1	Zip checksum	2026-10-16T06:00:26.5492398Z g.zip: OK
-gate1	Run ./godot --headless --import || true	﻿2026-10-16T06:00:26.5993274Z ##[group]Run ./godot --headless --import || true
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:26.5993705Z [36;1m./godot --headless --import || true[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:26.6049159Z shell: /usr/bin/bash -e {0}
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:26.6049344Z env:
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:26.6049465Z   GODOT_RELEASE: 4.7.2-stable
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:26.6049609Z ##[endgroup]
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:26.8510217Z Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:27.0969175Z 
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.1158910Z [   0% ] [90m[1mfirst_scan_filesystem[22m | Started Project initialization (5 steps)[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.1177629Z [   0% ] [90m[1mfirst_scan_filesystem[22m | Scanning file structure...[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.1190768Z [  16% ] [90m[1mfirst_scan_filesystem[22m | Loading global class names...[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.1191670Z [  33% ] [90m[1mfirst_scan_filesystem[22m | Verifying GDExtensions...[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.1209588Z [  50% ] [90m[1mfirst_scan_filesystem[22m | Creating autoload scripts...[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.1213332Z [  66% ] [90m[1mfirst_scan_filesystem[22m | Initializing plugins...[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.1214040Z [  83% ] [90m[1mfirst_scan_filesystem[22m | Starting file scan...[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.1229269Z [92m[ DONE ][39m [1mfirst_scan_filesystem[22m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.1242063Z [0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.1426683Z [   0% ] [90m[1mupdate_scripts_classes[22m | Started Registering global classes... (10 steps)[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.1427552Z [   0% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.1428278Z [   9% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.1439769Z [  18% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.1440339Z [  27% ] [90m[1mupdate_scripts_classes[22m | ArenaState[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.1440868Z [  36% ] [90m[1mupdate_scripts_classes[22m | DataLoader[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.1441448Z [  45% ] [90m[1mupdate_scripts_classes[22m | DummyDriver[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.1441977Z [  54% ] [90m[1mupdate_scripts_classes[22m | GameRules[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.1442467Z [  63% ] [90m[1mupdate_scripts_classes[22m | PlayerState[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.1443027Z [  72% ] [90m[1mupdate_scripts_classes[22m | Simulation[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.1443503Z [  81% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.1443943Z [92m[ DONE ][39m [1mupdate_scripts_classes[22m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.1444343Z [0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2060820Z [   0% ] [90m[1m_update_scan_actions[22m | Started Scanning actions... (35 steps)[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2079437Z [   0% ] [90m[1m_update_scan_actions[22m | contact_sheet_color.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2080122Z [   2% ] [90m[1m_update_scan_actions[22m | contact_sheet_gray.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2080737Z [   5% ] [90m[1m_update_scan_actions[22m | hp_states_61_60_31_30_water.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2081378Z [   8% ] [90m[1m_update_scan_actions[22m | hp_states_61_60_31_30_water_gray.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2082184Z [  11% ] [90m[1m_update_scan_actions[22m | mockup_1080p_8monkeys.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2082955Z [  13% ] [90m[1m_update_scan_actions[22m | mockup_1080p_8monkeys_gray.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2083564Z [  16% ] [90m[1m_update_scan_actions[22m | mockup_1080p_amendAC.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2084183Z [  19% ] [90m[1m_update_scan_actions[22m | mockup_1080p_amendAC_gray.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2084794Z [  22% ] [90m[1m_update_scan_actions[22m | arena_plank_debris_sheet.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2085379Z [  25% ] [90m[1m_update_scan_actions[22m | arena_rim_strip.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2085954Z [  27% ] [90m[1m_update_scan_actions[22m | arena_ring_fx_strip.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2086509Z [  30% ] [90m[1m_update_scan_actions[22m | fx_bolt_sheet.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2087062Z [  33% ] [90m[1m_update_scan_actions[22m | fx_burst_sheet.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2087896Z [  36% ] [90m[1m_update_scan_actions[22m | fx_hit_sheet.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2088425Z [  38% ] [90m[1m_update_scan_actions[22m | fx_knockback_sheet.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2089171Z [  41% ] [90m[1m_update_scan_actions[22m | fx_shield_sheet.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2089718Z [  44% ] [90m[1m_update_scan_actions[22m | fx_splash_sheet.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2090256Z [  47% ] [90m[1m_update_scan_actions[22m | fx_swipe_sheet.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2090804Z [  50% ] [90m[1m_update_scan_actions[22m | hud_digits_sheet.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2091355Z [  52% ] [90m[1m_update_scan_actions[22m | hud_hpbar_sheet.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2091907Z [  55% ] [90m[1m_update_scan_actions[22m | hud_markers_sheet.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2092453Z [  58% ] [90m[1m_update_scan_actions[22m | monkey_p1_sheet.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2092994Z [  61% ] [90m[1m_update_scan_actions[22m | monkey_p2_sheet.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2093538Z [  63% ] [90m[1m_update_scan_actions[22m | monkey_p3_sheet.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2094074Z [  66% ] [90m[1m_update_scan_actions[22m | monkey_p4_sheet.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2094610Z [  69% ] [90m[1m_update_scan_actions[22m | monkey_p5_sheet.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2095144Z [  72% ] [90m[1m_update_scan_actions[22m | monkey_p6_sheet.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2095676Z [  75% ] [90m[1m_update_scan_actions[22m | monkey_p7_sheet.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2096231Z [  77% ] [90m[1m_update_scan_actions[22m | monkey_p8_sheet.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2096787Z [  80% ] [90m[1m_update_scan_actions[22m | prop_canopy_sheet.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2097334Z [  83% ] [90m[1m_update_scan_actions[22m | prop_rock_sheet.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2097879Z [  86% ] [90m[1m_update_scan_actions[22m | prop_stump_sheet.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2098448Z [  88% ] [90m[1m_update_scan_actions[22m | prop_tree_trunk_sheet.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2099195Z [  91% ] [90m[1m_update_scan_actions[22m | status_water_tint_sheet.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2099809Z [  94% ] [90m[1m_update_scan_actions[22m | tiles_jungle_placeholder.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2100329Z [92m[ DONE ][39m [1m_update_scan_actions[22m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2100705Z [0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2101140Z [   0% ] [90m[1mreimport[22m | Started (Re)Importing Assets (35 steps)[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2101706Z [   0% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2102380Z [   2% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2102917Z [   5% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2103482Z [   8% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2104017Z [  11% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2104558Z [  13% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2105092Z [  16% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2105626Z [  19% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2106159Z [  22% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2106692Z [  25% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2107231Z [  27% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2107771Z [  30% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2108893Z [  33% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2109517Z [  36% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2110208Z [  38% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2110900Z [  41% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2111446Z [  44% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2111986Z [  47% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2112535Z [  50% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2113077Z [  52% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2113630Z [  55% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2114175Z [  58% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2114719Z [  61% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2115261Z [  63% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2115801Z [  66% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2116345Z [  69% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2116890Z [  72% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2117432Z [  75% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2117980Z [  77% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2118521Z [  80% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2119167Z [  83% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2119710Z [  86% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2120280Z [  88% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2120821Z [  91% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2121364Z [  94% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2121940Z [   0% ] [90m[1mreimport[22m | Executing pre-reimport operations...[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2122505Z [   0% ] [90m[1mreimport[22m | hud_digits_sheet.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2169241Z [   2% ] [90m[1mreimport[22m | hud_hpbar_sheet.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2189131Z [   5% ] [90m[1mreimport[22m | hud_markers_sheet.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2209282Z [   8% ] [90m[1mreimport[22m | monkey_p1_sheet.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2249181Z [  11% ] [90m[1mreimport[22m | monkey_p2_sheet.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2289092Z [  13% ] [90m[1mreimport[22m | monkey_p3_sheet.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2309119Z [  16% ] [90m[1mreimport[22m | monkey_p4_sheet.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2349199Z [  19% ] [90m[1mreimport[22m | monkey_p5_sheet.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2409169Z [  22% ] [90m[1mreimport[22m | monkey_p6_sheet.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2449148Z [  25% ] [90m[1mreimport[22m | monkey_p7_sheet.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2489208Z [  27% ] [90m[1mreimport[22m | monkey_p8_sheet.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2549173Z [  30% ] [90m[1mreimport[22m | prop_canopy_sheet.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2569202Z [  33% ] [90m[1mreimport[22m | prop_rock_sheet.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2569646Z [  36% ] [90m[1mreimport[22m | prop_stump_sheet.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2589239Z [  38% ] [90m[1mreimport[22m | prop_tree_trunk_sheet.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2609327Z [  41% ] [90m[1mreimport[22m | status_water_tint_sheet.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2629211Z [  44% ] [90m[1mreimport[22m | tiles_jungle_placeholder.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.2639336Z [  47% ] [90m[1mreimport[22m | contact_sheet_color.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.4590098Z [  50% ] [90m[1mreimport[22m | contact_sheet_gray.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.6242939Z [  52% ] [90m[1mreimport[22m | hp_states_61_60_31_30_water.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.6297431Z [  55% ] [90m[1mreimport[22m | hp_states_61_60_31_30_water_gray.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.6369568Z [  58% ] [90m[1mreimport[22m | mockup_1080p_8monkeys.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.6949949Z [  61% ] [90m[1mreimport[22m | mockup_1080p_8monkeys_gray.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.7519930Z [  63% ] [90m[1mreimport[22m | mockup_1080p_amendAC.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.8059927Z [  66% ] [90m[1mreimport[22m | mockup_1080p_amendAC_gray.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.8580010Z [  69% ] [90m[1mreimport[22m | arena_plank_debris_sheet.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.8599444Z [  72% ] [90m[1mreimport[22m | arena_rim_strip.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.8609360Z [  75% ] [90m[1mreimport[22m | arena_ring_fx_strip.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.8629336Z [  77% ] [90m[1mreimport[22m | fx_bolt_sheet.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.8639128Z [  80% ] [90m[1mreimport[22m | fx_burst_sheet.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.9129972Z [  83% ] [90m[1mreimport[22m | fx_hit_sheet.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.9159229Z [  86% ] [90m[1mreimport[22m | fx_knockback_sheet.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.9189322Z [  88% ] [90m[1mreimport[22m | fx_shield_sheet.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.9199209Z [  91% ] [90m[1mreimport[22m | fx_splash_sheet.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.9213993Z [  94% ] [90m[1mreimport[22m | fx_swipe_sheet.png[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.9376318Z [  97% ] [90m[1mreimport[22m | Finalizing Asset Import...[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.9380463Z [92m[ DONE ][39m [1mreimport[22m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.9380809Z [0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.9381321Z [   0% ] [90m[1mreimport[22m | Started (Re)Importing Assets (35 steps)[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.9381879Z [   0% ] [90m[1mreimport[22m | Executing post-reimport operations...[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.9382335Z [92m[ DONE ][39m [1mreimport[22m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.9382638Z [0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.9408194Z [   0% ] [90m[1mloading_editor_layout[22m | Started Loading editor (5 steps)[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.9409010Z [   0% ] [90m[1mloading_editor_layout[22m | Loading editor layout...[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.9410250Z [  16% ] [90m[1mloading_editor_layout[22m | Loading docks...[39m[0m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.9410709Z [92m[ DONE ][39m [1mloading_editor_layout[22m
-gate1	Run ./godot --headless --import || true	2026-10-16T06:00:30.9411052Z [0m
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	﻿2026-10-16T06:00:31.9625342Z ##[group]Run ./godot --headless -s res://tests/run_tests.gd
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:31.9625629Z [36;1m./godot --headless -s res://tests/run_tests.gd[0m
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:31.9678949Z shell: /usr/bin/bash -e {0}
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:31.9679115Z env:
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:31.9679427Z   GODOT_RELEASE: 4.7.2-stable
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:31.9679588Z ##[endgroup]
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:31.9887786Z Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0094989Z 
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0761328Z [server] round start tick=0 players=1 start_radius=120.0 first_step_tick=240
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0762080Z PASS T-G1-AC4-move-(1.0, 0.0) disp=75.00000
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0762691Z [server] round start tick=0 players=1 start_radius=120.0 first_step_tick=240
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0764433Z PASS T-G1-AC4-move-(1.0, 1.0) disp=74.99976
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0765800Z [server] round start tick=0 players=1 start_radius=120.0 first_step_tick=240
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0767413Z PASS T-G1-AC4-move-(0.0, 1.0) disp=75.00000
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0768895Z [server] round start tick=0 players=1 start_radius=120.0 first_step_tick=240
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0770448Z PASS T-G1-AC4-move-(-1.0, 1.0) disp=74.99976
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0771769Z [server] round start tick=0 players=1 start_radius=120.0 first_step_tick=240
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0773368Z PASS T-G1-AC4-move-(-1.0, 0.0) disp=75.00000
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0774621Z [server] round start tick=0 players=1 start_radius=120.0 first_step_tick=240
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0776248Z PASS T-G1-AC4-move-(-1.0, -1.0) disp=74.99976
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0777474Z [server] round start tick=0 players=1 start_radius=120.0 first_step_tick=240
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0779186Z PASS T-G1-AC4-move-(0.0, -1.0) disp=75.00000
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0780474Z [server] round start tick=0 players=1 start_radius=120.0 first_step_tick=240
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0782073Z PASS T-G1-AC4-move-(1.0, -1.0) disp=74.99976
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0783349Z [server] round start tick=0 players=1 start_radius=120.0 first_step_tick=240
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0784930Z PASS T-G1-AC4-8dir-only 
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0786061Z PASS T-G1-AC6-start-radius-1p 120.0
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0786323Z PASS T-G1-AC6-start-radius-2p 120.0
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0809157Z PASS T-G1-AC6-start-radius-3p 120.0
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0809695Z PASS T-G1-AC6-start-radius-4p 132.0
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0809944Z PASS T-G1-AC6-start-radius-5p 132.0
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0810176Z PASS T-G1-AC6-start-radius-8p 132.0
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0810406Z PASS T-G1-AC6-start-radius-9p 132.0
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0810644Z PASS T-G1-AC6-spawn-ring-2p-4p 
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0810884Z PASS T-G1-AC6-interval-2alive 339
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0811115Z PASS T-G1-AC6-interval-3alive 416
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0811339Z PASS T-G1-AC6-interval-4alive 480
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0811565Z PASS T-G1-AC6-interval-8alive 679
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0811788Z PASS T-G1-AC6-interval-1alive 240
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0812070Z [server] telegraph start tick=279 ring=120.0->108.0 step_tick=339
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0812459Z [server] step tick=339 t=5.650s radius=108.0 alive=2 next_step_tick=678
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0812876Z [server] telegraph start tick=618 ring=108.0->96.0 step_tick=678
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0813284Z [server] step tick=678 t=11.300s radius=96.0 alive=2 next_step_tick=1017
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0813684Z [server] telegraph start tick=957 ring=96.0->84.0 step_tick=1017
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0814096Z [server] step tick=1017 t=16.950s radius=84.0 alive=2 next_step_tick=1356
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0814511Z [server] telegraph start tick=1296 ring=84.0->72.0 step_tick=1356
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0814918Z [server] step tick=1356 t=22.600s radius=72.0 alive=2 next_step_tick=1695
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0815351Z [server] telegraph start tick=1635 ring=72.0->60.0 step_tick=1695
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0815744Z [server] step tick=1695 t=28.250s radius=60.0 alive=2 next_step_tick=2034
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0816130Z [server] telegraph start tick=1974 ring=60.0->48.0 step_tick=2034
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0816519Z [server] step tick=2034 t=33.900s radius=48.0 alive=2 next_step_tick=2373
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0817207Z [server] telegraph start tick=2313 ring=48.0->36.0 step_tick=2373
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0817616Z [server] step tick=2373 t=39.550s radius=36.0 alive=2 next_step_tick=2712
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0818031Z [server] telegraph start tick=2652 ring=36.0->24.0 step_tick=2712
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0818614Z [server] step tick=2712 t=45.200s radius=24.0 alive=2 next_step_tick=3051
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0819139Z [server] telegraph start tick=2991 ring=24.0->12.0 step_tick=3051
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0819540Z [server] step tick=3051 t=50.850s radius=12.0 alive=2 next_step_tick=3390
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0819946Z [server] telegraph start tick=3330 ring=12.0->0.0 step_tick=3390
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0820347Z [server] step tick=3390 t=56.500s radius=0.0 alive=2 next_step_tick=-1
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0820950Z PASS T-G1-AC6-2p-steps [[339, 108.0], [678, 96.0], [1017, 84.0], [1356, 72.0], [1695, 60.0], [2034, 48.0], [2373, 36.0], [2712, 24.0], [3051, 12.0], [3390, 0.0]]
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0821467Z PASS T-G1-AC6-ends-at-0 
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0821763Z [server] telegraph start tick=619 ring=132.0->120.0 step_tick=679
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0822179Z [server] step tick=679 t=11.317s radius=120.0 alive=8 next_step_tick=1358
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0822542Z PASS T-G1-AC6-8p-first-step-679 
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0822859Z [server] telegraph start tick=420 ring=132.0->120.0 step_tick=480
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0823263Z [server] step tick=480 t=8.000s radius=120.0 alive=4 next_step_tick=960
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0823665Z [server] telegraph start tick=900 ring=120.0->108.0 step_tick=960
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0824067Z [server] step tick=960 t=16.000s radius=108.0 alive=3 next_step_tick=1376
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0824485Z [server] telegraph start tick=1316 ring=108.0->96.0 step_tick=1376
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0824895Z [server] step tick=1376 t=22.933s radius=96.0 alive=3 next_step_tick=1792
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0825370Z PASS T-G1-AC6-4p-elim-changes-only-next [[480, 120.0], [960, 108.0], [1376, 96.0]]
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0825790Z PASS T-G1-AC6-no-136-50-14-or-3.5-in-code-data 
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0826182Z [server] round start tick=0 players=2 start_radius=120.0 first_step_tick=339
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0826547Z PASS T-G1-AC7-dist113-safe 
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0826786Z PASS T-G1-AC7-dist113.01-drains-150 
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0827146Z [server] round start tick=0 players=2 start_radius=120.0 first_step_tick=339
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0849056Z [server] telegraph start tick=279 ring=120.0->108.0 step_tick=339
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0849437Z [server] step tick=339 t=5.650s radius=108.0 alive=2 next_step_tick=678
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0849768Z PASS T-G1-AC7-after-step-108 hp=100000,99850
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0850109Z [server] round start tick=0 players=3 start_radius=120.0 first_step_tick=416
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0853457Z [server] telegraph start tick=356 ring=120.0->108.0 step_tick=416
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0859811Z [server] step tick=416 t=6.933s radius=108.0 alive=3 next_step_tick=832
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0883517Z PASS T-G1-AC7-death-667th-water-tick died_tick=666 water_ticks=667
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0884108Z PASS T-G1-AC7-666-ticks-alive-at-100 tick=665 id=1 dist+7=122.0000 radius=108.0000 water=true hp_milli=100
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0892598Z [server] round start tick=0 players=2 start_radius=120.0 first_step_tick=339
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0900347Z PASS T-G1-AC7-walkout-85hp hp_after_100=85000 final=85000
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0900785Z PASS T-G1-AC7-no-slow-in-water 
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0902544Z [server] round start tick=0 players=1 start_radius=120.0 first_step_tick=240
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0903010Z PASS T-G1-AC9-sim-unrounded pos=(326.187164,186.187164) render=(326.0, 186.0)
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0919298Z [server] telegraph start tick=279 ring=120.0->108.0 step_tick=339
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0939246Z [server] step tick=339 t=5.650s radius=108.0 alive=2 next_step_tick=678
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0959237Z [server] telegraph start tick=618 ring=108.0->96.0 step_tick=678
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0962998Z [server] step tick=678 t=11.300s radius=96.0 alive=2 next_step_tick=1017
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0963496Z PASS T-G1-AC12-60-ticks-279-338 279..338 n=60
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0964156Z PASS T-G1-AC12-drop-on-step-tick-not-early 
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0964991Z PASS T-G1-AC12-server-log ["[server] telegraph start tick=279 ring=120.0->108.0 step_tick=339", "[server] telegraph start tick=618 ring=108.0->96.0 step_tick=678"]
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0966005Z [server] round start tick=0 players=2 start_radius=120.0 first_step_tick=339
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0966591Z [server] telegraph start tick=279 ring=120.0->108.0 step_tick=339
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0967143Z [server] step tick=339 t=5.650s radius=108.0 alive=2 next_step_tick=678
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0967705Z [server] telegraph start tick=618 ring=108.0->96.0 step_tick=678
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0968256Z [server] step tick=678 t=11.300s radius=96.0 alive=2 next_step_tick=1017
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0968916Z [server] telegraph start tick=957 ring=96.0->84.0 step_tick=1017
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0969467Z [server] step tick=1017 t=16.950s radius=84.0 alive=2 next_step_tick=1356
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0970065Z [server] round start tick=0 players=2 start_radius=120.0 first_step_tick=339
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0970636Z [server] telegraph start tick=279 ring=120.0->108.0 step_tick=339
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0971184Z [server] step tick=339 t=5.650s radius=108.0 alive=2 next_step_tick=678
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0972144Z [server] telegraph start tick=618 ring=108.0->96.0 step_tick=678
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0975001Z [server] step tick=678 t=11.300s radius=96.0 alive=2 next_step_tick=1017
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0985124Z [server] telegraph start tick=957 ring=96.0->84.0 step_tick=1017
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0987612Z [server] step tick=1017 t=16.950s radius=84.0 alive=2 next_step_tick=1356
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0994801Z PASS T-G1-AC13-dummy-deterministic 
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.0995978Z [server] round start tick=0 players=2 start_radius=120.0 first_step_tick=339
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1006111Z [server] telegraph start tick=279 ring=120.0->108.0 step_tick=339
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1008786Z [server] step tick=339 t=5.650s radius=108.0 alive=2 next_step_tick=678
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1018161Z PASS T-G1-AC13-other-seed-differs 
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1019610Z PASS T-G1-AC14-static-camera-fits-8p max_r=132
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1020955Z [server] round start tick=0 players=2 start_radius=120.0 first_step_tick=339
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1021338Z PASS T-G1-AC15-start-100 
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1030133Z [server] telegraph start tick=279 ring=120.0->108.0 step_tick=339
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1032242Z [server] step tick=339 t=5.650s radius=108.0 alive=2 next_step_tick=678
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1040861Z [server] telegraph start tick=618 ring=108.0->96.0 step_tick=678
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1041454Z PASS T-G1-AC15-no-regen-600 hp=98500
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1041801Z [server] round start tick=640 players=2 start_radius=120.0 first_step_tick=979
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1059199Z PASS T-G1-AC15-reset-next-round 
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1076428Z [server] round start tick=0 players=3 start_radius=120.0 first_step_tick=416
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1080232Z PASS T-G1-AC15-elim-at-exactly-0 
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1080613Z PASS T-G1-AC16-bands-61-60-31-30 
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1081103Z [server] round start tick=0 players=2 start_radius=120.0 first_step_tick=339
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1081708Z [server] telegraph start tick=279 ring=120.0->108.0 step_tick=339
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1082266Z [server] step tick=339 t=5.650s radius=108.0 alive=2 next_step_tick=678
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1082850Z [server] telegraph start tick=618 ring=108.0->96.0 step_tick=678
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1083405Z [server] step tick=678 t=11.300s radius=96.0 alive=2 next_step_tick=1017
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1083953Z [server] telegraph start tick=957 ring=96.0->84.0 step_tick=1017
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1084508Z [server] step tick=1017 t=16.950s radius=84.0 alive=2 next_step_tick=1356
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1085063Z [server] telegraph start tick=1296 ring=84.0->72.0 step_tick=1356
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1085607Z [server] step tick=1356 t=22.600s radius=72.0 alive=2 next_step_tick=1695
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1086166Z [server] telegraph start tick=1635 ring=72.0->60.0 step_tick=1695
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1087034Z [server] step tick=1695 t=28.250s radius=60.0 alive=2 next_step_tick=2034
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1093864Z [server] telegraph start tick=1974 ring=60.0->48.0 step_tick=2034
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1095569Z [server] step tick=2034 t=33.900s radius=48.0 alive=2 next_step_tick=2373
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1103085Z [server] telegraph start tick=2313 ring=48.0->36.0 step_tick=2373
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1104751Z [server] step tick=2373 t=39.550s radius=36.0 alive=2 next_step_tick=2712
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1112201Z [server] telegraph start tick=2652 ring=36.0->24.0 step_tick=2712
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1113846Z [server] step tick=2712 t=45.200s radius=24.0 alive=2 next_step_tick=3051
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1121512Z [server] telegraph start tick=2991 ring=24.0->12.0 step_tick=3051
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1123162Z [server] step tick=3051 t=50.850s radius=12.0 alive=2 next_step_tick=3390
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1130412Z [server] telegraph start tick=3330 ring=12.0->0.0 step_tick=3390
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1132092Z [server] step tick=3390 t=56.500s radius=0.0 alive=2 next_step_tick=-1
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1148630Z [server] shrink stopped at round end tick=4056 radius=0.000
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1149173Z [sim] round end tick=4056 winner=draw
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1158886Z PASS T-ROUND-END-2p-centre-draw-4056 [[4056, -1]]
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1159309Z PASS T-ROUND-END-no-step-after 
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1160508Z [server] round start tick=0 players=2 start_radius=120.0 first_step_tick=339
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1167801Z [server] telegraph start tick=279 ring=120.0->108.0 step_tick=339
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1169538Z [server] step tick=339 t=5.650s radius=108.0 alive=2 next_step_tick=678
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1176870Z [server] telegraph start tick=618 ring=108.0->96.0 step_tick=678
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1178375Z [server] step tick=678 t=11.300s radius=96.0 alive=2 next_step_tick=1017
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1185619Z [server] telegraph start tick=957 ring=96.0->84.0 step_tick=1017
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1187294Z [server] step tick=1017 t=16.950s radius=84.0 alive=2 next_step_tick=1356
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1195022Z [server] telegraph start tick=1296 ring=84.0->72.0 step_tick=1356
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1196684Z [server] step tick=1356 t=22.600s radius=72.0 alive=2 next_step_tick=1695
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1203920Z [server] telegraph start tick=1635 ring=72.0->60.0 step_tick=1695
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1205596Z [server] step tick=1695 t=28.250s radius=60.0 alive=2 next_step_tick=2034
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1212875Z [server] telegraph start tick=1974 ring=60.0->48.0 step_tick=2034
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1214554Z [server] step tick=2034 t=33.900s radius=48.0 alive=2 next_step_tick=2373
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1221825Z [server] telegraph start tick=2313 ring=48.0->36.0 step_tick=2373
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1223500Z [server] step tick=2373 t=39.550s radius=36.0 alive=2 next_step_tick=2712
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1230704Z [server] telegraph start tick=2652 ring=36.0->24.0 step_tick=2712
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1232377Z [server] step tick=2712 t=45.200s radius=24.0 alive=2 next_step_tick=3051
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1239587Z [server] telegraph start tick=2991 ring=24.0->12.0 step_tick=3051
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1241246Z [server] step tick=3051 t=50.850s radius=12.0 alive=2 next_step_tick=3390
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1248379Z [server] telegraph start tick=3330 ring=12.0->0.0 step_tick=3390
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1250255Z [server] step tick=3390 t=56.500s radius=0.0 alive=2 next_step_tick=-1
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1259450Z [server] shrink stopped at round end tick=3723 radius=0.000
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1259896Z [sim] round end tick=3723 winner=2
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1275217Z PASS T-ROUND-END-unequal-hp-winner [[3723, 2]]
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1291608Z PASS T-G1-AC11-art-sheets-load 
-gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:00:32.1291986Z RESULT passes=50 fails=0
-gate1	Post Run actions/checkout@v4	﻿2026-10-16T06:00:32.2271035Z Post job cleanup.
-gate1	Post Run actions/checkout@v4	2026-10-16T06:00:32.2918586Z [command]/usr/bin/git version
-gate1	Post Run actions/checkout@v4	2026-10-16T06:00:32.2959620Z git version 2.55.0
-gate1	Post Run actions/checkout@v4	2026-10-16T06:00:32.3040992Z Temporarily overriding HOME='/home/runner/work/_temp/fb4511fe-192c-4360-8de3-8dbfc813c8ae' before making global git config changes
-gate1	Post Run actions/checkout@v4	2026-10-16T06:00:32.3041755Z Adding repository directory to the temporary git global config as a safe directory
-gate1	Post Run actions/checkout@v4	2026-10-16T06:00:32.3042541Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/canopy-clash/canopy-clash
-gate1	Post Run actions/checkout@v4	2026-10-16T06:00:32.3044050Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
-gate1	Post Run actions/checkout@v4	2026-10-16T06:00:32.3127370Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
-gate1	Post Run actions/checkout@v4	2026-10-16T06:00:32.3409491Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
-gate1	Post Run actions/checkout@v4	2026-10-16T06:00:32.3458095Z http.https://github.com/.extraheader
-gate1	Post Run actions/checkout@v4	2026-10-16T06:00:32.3468348Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
-gate1	Post Run actions/checkout@v4	2026-10-16T06:00:32.3553139Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
-gate1	Post Run actions/checkout@v4	2026-10-16T06:00:32.3899740Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
-gate1	Post Run actions/checkout@v4	2026-10-16T06:00:32.3937637Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
-gate1	Complete job	﻿2026-10-16T06:00:32.4247686Z Cleaning up orphan processes
-gate1	Complete job	2026-10-16T06:00:32.4454539Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+=== PASS run 38860065676 (push, 4.7.2-stable) on 7ebf420 ===
+gate1	Set up job	﻿2026-10-16T06:14:17.3543066Z Current runner version: '2.337.0'
+gate1	Set up job	2026-10-16T06:14:17.3642089Z ##[group]Runner Image Provisioner
+gate1	Set up job	2026-10-16T06:14:17.3643002Z Hosted Compute Agent
+gate1	Set up job	2026-10-16T06:14:17.3644417Z Version: 20261012.601
+gate1	Set up job	2026-10-16T06:14:17.3645671Z Commit: f3dc54e1fb89da6852db922499a0233137369e1d
+gate1	Set up job	2026-10-16T06:14:17.3646491Z Build Date: 2026-10-12T17:48:21Z
+gate1	Set up job	2026-10-16T06:14:17.3648067Z Worker ID: {f2150b19-f057-4cdd-9ee1-2728805f2d46}
+gate1	Set up job	2026-10-16T06:14:17.3648912Z Region: centralus
+gate1	Set up job	2026-10-16T06:14:17.3649703Z Cloud: Azure
+gate1	Set up job	2026-10-16T06:14:17.3650393Z ##[endgroup]
+gate1	Set up job	2026-10-16T06:14:17.3652485Z ##[group]Operating System
+gate1	Set up job	2026-10-16T06:14:17.3653613Z Ubuntu
+gate1	Set up job	2026-10-16T06:14:17.3654350Z 24.04.5
+gate1	Set up job	2026-10-16T06:14:17.3676389Z LTS
+gate1	Set up job	2026-10-16T06:14:17.3676971Z ##[endgroup]
+gate1	Set up job	2026-10-16T06:14:17.3678778Z ##[group]Runner Image
+gate1	Set up job	2026-10-16T06:14:17.3679411Z Image: ubuntu-24.04
+gate1	Set up job	2026-10-16T06:14:17.3681404Z Version: 20261012.334.1
+gate1	Set up job	2026-10-16T06:14:17.3683878Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261012.334/images/ubuntu/Ubuntu2404-Readme.md
+gate1	Set up job	2026-10-16T06:14:17.3686933Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261012.334
+gate1	Set up job	2026-10-16T06:14:17.3687871Z ##[endgroup]
+gate1	Set up job	2026-10-16T06:14:17.3690088Z ##[group]GITHUB_TOKEN Permissions
+gate1	Set up job	2026-10-16T06:14:17.3707317Z Contents: read
+gate1	Set up job	2026-10-16T06:14:17.3708073Z Metadata: read
+gate1	Set up job	2026-10-16T06:14:17.3709677Z Packages: read
+gate1	Set up job	2026-10-16T06:14:17.3710194Z ##[endgroup]
+gate1	Set up job	2026-10-16T06:14:17.3715291Z Secret source: Actions
+gate1	Set up job	2026-10-16T06:14:17.3717342Z Cache mode: write
+gate1	Set up job	2026-10-16T06:14:17.3719587Z Prepare workflow directory
+gate1	Set up job	2026-10-16T06:14:17.4949792Z Prepare all required actions
+gate1	Set up job	2026-10-16T06:14:17.5019906Z Getting action download info
+gate1	Set up job	2026-10-16T06:14:17.7584952Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+gate1	Set up job	2026-10-16T06:14:18.2219029Z Complete job name: gate1
+gate1	Run actions/checkout@v4	﻿2026-10-16T06:14:18.2751155Z ##[group]Run actions/checkout@v4
+gate1	Run actions/checkout@v4	2026-10-16T06:14:18.2751663Z with:
+gate1	Run actions/checkout@v4	2026-10-16T06:14:18.2752012Z   repository: Wulfbark/canopy-clash
+gate1	Run actions/checkout@v4	2026-10-16T06:14:18.2755807Z   token: ***
+gate1	Run actions/checkout@v4	2026-10-16T06:14:18.2756260Z   ssh-strict: true
+gate1	Run actions/checkout@v4	2026-10-16T06:14:18.2756671Z   ssh-user: git
+gate1	Run actions/checkout@v4	2026-10-16T06:14:18.2757134Z   persist-credentials: true
+gate1	Run actions/checkout@v4	2026-10-16T06:14:18.2757605Z   clean: true
+gate1	Run actions/checkout@v4	2026-10-16T06:14:18.2757972Z   sparse-checkout-cone-mode: true
+gate1	Run actions/checkout@v4	2026-10-16T06:14:18.2758283Z   fetch-depth: 1
+gate1	Run actions/checkout@v4	2026-10-16T06:14:18.2758639Z   fetch-tags: false
+gate1	Run actions/checkout@v4	2026-10-16T06:14:18.2758913Z   show-progress: true
+gate1	Run actions/checkout@v4	2026-10-16T06:14:18.2759196Z   lfs: false
+gate1	Run actions/checkout@v4	2026-10-16T06:14:18.2759449Z   submodules: false
+gate1	Run actions/checkout@v4	2026-10-16T06:14:18.2759743Z   set-safe-directory: true
+gate1	Run actions/checkout@v4	2026-10-16T06:14:18.2760085Z   allow-unsafe-pr-checkout: false
+gate1	Run actions/checkout@v4	2026-10-16T06:14:18.2760715Z env:
+gate1	Run actions/checkout@v4	2026-10-16T06:14:18.2760988Z   GODOT_RELEASE: 4.7.2-stable
+gate1	Run actions/checkout@v4	2026-10-16T06:14:18.2761288Z ##[endgroup]
+gate1	Run actions/checkout@v4	2026-10-16T06:14:18.4057889Z Syncing repository: Wulfbark/canopy-clash
+gate1	Run actions/checkout@v4	2026-10-16T06:14:18.4059909Z ##[group]Getting Git version info
+gate1	Run actions/checkout@v4	2026-10-16T06:14:18.4060952Z Working directory is '/home/runner/work/canopy-clash/canopy-clash'
+gate1	Run actions/checkout@v4	2026-10-16T06:14:18.4062131Z [command]/usr/bin/git version
+gate1	Run actions/checkout@v4	2026-10-16T06:14:18.4062689Z git version 2.55.0
+gate1	Run actions/checkout@v4	2026-10-16T06:14:18.4064564Z ##[endgroup]
+gate1	Run actions/checkout@v4	2026-10-16T06:14:18.4069016Z Temporarily overriding HOME='/home/runner/work/_temp/bfbe66d8-6e89-4d27-a542-2bbd62e71f27' before making global git config changes
+gate1	Run actions/checkout@v4	2026-10-16T06:14:18.4070405Z Adding repository directory to the temporary git global config as a safe directory
+gate1	Run actions/checkout@v4	2026-10-16T06:14:18.4071716Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/canopy-clash/canopy-clash
+gate1	Run actions/checkout@v4	2026-10-16T06:14:18.4073911Z Deleting the contents of '/home/runner/work/canopy-clash/canopy-clash'
+gate1	Run actions/checkout@v4	2026-10-16T06:14:18.4075248Z ##[group]Initializing the repository
+gate1	Run actions/checkout@v4	2026-10-16T06:14:18.4076056Z [command]/usr/bin/git init /home/runner/work/canopy-clash/canopy-clash
+gate1	Run actions/checkout@v4	2026-10-16T06:14:18.4077088Z hint: Using 'master' as the name for the initial branch. This default branch name
+gate1	Run actions/checkout@v4	2026-10-16T06:14:18.4078157Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+gate1	Run actions/checkout@v4	2026-10-16T06:14:18.4079513Z hint: to use in all of your new repositories, which will suppress this warning,
+gate1	Run actions/checkout@v4	2026-10-16T06:14:18.4080354Z hint: call:
+gate1	Run actions/checkout@v4	2026-10-16T06:14:18.4080826Z hint:
+gate1	Run actions/checkout@v4	2026-10-16T06:14:18.4081416Z hint: 	git config --global init.defaultBranch <name>
+gate1	Run actions/checkout@v4	2026-10-16T06:14:18.4082098Z hint:
+gate1	Run actions/checkout@v4	2026-10-16T06:14:18.4082734Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+gate1	Run actions/checkout@v4	2026-10-16T06:14:18.4083719Z hint: 'development'. The just-created branch can be renamed via this command:
+gate1	Run actions/checkout@v4	2026-10-16T06:14:18.4084532Z hint:
+gate1	Run actions/checkout@v4	2026-10-16T06:14:18.4085287Z hint: 	git branch -m <name>
+gate1	Run actions/checkout@v4	2026-10-16T06:14:18.4085831Z hint:
+gate1	Run actions/checkout@v4	2026-10-16T06:14:18.4086545Z hint: Disable this message with "git config set advice.defaultBranchName false"
+gate1	Run actions/checkout@v4	2026-10-16T06:14:18.4088006Z Initialized empty Git repository in /home/runner/work/canopy-clash/canopy-clash/.git/
+gate1	Run actions/checkout@v4	2026-10-16T06:14:18.4089939Z [command]/usr/bin/git remote add origin https://github.com/Wulfbark/canopy-clash
+gate1	Run actions/checkout@v4	2026-10-16T06:14:18.4156956Z ##[endgroup]
+gate1	Run actions/checkout@v4	2026-10-16T06:14:18.4157989Z ##[group]Disabling automatic garbage collection
+gate1	Run actions/checkout@v4	2026-10-16T06:14:18.4185911Z [command]/usr/bin/git config --local gc.auto 0
+gate1	Run actions/checkout@v4	2026-10-16T06:14:18.4291645Z ##[endgroup]
+gate1	Run actions/checkout@v4	2026-10-16T06:14:18.4292907Z ##[group]Setting up auth
+gate1	Run actions/checkout@v4	2026-10-16T06:14:18.4293975Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+gate1	Run actions/checkout@v4	2026-10-16T06:14:18.4967426Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+gate1	Run actions/checkout@v4	2026-10-16T06:14:18.4969827Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+gate1	Run actions/checkout@v4	2026-10-16T06:14:18.4973664Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+gate1	Run actions/checkout@v4	2026-10-16T06:14:18.5021728Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+gate1	Run actions/checkout@v4	2026-10-16T06:14:18.5053589Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+gate1	Run actions/checkout@v4	2026-10-16T06:14:18.5246648Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+gate1	Run actions/checkout@v4	2026-10-16T06:14:18.5282745Z ##[endgroup]
+gate1	Run actions/checkout@v4	2026-10-16T06:14:18.5283753Z ##[group]Fetching the repository
+gate1	Run actions/checkout@v4	2026-10-16T06:14:18.5290324Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +7ebf420683498f3cb8e584ce48c00a41d324bdbf:refs/remotes/origin/main
+gate1	Run actions/checkout@v4	2026-10-16T06:14:20.3980325Z From https://github.com/Wulfbark/canopy-clash
+gate1	Run actions/checkout@v4	2026-10-16T06:14:20.3982878Z  * [new ref]         7ebf420683498f3cb8e584ce48c00a41d324bdbf -> origin/main
+gate1	Run actions/checkout@v4	2026-10-16T06:14:20.3986383Z ##[endgroup]
+gate1	Run actions/checkout@v4	2026-10-16T06:14:20.3986896Z ##[group]Determining the checkout info
+gate1	Run actions/checkout@v4	2026-10-16T06:14:20.3987473Z ##[endgroup]
+gate1	Run actions/checkout@v4	2026-10-16T06:14:20.3987824Z [command]/usr/bin/git sparse-checkout disable
+gate1	Run actions/checkout@v4	2026-10-16T06:14:20.4031274Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+gate1	Run actions/checkout@v4	2026-10-16T06:14:20.4059656Z ##[group]Checking out the ref
+gate1	Run actions/checkout@v4	2026-10-16T06:14:20.4062733Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+gate1	Run actions/checkout@v4	2026-10-16T06:14:20.8331050Z Switched to a new branch 'main'
+gate1	Run actions/checkout@v4	2026-10-16T06:14:20.8355431Z branch 'main' set up to track 'origin/main'.
+gate1	Run actions/checkout@v4	2026-10-16T06:14:20.8396662Z ##[endgroup]
+gate1	Run actions/checkout@v4	2026-10-16T06:14:20.8405556Z [command]/usr/bin/git log -1 --format=%H
+gate1	Run actions/checkout@v4	2026-10-16T06:14:20.8434715Z 7ebf420683498f3cb8e584ce48c00a41d324bdbf
+gate1	Fetch Godot 4.7.2-stable	﻿2026-10-16T06:14:20.8624242Z ##[group]Run curl -sSLfo g.zip "https://github.com/godotengine/godot-builds/releases/download/${GODOT_RELEASE}/Godot_v${GODOT_RELEASE}_linux.x86_64.zip"
+gate1	Fetch Godot 4.7.2-stable	2026-10-16T06:14:20.8625144Z [36;1mcurl -sSLfo g.zip "https://github.com/godotengine/godot-builds/releases/download/${GODOT_RELEASE}/Godot_v${GODOT_RELEASE}_linux.x86_64.zip"[0m
+gate1	Fetch Godot 4.7.2-stable	2026-10-16T06:14:20.8625544Z [36;1munzip -q g.zip && mv Godot_v*_linux.x86_64 godot && chmod +x godot[0m
+gate1	Fetch Godot 4.7.2-stable	2026-10-16T06:14:20.8841753Z shell: /usr/bin/bash -e {0}
+gate1	Fetch Godot 4.7.2-stable	2026-10-16T06:14:20.8841962Z env:
+gate1	Fetch Godot 4.7.2-stable	2026-10-16T06:14:20.8842088Z   GODOT_RELEASE: 4.7.2-stable
+gate1	Fetch Godot 4.7.2-stable	2026-10-16T06:14:20.8842241Z ##[endgroup]
+gate1	Engine version gate (G1-AC2)	﻿2026-10-16T06:14:22.4478499Z ##[group]Run tools/check_engine_version.sh ./godot
+gate1	Engine version gate (G1-AC2)	2026-10-16T06:14:22.4478786Z [36;1mtools/check_engine_version.sh ./godot[0m
+gate1	Engine version gate (G1-AC2)	2026-10-16T06:14:22.4529783Z shell: /usr/bin/bash -e {0}
+gate1	Engine version gate (G1-AC2)	2026-10-16T06:14:22.4529943Z env:
+gate1	Engine version gate (G1-AC2)	2026-10-16T06:14:22.4530061Z   GODOT_RELEASE: 4.7.2-stable
+gate1	Engine version gate (G1-AC2)	2026-10-16T06:14:22.4530196Z ##[endgroup]
+gate1	Engine version gate (G1-AC2)	2026-10-16T06:14:22.8043882Z engine version: got=4.7.2.stable.official.ed1daf0bf want=4.7.2.stable.official.ed1daf0bf
+gate1	Engine version gate (G1-AC2)	2026-10-16T06:14:22.8045633Z engine sha256 : got=8d106cbe6144c2dc7e881d61d2429c1a8a76e6b22ef48bd5e48dcf934953f71e want=8d106cbe6144c2dc7e881d61d2429c1a8a76e6b22ef48bd5e48dcf934953f71e
+gate1	Engine version gate (G1-AC2)	2026-10-16T06:14:22.8048356Z OK: engine pinned
+gate1	Zip checksum	﻿2026-10-16T06:14:22.8265366Z ##[group]Run echo "$(grep binary_zip_sha512 ENGINE_VERSION | cut -d= -f2)  g.zip" | sha512sum -c -
+gate1	Zip checksum	2026-10-16T06:14:22.8265965Z [36;1mecho "$(grep binary_zip_sha512 ENGINE_VERSION | cut -d= -f2)  g.zip" | sha512sum -c -[0m
+gate1	Zip checksum	2026-10-16T06:14:22.8317382Z shell: /usr/bin/bash -e {0}
+gate1	Zip checksum	2026-10-16T06:14:22.8317528Z env:
+gate1	Zip checksum	2026-10-16T06:14:22.8317646Z   GODOT_RELEASE: 4.7.2-stable
+gate1	Zip checksum	2026-10-16T06:14:22.8317777Z ##[endgroup]
+gate1	Zip checksum	2026-10-16T06:14:23.0100503Z g.zip: OK
+gate1	Run ./godot --headless --import || true	﻿2026-10-16T06:14:23.1680117Z ##[group]Run ./godot --headless --import || true
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:23.1680497Z [36;1m./godot --headless --import || true[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:23.1733964Z shell: /usr/bin/bash -e {0}
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:23.1734132Z env:
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:23.1734255Z   GODOT_RELEASE: 4.7.2-stable
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:23.1734394Z ##[endgroup]
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:23.4231920Z Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:23.5146038Z 
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6329560Z [   0% ] [90m[1mfirst_scan_filesystem[22m | Started Project initialization (5 steps)[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6330684Z [   0% ] [90m[1mfirst_scan_filesystem[22m | Scanning file structure...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6346266Z [  16% ] [90m[1mfirst_scan_filesystem[22m | Loading global class names...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6364577Z [  33% ] [90m[1mfirst_scan_filesystem[22m | Verifying GDExtensions...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6365458Z [  50% ] [90m[1mfirst_scan_filesystem[22m | Creating autoload scripts...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6366283Z [  66% ] [90m[1mfirst_scan_filesystem[22m | Initializing plugins...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6385675Z [  83% ] [90m[1mfirst_scan_filesystem[22m | Starting file scan...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6405364Z [92m[ DONE ][39m [1mfirst_scan_filesystem[22m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6405809Z [0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6879723Z [   0% ] [90m[1mupdate_scripts_classes[22m | Started Registering global classes... (11 steps)[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6880966Z [   0% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6881644Z [   8% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6882103Z [  16% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6882580Z [  25% ] [90m[1mupdate_scripts_classes[22m | ArenaState[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6883079Z [  33% ] [90m[1mupdate_scripts_classes[22m | DataLoader[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6883568Z [  41% ] [90m[1mupdate_scripts_classes[22m | DummyDriver[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6884059Z [  50% ] [90m[1mupdate_scripts_classes[22m | GameRules[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6884554Z [  58% ] [90m[1mupdate_scripts_classes[22m | Obstacle[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6885213Z [  66% ] [90m[1mupdate_scripts_classes[22m | PlayerState[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6885755Z [  75% ] [90m[1mupdate_scripts_classes[22m | Simulation[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6886285Z [  83% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6886755Z [92m[ DONE ][39m [1mupdate_scripts_classes[22m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6887387Z [0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6887891Z [   0% ] [90m[1m_update_scan_actions[22m | Started Scanning actions... (108 steps)[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6888538Z [   0% ] [90m[1m_update_scan_actions[22m | contact_sheet_color.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6889114Z [   0% ] [90m[1m_update_scan_actions[22m | contact_sheet_gray.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6889707Z [   1% ] [90m[1m_update_scan_actions[22m | hp_states_61_60_31_30_water.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6890474Z [   2% ] [90m[1m_update_scan_actions[22m | hp_states_61_60_31_30_water_gray.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6891092Z [   3% ] [90m[1m_update_scan_actions[22m | mockup_1080p_8monkeys.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6891740Z [   4% ] [90m[1m_update_scan_actions[22m | mockup_1080p_8monkeys_gray.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6892387Z [   5% ] [90m[1m_update_scan_actions[22m | mockup_1080p_amendAC.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6893018Z [   6% ] [90m[1m_update_scan_actions[22m | mockup_1080p_amendAC_gray.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6893706Z [   7% ] [90m[1m_update_scan_actions[22m | proof_amendB_coconut_bananarang.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6894480Z [   8% ] [90m[1m_update_scan_actions[22m | proof_amendB_coconut_bananarang_gray.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6895289Z [   9% ] [90m[1m_update_scan_actions[22m | proof_amendE_slam_hud.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6895962Z [  10% ] [90m[1m_update_scan_actions[22m | proof_amendE_slam_hud_gray.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6896837Z [  11% ] [90m[1m_update_scan_actions[22m | arena_plank_debris_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6897492Z [  11% ] [90m[1m_update_scan_actions[22m | arena_rim_strip.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6898237Z [  12% ] [90m[1m_update_scan_actions[22m | arena_ring_fx_strip.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6898939Z [  13% ] [90m[1m_update_scan_actions[22m | fx_bananarang_bounce_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6899579Z [  14% ] [90m[1m_update_scan_actions[22m | fx_bananarang_spin_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6900258Z [  15% ] [90m[1m_update_scan_actions[22m | fx_bananarang_trail_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6900894Z [  16% ] [90m[1m_update_scan_actions[22m | fx_bolt_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6901513Z [  17% ] [90m[1m_update_scan_actions[22m | fx_burst_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6902188Z [  18% ] [90m[1m_update_scan_actions[22m | fx_coconut_flight_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6902911Z [  19% ] [90m[1m_update_scan_actions[22m | fx_coconut_impact_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6903597Z [  20% ] [90m[1m_update_scan_actions[22m | fx_hit_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6904285Z [  21% ] [90m[1m_update_scan_actions[22m | fx_knockback_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6905051Z [  22% ] [90m[1m_update_scan_actions[22m | fx_shield_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6905833Z [  22% ] [90m[1m_update_scan_actions[22m | fx_slam_shockwave_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6906550Z [  23% ] [90m[1m_update_scan_actions[22m | fx_splash_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6907255Z [  24% ] [90m[1m_update_scan_actions[22m | fx_swipe_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6907935Z [  25% ] [90m[1m_update_scan_actions[22m | hud_ability_icons_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6908616Z [  26% ] [90m[1m_update_scan_actions[22m | hud_digits_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6909235Z [  27% ] [90m[1m_update_scan_actions[22m | hud_hpbar_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6909829Z [  28% ] [90m[1m_update_scan_actions[22m | hud_markers_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6910429Z [  29% ] [90m[1m_update_scan_actions[22m | monkey_crouch_p1_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6911021Z [  30% ] [90m[1m_update_scan_actions[22m | monkey_crouch_p2_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6911662Z [  31% ] [90m[1m_update_scan_actions[22m | monkey_crouch_p3_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6912282Z [  32% ] [90m[1m_update_scan_actions[22m | monkey_crouch_p4_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6913060Z [  33% ] [90m[1m_update_scan_actions[22m | monkey_crouch_p5_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6913659Z [  33% ] [90m[1m_update_scan_actions[22m | monkey_crouch_p6_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6914281Z [  34% ] [90m[1m_update_scan_actions[22m | monkey_crouch_p7_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6915093Z [  35% ] [90m[1m_update_scan_actions[22m | monkey_crouch_p8_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6915700Z [  36% ] [90m[1m_update_scan_actions[22m | monkey_p1_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6916350Z [  37% ] [90m[1m_update_scan_actions[22m | monkey_p2_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6917137Z [  38% ] [90m[1m_update_scan_actions[22m | monkey_p3_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6917721Z [  39% ] [90m[1m_update_scan_actions[22m | monkey_p4_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6918319Z [  40% ] [90m[1m_update_scan_actions[22m | monkey_p5_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6918893Z [  41% ] [90m[1m_update_scan_actions[22m | monkey_p6_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6919443Z [  42% ] [90m[1m_update_scan_actions[22m | monkey_p7_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6920011Z [  43% ] [90m[1m_update_scan_actions[22m | monkey_p8_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6920574Z [  44% ] [90m[1m_update_scan_actions[22m | prop_canopy_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6921147Z [  44% ] [90m[1m_update_scan_actions[22m | prop_rock_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6921878Z [  45% ] [90m[1m_update_scan_actions[22m | prop_stump_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6922480Z [  46% ] [90m[1m_update_scan_actions[22m | prop_tree_trunk_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6923093Z [  47% ] [90m[1m_update_scan_actions[22m | status_water_tint_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6923733Z [  48% ] [90m[1m_update_scan_actions[22m | tiles_jungle_placeholder.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6924383Z [  49% ] [90m[1m_update_scan_actions[22m | ac3_ac11_color_1920x1080.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6925263Z [  50% ] [90m[1m_update_scan_actions[22m | ac3_ac11_color_1920x1080_crop.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6925885Z [  51% ] [90m[1m_update_scan_actions[22m | ac8_frame_10s.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6926449Z [  52% ] [90m[1m_update_scan_actions[22m | ac8_frame_110s.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6927069Z [  53% ] [90m[1m_update_scan_actions[22m | ac11_gray_1920x1080.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6927723Z [  54% ] [90m[1m_update_scan_actions[22m | ac11_gray_1920x1080_crop.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6928365Z [  55% ] [90m[1m_update_scan_actions[22m | ac11_p1_sheet_x4.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6928972Z [  55% ] [90m[1m_update_scan_actions[22m | ac11_splash_113s_crop.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6929583Z [  56% ] [90m[1m_update_scan_actions[22m | ac11_splash_114s_crop.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6930182Z [  57% ] [90m[1m_update_scan_actions[22m | ac11_splash_115s_crop.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6930763Z [  58% ] [90m[1m_update_scan_actions[22m | plat_t10.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6931306Z [  59% ] [90m[1m_update_scan_actions[22m | plat_t280.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6931828Z [  60% ] [90m[1m_update_scan_actions[22m | plat_t300.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6932330Z [  61% ] [90m[1m_update_scan_actions[22m | plat_t338.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6932852Z [  62% ] [90m[1m_update_scan_actions[22m | plat_t341.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6933404Z [  63% ] [90m[1m_update_scan_actions[22m | plat_t680.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6933947Z [  64% ] [90m[1m_update_scan_actions[22m | plat_t1019.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6934484Z [  65% ] [90m[1m_update_scan_actions[22m | plat_t1358.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6935113Z [  66% ] [90m[1m_update_scan_actions[22m | plat_t1697.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6935666Z [  66% ] [90m[1m_update_scan_actions[22m | plat_t2036.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6936196Z [  67% ] [90m[1m_update_scan_actions[22m | plat_t2375.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6936886Z [  68% ] [90m[1m_update_scan_actions[22m | plat_t2714.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6937442Z [  69% ] [90m[1m_update_scan_actions[22m | plat_t3053.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6937946Z [  70% ] [90m[1m_update_scan_actions[22m | plat_t3330.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6938572Z [  71% ] [90m[1m_update_scan_actions[22m | plat_t3392.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6939077Z [  72% ] [90m[1m_update_scan_actions[22m | col_t10.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6939573Z [  73% ] [90m[1m_update_scan_actions[22m | col_t300.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6940069Z [  74% ] [90m[1m_update_scan_actions[22m | col_t341.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6940591Z [  75% ] [90m[1m_update_scan_actions[22m | gray_t10.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6941110Z [  76% ] [90m[1m_update_scan_actions[22m | gray_t300.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6941626Z [  77% ] [90m[1m_update_scan_actions[22m | gray_t341.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6942135Z [  77% ] [90m[1m_update_scan_actions[22m | hp_col.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6942670Z [  78% ] [90m[1m_update_scan_actions[22m | hp_col_1080p.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6943224Z [  79% ] [90m[1m_update_scan_actions[22m | hp_col_x3crop.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6943787Z [  80% ] [90m[1m_update_scan_actions[22m | hp_gray.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6944326Z [  81% ] [90m[1m_update_scan_actions[22m | hp_gray_1080p.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6945152Z [  82% ] [90m[1m_update_scan_actions[22m | hp_gray_x3crop.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6945679Z [  83% ] [90m[1m_update_scan_actions[22m | p2_t30.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6946196Z [  84% ] [90m[1m_update_scan_actions[22m | p8_t30.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6946705Z [  85% ] [90m[1m_update_scan_actions[22m | p8_t30_1080p.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6947270Z [  86% ] [90m[1m_update_scan_actions[22m | tele_color_strip.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6947820Z [  87% ] [90m[1m_update_scan_actions[22m | tele_gray_strip.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6948365Z [  88% ] [90m[1m_update_scan_actions[22m | water_col_t100.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6948922Z [  88% ] [90m[1m_update_scan_actions[22m | water_col_t100_1080p.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6949492Z [  89% ] [90m[1m_update_scan_actions[22m | water_col_t100_zoom.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6950039Z [  90% ] [90m[1m_update_scan_actions[22m | water_gray_t100.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6950602Z [  91% ] [90m[1m_update_scan_actions[22m | water_gray_t100_1080p.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6951172Z [  92% ] [90m[1m_update_scan_actions[22m | ac3_screen_1920x1080.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6951720Z [  93% ] [90m[1m_update_scan_actions[22m | ac13_frame_20s.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6952254Z [  94% ] [90m[1m_update_scan_actions[22m | ac13_frame_40s.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6952792Z [  95% ] [90m[1m_update_scan_actions[22m | shot_t10.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6953294Z [  96% ] [90m[1m_update_scan_actions[22m | shot_t300.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6953795Z [  97% ] [90m[1m_update_scan_actions[22m | shot_t341.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6954299Z [  98% ] [90m[1m_update_scan_actions[22m | shot_t680.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6954869Z [92m[ DONE ][39m [1m_update_scan_actions[22m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6955332Z [0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6955766Z [   0% ] [90m[1mreimport[22m | Started (Re)Importing Assets (108 steps)[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6956353Z [   0% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6956890Z [   0% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6957422Z [   1% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6958077Z [   2% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6959326Z [   3% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6960083Z [   4% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6960623Z [   5% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6961162Z [   6% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6961700Z [   7% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6962238Z [   8% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6962771Z [   9% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6963305Z [  10% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6963843Z [  11% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6964382Z [  11% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6965117Z [  12% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6965667Z [  13% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6966203Z [  14% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6966736Z [  15% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6967273Z [  16% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6967816Z [  17% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6968498Z [  18% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6969037Z [  19% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6969575Z [  20% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6970103Z [  21% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6970642Z [  22% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6971184Z [  22% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6971717Z [  23% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6972255Z [  24% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6972790Z [  25% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6973319Z [  26% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6973861Z [  27% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6974397Z [  28% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6975034Z [  29% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6975578Z [  30% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6976106Z [  31% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6976645Z [  32% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6977183Z [  33% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6977715Z [  33% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6978257Z [  34% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6978790Z [  35% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6979324Z [  36% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6979862Z [  37% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6980400Z [  38% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6980935Z [  39% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6981492Z [  40% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6982155Z [  41% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6982684Z [  42% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6983219Z [  43% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6983749Z [  44% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6984281Z [  44% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6984925Z [  45% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6985461Z [  46% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6985995Z [  47% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6986533Z [  48% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6987063Z [  49% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6987603Z [  50% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6988143Z [  51% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6988676Z [  52% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6989236Z [  53% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6989777Z [  54% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6990432Z [  55% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6990966Z [  55% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6991503Z [  56% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6992050Z [  57% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6992588Z [  58% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6993126Z [  59% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6993668Z [  60% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6994203Z [  61% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6994828Z [  62% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6995364Z [  63% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6995905Z [  64% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6996446Z [  65% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6996978Z [  66% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6997517Z [  66% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6998050Z [  67% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6998591Z [  68% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6999126Z [  69% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.6999656Z [  70% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.7000207Z [  71% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.7000745Z [  72% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.7001282Z [  73% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.7001816Z [  74% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.7002346Z [  75% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.7002878Z [  76% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.7003419Z [  77% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.7004071Z [  77% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.7004604Z [  78% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.7005234Z [  79% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.7005767Z [  80% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.7006306Z [  81% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.7006857Z [  82% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.7007386Z [  83% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.7007921Z [  84% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.7008478Z [  85% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.7009014Z [  86% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.7009558Z [  87% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.7010088Z [  88% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.7010629Z [  88% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.7011163Z [  89% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.7011927Z [  90% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.7012465Z [  91% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.7012988Z [  92% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.7013508Z [  93% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.7014020Z [  94% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.7014544Z [  95% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.7015182Z [  96% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.7015711Z [  97% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.7016251Z [  98% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.7016813Z [   0% ] [90m[1mreimport[22m | Executing pre-reimport operations...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.7068396Z [   0% ] [90m[1mreimport[22m | col_t300.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.7226166Z [   0% ] [90m[1mreimport[22m | col_t10.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.7320464Z [   1% ] [90m[1mreimport[22m | plat_t3392.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.7385719Z [   2% ] [90m[1mreimport[22m | plat_t3330.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.7485775Z [   3% ] [90m[1mreimport[22m | plat_t3053.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.7585654Z [   4% ] [90m[1mreimport[22m | plat_t2714.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.7680550Z [   5% ] [90m[1mreimport[22m | plat_t2375.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.7780964Z [   6% ] [90m[1mreimport[22m | plat_t2036.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.7905750Z [   7% ] [90m[1mreimport[22m | plat_t1697.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.8005680Z [   8% ] [90m[1mreimport[22m | plat_t1358.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.8116066Z [   9% ] [90m[1mreimport[22m | plat_t1019.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.8232784Z [  10% ] [90m[1mreimport[22m | plat_t680.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.8355943Z [  11% ] [90m[1mreimport[22m | plat_t341.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.8495849Z [  11% ] [90m[1mreimport[22m | plat_t338.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.8615844Z [  12% ] [90m[1mreimport[22m | plat_t300.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.8756049Z [  13% ] [90m[1mreimport[22m | plat_t280.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.8905993Z [  14% ] [90m[1mreimport[22m | plat_t10.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.9156354Z [  15% ] [90m[1mreimport[22m | ac11_splash_115s_crop.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.9496335Z [  16% ] [90m[1mreimport[22m | ac11_splash_114s_crop.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.9746253Z [  17% ] [90m[1mreimport[22m | ac11_splash_113s_crop.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:28.9945928Z [  18% ] [90m[1mreimport[22m | ac11_p1_sheet_x4.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:29.0385912Z [  19% ] [90m[1mreimport[22m | ac11_gray_1920x1080_crop.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:29.0445781Z [  20% ] [90m[1mreimport[22m | ac11_gray_1920x1080.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:29.0905421Z [  21% ] [90m[1mreimport[22m | ac8_frame_110s.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:29.3786122Z [  22% ] [90m[1mreimport[22m | ac8_frame_10s.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:29.7201697Z [  22% ] [90m[1mreimport[22m | ac3_ac11_color_1920x1080_crop.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:29.7276119Z [  23% ] [90m[1mreimport[22m | ac3_ac11_color_1920x1080.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:29.7659082Z [  24% ] [90m[1mreimport[22m | shot_t680.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:29.7760175Z [  25% ] [90m[1mreimport[22m | shot_t341.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:29.7860686Z [  26% ] [90m[1mreimport[22m | shot_t300.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:29.7975859Z [  27% ] [90m[1mreimport[22m | shot_t10.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:29.8072534Z [  28% ] [90m[1mreimport[22m | ac13_frame_40s.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:30.1136035Z [  29% ] [90m[1mreimport[22m | ac13_frame_20s.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:30.4145986Z [  30% ] [90m[1mreimport[22m | ac3_screen_1920x1080.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:30.4586164Z [  31% ] [90m[1mreimport[22m | water_gray_t100_1080p.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:30.5085815Z [  32% ] [90m[1mreimport[22m | water_gray_t100.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:30.5205990Z [  33% ] [90m[1mreimport[22m | water_col_t100_zoom.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:30.5295744Z [  33% ] [90m[1mreimport[22m | water_col_t100_1080p.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:30.5846330Z [  34% ] [90m[1mreimport[22m | water_col_t100.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:30.5945699Z [  35% ] [90m[1mreimport[22m | tele_gray_strip.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:30.6275977Z [  36% ] [90m[1mreimport[22m | tele_color_strip.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:30.6602888Z [  37% ] [90m[1mreimport[22m | p8_t30_1080p.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:30.7146257Z [  38% ] [90m[1mreimport[22m | p8_t30.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:30.7255775Z [  39% ] [90m[1mreimport[22m | p2_t30.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:30.7355564Z [  40% ] [90m[1mreimport[22m | hp_gray_x3crop.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:30.7495707Z [  41% ] [90m[1mreimport[22m | hp_gray_1080p.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:30.7976077Z [  42% ] [90m[1mreimport[22m | hp_gray.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:30.8115856Z [  43% ] [90m[1mreimport[22m | hp_col_x3crop.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:30.8255696Z [  44% ] [90m[1mreimport[22m | hp_col_1080p.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:30.8776214Z [  44% ] [90m[1mreimport[22m | hp_col.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:30.8875675Z [  45% ] [90m[1mreimport[22m | gray_t341.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:30.8975541Z [  46% ] [90m[1mreimport[22m | gray_t300.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:30.9075517Z [  47% ] [90m[1mreimport[22m | gray_t10.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:30.9175591Z [  48% ] [90m[1mreimport[22m | col_t341.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:30.9275630Z [  49% ] [90m[1mreimport[22m | fx_splash_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:30.9285430Z [  50% ] [90m[1mreimport[22m | fx_slam_shockwave_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:30.9311413Z [  51% ] [90m[1mreimport[22m | fx_shield_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:30.9345278Z [  52% ] [90m[1mreimport[22m | fx_knockback_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:30.9385226Z [  53% ] [90m[1mreimport[22m | fx_hit_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:30.9405477Z [  54% ] [90m[1mreimport[22m | fx_coconut_impact_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:30.9415208Z [  55% ] [90m[1mreimport[22m | fx_coconut_flight_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:30.9425269Z [  55% ] [90m[1mreimport[22m | fx_burst_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:30.9895926Z [  56% ] [90m[1mreimport[22m | fx_bolt_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:30.9905514Z [  57% ] [90m[1mreimport[22m | fx_bananarang_trail_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:30.9935350Z [  58% ] [90m[1mreimport[22m | fx_bananarang_spin_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:30.9955275Z [  59% ] [90m[1mreimport[22m | fx_bananarang_bounce_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:30.9965920Z [  60% ] [90m[1mreimport[22m | arena_ring_fx_strip.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:30.9985405Z [  61% ] [90m[1mreimport[22m | arena_rim_strip.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:31.0015215Z [  62% ] [90m[1mreimport[22m | arena_plank_debris_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:31.0025239Z [  63% ] [90m[1mreimport[22m | proof_amendE_slam_hud_gray.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:31.0215882Z [  64% ] [90m[1mreimport[22m | proof_amendE_slam_hud.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:31.0456211Z [  65% ] [90m[1mreimport[22m | proof_amendB_coconut_bananarang_gray.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:31.0606246Z [  66% ] [90m[1mreimport[22m | proof_amendB_coconut_bananarang.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:31.0735687Z [  66% ] [90m[1mreimport[22m | mockup_1080p_amendAC_gray.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:31.1255901Z [  67% ] [90m[1mreimport[22m | mockup_1080p_amendAC.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:31.1775964Z [  68% ] [90m[1mreimport[22m | mockup_1080p_8monkeys_gray.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:31.2315941Z [  69% ] [90m[1mreimport[22m | mockup_1080p_8monkeys.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:31.2794485Z [  70% ] [90m[1mreimport[22m | hp_states_61_60_31_30_water_gray.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:31.2838249Z [  71% ] [90m[1mreimport[22m | hp_states_61_60_31_30_water.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:31.2895445Z [  72% ] [90m[1mreimport[22m | contact_sheet_gray.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:31.4934440Z [  73% ] [90m[1mreimport[22m | contact_sheet_color.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:31.6940043Z [  74% ] [90m[1mreimport[22m | tiles_jungle_placeholder.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:31.6965721Z [  75% ] [90m[1mreimport[22m | status_water_tint_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:31.6982061Z [  76% ] [90m[1mreimport[22m | prop_tree_trunk_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:31.6995567Z [  77% ] [90m[1mreimport[22m | prop_stump_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:31.7015499Z [  77% ] [90m[1mreimport[22m | prop_rock_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:31.7035219Z [  78% ] [90m[1mreimport[22m | prop_canopy_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:31.7055217Z [  79% ] [90m[1mreimport[22m | monkey_p8_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:31.7095190Z [  80% ] [90m[1mreimport[22m | monkey_p7_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:31.7135210Z [  81% ] [90m[1mreimport[22m | monkey_p6_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:31.7185193Z [  82% ] [90m[1mreimport[22m | monkey_p5_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:31.7222755Z [  83% ] [90m[1mreimport[22m | monkey_p4_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:31.7285343Z [  84% ] [90m[1mreimport[22m | monkey_p3_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:31.7324596Z [  85% ] [90m[1mreimport[22m | monkey_p2_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:31.7365228Z [  86% ] [90m[1mreimport[22m | monkey_p1_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:31.7415244Z [  87% ] [90m[1mreimport[22m | monkey_crouch_p8_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:31.7435174Z [  88% ] [90m[1mreimport[22m | monkey_crouch_p7_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:31.7465385Z [  88% ] [90m[1mreimport[22m | monkey_crouch_p6_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:31.7484418Z [  89% ] [90m[1mreimport[22m | monkey_crouch_p5_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:31.7515217Z [  90% ] [90m[1mreimport[22m | monkey_crouch_p4_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:31.7535181Z [  91% ] [90m[1mreimport[22m | monkey_crouch_p3_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:31.7557994Z [  92% ] [90m[1mreimport[22m | monkey_crouch_p2_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:31.7583495Z [  93% ] [90m[1mreimport[22m | monkey_crouch_p1_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:31.7615265Z [  94% ] [90m[1mreimport[22m | hud_markers_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:31.7625269Z [  95% ] [90m[1mreimport[22m | hud_hpbar_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:31.7645282Z [  96% ] [90m[1mreimport[22m | hud_digits_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:31.7665150Z [  97% ] [90m[1mreimport[22m | hud_ability_icons_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:31.7675276Z [  98% ] [90m[1mreimport[22m | fx_swipe_sheet.png[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:31.7832641Z [  99% ] [90m[1mreimport[22m | Finalizing Asset Import...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:31.7855571Z [92m[ DONE ][39m [1mreimport[22m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:31.7865444Z [0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:31.7866018Z [   0% ] [90m[1mreimport[22m | Started (Re)Importing Assets (108 steps)[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:31.7866732Z [   0% ] [90m[1mreimport[22m | Executing post-reimport operations...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:31.7867260Z [92m[ DONE ][39m [1mreimport[22m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:31.7867615Z [0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:31.7888686Z [   0% ] [90m[1mloading_editor_layout[22m | Started Loading editor (5 steps)[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:31.7889336Z [   0% ] [90m[1mloading_editor_layout[22m | Loading editor layout...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:31.7890008Z [  16% ] [90m[1mloading_editor_layout[22m | Loading docks...[39m[0m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:31.7890546Z [92m[ DONE ][39m [1mloading_editor_layout[22m
+gate1	Run ./godot --headless --import || true	2026-10-16T06:14:31.7890952Z [0m
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	﻿2026-10-16T06:14:32.4831220Z ##[group]Run ./godot --headless -s res://tests/run_tests.gd
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.4831501Z [36;1m./godot --headless -s res://tests/run_tests.gd[0m
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.4882980Z shell: /usr/bin/bash -e {0}
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.4883120Z env:
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.4883234Z   GODOT_RELEASE: 4.7.2-stable
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.4883367Z ##[endgroup]
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.5086356Z Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.5291801Z 
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6050981Z [server] round start tick=0 players=1 start_radius=120.0 first_step_tick=240
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6051672Z PASS T-G1-AC4-move-(1.0, 0.0) disp=75.00000
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6053448Z [server] round start tick=0 players=1 start_radius=120.0 first_step_tick=240
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6055404Z PASS T-G1-AC4-move-(1.0, 1.0) disp=74.99976
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6057161Z [server] round start tick=0 players=1 start_radius=120.0 first_step_tick=240
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6058963Z PASS T-G1-AC4-move-(0.0, 1.0) disp=75.00000
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6060637Z [server] round start tick=0 players=1 start_radius=120.0 first_step_tick=240
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6062470Z PASS T-G1-AC4-move-(-1.0, 1.0) disp=74.99976
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6064055Z [server] round start tick=0 players=1 start_radius=120.0 first_step_tick=240
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6065962Z PASS T-G1-AC4-move-(-1.0, 0.0) disp=75.00000
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6067648Z [server] round start tick=0 players=1 start_radius=120.0 first_step_tick=240
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6069433Z PASS T-G1-AC4-move-(-1.0, -1.0) disp=74.99976
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6071052Z [server] round start tick=0 players=1 start_radius=120.0 first_step_tick=240
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6072823Z PASS T-G1-AC4-move-(0.0, -1.0) disp=75.00000
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6074439Z [server] round start tick=0 players=1 start_radius=120.0 first_step_tick=240
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6076321Z PASS T-G1-AC4-move-(1.0, -1.0) disp=74.99976
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6078041Z [server] round start tick=0 players=1 start_radius=120.0 first_step_tick=240
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6079822Z PASS T-G1-AC4-8dir-only 
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6081371Z PASS T-G1-AC6-start-radius-1p 120.0
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6082020Z PASS T-G1-AC6-start-radius-2p 120.0
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6082390Z PASS T-G1-AC6-start-radius-3p 120.0
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6082764Z PASS T-G1-AC6-start-radius-4p 132.0
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6083134Z PASS T-G1-AC6-start-radius-5p 132.0
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6083515Z PASS T-G1-AC6-start-radius-8p 132.0
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6083883Z PASS T-G1-AC6-start-radius-9p 132.0
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6084259Z PASS T-G1-AC6-spawn-ring-2p-4p 
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6084648Z PASS T-G1-AC6-interval-2alive 339
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6085126Z PASS T-G1-AC6-interval-3alive 416
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6085495Z PASS T-G1-AC6-interval-4alive 480
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6086162Z PASS T-G1-AC6-interval-8alive 679
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6086527Z PASS T-G1-AC6-interval-1alive 240
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6086956Z [server] telegraph start tick=279 ring=120.0->108.0 step_tick=339
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6087484Z [server] step tick=339 t=5.650s radius=108.0 alive=2 next_step_tick=678
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6088006Z [server] telegraph start tick=618 ring=108.0->96.0 step_tick=678
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6088524Z [server] step tick=678 t=11.300s radius=96.0 alive=2 next_step_tick=1017
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6089046Z [server] telegraph start tick=957 ring=96.0->84.0 step_tick=1017
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6089561Z [server] step tick=1017 t=16.950s radius=84.0 alive=2 next_step_tick=1356
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6090092Z [server] telegraph start tick=1296 ring=84.0->72.0 step_tick=1356
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6090608Z [server] step tick=1356 t=22.600s radius=72.0 alive=2 next_step_tick=1695
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6091125Z [server] telegraph start tick=1635 ring=72.0->60.0 step_tick=1695
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6091633Z [server] step tick=1695 t=28.250s radius=60.0 alive=2 next_step_tick=2034
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6092154Z [server] telegraph start tick=1974 ring=60.0->48.0 step_tick=2034
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6092667Z [server] step tick=2034 t=33.900s radius=48.0 alive=2 next_step_tick=2373
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6093431Z [server] telegraph start tick=2313 ring=48.0->36.0 step_tick=2373
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6093946Z [server] step tick=2373 t=39.550s radius=36.0 alive=2 next_step_tick=2712
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6094464Z [server] telegraph start tick=2652 ring=36.0->24.0 step_tick=2712
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6095077Z [server] step tick=2712 t=45.200s radius=24.0 alive=2 next_step_tick=3051
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6095599Z [server] telegraph start tick=2991 ring=24.0->12.0 step_tick=3051
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6096112Z [server] step tick=3051 t=50.850s radius=12.0 alive=2 next_step_tick=3390
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6096625Z [server] telegraph start tick=3330 ring=12.0->0.0 step_tick=3390
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6097149Z [server] step tick=3390 t=56.500s radius=0.0 alive=2 next_step_tick=-1
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6097829Z PASS T-G1-AC6-2p-steps [[339, 108.0], [678, 96.0], [1017, 84.0], [1356, 72.0], [1695, 60.0], [2034, 48.0], [2373, 36.0], [2712, 24.0], [3051, 12.0], [3390, 0.0]]
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6098434Z PASS T-G1-AC6-ends-at-0 
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6098847Z [server] telegraph start tick=619 ring=132.0->120.0 step_tick=679
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6099355Z [server] step tick=679 t=11.317s radius=120.0 alive=8 next_step_tick=1358
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6099819Z PASS T-G1-AC6-8p-first-step-679 
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6100237Z [server] telegraph start tick=420 ring=132.0->120.0 step_tick=480
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6100750Z [server] step tick=480 t=8.000s radius=120.0 alive=4 next_step_tick=960
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6101260Z [server] telegraph start tick=900 ring=120.0->108.0 step_tick=960
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6101766Z [server] step tick=960 t=16.000s radius=108.0 alive=3 next_step_tick=1376
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6102284Z [server] telegraph start tick=1316 ring=108.0->96.0 step_tick=1376
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6102802Z [server] step tick=1376 t=22.933s radius=96.0 alive=3 next_step_tick=1792
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6103382Z PASS T-G1-AC6-4p-elim-changes-only-next [[480, 120.0], [960, 108.0], [1376, 96.0]]
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6103910Z PASS T-G1-AC6-no-136-50-14-or-3.5-in-code-data 
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6104416Z [server] round start tick=0 players=2 start_radius=120.0 first_step_tick=339
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6105164Z [server] obstacles reset tick=0 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6105718Z PASS T-G1-AC7-dist113-safe 
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6106089Z PASS T-G1-AC7-dist113.01-drains-150 
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6106629Z [server] round start tick=0 players=2 start_radius=120.0 first_step_tick=339
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6107276Z [server] obstacles reset tick=0 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6119949Z [server] telegraph start tick=279 ring=120.0->108.0 step_tick=339
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6125333Z [server] step tick=339 t=5.650s radius=108.0 alive=2 next_step_tick=678
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6125848Z PASS T-G1-AC7-after-step-108 hp=100000,99850
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6126318Z [server] round start tick=0 players=3 start_radius=120.0 first_step_tick=416
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6126965Z [server] obstacles reset tick=0 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6166669Z [server] telegraph start tick=356 ring=120.0->108.0 step_tick=416
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6174464Z [server] step tick=416 t=6.933s radius=108.0 alive=3 next_step_tick=832
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6205698Z PASS T-G1-AC7-death-667th-water-tick died_tick=666 water_ticks=667
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6206272Z PASS T-G1-AC7-666-ticks-alive-at-100 tick=665 id=1 dist+7=122.0000 radius=108.0000 water=true hp_milli=100
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6215313Z [server] round start tick=0 players=2 start_radius=120.0 first_step_tick=339
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6215994Z [server] obstacles reset tick=0 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6228410Z PASS T-G1-AC7-walkout-85hp hp_after_100=85000 final=85000
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6228852Z PASS T-G1-AC7-no-slow-in-water 
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6231421Z [server] round start tick=0 players=1 start_radius=120.0 first_step_tick=240
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6232127Z [server] obstacles reset tick=0 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6245397Z PASS T-G1-AC9-sim-unrounded pos=(326.187164,186.187164) render=(326.0, 186.0)
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6265325Z [server] telegraph start tick=279 ring=120.0->108.0 step_tick=339
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6268896Z [server] step tick=339 t=5.650s radius=108.0 alive=2 next_step_tick=678
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6269370Z [server] telegraph start tick=618 ring=108.0->96.0 step_tick=678
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6269830Z [server] step tick=678 t=11.300s radius=96.0 alive=2 next_step_tick=1017
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6270260Z PASS T-G1-AC12-60-ticks-279-338 279..338 n=60
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6270646Z PASS T-G1-AC12-drop-on-step-tick-not-early 
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6271344Z PASS T-G1-AC12-server-log ["[server] telegraph start tick=279 ring=120.0->108.0 step_tick=339", "[server] telegraph start tick=618 ring=108.0->96.0 step_tick=678"]
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6272119Z [server] round start tick=0 players=2 start_radius=120.0 first_step_tick=339
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6272711Z [server] obstacles reset tick=0 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6273282Z [server] telegraph start tick=279 ring=120.0->108.0 step_tick=339
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6273748Z [server] step tick=339 t=5.650s radius=108.0 alive=2 next_step_tick=678
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6293320Z [server] telegraph start tick=618 ring=108.0->96.0 step_tick=678
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6293847Z [server] step tick=678 t=11.300s radius=96.0 alive=2 next_step_tick=1017
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6300110Z [server] telegraph start tick=957 ring=96.0->84.0 step_tick=1017
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6300590Z [server] obstacle telegraph start rock#1 tick=957 step_tick=1017
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6304003Z [server] step tick=1017 t=16.950s radius=84.0 alive=2 next_step_tick=1356
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6304484Z [server] obstacle removed (sunk) rock#1 tick=1017 radius=84.0
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6315022Z [server] round start tick=0 players=2 start_radius=120.0 first_step_tick=339
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6315567Z [server] obstacles reset tick=0 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6330584Z [server] telegraph start tick=279 ring=120.0->108.0 step_tick=339
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6334226Z [server] step tick=339 t=5.650s radius=108.0 alive=2 next_step_tick=678
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6349061Z [server] telegraph start tick=618 ring=108.0->96.0 step_tick=678
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6352691Z [server] step tick=678 t=11.300s radius=96.0 alive=2 next_step_tick=1017
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6367419Z [server] telegraph start tick=957 ring=96.0->84.0 step_tick=1017
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6368089Z [server] obstacle telegraph start rock#1 tick=957 step_tick=1017
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6371344Z [server] step tick=1017 t=16.950s radius=84.0 alive=2 next_step_tick=1356
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6371815Z [server] obstacle removed (sunk) rock#1 tick=1017 radius=84.0
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6380574Z PASS T-G1-AC13-dummy-deterministic 
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6382452Z [server] round start tick=0 players=2 start_radius=120.0 first_step_tick=339
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6383071Z [server] obstacles reset tick=0 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6397756Z [server] telegraph start tick=279 ring=120.0->108.0 step_tick=339
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6401397Z [server] step tick=339 t=5.650s radius=108.0 alive=2 next_step_tick=678
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6415151Z PASS T-G1-AC13-other-seed-differs 
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6417137Z PASS T-G1-AC14-static-camera-fits-8p max_r=132
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6418794Z [server] round start tick=0 players=2 start_radius=120.0 first_step_tick=339
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6419409Z [server] obstacles reset tick=0 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6419909Z PASS T-G1-AC15-start-100 
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6432681Z [server] telegraph start tick=279 ring=120.0->108.0 step_tick=339
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6436130Z [server] step tick=339 t=5.650s radius=108.0 alive=2 next_step_tick=678
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6449200Z [server] telegraph start tick=618 ring=108.0->96.0 step_tick=678
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6450711Z PASS T-G1-AC15-no-regen-600 hp=98500
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6451133Z [server] round start tick=640 players=2 start_radius=120.0 first_step_tick=979
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6451703Z [server] obstacles reset tick=640 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6452195Z PASS T-G1-AC15-reset-next-round 
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6452785Z [server] round start tick=0 players=3 start_radius=120.0 first_step_tick=416
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6453393Z [server] obstacles reset tick=0 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6453888Z PASS T-G1-AC15-elim-at-exactly-0 
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6455312Z PASS T-G1-AC16-bands-61-60-31-30 
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6456996Z [server] round start tick=0 players=2 start_radius=120.0 first_step_tick=339
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6457605Z [server] obstacles reset tick=0 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6469357Z [server] telegraph start tick=279 ring=120.0->108.0 step_tick=339
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6472378Z [server] step tick=339 t=5.650s radius=108.0 alive=2 next_step_tick=678
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6484203Z [server] telegraph start tick=618 ring=108.0->96.0 step_tick=678
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6487316Z [server] step tick=678 t=11.300s radius=96.0 alive=2 next_step_tick=1017
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6499192Z [server] telegraph start tick=957 ring=96.0->84.0 step_tick=1017
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6499647Z [server] obstacle telegraph start rock#1 tick=957 step_tick=1017
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6502410Z [server] step tick=1017 t=16.950s radius=84.0 alive=2 next_step_tick=1356
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6502882Z [server] obstacle removed (sunk) rock#1 tick=1017 radius=84.0
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6513007Z [server] telegraph start tick=1296 ring=84.0->72.0 step_tick=1356
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6515778Z [server] step tick=1356 t=22.600s radius=72.0 alive=2 next_step_tick=1695
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6526126Z [server] telegraph start tick=1635 ring=72.0->60.0 step_tick=1695
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6528825Z [server] step tick=1695 t=28.250s radius=60.0 alive=2 next_step_tick=2034
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6539249Z [server] telegraph start tick=1974 ring=60.0->48.0 step_tick=2034
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6541941Z [server] step tick=2034 t=33.900s radius=48.0 alive=2 next_step_tick=2373
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6552301Z [server] telegraph start tick=2313 ring=48.0->36.0 step_tick=2373
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6552764Z [server] obstacle telegraph start tree#2 tick=2313 step_tick=2373
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6555280Z [server] step tick=2373 t=39.550s radius=36.0 alive=2 next_step_tick=2712
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6555921Z [server] obstacle removed (sunk) tree#2 tick=2373 radius=36.0
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6564480Z [server] telegraph start tick=2652 ring=36.0->24.0 step_tick=2712
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6566961Z [server] step tick=2712 t=45.200s radius=24.0 alive=2 next_step_tick=3051
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6575996Z [server] telegraph start tick=2991 ring=24.0->12.0 step_tick=3051
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6578379Z [server] step tick=3051 t=50.850s radius=12.0 alive=2 next_step_tick=3390
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6587345Z [server] telegraph start tick=3330 ring=12.0->0.0 step_tick=3390
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6589742Z [server] step tick=3390 t=56.500s radius=0.0 alive=2 next_step_tick=-1
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6612037Z [server] shrink stopped at round end tick=4056 radius=0.000
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6612420Z [sim] round end tick=4056 winner=draw
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6622260Z PASS T-ROUND-END-2p-centre-draw-4056 [[4056, -1]]
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6622623Z PASS T-ROUND-END-no-step-after 
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6624523Z [server] round start tick=0 players=2 start_radius=120.0 first_step_tick=339
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6625229Z [server] obstacles reset tick=0 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6637055Z [server] telegraph start tick=279 ring=120.0->108.0 step_tick=339
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6640068Z [server] step tick=339 t=5.650s radius=108.0 alive=2 next_step_tick=678
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6651860Z [server] telegraph start tick=618 ring=108.0->96.0 step_tick=678
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6654953Z [server] step tick=678 t=11.300s radius=96.0 alive=2 next_step_tick=1017
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6666769Z [server] telegraph start tick=957 ring=96.0->84.0 step_tick=1017
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6667222Z [server] obstacle telegraph start rock#1 tick=957 step_tick=1017
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6669972Z [server] step tick=1017 t=16.950s radius=84.0 alive=2 next_step_tick=1356
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6670439Z [server] obstacle removed (sunk) rock#1 tick=1017 radius=84.0
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6680556Z [server] telegraph start tick=1296 ring=84.0->72.0 step_tick=1356
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6683258Z [server] step tick=1356 t=22.600s radius=72.0 alive=2 next_step_tick=1695
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6693662Z [server] telegraph start tick=1635 ring=72.0->60.0 step_tick=1695
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6696423Z [server] step tick=1695 t=28.250s radius=60.0 alive=2 next_step_tick=2034
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6706784Z [server] telegraph start tick=1974 ring=60.0->48.0 step_tick=2034
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6709463Z [server] step tick=2034 t=33.900s radius=48.0 alive=2 next_step_tick=2373
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6720115Z [server] telegraph start tick=2313 ring=48.0->36.0 step_tick=2373
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6720578Z [server] obstacle telegraph start tree#2 tick=2313 step_tick=2373
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6723003Z [server] step tick=2373 t=39.550s radius=36.0 alive=2 next_step_tick=2712
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6723874Z [server] obstacle removed (sunk) tree#2 tick=2373 radius=36.0
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6732463Z [server] telegraph start tick=2652 ring=36.0->24.0 step_tick=2712
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6734947Z [server] step tick=2712 t=45.200s radius=24.0 alive=2 next_step_tick=3051
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6743838Z [server] telegraph start tick=2991 ring=24.0->12.0 step_tick=3051
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6746321Z [server] step tick=3051 t=50.850s radius=12.0 alive=2 next_step_tick=3390
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6755316Z [server] telegraph start tick=3330 ring=12.0->0.0 step_tick=3390
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6757695Z [server] step tick=3390 t=56.500s radius=0.0 alive=2 next_step_tick=-1
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6769011Z [server] shrink stopped at round end tick=3723 radius=0.000
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6769398Z [sim] round end tick=3723 winner=2
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6786287Z PASS T-ROUND-END-unequal-hp-winner [[3723, 2]]
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6788725Z [server] round start tick=0 players=3 start_radius=120.0 first_step_tick=416
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6789297Z [server] obstacles reset tick=0 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6789977Z PASS T-G1-AC16-hud-hp-rounds-up-0-only-on-elim 
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6804506Z PASS T-G1-AC11-art-sheets-load 
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6806501Z [server] round start tick=0 players=2 start_radius=120.0 first_step_tick=339
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6807180Z [server] obstacles reset tick=0 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6808272Z PASS T-G1-AC17-exactly-2-obstacles 
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6825378Z PASS T-G1-AC17-rock-r96 rock=(320.0, 84.0)
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6832265Z PASS T-G1-AC17-tree-r42 tree=(320.0, 222.0)
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6855424Z PASS T-G1-AC17-rock-113.2-from-each-spawn [113.20777130127, 113.207786560059]
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6871592Z PASS T-G1-AC17-tree-73.2-from-each-spawn [73.2393341064453, 73.2393264770508]
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6885345Z PASS T-G1-AC17-122-edge-to-edge 122.000
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6892460Z PASS T-G1-AC17-checks 
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6915280Z [server] round start tick=0 players=2 start_radius=120.0 first_step_tick=339
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6916532Z [server] obstacles reset tick=0 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6932124Z PASS T-G1-AC17-fixed-side-no-seed 
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6955312Z [server] round start tick=0 players=3 start_radius=120.0 first_step_tick=416
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6956329Z [server] obstacles reset tick=0 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6960546Z [server] collision tick=0 monkey=3 rock#1 speed=2.0000 dmg_milli=2653 monkey_hp_milli=97347 dp_milli=2653
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6982792Z PASS T-G1-AC18-rock-headon-2.0-to-1.0 kb_after=(0.0, 1.0)
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6983331Z [server] round start tick=0 players=3 start_radius=120.0 first_step_tick=416
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6984037Z [server] obstacles reset tick=0 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6984905Z [server] collision tick=0 monkey=3 tree#2 speed=2.0000 dmg_milli=2653 monkey_hp_milli=97347 dp_milli=2653 tree_hp_milli=27347
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6985655Z PASS T-G1-AC18-tree-headon-2.0-to-1.0 kb_after=(0.0, 1.0)
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6986125Z [server] round start tick=0 players=3 start_radius=120.0 first_step_tick=416
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6986721Z [server] obstacles reset tick=0 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6987374Z [server] collision tick=0 monkey=3 rock#1 speed=2.0000 dmg_milli=2653 monkey_hp_milli=97347 dp_milli=2653
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6988005Z PASS T-G1-AC18-45deg-keeps-tangential got=(-0.761729, 1.47699) want=(-0.76173, 1.476989)
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6988559Z [server] round start tick=0 players=3 start_radius=120.0 first_step_tick=416
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6989132Z [server] obstacles reset tick=0 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6989681Z PASS T-G1-AC18-walk-blocked-and-slides min_d=17.0000 x=335.44
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6990163Z [server] round start tick=0 players=3 start_radius=120.0 first_step_tick=416
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6990736Z [server] obstacles reset tick=0 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6991274Z PASS T-G1-AC18-walk-tree-blocked-and-slides min_d=13.0000
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6991749Z [server] round start tick=0 players=2 start_radius=120.0 first_step_tick=339
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6992318Z [server] obstacles reset tick=0 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6992908Z [server] telegraph start tick=279 ring=120.0->108.0 step_tick=339
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6993371Z [server] step tick=339 t=5.650s radius=108.0 alive=2 next_step_tick=678
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6993827Z [server] telegraph start tick=618 ring=108.0->96.0 step_tick=678
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6994286Z [server] step tick=678 t=11.300s radius=96.0 alive=2 next_step_tick=1017
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6994868Z [server] telegraph start tick=957 ring=96.0->84.0 step_tick=1017
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6995543Z [server] obstacle telegraph start rock#1 tick=957 step_tick=1017
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6996008Z [server] step tick=1017 t=16.950s radius=84.0 alive=2 next_step_tick=1356
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6996475Z [server] obstacle removed (sunk) rock#1 tick=1017 radius=84.0
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6996928Z [server] telegraph start tick=1296 ring=84.0->72.0 step_tick=1356
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6997391Z [server] step tick=1356 t=22.600s radius=72.0 alive=2 next_step_tick=1695
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6997855Z [server] telegraph start tick=1635 ring=72.0->60.0 step_tick=1695
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.6998313Z [server] step tick=1695 t=28.250s radius=60.0 alive=2 next_step_tick=2034
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7002221Z [server] telegraph start tick=1974 ring=60.0->48.0 step_tick=2034
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7006007Z [server] step tick=2034 t=33.900s radius=48.0 alive=2 next_step_tick=2373
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7020961Z [server] telegraph start tick=2313 ring=48.0->36.0 step_tick=2373
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7021434Z [server] obstacle telegraph start tree#2 tick=2313 step_tick=2373
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7024255Z [server] shrink stopped at round end tick=2361 radius=48.000
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7024642Z [sim] round end tick=2361 winner=2
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7048263Z PASS T-G1-AC18-dummy-same-collision-no-penetration 
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7051316Z PASS T-G1-AC19-formula-table 
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7053167Z [server] round start tick=0 players=3 start_radius=120.0 first_step_tick=416
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7053754Z [server] obstacles reset tick=0 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7054399Z [server] collision tick=0 monkey=3 rock#1 speed=2.0000 dmg_milli=2653 monkey_hp_milli=97347 dp_milli=2653
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7055040Z PASS T-G1-AC19-rock-2.0-damage-2653-dp hp=97347 dp=2653
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7055794Z [server] round start tick=0 players=3 start_radius=120.0 first_step_tick=416
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7056396Z [server] obstacles reset tick=0 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7056895Z PASS T-G1-AC19-rock-1.4-no-damage 
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7057970Z [server] round start tick=0 players=3 start_radius=120.0 first_step_tick=416
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7058686Z [server] obstacles reset tick=0 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7059417Z [server] collision tick=0 monkey=3 tree#2 speed=2.5600 dmg_milli=4000 monkey_hp_milli=96000 dp_milli=4000 tree_hp_milli=26000
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7059998Z PASS T-G1-AC19-tree-2.56-both-take-4 m=96000 t=26000
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7060455Z [server] round start tick=0 players=3 start_radius=120.0 first_step_tick=416
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7061014Z [server] obstacles reset tick=0 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7061648Z [server] collision tick=0 monkey=3 rock#1 speed=9.0000 dmg_milli=10000 monkey_hp_milli=90000 dp_milli=10000
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7062143Z PASS T-G1-AC19-9.0-cap-10 
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7062529Z [server] round start tick=0 players=3 start_radius=120.0 first_step_tick=416
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7063081Z [server] obstacles reset tick=0 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7063556Z PASS T-G1-AC19-1.56-no-damage 
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7065319Z [server] round start tick=0 players=3 start_radius=120.0 first_step_tick=416
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7065907Z [server] obstacles reset tick=0 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7066624Z [server] collision tick=0 monkey=3 tree#2 speed=9.0000 dmg_milli=10000 monkey_hp_milli=90000 dp_milli=10000 tree_hp_milli=20000
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7067424Z [server] collision tick=1 monkey=3 tree#2 speed=9.0000 dmg_milli=10000 monkey_hp_milli=80000 dp_milli=20000 tree_hp_milli=10000
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7068239Z [server] collision tick=2 monkey=3 tree#2 speed=9.0000 dmg_milli=10000 monkey_hp_milli=70000 dp_milli=30000 tree_hp_milli=0 -> STUMP
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7071899Z PASS T-G1-AC20-3-cap-hits-to-stump hits=3 hp=0
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7072205Z PASS T-G1-AC20-walk-through-stump min_d=0.000
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7072576Z [server] round start tick=43 players=3 start_radius=120.0 first_step_tick=459
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7073130Z [server] obstacles reset tick=43 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7073582Z PASS T-G1-AC20-reset-30hp 
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7076069Z [server] round start tick=0 players=2 start_radius=120.0 first_step_tick=339
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7076679Z [server] obstacles reset tick=0 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7088364Z [server] telegraph start tick=279 ring=120.0->108.0 step_tick=339
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7091392Z [server] step tick=339 t=5.650s radius=108.0 alive=2 next_step_tick=678
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7103224Z [server] telegraph start tick=618 ring=108.0->96.0 step_tick=678
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7106327Z [server] step tick=678 t=11.300s radius=96.0 alive=2 next_step_tick=1017
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7118159Z [server] telegraph start tick=957 ring=96.0->84.0 step_tick=1017
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7118620Z [server] obstacle telegraph start rock#1 tick=957 step_tick=1017
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7121459Z [server] step tick=1017 t=16.950s radius=84.0 alive=2 next_step_tick=1356
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7121934Z [server] obstacle removed (sunk) rock#1 tick=1017 radius=84.0
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7132284Z [server] telegraph start tick=1296 ring=84.0->72.0 step_tick=1356
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7135105Z [server] step tick=1356 t=22.600s radius=72.0 alive=2 next_step_tick=1695
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7145510Z [server] telegraph start tick=1635 ring=72.0->60.0 step_tick=1695
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7148216Z [server] step tick=1695 t=28.250s radius=60.0 alive=2 next_step_tick=2034
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7158784Z [server] telegraph start tick=1974 ring=60.0->48.0 step_tick=2034
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7161508Z [server] step tick=2034 t=33.900s radius=48.0 alive=2 next_step_tick=2373
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7171910Z [server] telegraph start tick=2313 ring=48.0->36.0 step_tick=2373
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7172370Z [server] obstacle telegraph start tree#2 tick=2313 step_tick=2373
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7174912Z [server] step tick=2373 t=39.550s radius=36.0 alive=2 next_step_tick=2712
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7175382Z [server] obstacle removed (sunk) tree#2 tick=2373 radius=36.0
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7176310Z PASS T-G1-AC21-rock-telegraph-957-removed-1017 
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7176740Z PASS T-G1-AC21-tree-telegraph-2313-removed-2373 
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7177078Z PASS T-G1-AC21-no-obstacle-in-water 
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7177423Z [server] round start tick=2400 players=2 start_radius=120.0 first_step_tick=2739
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7177809Z [server] obstacles reset tick=2400 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7178139Z PASS T-G1-AC21-reset-restores 
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7185524Z PASS T-G1-AC22-prop-sheets-load 
+gate1	Run ./godot --headless -s res://tests/run_tests.gd	2026-10-16T06:14:32.7185855Z RESULT passes=79 fails=0
+gate1	Post Run actions/checkout@v4	﻿2026-10-16T06:14:32.8378544Z Post job cleanup.
+gate1	Post Run actions/checkout@v4	2026-10-16T06:14:32.8977014Z [command]/usr/bin/git version
+gate1	Post Run actions/checkout@v4	2026-10-16T06:14:32.9017318Z git version 2.55.0
+gate1	Post Run actions/checkout@v4	2026-10-16T06:14:32.9063686Z Temporarily overriding HOME='/home/runner/work/_temp/9b7a786f-fafd-4c96-a65b-100a4ddacf9e' before making global git config changes
+gate1	Post Run actions/checkout@v4	2026-10-16T06:14:32.9064406Z Adding repository directory to the temporary git global config as a safe directory
+gate1	Post Run actions/checkout@v4	2026-10-16T06:14:32.9065273Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/canopy-clash/canopy-clash
+gate1	Post Run actions/checkout@v4	2026-10-16T06:14:32.9111192Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+gate1	Post Run actions/checkout@v4	2026-10-16T06:14:32.9165675Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+gate1	Post Run actions/checkout@v4	2026-10-16T06:14:32.9438290Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+gate1	Post Run actions/checkout@v4	2026-10-16T06:14:32.9480963Z http.https://github.com/.extraheader
+gate1	Post Run actions/checkout@v4	2026-10-16T06:14:32.9515897Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+gate1	Post Run actions/checkout@v4	2026-10-16T06:14:32.9626419Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+gate1	Post Run actions/checkout@v4	2026-10-16T06:14:32.9855465Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+gate1	Post Run actions/checkout@v4	2026-10-16T06:14:32.9881839Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+gate1	Complete job	﻿2026-10-16T06:14:33.0193167Z Cleaning up orphan processes
+gate1	Complete job	2026-10-16T06:14:33.0422556Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
 
-=== REJECT run 38858771171 (workflow_dispatch godot_release=4.8-beta1) on 6c98e55 ===
-gate1	Engine version gate (G1-AC2)	﻿2026-10-16T06:00:35.3125881Z ##[group]Run tools/check_engine_version.sh ./godot
-gate1	Engine version gate (G1-AC2)	2026-10-16T06:00:35.3126394Z [36;1mtools/check_engine_version.sh ./godot[0m
-gate1	Engine version gate (G1-AC2)	2026-10-16T06:00:35.3196882Z shell: /usr/bin/bash -e {0}
-gate1	Engine version gate (G1-AC2)	2026-10-16T06:00:35.3197211Z env:
-gate1	Engine version gate (G1-AC2)	2026-10-16T06:00:35.3197469Z   GODOT_RELEASE: 4.8-beta1
-gate1	Engine version gate (G1-AC2)	2026-10-16T06:00:35.3197763Z ##[endgroup]
-gate1	Engine version gate (G1-AC2)	2026-10-16T06:00:35.8392712Z engine version: got=4.8.beta1.official.4d10419ca want=4.7.2.stable.official.ed1daf0bf
-gate1	Engine version gate (G1-AC2)	2026-10-16T06:00:35.8394789Z engine sha256 : got=28485fbd0e4cda4c503c5f3227d9b296fd5b1b4398f9fb00e9a6d72544b55e82 want=8d106cbe6144c2dc7e881d61d2429c1a8a76e6b22ef48bd5e48dcf934953f71e
-gate1	Engine version gate (G1-AC2)	2026-10-16T06:00:35.8410787Z FAIL: engine version mismatch
-gate1	Engine version gate (G1-AC2)	2026-10-16T06:00:35.8423454Z ##[error]Process completed with exit code 1.
+=== REJECT run 38860157027 (workflow_dispatch, 4.8-beta1) on 7ebf420 ===
+gate1	Set up job	﻿2026-10-16T06:15:16.0234368Z Current runner version: '2.337.0'
+gate1	Set up job	2026-10-16T06:15:16.0263352Z ##[group]Runner Image Provisioner
+gate1	Set up job	2026-10-16T06:15:16.0264455Z Hosted Compute Agent
+gate1	Set up job	2026-10-16T06:15:16.0265365Z Version: 20261012.601
+gate1	Set up job	2026-10-16T06:15:16.0266217Z Commit: f3dc54e1fb89da6852db922499a0233137369e1d
+gate1	Set up job	2026-10-16T06:15:16.0267165Z Build Date: 2026-10-12T17:48:21Z
+gate1	Set up job	2026-10-16T06:15:16.0267997Z Worker ID: {9115c2db-5a96-41dc-845d-be7ce32ee79d}
+gate1	Set up job	2026-10-16T06:15:16.0268943Z Region: westus3
+gate1	Set up job	2026-10-16T06:15:16.0269602Z Cloud: Azure
+gate1	Set up job	2026-10-16T06:15:16.0270224Z ##[endgroup]
+gate1	Set up job	2026-10-16T06:15:16.0272219Z ##[group]Operating System
+gate1	Set up job	2026-10-16T06:15:16.0272978Z Ubuntu
+gate1	Set up job	2026-10-16T06:15:16.0273676Z 24.04.5
+gate1	Set up job	2026-10-16T06:15:16.0274280Z LTS
+gate1	Set up job	2026-10-16T06:15:16.0274866Z ##[endgroup]
+gate1	Set up job	2026-10-16T06:15:16.0275814Z ##[group]Runner Image
+gate1	Set up job	2026-10-16T06:15:16.0276534Z Image: ubuntu-24.04
+gate1	Set up job	2026-10-16T06:15:16.0277248Z Version: 20261012.334.1
+gate1	Set up job	2026-10-16T06:15:16.0278566Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261012.334/images/ubuntu/Ubuntu2404-Readme.md
+gate1	Set up job	2026-10-16T06:15:16.0280930Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261012.334
+gate1	Set up job	2026-10-16T06:15:16.0282170Z ##[endgroup]
+gate1	Set up job	2026-10-16T06:15:16.0283734Z ##[group]GITHUB_TOKEN Permissions
+gate1	Set up job	2026-10-16T06:15:16.0286217Z Contents: read
+gate1	Set up job	2026-10-16T06:15:16.0286984Z Metadata: read
+gate1	Set up job	2026-10-16T06:15:16.0287768Z Packages: read
+gate1	Set up job	2026-10-16T06:15:16.0288407Z ##[endgroup]
+gate1	Set up job	2026-10-16T06:15:16.0290835Z Secret source: Actions
+gate1	Set up job	2026-10-16T06:15:16.0291905Z Cache mode: write
+gate1	Set up job	2026-10-16T06:15:16.0293373Z Prepare workflow directory
+gate1	Set up job	2026-10-16T06:15:16.1021236Z Prepare all required actions
+gate1	Set up job	2026-10-16T06:15:16.1076736Z Getting action download info
+gate1	Set up job	2026-10-16T06:15:16.4517474Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+gate1	Set up job	2026-10-16T06:15:16.6987822Z Complete job name: gate1
+gate1	Run actions/checkout@v4	﻿2026-10-16T06:15:16.7601170Z ##[group]Run actions/checkout@v4
+gate1	Run actions/checkout@v4	2026-10-16T06:15:16.7601895Z with:
+gate1	Run actions/checkout@v4	2026-10-16T06:15:16.7602257Z   repository: Wulfbark/canopy-clash
+gate1	Run actions/checkout@v4	2026-10-16T06:15:16.7605476Z   token: ***
+gate1	Run actions/checkout@v4	2026-10-16T06:15:16.7605822Z   ssh-strict: true
+gate1	Run actions/checkout@v4	2026-10-16T06:15:16.7606173Z   ssh-user: git
+gate1	Run actions/checkout@v4	2026-10-16T06:15:16.7606526Z   persist-credentials: true
+gate1	Run actions/checkout@v4	2026-10-16T06:15:16.7606912Z   clean: true
+gate1	Run actions/checkout@v4	2026-10-16T06:15:16.7607281Z   sparse-checkout-cone-mode: true
+gate1	Run actions/checkout@v4	2026-10-16T06:15:16.7607689Z   fetch-depth: 1
+gate1	Run actions/checkout@v4	2026-10-16T06:15:16.7608030Z   fetch-tags: false
+gate1	Run actions/checkout@v4	2026-10-16T06:15:16.7608380Z   show-progress: true
+gate1	Run actions/checkout@v4	2026-10-16T06:15:16.7608739Z   lfs: false
+gate1	Run actions/checkout@v4	2026-10-16T06:15:16.7609069Z   submodules: false
+gate1	Run actions/checkout@v4	2026-10-16T06:15:16.7609423Z   set-safe-directory: true
+gate1	Run actions/checkout@v4	2026-10-16T06:15:16.7609819Z   allow-unsafe-pr-checkout: false
+gate1	Run actions/checkout@v4	2026-10-16T06:15:16.7610391Z env:
+gate1	Run actions/checkout@v4	2026-10-16T06:15:16.7610716Z   GODOT_RELEASE: 4.8-beta1
+gate1	Run actions/checkout@v4	2026-10-16T06:15:16.7611092Z ##[endgroup]
+gate1	Run actions/checkout@v4	2026-10-16T06:15:16.8506103Z Syncing repository: Wulfbark/canopy-clash
+gate1	Run actions/checkout@v4	2026-10-16T06:15:16.8508163Z ##[group]Getting Git version info
+gate1	Run actions/checkout@v4	2026-10-16T06:15:16.8509165Z Working directory is '/home/runner/work/canopy-clash/canopy-clash'
+gate1	Run actions/checkout@v4	2026-10-16T06:15:16.8526922Z [command]/usr/bin/git version
+gate1	Run actions/checkout@v4	2026-10-16T06:15:17.2801991Z git version 2.55.0
+gate1	Run actions/checkout@v4	2026-10-16T06:15:17.2820907Z ##[endgroup]
+gate1	Run actions/checkout@v4	2026-10-16T06:15:17.2834396Z Temporarily overriding HOME='/home/runner/work/_temp/ce4b675f-cc39-482c-a574-bd0440ac18b1' before making global git config changes
+gate1	Run actions/checkout@v4	2026-10-16T06:15:17.2836976Z Adding repository directory to the temporary git global config as a safe directory
+gate1	Run actions/checkout@v4	2026-10-16T06:15:17.2847074Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/canopy-clash/canopy-clash
+gate1	Run actions/checkout@v4	2026-10-16T06:15:17.3391101Z Deleting the contents of '/home/runner/work/canopy-clash/canopy-clash'
+gate1	Run actions/checkout@v4	2026-10-16T06:15:17.3392411Z ##[group]Initializing the repository
+gate1	Run actions/checkout@v4	2026-10-16T06:15:17.3393247Z [command]/usr/bin/git init /home/runner/work/canopy-clash/canopy-clash
+gate1	Run actions/checkout@v4	2026-10-16T06:15:17.3475754Z hint: Using 'master' as the name for the initial branch. This default branch name
+gate1	Run actions/checkout@v4	2026-10-16T06:15:17.3477238Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+gate1	Run actions/checkout@v4	2026-10-16T06:15:17.3478699Z hint: to use in all of your new repositories, which will suppress this warning,
+gate1	Run actions/checkout@v4	2026-10-16T06:15:17.3479726Z hint: call:
+gate1	Run actions/checkout@v4	2026-10-16T06:15:17.3480402Z hint:
+gate1	Run actions/checkout@v4	2026-10-16T06:15:17.3481223Z hint: 	git config --global init.defaultBranch <name>
+gate1	Run actions/checkout@v4	2026-10-16T06:15:17.3485810Z hint:
+gate1	Run actions/checkout@v4	2026-10-16T06:15:17.3487095Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+gate1	Run actions/checkout@v4	2026-10-16T06:15:17.3490417Z hint: 'development'. The just-created branch can be renamed via this command:
+gate1	Run actions/checkout@v4	2026-10-16T06:15:17.3491584Z hint:
+gate1	Run actions/checkout@v4	2026-10-16T06:15:17.3492432Z hint: 	git branch -m <name>
+gate1	Run actions/checkout@v4	2026-10-16T06:15:17.3493138Z hint:
+gate1	Run actions/checkout@v4	2026-10-16T06:15:17.3494061Z hint: Disable this message with "git config set advice.defaultBranchName false"
+gate1	Run actions/checkout@v4	2026-10-16T06:15:17.3495793Z Initialized empty Git repository in /home/runner/work/canopy-clash/canopy-clash/.git/
+gate1	Run actions/checkout@v4	2026-10-16T06:15:17.3499128Z [command]/usr/bin/git remote add origin https://github.com/Wulfbark/canopy-clash
+gate1	Run actions/checkout@v4	2026-10-16T06:15:17.3606572Z ##[endgroup]
+gate1	Run actions/checkout@v4	2026-10-16T06:15:17.3608277Z ##[group]Disabling automatic garbage collection
+gate1	Run actions/checkout@v4	2026-10-16T06:15:17.3610123Z [command]/usr/bin/git config --local gc.auto 0
+gate1	Run actions/checkout@v4	2026-10-16T06:15:17.3671044Z ##[endgroup]
+gate1	Run actions/checkout@v4	2026-10-16T06:15:17.3672655Z ##[group]Setting up auth
+gate1	Run actions/checkout@v4	2026-10-16T06:15:17.3676334Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+gate1	Run actions/checkout@v4	2026-10-16T06:15:17.3708293Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+gate1	Run actions/checkout@v4	2026-10-16T06:15:17.5281960Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+gate1	Run actions/checkout@v4	2026-10-16T06:15:17.5289742Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+gate1	Run actions/checkout@v4	2026-10-16T06:15:17.5493459Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+gate1	Run actions/checkout@v4	2026-10-16T06:15:17.5527766Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+gate1	Run actions/checkout@v4	2026-10-16T06:15:17.5728210Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+gate1	Run actions/checkout@v4	2026-10-16T06:15:17.6297805Z ##[endgroup]
+gate1	Run actions/checkout@v4	2026-10-16T06:15:17.6299101Z ##[group]Fetching the repository
+gate1	Run actions/checkout@v4	2026-10-16T06:15:17.6301027Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +7ebf420683498f3cb8e584ce48c00a41d324bdbf:refs/remotes/origin/main
+gate1	Run actions/checkout@v4	2026-10-16T06:15:20.8227938Z From https://github.com/Wulfbark/canopy-clash
+gate1	Run actions/checkout@v4	2026-10-16T06:15:20.8229310Z  * [new ref]         7ebf420683498f3cb8e584ce48c00a41d324bdbf -> origin/main
+gate1	Run actions/checkout@v4	2026-10-16T06:15:20.8232570Z ##[endgroup]
+gate1	Run actions/checkout@v4	2026-10-16T06:15:20.8233424Z ##[group]Determining the checkout info
+gate1	Run actions/checkout@v4	2026-10-16T06:15:20.8234461Z ##[endgroup]
+gate1	Run actions/checkout@v4	2026-10-16T06:15:20.8237792Z [command]/usr/bin/git sparse-checkout disable
+gate1	Run actions/checkout@v4	2026-10-16T06:15:20.8295187Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+gate1	Run actions/checkout@v4	2026-10-16T06:15:20.8321085Z ##[group]Checking out the ref
+gate1	Run actions/checkout@v4	2026-10-16T06:15:20.8322694Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+gate1	Run actions/checkout@v4	2026-10-16T06:15:21.1058045Z Switched to a new branch 'main'
+gate1	Run actions/checkout@v4	2026-10-16T06:15:21.1071995Z branch 'main' set up to track 'origin/main'.
+gate1	Run actions/checkout@v4	2026-10-16T06:15:21.1078046Z ##[endgroup]
+gate1	Run actions/checkout@v4	2026-10-16T06:15:21.1127340Z [command]/usr/bin/git log -1 --format=%H
+gate1	Run actions/checkout@v4	2026-10-16T06:15:21.1159351Z 7ebf420683498f3cb8e584ce48c00a41d324bdbf
+gate1	Fetch Godot 4.8-beta1	﻿2026-10-16T06:15:21.1357487Z ##[group]Run curl -sSLfo g.zip "https://github.com/godotengine/godot-builds/releases/download/${GODOT_RELEASE}/Godot_v${GODOT_RELEASE}_linux.x86_64.zip"
+gate1	Fetch Godot 4.8-beta1	2026-10-16T06:15:21.1358480Z [36;1mcurl -sSLfo g.zip "https://github.com/godotengine/godot-builds/releases/download/${GODOT_RELEASE}/Godot_v${GODOT_RELEASE}_linux.x86_64.zip"[0m
+gate1	Fetch Godot 4.8-beta1	2026-10-16T06:15:21.1359093Z [36;1munzip -q g.zip && mv Godot_v*_linux.x86_64 godot && chmod +x godot[0m
+gate1	Fetch Godot 4.8-beta1	2026-10-16T06:15:21.2068824Z shell: /usr/bin/bash -e {0}
+gate1	Fetch Godot 4.8-beta1	2026-10-16T06:15:21.2069135Z env:
+gate1	Fetch Godot 4.8-beta1	2026-10-16T06:15:21.2069330Z   GODOT_RELEASE: 4.8-beta1
+gate1	Fetch Godot 4.8-beta1	2026-10-16T06:15:21.2069545Z ##[endgroup]
+gate1	Engine version gate (G1-AC2)	﻿2026-10-16T06:15:22.5862458Z ##[group]Run tools/check_engine_version.sh ./godot
+gate1	Engine version gate (G1-AC2)	2026-10-16T06:15:22.5862793Z [36;1mtools/check_engine_version.sh ./godot[0m
+gate1	Engine version gate (G1-AC2)	2026-10-16T06:15:22.5919767Z shell: /usr/bin/bash -e {0}
+gate1	Engine version gate (G1-AC2)	2026-10-16T06:15:22.5920003Z env:
+gate1	Engine version gate (G1-AC2)	2026-10-16T06:15:22.5920179Z   GODOT_RELEASE: 4.8-beta1
+gate1	Engine version gate (G1-AC2)	2026-10-16T06:15:22.5920378Z ##[endgroup]
+gate1	Engine version gate (G1-AC2)	2026-10-16T06:15:22.7360066Z engine version: got=4.8.beta1.official.4d10419ca want=4.7.2.stable.official.ed1daf0bf
+gate1	Engine version gate (G1-AC2)	2026-10-16T06:15:22.7366065Z engine sha256 : got=28485fbd0e4cda4c503c5f3227d9b296fd5b1b4398f9fb00e9a6d72544b55e82 want=8d106cbe6144c2dc7e881d61d2429c1a8a76e6b22ef48bd5e48dcf934953f71e
+gate1	Engine version gate (G1-AC2)	2026-10-16T06:15:22.7371171Z FAIL: engine version mismatch
+gate1	Engine version gate (G1-AC2)	2026-10-16T06:15:22.7380044Z ##[error]Process completed with exit code 1.
+gate1	Post Run actions/checkout@v4	﻿2026-10-16T06:15:22.7552380Z Post job cleanup.
+gate1	Post Run actions/checkout@v4	2026-10-16T06:15:22.8281723Z [command]/usr/bin/git version
+gate1	Post Run actions/checkout@v4	2026-10-16T06:15:22.8337293Z git version 2.55.0
+gate1	Post Run actions/checkout@v4	2026-10-16T06:15:22.8382129Z Temporarily overriding HOME='/home/runner/work/_temp/61a4fbb8-7487-484c-b371-5c4e6cf3af91' before making global git config changes
+gate1	Post Run actions/checkout@v4	2026-10-16T06:15:22.8397673Z Adding repository directory to the temporary git global config as a safe directory
+gate1	Post Run actions/checkout@v4	2026-10-16T06:15:22.8404437Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/canopy-clash/canopy-clash
+gate1	Post Run actions/checkout@v4	2026-10-16T06:15:22.8475732Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+gate1	Post Run actions/checkout@v4	2026-10-16T06:15:22.8497209Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+gate1	Post Run actions/checkout@v4	2026-10-16T06:15:22.8852025Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+gate1	Post Run actions/checkout@v4	2026-10-16T06:15:22.8874782Z http.https://github.com/.extraheader
+gate1	Post Run actions/checkout@v4	2026-10-16T06:15:22.8955819Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+gate1	Post Run actions/checkout@v4	2026-10-16T06:15:22.9016256Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+gate1	Post Run actions/checkout@v4	2026-10-16T06:15:22.9527817Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+gate1	Post Run actions/checkout@v4	2026-10-16T06:15:22.9591630Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+gate1	Complete job	﻿2026-10-16T06:15:23.0025188Z Cleaning up orphan processes
+gate1	Complete job	2026-10-16T06:15:23.0245118Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
