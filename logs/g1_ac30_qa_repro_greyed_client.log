@@ -1,5 +1,5 @@
 [fixture] proof fixture flags in use: ["pick", "pick-tick"]
-[client] layout random per round match_seed=1760024971
+[client] layout random per round match_seed=660599973
 [client] select screen open global_tick=0 players=8 (1 human, 7 test monkeys)
 [client] arena loaded behind select screen at global_tick=0 (rules, art, platform shader)
 [select] tick=30 id=1 highlight kip

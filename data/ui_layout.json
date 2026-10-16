@@ -35,10 +35,17 @@
   "countdown": {
     "_note": "label rect/font in scenes/main.tscn Overlay/Countdown: rect 290,150-350,210 logical px, font 48, outline 8"
   },
+  "edge_arrows": {
+    "_source": "AMEND-M addendum G1-AC35: player glyph (art hud.markers) next to each edge arrow; arrows closer than stack_spacing_px spread along the edge",
+    "glyph_gap_px": 11,
+    "stack_spacing_px": 14
+  },
   "platform": {
-    "_source": "AMEND-N G1-AC38: doomed band value ramps toward wet sand over the 60-tick telegraph (palette wet_sand), plus Art ring_fx dark cracks + pulse",
+    "_source": "AMEND-N G1-AC38: doomed band value ramps linearly to 0.55 x base over the 60-tick telegraph (N-QC1), hue toward palette wet_sand, plus Art ring_fx dark cracks alternating as the pulse",
     "wet_sand_hex": "7a6a50",
-    "telegraph_wet_sand_ramp_max": 0.45
+    "telegraph_end_luma_frac": 0.55,
+    "telegraph_wet_sand_hue_mix": 0.25,
+    "_n_qc1": "AMEND-N N-QC1: linear luminance ramp to 0.55 x base at telegraph tick 60 (+-0.03); flash rows not drawn; cracks alternate as the pulse"
   },
   "hud": {
     "hp_text_inset_px": 6,

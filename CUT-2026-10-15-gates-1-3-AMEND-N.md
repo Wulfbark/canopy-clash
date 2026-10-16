@@ -166,3 +166,10 @@ Fallback: all 42 Gate 1 layouts (3 pool stages × 2 radii × n = 2-8) regenerate
 - Q-O1: Resolved [J] 2:01 AM PT (bands, 32 draws per object, fixed draw order wrecks, boulders, mud, rocks, palms, trees, grass).
 - Q-N1: Resolved [J] 1:57 AM PT (wrecks 0.20R), then superseded by the 1:59 AM PT random-placement override (wreck centres in a 0.15-0.45R band).
 - Gameplay otherwise: none. Optional Art: keep palette swatch id `wood` for bark/UI, or add `dirt` / `grass_mid` / `grass_tall` platform swatches — Game Art Director's call within the locked palette.
+
+## QA correction N-QC1: G1-AC38 numeric bar (2026-10-16 3:44 AM PT, Warlock Sage [J])
+- End value: at tick 60 of the telegraph, the mean relative luminance of the doomed-ring grass tiles is 0.55 × the base grass value, within ±0.03.
+- Ramp: darkening never decreases from tick 0 to tick 60. No frame is brighter than the one before it, with a per-frame tolerance of 0.005. In any 10-tick window, darkening changes by at most 0.12 of the base value.
+- Measurement: sample the same tiles every frame, masking out crack-overlay pixels, monkeys and objects.
+- Mud tiles: N says mud tiles show pale cracks and do not darken, so they are left out of this check. Warlock Sage's note about measuring mud against its own base is not used.
+- Proof: per-frame luminance log, or API JSON with the fixture id.

@@ -6,7 +6,8 @@ uniform sampler2D floor_tiles : filter_nearest; // AMEND-N: 96x32 grass floor sh
 uniform int floor_variants = 6;
 uniform vec2 floor_size = vec2(96.0, 32.0);
 uniform vec3 wet_sand = vec3(0.478, 0.416, 0.314);
-uniform float wet_ramp_max = 0.45;             // G1-AC38 value ramp toward wet sand over the 60 ticks
+uniform float wet_hue_mix = 0.25;              // hue shift toward wet sand (value-neutral)
+uniform float end_luma_frac = 0.55;            // N-QC1: doomed grass luminance at telegraph tick 60 = 0.55 x base, linear
 uniform sampler2D rim_strip : filter_nearest;   // 64x24: rim_intact, seam, rim_broken
 uniform sampler2D ring_fx : filter_nearest;     // 64x48: crack_0, crack_1, flash_0, flash_1
 uniform vec2 atlas_size = vec2(80.0, 16.0);
@@ -44,11 +45,17 @@ void fragment() {
 		if (r.a < 0.5) { if (telegraph_t < 0) { discard; } }  // keep platform_fill so the band reaches r else { c = vec4(r.rgb, 1.0); }
 	}   // AMEND-N: no ring seams; the rim seam row (V 8..15) is never sampled
 	if (telegraph_t >= 0 && inward < ring_w) {
+		// N-QC1 (G1-AC38): linear value ramp over the 60 ticks; every pixel's luminance scales by
+		// 1 - (1 - end_luma_frac) * (t+1)/60, hue nudged toward wet sand at equal luminance.
+		float f = float(telegraph_t + 1) / 60.0;
+		float k = 1.0 - (1.0 - end_luma_frac) * f;
+		vec3 lw = vec3(0.2126, 0.7152, 0.0722);
+		vec3 hue = wet_sand * (dot(c.rgb, lw) / max(dot(wet_sand, lw), 1e-4));
+		c.rgb = mix(c.rgb, hue, wet_hue_mix * f) * k;
+		// pulse = crack frames alternate every flash_half_period ticks; the opaque flash rows are not drawn
+		// so the overlay never hides the ramp (QA 5be52d8). Crack texels are masked in the measurement.
 		float v = floor(inward) + 0.5;
-		c.rgb = mix(c.rgb, wet_sand, wet_ramp_max * float(telegraph_t + 1) / 60.0);   // G1-AC38 value ramp
-		float crow = telegraph_t < crack_half ? 0.0 : 1.0;
-		float frow = (telegraph_t / flash_half_period) % 2 == 0 ? 2.0 : 3.0;
-		c = over(c, texture(ring_fx, vec2(u + 0.5, frow * 12.0 + v) / vec2(64.0, 48.0)));
+		float crow = (telegraph_t / flash_half_period) % 2 == 0 ? 0.0 : 1.0;
 		c = over(c, texture(ring_fx, vec2(u + 0.5, crow * 12.0 + v) / vec2(64.0, 48.0)));
 	}
 	if (c.a < 0.5) { discard; }

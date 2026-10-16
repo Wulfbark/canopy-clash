@@ -1,0 +1,65 @@
+[n-qc1] sample pixels=1180 (fixed set; monkeys/objects masked) base_mean_grey=174.642; per frame, crack-overlay texels are masked from the ring_fx alpha with the shader's own U/V/row mapping; lum_frac = mean per-pixel ratio to base
+[n-qc1] telegraph_tick= 1 round_tick=138 lum_frac=0.9937 pixels_used=756 crack_masked=424
+[n-qc1] telegraph_tick= 2 round_tick=139 lum_frac=0.9829 pixels_used=756 crack_masked=424
+[n-qc1] telegraph_tick= 3 round_tick=140 lum_frac=0.9770 pixels_used=756 crack_masked=424
+[n-qc1] telegraph_tick= 4 round_tick=141 lum_frac=0.9713 pixels_used=756 crack_masked=424
+[n-qc1] telegraph_tick= 5 round_tick=142 lum_frac=0.9651 pixels_used=756 crack_masked=424
+[n-qc1] telegraph_tick= 6 round_tick=143 lum_frac=0.9542 pixels_used=756 crack_masked=424
+[n-qc1] telegraph_tick= 7 round_tick=144 lum_frac=0.9478 pixels_used=756 crack_masked=424
+[n-qc1] telegraph_tick= 8 round_tick=145 lum_frac=0.9421 pixels_used=756 crack_masked=424
+[n-qc1] telegraph_tick= 9 round_tick=146 lum_frac=0.9313 pixels_used=756 crack_masked=424
+[n-qc1] telegraph_tick=10 round_tick=147 lum_frac=0.9254 pixels_used=756 crack_masked=424
+[n-qc1] telegraph_tick=11 round_tick=148 lum_frac=0.9192 pixels_used=582 crack_masked=598
+[n-qc1] telegraph_tick=12 round_tick=149 lum_frac=0.9130 pixels_used=582 crack_masked=598
+[n-qc1] telegraph_tick=13 round_tick=150 lum_frac=0.9025 pixels_used=582 crack_masked=598
+[n-qc1] telegraph_tick=14 round_tick=151 lum_frac=0.8963 pixels_used=582 crack_masked=598
+[n-qc1] telegraph_tick=15 round_tick=152 lum_frac=0.8905 pixels_used=582 crack_masked=598
+[n-qc1] telegraph_tick=16 round_tick=153 lum_frac=0.8847 pixels_used=582 crack_masked=598
+[n-qc1] telegraph_tick=17 round_tick=154 lum_frac=0.8733 pixels_used=582 crack_masked=598
+[n-qc1] telegraph_tick=18 round_tick=155 lum_frac=0.8676 pixels_used=582 crack_masked=598
+[n-qc1] telegraph_tick=19 round_tick=156 lum_frac=0.8613 pixels_used=582 crack_masked=598
+[n-qc1] telegraph_tick=20 round_tick=157 lum_frac=0.8508 pixels_used=582 crack_masked=598
+[n-qc1] telegraph_tick=21 round_tick=158 lum_frac=0.8451 pixels_used=756 crack_masked=424
+[n-qc1] telegraph_tick=22 round_tick=159 lum_frac=0.8389 pixels_used=756 crack_masked=424
+[n-qc1] telegraph_tick=23 round_tick=160 lum_frac=0.8319 pixels_used=756 crack_masked=424
+[n-qc1] telegraph_tick=24 round_tick=161 lum_frac=0.8217 pixels_used=756 crack_masked=424
+[n-qc1] telegraph_tick=25 round_tick=162 lum_frac=0.8159 pixels_used=756 crack_masked=424
+[n-qc1] telegraph_tick=26 round_tick=163 lum_frac=0.8102 pixels_used=756 crack_masked=424
+[n-qc1] telegraph_tick=27 round_tick=164 lum_frac=0.7992 pixels_used=756 crack_masked=424
+[n-qc1] telegraph_tick=28 round_tick=165 lum_frac=0.7930 pixels_used=756 crack_masked=424
+[n-qc1] telegraph_tick=29 round_tick=166 lum_frac=0.7867 pixels_used=756 crack_masked=424
+[n-qc1] telegraph_tick=30 round_tick=167 lum_frac=0.7763 pixels_used=756 crack_masked=424
+[n-qc1] telegraph_tick=31 round_tick=168 lum_frac=0.7700 pixels_used=582 crack_masked=598
+[n-qc1] telegraph_tick=32 round_tick=169 lum_frac=0.7643 pixels_used=582 crack_masked=598
+[n-qc1] telegraph_tick=33 round_tick=170 lum_frac=0.7576 pixels_used=582 crack_masked=598
+[n-qc1] telegraph_tick=34 round_tick=171 lum_frac=0.7471 pixels_used=582 crack_masked=598
+[n-qc1] telegraph_tick=35 round_tick=172 lum_frac=0.7414 pixels_used=582 crack_masked=598
+[n-qc1] telegraph_tick=36 round_tick=173 lum_frac=0.7351 pixels_used=582 crack_masked=598
+[n-qc1] telegraph_tick=37 round_tick=174 lum_frac=0.7246 pixels_used=582 crack_masked=598
+[n-qc1] telegraph_tick=38 round_tick=175 lum_frac=0.7179 pixels_used=582 crack_masked=598
+[n-qc1] telegraph_tick=39 round_tick=176 lum_frac=0.7122 pixels_used=582 crack_masked=598
+[n-qc1] telegraph_tick=40 round_tick=177 lum_frac=0.7017 pixels_used=582 crack_masked=598
+[n-qc1] telegraph_tick=41 round_tick=178 lum_frac=0.6955 pixels_used=756 crack_masked=424
+[n-qc1] telegraph_tick=42 round_tick=179 lum_frac=0.6897 pixels_used=756 crack_masked=424
+[n-qc1] telegraph_tick=43 round_tick=180 lum_frac=0.6829 pixels_used=756 crack_masked=424
+[n-qc1] telegraph_tick=44 round_tick=181 lum_frac=0.6725 pixels_used=756 crack_masked=424
+[n-qc1] telegraph_tick=45 round_tick=182 lum_frac=0.6663 pixels_used=756 crack_masked=424
+[n-qc1] telegraph_tick=46 round_tick=183 lum_frac=0.6605 pixels_used=756 crack_masked=424
+[n-qc1] telegraph_tick=47 round_tick=184 lum_frac=0.6496 pixels_used=756 crack_masked=424
+[n-qc1] telegraph_tick=48 round_tick=185 lum_frac=0.6433 pixels_used=756 crack_masked=424
+[n-qc1] telegraph_tick=49 round_tick=186 lum_frac=0.6376 pixels_used=756 crack_masked=424
+[n-qc1] telegraph_tick=50 round_tick=187 lum_frac=0.6267 pixels_used=756 crack_masked=424
+[n-qc1] telegraph_tick=51 round_tick=188 lum_frac=0.6209 pixels_used=582 crack_masked=598
+[n-qc1] telegraph_tick=52 round_tick=189 lum_frac=0.6146 pixels_used=582 crack_masked=598
+[n-qc1] telegraph_tick=53 round_tick=190 lum_frac=0.6037 pixels_used=582 crack_masked=598
+[n-qc1] telegraph_tick=54 round_tick=191 lum_frac=0.5980 pixels_used=582 crack_masked=598
+[n-qc1] telegraph_tick=55 round_tick=192 lum_frac=0.5917 pixels_used=582 crack_masked=598
+[n-qc1] telegraph_tick=56 round_tick=193 lum_frac=0.5860 pixels_used=582 crack_masked=598
+[n-qc1] telegraph_tick=57 round_tick=194 lum_frac=0.5750 pixels_used=582 crack_masked=598
+[n-qc1] telegraph_tick=58 round_tick=195 lum_frac=0.5688 pixels_used=582 crack_masked=598
+[n-qc1] telegraph_tick=59 round_tick=196 lum_frac=0.5625 pixels_used=582 crack_masked=598
+[n-qc1] telegraph_tick=60 round_tick=197 lum_frac=0.5520 pixels_used=582 crack_masked=598
+[n-qc1] end tick60=0.5520 target 0.55+-0.03 PASS
+[n-qc1] never brighter (tol 0.005) PASS
+[n-qc1] max 10-tick change=0.0793 limit 0.12 PASS
+[n-qc1] RESULT PASS

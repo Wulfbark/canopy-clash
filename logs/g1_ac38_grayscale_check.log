@@ -1,3 +1,0 @@
-[ac38] method: grayscale captures (proof/*_gray.png, 640x360, same fixed camera, --fixture-layout 2p R288). Band pixels = platform pixels whose grey value changed vs the intact frame at tick 30 (search limited to x<300, the shoreline side, so moving monkeys are excluded). Telegraph ramp = 0.45 toward wet_sand (data/ui_layout.json).
-[ac38] early tick=140 band_pixels=4684 band_grey_before=174.5 band_grey_now=102.9 grass_grey=174.9 band_darker_than_grass=41.2% -> PASS (pass = band identifiable: >=10% value contrast vs grass)
-[ac38] late tick=196 band_pixels=4684 band_grey_before=174.5 band_grey_now=100.5 grass_grey=174.9 band_darker_than_grass=42.5% -> PASS (pass = band identifiable: >=10% value contrast vs grass)

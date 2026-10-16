@@ -47,11 +47,13 @@ func _initialize() -> void:
 	t_g1_ac40_layout()
 	t_g1_ac41_fallbacks()
 	t_g1_ac11_no_seams_grass_floor()
+	t_g1_ac38_n_qc1_log()
 	t_g1_ac30_card_layout_fix_c()
 	t_g1_ac32_start_rule()
 	t_g1_ac33_countdown()
 	t_g1_ac34_orders_stop_knockback()
 	t_g1_ac35_edge_arrows()
+	t_g1_ac35_glyphs_bearings_spread()
 	t_g1_ac36_ui_art()
 	t_g1_ac37_telegraph_arrow()
 	print("RESULT passes=%d fails=%d" % [passes, fails])
@@ -746,12 +748,25 @@ func t_g1_ac40_layout() -> void:
 	lines.append("[layout-check] seed 42 round 1: %s" % str(a[1]))
 	save_log("res://logs/g1_ac40_layout_checks.log", lines)
 
+func t_g1_ac38_n_qc1_log() -> void:
+	# AMEND-N N-QC1: the committed per-frame grayscale log (tools/ac38_ramp_log.py) meets the numeric bar
+	var vals := [1.0]
+	for l in FileAccess.get_file_as_string("res://logs/g1_ac38_n_qc1_per_frame.log").split("\n"):
+		if l.contains("telegraph_tick=") and l.contains("lum_frac="):
+			vals.append(float(l.get_slice("lum_frac=", 1).get_slice(" ", 0)))
+	var mono := true
+	for k in range(1, vals.size()): mono = mono and vals[k] <= vals[k - 1] + 0.005
+	var win := 0.0
+	for k in range(0, vals.size() - 10): win = maxf(win, absf(vals[k + 10] - vals[k]))
+	var ui := DataLoader.load_json("res://data/ui_layout.json")
+	check("T-G1-AC38-N-QC1-60-frames-end-0.55-monotonic-window-0.12", vals.size() == 61 and absf(vals[60] - 0.55) <= 0.03 and mono and win <= 0.12 and float(ui.platform.telegraph_end_luma_frac) == 0.55, "end=%.4f win=%.4f n=%d" % [vals[-1], win, vals.size()])
+
 func t_g1_ac11_no_seams_grass_floor() -> void:
 	var sh := FileAccess.get_file_as_string("res://scripts/client/platform.gdshader")
 	var view := FileAccess.get_file_as_string("res://scripts/client/arena_view.gd")
 	var spec := DataLoader.load_json("res://art/spec.json")
 	var ui := DataLoader.load_json("res://data/ui_layout.json")
-	check("T-G1-AC11-N-grass-floor-no-seam-row-sampled-ramp-from-data", sh.contains("floor_tiles") and not sh.contains("8.0 + floor(m)") and not sh.contains("ring_w);\n\t\tif (m < 8.0)") and view.contains("spec.floor") and spec.floor.seams_drawn == false and ui.platform.has("telegraph_wet_sand_ramp_max"))
+	check("T-G1-AC11-N-grass-floor-no-seam-row-sampled-ramp-from-data", sh.contains("floor_tiles") and not sh.contains("8.0 + floor(m)") and not sh.contains("ring_w);\n\t\tif (m < 8.0)") and view.contains("spec.floor") and spec.floor.seams_drawn == false and ui.platform.has("telegraph_end_luma_frac"))
 
 func t_g1_ac41_fallbacks() -> void:
 	var r := GameRules.new()
@@ -911,6 +926,35 @@ func t_g1_ac35_edge_arrows() -> void:
 	check("T-G1-AC35-no-arrow-when-on-screen", Indicators.edge_arrow(vr, Vector2(100, 100), 10.0) == null)
 	var view := FileAccess.get_file_as_string("res://scripts/client/arena_view.gd")
 	check("T-G1-AC35-tintable-rotated-not-32dir", view.contains("edge_arrow_tintable") and view.contains("draw_set_transform") and not view.contains("ui_edge_arrows_sheet"))
+
+func t_g1_ac35_glyphs_bearings_spread() -> void:
+	var vr := Rect2(0, 0, 640, 360)
+	var ui := DataLoader.load_json("res://data/ui_layout.json")
+	var gap := float(ui.edge_arrows.glyph_gap_px); var sp := float(ui.edge_arrows.stack_spacing_px)
+	var ok := true
+	var i := 0
+	for deg in [0.0, 13.0, 45.0, 137.0, 359.0]:
+		i += 1
+		var tgt := vr.get_center() + Vector2.from_angle(deg_to_rad(deg)) * 900.0
+		var r := Indicators.edge_arrows(vr, [{"id": i, "pos": tgt}], 10.0, gap, sp)
+		var want := deg_to_rad(deg)
+		var diff := absf(wrapf(float(r[0].angle) - want, -PI, PI))
+		ok = ok and r.size() == 1 and diff < deg_to_rad(1.0) and int(r[0].glyph_col) == i - 1 and absf((Vector2(r[0].glyph_pos) - Vector2(r[0].pos)).length() - gap) < 1e-3
+	check("T-G1-AC35-M-bearings-0-13-45-137-359-within-1deg-glyph-is-player", ok)
+	# 8 players on the same bearing: spread along the edge, each >= spacing apart, all distinct glyphs, angles kept
+	var ts := []
+	for k in 8: ts.append({"id": k + 1, "pos": vr.get_center() + Vector2(900.0 + k * 3.0, 1.0 + k * 0.5)})
+	var rr := Indicators.edge_arrows(vr, ts, 10.0, gap, sp)
+	var min_d := 1e9
+	for a in rr.size():
+		for b in a:
+			min_d = minf(min_d, Vector2(rr[a].pos).distance_to(Vector2(rr[b].pos)))
+	var cols := rr.map(func(e): return int(e.glyph_col))
+	cols.sort()
+	var angles_ok := rr.all(func(e): return absf(float(e.angle) - (Vector2(ts[e.id - 1].pos) - vr.get_center()).angle()) < 1e-9)
+	check("T-G1-AC35-M-8p-same-bearing-spread-by-data-spacing", rr.size() == 8 and min_d >= sp - 1e-6 and cols == [0, 1, 2, 3, 4, 5, 6, 7] and angles_ok and rr.all(func(e): return vr.grow(-10.0).has_point(Vector2(e.pos)) or vr.grow(-9.99).has_point(Vector2(e.pos))), "min_d=%.2f" % min_d)
+	var view := FileAccess.get_file_as_string("res://scripts/client/arena_view.gd")
+	check("T-G1-AC36-M-glyph-art-hud-markers-drawn-at-arrows", view.contains("Indicators.edge_arrows") and view.contains("glyph_pos") and view.contains("spec.hud.markers"))
 
 func t_g1_ac36_ui_art() -> void:
 	var ok := true

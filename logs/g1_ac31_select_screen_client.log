@@ -1,4 +1,4 @@
-[client] layout random per round match_seed=4078265435
+[client] layout random per round match_seed=1596677058
 [client] select screen open global_tick=0 players=2 (1 human, 1 test monkeys)
 [client] arena loaded behind select screen at global_tick=0 (rules, art, platform shader)
 [shot] saved /workspace/canopy-clash/proof/g1_select_screen.png

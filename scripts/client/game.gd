@@ -40,6 +40,7 @@ func _ready() -> void:
 	n = clampi(int(args.get("players", 2)), 2, rules.max_players)
 	# K: the select screen is the load screen; the arena (sim, art, platform) loads behind it.
 	sim = Simulation.new(rules)
+	if args.has("shot-range"): Engine.max_physics_steps_per_frame = 1   # fixture: exactly one tick per rendered frame
 	# AMEND-N G1-AC40: live = random layout per round (server seed); fixtures inject the D/C layout or fix the seed
 	sim.layout_mode = "injected" if args.has("fixture-layout") else "random"
 	sim.match_seed = int(args["match-seed"]) if args.has("match-seed") else randi()
@@ -232,6 +233,11 @@ func _round_tick() -> void:
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png(String(args["screenshot"]))
 		print("[shot] saved %s" % args["screenshot"])
+	if args.has("shot-range"):   # fixture: --shot-range=A:B:DIR saves one frame per round tick A..B (N-QC1 per-frame log)
+		var q := String(args["shot-range"]).split(":")
+		if sim.tick_n >= int(q[0]) and sim.tick_n <= int(q[1]):
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_png("%s/t%04d.png" % [q[2], sim.tick_n])
 	if args.has("quit-after-round-end") and sim.round_over and sim.tick_n >= sim.round_end_tick + 120:
 		get_tree().quit()
 	if args.has("quit-after-ticks") and sim.tick_n >= int(args["quit-after-ticks"]):

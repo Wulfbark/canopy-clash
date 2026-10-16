@@ -1,1 +1,1 @@
-[shot-log] 2026-10-16T10:12:54Z shot=g1_countdown seed=1 layout=injected fixture-picks=true (patch,cinder) args=--fixture-picks=patch,cinder --pick-tick=2 --fixture-layout --screenshot=/workspace/canopy-clash/proof/g1_countdown.png --shot-global-tick=60 --quit-after-shot
+[shot-log] 2026-10-16T10:48:21Z shot=g1_countdown seed=1 layout=injected fixture-picks=true (patch,cinder) args=--fixture-picks=patch,cinder --pick-tick=2 --fixture-layout --screenshot=/workspace/canopy-clash/proof/g1_countdown.png --shot-global-tick=60 --quit-after-shot

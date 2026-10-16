@@ -40,6 +40,12 @@ shot g1_obst_rock_telegraph 950 $FP --no-dummy --place-near=1:rock:0:40
 # AMEND-N G1-AC38: doomed band early / late in the 60-tick telegraph (2p: telegraph 138..197), color + grayscale
 shot g1_ac38_telegraph_early 140 $FP
 shot g1_ac38_telegraph_late 196 $FP
+# AMEND-N N-QC1: one grayscale frame per tick across the telegraph -> per-frame luminance log
+rm -rf /tmp/ac38_frames && mkdir -p /tmp/ac38_frames
+run --fixture-picks=patch,cinder --pick-tick=2 --fixture-layout --no-dummy --grayscale --shot-range=130:200:/tmp/ac38_frames --quit-after-ticks=201 >/dev/null
+python3 tools/ac38_ramp_log.py /tmp/ac38_frames > logs/g1_ac38_n_qc1_per_frame.log
+# M addendum G1-AC35: 8p, 7 monkeys off-screen with glyphs (camera parked at the bound)
+shot g1_ac35_glyph_arrows_8p 40 --players=8 $FL --no-dummy --cam=600:-200 --log-arrows
 # AMEND-N G1-AC40: random per-round layout on fixed seeds (2p R288 and 8p R336)
 shot g1_ac40_random_layout_2p_seed7 30 --fixture-picks=patch,cinder --pick-tick=2 --match-seed=7
 shot g1_ac40_random_layout_8p_seed7 30 --players=8 --match-seed=7

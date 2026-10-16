@@ -69,7 +69,8 @@ func _ready() -> void:
 	var pr: Dictionary = ui.platform
 	var ws := Color(String(pr.wet_sand_hex))
 	mat.set_shader_parameter("wet_sand", Vector3(ws.r, ws.g, ws.b))
-	mat.set_shader_parameter("wet_ramp_max", float(pr.telegraph_wet_sand_ramp_max))
+	mat.set_shader_parameter("end_luma_frac", float(pr.telegraph_end_luma_frac))
+	mat.set_shader_parameter("wet_hue_mix", float(pr.telegraph_wet_sand_hue_mix))
 	mat.set_shader_parameter("rim_strip", _t(spec.arena.rim_strip.file))
 	mat.set_shader_parameter("ring_fx", _t(spec.arena.ring_fx.file))
 	for k in ["move_marker", "edge_arrow_tintable", "telegraph_arrow", "cards"]: _t(spec.ui[k].file)
@@ -250,14 +251,19 @@ func _draw_edge_arrows() -> void:
 	var fw := int(d.frame[0]); var fh := int(d.frame[1])
 	var pv := Vector2(d.pivot[0], d.pivot[1])
 	var tx := _t(d.file)   # sprites/ui/ui_edge_arrow_tintable.png
+	var mk: Dictionary = spec.hud.markers   # player glyphs p1..p8 (Art hud_markers_sheet), M addendum G1-AC35/36
+	var ea: Dictionary = ui.edge_arrows
+	var targets := []
 	for p in sim.players:
-		if not p.alive: continue
-		var a = Indicators.edge_arrow(view_rect, p.pos, arrow_inset)
-		if a == null: continue
-		var at: Vector2 = Vector2(a.pos).round()
-		_rotated(tx, at, a.angle, pv, Rect2(0, 0, fw, fh), fur.get(p.char_id, Color.WHITE))
-		_rotated(tx, at, a.angle, pv, Rect2(0, fh, fw, fh))
-		arrows_drawn.append(["monkey", p.id, at, a.angle])
+		if p.alive: targets.append({"id": p.id, "pos": p.pos})
+	for e in Indicators.edge_arrows(view_rect, targets, arrow_inset, float(ea.glyph_gap_px), float(ea.stack_spacing_px)):
+		var p: PlayerState = sim.players[e.id - 1]
+		var at: Vector2 = Vector2(e.pos).round()
+		_rotated(tx, at, e.angle, pv, Rect2(0, 0, fw, fh), fur.get(p.char_id, Color.WHITE))
+		_rotated(tx, at, e.angle, pv, Rect2(0, fh, fw, fh))
+		var gp: Vector2 = Vector2(e.glyph_pos).round()
+		actors.draw_texture_rect_region(_t(mk.file), Rect2(gp - Vector2(mk.pivot[0], mk.pivot[1]), Vector2(mk.frame[0], mk.frame[1])), Rect2(int(e.glyph_col) * int(mk.frame[0]), 0, mk.frame[0], mk.frame[1]))
+		arrows_drawn.append(["monkey", p.id, at, e.angle, "glyph=p%d@%s" % [int(e.glyph_col) + 1, str(gp)]])
 
 ## L G1-AC37: telegraph arrow while the doomed ring is entirely off-screen; dir_00 frames rotated (same method).
 func _draw_telegraph_arrow() -> void:
