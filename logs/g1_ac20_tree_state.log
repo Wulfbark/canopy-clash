@@ -1,0 +1,5 @@
+[server] obstacles reset tick=0 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
+[server] collision tick=0 monkey=3 tree#2 speed=9.0000 dmg_milli=10000 monkey_hp_milli=90000 dp_milli=10000 tree_hp_milli=20000
+[server] collision tick=1 monkey=3 tree#2 speed=9.0000 dmg_milli=10000 monkey_hp_milli=80000 dp_milli=20000 tree_hp_milli=10000
+[server] collision tick=2 monkey=3 tree#2 speed=9.0000 dmg_milli=10000 monkey_hp_milli=70000 dp_milli=30000 tree_hp_milli=0 -> STUMP
+[server] obstacles reset tick=43 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]

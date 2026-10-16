@@ -1,0 +1,10 @@
+## run 38858825172
+{"conclusion":"success","created_at":"2026-10-16T06:00:59Z","display_title":"G1-AC2 proof on 6c98e55: pass 38858754204, 4.8-beta1 reject 38858771171","event":"push","head_branch":"main","head_sha":"0852953d8a362a3779492b6859c98786f5fbf029","id":38858825172,"path":".github/workflows/ci.yml","status":"completed"}
+{"conclusion":"success","name":"gate1","steps":["Set up job=success","Run actions/checkout@v4=success","Fetch Godot 4.7.2-stable=success","Engine version gate (G1-AC2)=success","Zip checksum=success","Run ./godot --headless --import || true=success","Run ./godot --headless -s res://tests/run_tests.gd=success","Post Run actions/checkout@v4=success","Complete job=success"]}
+## run 38858754204
+{"conclusion":"success","created_at":"2026-10-16T06:00:17Z","display_title":"Gate 1 rework to Amendment A: 12 WU ring shrink (240*sqrt(alive)), 60…","event":"push","head_branch":"main","head_sha":"6c98e55414d34a34c359404e0e31d2427b12437c","id":38858754204,"path":".github/workflows/ci.yml","status":"completed"}
+{"conclusion":"success","name":"gate1","steps":["Set up job=success","Run actions/checkout@v4=success","Fetch Godot 4.7.2-stable=success","Engine version gate (G1-AC2)=success","Zip checksum=success","Run ./godot --headless --import || true=success","Run ./godot --headless -s res://tests/run_tests.gd=success","Post Run actions/checkout@v4=success","Complete job=success"]}
+## run 38858771171
+{"conclusion":"failure","created_at":"2026-10-16T06:00:27Z","display_title":"ci","event":"workflow_dispatch","head_branch":"main","head_sha":"6c98e55414d34a34c359404e0e31d2427b12437c","id":38858771171,"path":".github/workflows/ci.yml","status":"completed"}
+{"conclusion":"failure","name":"gate1","steps":["Set up job=success","Run actions/checkout@v4=success","Fetch Godot 4.8-beta1=success","Engine version gate (G1-AC2)=failure","Zip checksum=skipped","Run ./godot --headless --import || true=skipped","Run ./godot --headless -s res://tests/run_tests.gd=skipped","Post Run actions/checkout@v4=success","Complete job=success"]}
+{"conclusion":"success","event":"push","id":38858825172}

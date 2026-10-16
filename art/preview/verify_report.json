@@ -1,6 +1,100 @@
 {
-  "files_checked": 16,
-  "sizes_checked": 16,
+  "files_checked": 42,
+  "sizes_checked": 42,
+  "slam_frame2_max_reach_px": 18.25,
+  "slam_frame2_axis_reach_px": [
+    18,
+    18
+  ],
+  "crouch_vs_idle_bbox_front": {
+    "idle_0": [
+      21,
+      31
+    ],
+    "crouch_2": [
+      29,
+      27
+    ]
+  },
+  "crouch_vs_idle_bbox_side": {
+    "idle_0": [
+      19,
+      31
+    ],
+    "crouch_2": [
+      25,
+      27
+    ]
+  },
+  "icon_sweep_dark_px_cd0_to_cd7": {
+    "coconut": [
+      100,
+      89,
+      77,
+      68,
+      52,
+      40,
+      28,
+      19
+    ],
+    "canopy_slam": [
+      98,
+      86,
+      74,
+      65,
+      49,
+      37,
+      25,
+      16
+    ],
+    "bananarang": [
+      98,
+      86,
+      74,
+      65,
+      49,
+      37,
+      25,
+      16
+    ]
+  },
+  "icon_border_lum": {
+    "ready": 255.0,
+    "cooling": 14.9
+  },
+  "fx_slam_lum": 186.2,
+  "coconut_body_halfwidth_px_incl_outline": 3.5,
+  "coconut_body_halfwidth_px_fill_only": 2.5,
+  "coconut_hit_radius_wu": 2.3,
+  "bananarang_spin_unique_frames": 8,
+  "bananarang_out_vs_return_trail_shape_diff_px_min": 10,
+  "retired_fx": [
+    "bolt",
+    "swipe",
+    "burst",
+    "shield"
+  ],
+  "canopy": {
+    "engine_alpha": 0.55,
+    "solid_px": 1616,
+    "dither50_px": 806,
+    "dither_ratio": 0.499
+  },
+  "rock_footprint_halfwidth_px_incl_outline": 10.5,
+  "rock_collision_radius_wu": 10,
+  "tree_trunk_footprint_halfwidth_px_incl_outline": 6.5,
+  "tree_trunk_collision_radius_wu": 6,
+  "hp_luminance": {
+    "hp_green": 143.2,
+    "hp_yellow": 214.0,
+    "hp_red": 75.3,
+    "hp_empty": 35.3,
+    "outline": 14.9,
+    "hp_pulse": 125.1,
+    "fx_white": 255.0
+  },
+  "hp_min_pairwise_fill_track_diff": 40.0,
+  "hp_pattern_cues": "green solid, yellow 1px ticks every 3rd col, red dashed top row; plus fill length",
   "player_luminance": {
     "P1": 240.7,
     "P2": 213.1,

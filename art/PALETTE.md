@@ -1,4 +1,4 @@
-# Canopy Clash locked placeholder palette (v1, 2026-10-15)
+# Canopy Clash locked placeholder palette (v1, 2026-10-15; amended 2026-10-15 for Amendments A + C)
 
 Source of truth: `palette.json` (scripts read it, so edit that file, never this table). LOCKED: adding or changing a colour needs an Art Director change note in this file and a rerun of `tools/gen_art.py` + `tools/verify_and_preview.py`.
 Pixels are either fully transparent or fully opaque, with no alpha blending in source art.
@@ -31,6 +31,18 @@ Pixels are either fully transparent or fully opaque, with no alpha blending in s
 | p6 | `#256eb4` | 99.5 | Player 6 identity (marker: X) |
 | p7 | `#7331a7` | 71.6 | Player 7 identity (marker: ring) |
 | p8 | `#7a1426` | 43.0 | Player 8 identity (marker: bar / T) |
+| hp_green | `#3fae4a` | 143.2 | HP bar fill above 60 HP (solid fill) |
+| hp_yellow | `#ffd84a` | 214.0 | HP bar fill at 60 HP or below (fill has 1px dark tick every 3rd column) |
+| hp_red | `#c8283a` | 75.3 | HP bar fill at 30 HP or below (fill has a dashed top row) |
+| hp_empty | `#2a2030` | 35.3 | HP bar empty track behind the fill |
+| hp_pulse | `#ff5a5a` | 125.1 | HP bar in-water red pulse frame border; water tint flail marks |
+| rock_dark | `#4a4a58` | 75.0 | Rock shade / underside |
+| rock | `#7a7a88` | 123.0 | Rock base |
+| rock_light | `#b4b4c0` | 180.9 | Rock top highlight |
+| leaf_dark | `#2f5a2a` | 77.4 | Canopy shade, trunk-damage moss |
+| leaf | `#4f8a3a` | 119.7 | Canopy base |
+| leaf_light | `#8fc05a` | 174.2 | Canopy highlight clusters |
+| fx_slam | `#e0b860` | 186.2 | Canopy Slam shockwave dust band and Slam HUD icon (Amendment E) |
 
 ## Player identity (grayscale-safe)
 Luminance steps are about 28 apart (minimum pairwise difference 24.9, P3 to P4). Every player also gets a unique overhead marker shape, so identity never depends on colour or brightness alone.
@@ -45,3 +57,11 @@ Luminance steps are about 28 apart (minimum pairwise difference 24.9, P3 to P4).
 | P6 | `#256eb4` | 99.5 | x |
 | P7 | `#7331a7` | 71.6 | ring |
 | P8 | `#7a1426` | 43.0 | tee |
+
+## Change note, 2026-10-15 (Amendments A + C, Game Art Director)
+Added 11 colours, all appended so existing ids and hexes are unchanged: hp_green, hp_yellow, hp_red, hp_empty, hp_pulse, rock_dark, rock, rock_light, leaf_dark, leaf, leaf_light.
+HP bar in grayscale: fills read 143.2 (green), 214.0 (yellow) and 75.3 (red) against a 35.3 track. Each state also has a shape cue: green is solid, yellow has ticks, and red has a dashed top row. Fill length shows HP.
+Canopy transparency is an engine setting (alpha 0.55, see SPRITE_SPEC). No partly transparent colours were added.
+
+## Change note, 2026-10-15 (Amendment E, Game Art Director)
+Appended `fx_slam` #e0b860 (luminance 186.2). Existing rows are unchanged. HUD cooldown states use only existing colours: a ready icon has an fx_white frame (255), and a cooling icon has an outline frame (14.9) plus a dithered outline sweep.

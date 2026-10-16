@@ -1,0 +1,173 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[server] round start tick=0 players=1 start_radius=120.0 first_step_tick=240
+PASS T-G1-AC4-move-(1.0, 0.0) disp=75.00000
+[server] round start tick=0 players=1 start_radius=120.0 first_step_tick=240
+PASS T-G1-AC4-move-(1.0, 1.0) disp=74.99976
+[server] round start tick=0 players=1 start_radius=120.0 first_step_tick=240
+PASS T-G1-AC4-move-(0.0, 1.0) disp=75.00000
+[server] round start tick=0 players=1 start_radius=120.0 first_step_tick=240
+PASS T-G1-AC4-move-(-1.0, 1.0) disp=74.99976
+[server] round start tick=0 players=1 start_radius=120.0 first_step_tick=240
+PASS T-G1-AC4-move-(-1.0, 0.0) disp=75.00000
+[server] round start tick=0 players=1 start_radius=120.0 first_step_tick=240
+PASS T-G1-AC4-move-(-1.0, -1.0) disp=74.99976
+[server] round start tick=0 players=1 start_radius=120.0 first_step_tick=240
+PASS T-G1-AC4-move-(0.0, -1.0) disp=75.00000
+[server] round start tick=0 players=1 start_radius=120.0 first_step_tick=240
+PASS T-G1-AC4-move-(1.0, -1.0) disp=74.99976
+[server] round start tick=0 players=1 start_radius=120.0 first_step_tick=240
+PASS T-G1-AC4-8dir-only 
+PASS T-G1-AC6-start-radius-1p 120.0
+PASS T-G1-AC6-start-radius-2p 120.0
+PASS T-G1-AC6-start-radius-3p 120.0
+PASS T-G1-AC6-start-radius-4p 132.0
+PASS T-G1-AC6-start-radius-5p 132.0
+PASS T-G1-AC6-start-radius-8p 132.0
+PASS T-G1-AC6-start-radius-9p 132.0
+PASS T-G1-AC6-spawn-ring-2p-4p 
+PASS T-G1-AC6-interval-2alive 339
+PASS T-G1-AC6-interval-3alive 416
+PASS T-G1-AC6-interval-4alive 480
+PASS T-G1-AC6-interval-8alive 679
+PASS T-G1-AC6-interval-1alive 240
+[server] telegraph start tick=279 ring=120.0->108.0 step_tick=339
+[server] step tick=339 t=5.650s radius=108.0 alive=2 next_step_tick=678
+[server] telegraph start tick=618 ring=108.0->96.0 step_tick=678
+[server] step tick=678 t=11.300s radius=96.0 alive=2 next_step_tick=1017
+[server] telegraph start tick=957 ring=96.0->84.0 step_tick=1017
+[server] step tick=1017 t=16.950s radius=84.0 alive=2 next_step_tick=1356
+[server] telegraph start tick=1296 ring=84.0->72.0 step_tick=1356
+[server] step tick=1356 t=22.600s radius=72.0 alive=2 next_step_tick=1695
+[server] telegraph start tick=1635 ring=72.0->60.0 step_tick=1695
+[server] step tick=1695 t=28.250s radius=60.0 alive=2 next_step_tick=2034
+[server] telegraph start tick=1974 ring=60.0->48.0 step_tick=2034
+[server] step tick=2034 t=33.900s radius=48.0 alive=2 next_step_tick=2373
+[server] telegraph start tick=2313 ring=48.0->36.0 step_tick=2373
+[server] step tick=2373 t=39.550s radius=36.0 alive=2 next_step_tick=2712
+[server] telegraph start tick=2652 ring=36.0->24.0 step_tick=2712
+[server] step tick=2712 t=45.200s radius=24.0 alive=2 next_step_tick=3051
+[server] telegraph start tick=2991 ring=24.0->12.0 step_tick=3051
+[server] step tick=3051 t=50.850s radius=12.0 alive=2 next_step_tick=3390
+[server] telegraph start tick=3330 ring=12.0->0.0 step_tick=3390
+[server] step tick=3390 t=56.500s radius=0.0 alive=2 next_step_tick=-1
+PASS T-G1-AC6-2p-steps [[339, 108.0], [678, 96.0], [1017, 84.0], [1356, 72.0], [1695, 60.0], [2034, 48.0], [2373, 36.0], [2712, 24.0], [3051, 12.0], [3390, 0.0]]
+PASS T-G1-AC6-ends-at-0 
+[server] telegraph start tick=619 ring=132.0->120.0 step_tick=679
+[server] step tick=679 t=11.317s radius=120.0 alive=8 next_step_tick=1358
+PASS T-G1-AC6-8p-first-step-679 
+[server] telegraph start tick=420 ring=132.0->120.0 step_tick=480
+[server] step tick=480 t=8.000s radius=120.0 alive=4 next_step_tick=960
+[server] telegraph start tick=900 ring=120.0->108.0 step_tick=960
+[server] step tick=960 t=16.000s radius=108.0 alive=3 next_step_tick=1376
+[server] telegraph start tick=1316 ring=108.0->96.0 step_tick=1376
+[server] step tick=1376 t=22.933s radius=96.0 alive=3 next_step_tick=1792
+PASS T-G1-AC6-4p-elim-changes-only-next [[480, 120.0], [960, 108.0], [1376, 96.0]]
+PASS T-G1-AC6-no-136-50-14-or-3.5-in-code-data 
+[server] round start tick=0 players=2 start_radius=120.0 first_step_tick=339
+PASS T-G1-AC7-dist113-safe 
+PASS T-G1-AC7-dist113.01-drains-150 
+[server] round start tick=0 players=2 start_radius=120.0 first_step_tick=339
+[server] telegraph start tick=279 ring=120.0->108.0 step_tick=339
+[server] step tick=339 t=5.650s radius=108.0 alive=2 next_step_tick=678
+PASS T-G1-AC7-after-step-108 hp=100000,99850
+[server] round start tick=0 players=3 start_radius=120.0 first_step_tick=416
+[server] telegraph start tick=356 ring=120.0->108.0 step_tick=416
+[server] step tick=416 t=6.933s radius=108.0 alive=3 next_step_tick=832
+PASS T-G1-AC7-death-667th-water-tick died_tick=666 water_ticks=667
+PASS T-G1-AC7-666-ticks-alive-at-100 tick=665 id=1 dist+7=122.0000 radius=108.0000 water=true hp_milli=100
+[server] round start tick=0 players=2 start_radius=120.0 first_step_tick=339
+PASS T-G1-AC7-walkout-85hp hp_after_100=85000 final=85000
+PASS T-G1-AC7-no-slow-in-water 
+[server] round start tick=0 players=1 start_radius=120.0 first_step_tick=240
+PASS T-G1-AC9-sim-unrounded pos=(326.187164,186.187164) render=(326.0, 186.0)
+[server] telegraph start tick=279 ring=120.0->108.0 step_tick=339
+[server] step tick=339 t=5.650s radius=108.0 alive=2 next_step_tick=678
+[server] telegraph start tick=618 ring=108.0->96.0 step_tick=678
+[server] step tick=678 t=11.300s radius=96.0 alive=2 next_step_tick=1017
+PASS T-G1-AC12-60-ticks-279-338 279..338 n=60
+PASS T-G1-AC12-drop-on-step-tick-not-early 
+PASS T-G1-AC12-server-log ["[server] telegraph start tick=279 ring=120.0->108.0 step_tick=339", "[server] telegraph start tick=618 ring=108.0->96.0 step_tick=678"]
+[server] round start tick=0 players=2 start_radius=120.0 first_step_tick=339
+[server] telegraph start tick=279 ring=120.0->108.0 step_tick=339
+[server] step tick=339 t=5.650s radius=108.0 alive=2 next_step_tick=678
+[server] telegraph start tick=618 ring=108.0->96.0 step_tick=678
+[server] step tick=678 t=11.300s radius=96.0 alive=2 next_step_tick=1017
+[server] telegraph start tick=957 ring=96.0->84.0 step_tick=1017
+[server] step tick=1017 t=16.950s radius=84.0 alive=2 next_step_tick=1356
+[server] round start tick=0 players=2 start_radius=120.0 first_step_tick=339
+[server] telegraph start tick=279 ring=120.0->108.0 step_tick=339
+[server] step tick=339 t=5.650s radius=108.0 alive=2 next_step_tick=678
+[server] telegraph start tick=618 ring=108.0->96.0 step_tick=678
+[server] step tick=678 t=11.300s radius=96.0 alive=2 next_step_tick=1017
+[server] telegraph start tick=957 ring=96.0->84.0 step_tick=1017
+[server] step tick=1017 t=16.950s radius=84.0 alive=2 next_step_tick=1356
+PASS T-G1-AC13-dummy-deterministic 
+[server] round start tick=0 players=2 start_radius=120.0 first_step_tick=339
+[server] telegraph start tick=279 ring=120.0->108.0 step_tick=339
+[server] step tick=339 t=5.650s radius=108.0 alive=2 next_step_tick=678
+PASS T-G1-AC13-other-seed-differs 
+PASS T-G1-AC14-static-camera-fits-8p max_r=132
+[server] round start tick=0 players=2 start_radius=120.0 first_step_tick=339
+PASS T-G1-AC15-start-100 
+[server] telegraph start tick=279 ring=120.0->108.0 step_tick=339
+[server] step tick=339 t=5.650s radius=108.0 alive=2 next_step_tick=678
+[server] telegraph start tick=618 ring=108.0->96.0 step_tick=678
+PASS T-G1-AC15-no-regen-600 hp=98500
+[server] round start tick=640 players=2 start_radius=120.0 first_step_tick=979
+PASS T-G1-AC15-reset-next-round 
+[server] round start tick=0 players=3 start_radius=120.0 first_step_tick=416
+PASS T-G1-AC15-elim-at-exactly-0 
+PASS T-G1-AC16-bands-61-60-31-30 
+[server] round start tick=0 players=2 start_radius=120.0 first_step_tick=339
+[server] telegraph start tick=279 ring=120.0->108.0 step_tick=339
+[server] step tick=339 t=5.650s radius=108.0 alive=2 next_step_tick=678
+[server] telegraph start tick=618 ring=108.0->96.0 step_tick=678
+[server] step tick=678 t=11.300s radius=96.0 alive=2 next_step_tick=1017
+[server] telegraph start tick=957 ring=96.0->84.0 step_tick=1017
+[server] step tick=1017 t=16.950s radius=84.0 alive=2 next_step_tick=1356
+[server] telegraph start tick=1296 ring=84.0->72.0 step_tick=1356
+[server] step tick=1356 t=22.600s radius=72.0 alive=2 next_step_tick=1695
+[server] telegraph start tick=1635 ring=72.0->60.0 step_tick=1695
+[server] step tick=1695 t=28.250s radius=60.0 alive=2 next_step_tick=2034
+[server] telegraph start tick=1974 ring=60.0->48.0 step_tick=2034
+[server] step tick=2034 t=33.900s radius=48.0 alive=2 next_step_tick=2373
+[server] telegraph start tick=2313 ring=48.0->36.0 step_tick=2373
+[server] step tick=2373 t=39.550s radius=36.0 alive=2 next_step_tick=2712
+[server] telegraph start tick=2652 ring=36.0->24.0 step_tick=2712
+[server] step tick=2712 t=45.200s radius=24.0 alive=2 next_step_tick=3051
+[server] telegraph start tick=2991 ring=24.0->12.0 step_tick=3051
+[server] step tick=3051 t=50.850s radius=12.0 alive=2 next_step_tick=3390
+[server] telegraph start tick=3330 ring=12.0->0.0 step_tick=3390
+[server] step tick=3390 t=56.500s radius=0.0 alive=2 next_step_tick=-1
+[server] shrink stopped at round end tick=4056 radius=0.000
+[sim] round end tick=4056 winner=draw
+PASS T-ROUND-END-2p-centre-draw-4056 [[4056, -1]]
+PASS T-ROUND-END-no-step-after 
+[server] round start tick=0 players=2 start_radius=120.0 first_step_tick=339
+[server] telegraph start tick=279 ring=120.0->108.0 step_tick=339
+[server] step tick=339 t=5.650s radius=108.0 alive=2 next_step_tick=678
+[server] telegraph start tick=618 ring=108.0->96.0 step_tick=678
+[server] step tick=678 t=11.300s radius=96.0 alive=2 next_step_tick=1017
+[server] telegraph start tick=957 ring=96.0->84.0 step_tick=1017
+[server] step tick=1017 t=16.950s radius=84.0 alive=2 next_step_tick=1356
+[server] telegraph start tick=1296 ring=84.0->72.0 step_tick=1356
+[server] step tick=1356 t=22.600s radius=72.0 alive=2 next_step_tick=1695
+[server] telegraph start tick=1635 ring=72.0->60.0 step_tick=1695
+[server] step tick=1695 t=28.250s radius=60.0 alive=2 next_step_tick=2034
+[server] telegraph start tick=1974 ring=60.0->48.0 step_tick=2034
+[server] step tick=2034 t=33.900s radius=48.0 alive=2 next_step_tick=2373
+[server] telegraph start tick=2313 ring=48.0->36.0 step_tick=2373
+[server] step tick=2373 t=39.550s radius=36.0 alive=2 next_step_tick=2712
+[server] telegraph start tick=2652 ring=36.0->24.0 step_tick=2712
+[server] step tick=2712 t=45.200s radius=24.0 alive=2 next_step_tick=3051
+[server] telegraph start tick=2991 ring=24.0->12.0 step_tick=3051
+[server] step tick=3051 t=50.850s radius=12.0 alive=2 next_step_tick=3390
+[server] telegraph start tick=3330 ring=12.0->0.0 step_tick=3390
+[server] step tick=3390 t=56.500s radius=0.0 alive=2 next_step_tick=-1
+[server] shrink stopped at round end tick=3723 radius=0.000
+[sim] round end tick=3723 winner=2
+PASS T-ROUND-END-unequal-hp-winner [[3723, 2]]
+PASS T-G1-AC11-art-sheets-load 
+RESULT passes=50 fails=0
+exit=0

@@ -1,0 +1,24 @@
+[server] start players=4 hz=60 spawn_ring=66.0
+[server] round start tick=0 players=4 start_radius=132.0 first_step_tick=480
+[server] obstacles reset tick=0 ["rock#1(320.0,74.4) r=10 hp_milli=0", "tree#2(320.0,226.2) r=6 hp_milli=30000"]
+[server] telegraph start tick=420 ring=132.0->120.0 step_tick=480
+[server] step tick=480 t=8.000s radius=120.0 alive=4 next_step_tick=960
+[server] telegraph start tick=900 ring=120.0->108.0 step_tick=960
+[server] step tick=960 t=16.000s radius=108.0 alive=4 next_step_tick=1440
+[server] telegraph start tick=1380 ring=108.0->96.0 step_tick=1440
+[server] obstacle telegraph start rock#1 tick=1380 step_tick=1440
+[server] step tick=1440 t=24.000s radius=96.0 alive=4 next_step_tick=1920
+[server] obstacle removed (sunk) rock#1 tick=1440 radius=96.0
+[server] telegraph start tick=1860 ring=96.0->84.0 step_tick=1920
+[server] step tick=1920 t=32.000s radius=84.0 alive=4 next_step_tick=2400
+[server] telegraph start tick=2340 ring=84.0->72.0 step_tick=2400
+[server] step tick=2400 t=40.000s radius=72.0 alive=4 next_step_tick=2880
+[server] telegraph start tick=2820 ring=72.0->60.0 step_tick=2880
+[server] step tick=2880 t=48.000s radius=60.0 alive=4 next_step_tick=3360
+[server] eliminated id=1 tick=3066 alive=3
+[server] eliminated id=2 tick=3066 alive=2
+[server] eliminated id=3 tick=3066 alive=1
+[server] eliminated id=4 tick=3066 alive=0
+[server] shrink stopped at round end tick=3066 radius=60.000
+[sim] round end tick=3066 winner=draw
+[server] round over tick=3066 (51.100s); final radius=60.000 alive=0 winner=draw

@@ -1,0 +1,9 @@
+[server] start players=4 hz=60
+[server] step tick=5400 t=90.000s radius=14.0 alive=4 next_interval_ticks=1200
+[server] forced elimination tick=6000 alive=3
+[server] step tick=6600 t=110.000s radius=10.5 alive=3 next_interval_ticks=1039
+[server] step tick=7639 t=127.317s radius=7.0 alive=3 next_interval_ticks=1039
+[server] step tick=8678 t=144.633s radius=3.5 alive=3 next_interval_ticks=1039
+[server] shrink stopped at round end tick=8678 radius=3.500
+[sim] round end tick=8678 winner=draw
+[server] round over tick=8678 (144.633s); final radius=3.500 alive=0
