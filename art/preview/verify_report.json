@@ -1,5 +1,5 @@
 {
-  "files_checked": 75,
+  "files_checked": 81,
   "sizes_checked": 75,
   "slam_frame2_max_reach_px": 18.25,
   "slam_frame2_axis_reach_px": [
@@ -538,5 +538,63 @@
   "shield_rim_vs_fur_diff": 157.7,
   "shield_rim_vs_platform_diff": 154.7,
   "platform_edge_vs_water_diff": 151.2,
-  "pass": true
+  "pass": true,
+  "ui_edge_arrow_contrast": {
+    "boulder": {
+      "fur_vs_water_deep": 16.0,
+      "fur_vs_water": 26.7,
+      "rim_foam_vs_water_deep": 187.6
+    },
+    "brutus": {
+      "fur_vs_water_deep": 18.4,
+      "fur_vs_water": 24.3,
+      "rim_foam_vs_water_deep": 187.6
+    },
+    "tuck": {
+      "fur_vs_water_deep": 111.0,
+      "fur_vs_water": 68.3,
+      "rim_foam_vs_water_deep": 187.6
+    },
+    "patch": {
+      "fur_vs_water_deep": 85.0,
+      "fur_vs_water": 42.3,
+      "rim_foam_vs_water_deep": 187.6
+    },
+    "cinder": {
+      "fur_vs_water_deep": 1.0,
+      "fur_vs_water": 43.7,
+      "rim_foam_vs_water_deep": 187.6
+    },
+    "sage": {
+      "fur_vs_water_deep": 101.4,
+      "fur_vs_water": 58.7,
+      "rim_foam_vs_water_deep": 187.6
+    },
+    "flick": {
+      "fur_vs_water_deep": 46.5,
+      "fur_vs_water": 3.8,
+      "rim_foam_vs_water_deep": 187.6
+    },
+    "kip": {
+      "fur_vs_water_deep": 112.9,
+      "fur_vs_water": 70.2,
+      "rim_foam_vs_water_deep": 187.6
+    }
+  },
+  "ui_edge_arrow_fur_gray_pairs_under_12": [
+    "boulder-brutus 2.4",
+    "tuck-sage 9.5",
+    "tuck-kip 2.0",
+    "sage-kip 11.5"
+  ],
+  "kl_mockups": {
+    "2p_start_arrows": 0,
+    "2p_panned_arrows": 1,
+    "telegraph_arrow_shown": true,
+    "8p_center_arrows": 0,
+    "8p_panned_arrows": 4,
+    "kl_mockup_2p_R288_start_non_uniform_3x3_blocks": 0,
+    "kl_mockup_8p_R336_panned_arrows_non_uniform_3x3_blocks": 0,
+    "kl_mockup_select_screen_non_uniform_3x3_blocks": 0
+  }
 }

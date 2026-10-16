@@ -508,6 +508,125 @@ for v, a, f in seq:
         fr.alpha_composite(monkey(v, a, f, p).image(), (i * 36 + 2, 2))
     frames.append(fr.resize((fr.width * 4, fr.height * 4), Image.NEAREST).convert("RGB"))
 frames[0].save(os.path.join(PV, "anim_idle_run_splash.gif"), save_all=True, append_images=frames[1:], duration=140, loop=0, disposal=1)
+
+# ---------- Amendments K/L: UI art + 640x360 integer-scale mockups ----------
+UI = SPEC["ui"]
+for k in ("cards", "move_marker", "edge_arrows", "edge_arrow_tintable", "telegraph_arrow", "reticle"):
+    v = UI[k]
+    if list(ld(v["file"]).size) != v["sheet"]: fail(f"ui {k} size")
+EA = ld(UI["edge_arrows"]["file"]); TA = ld(UI["telegraph_arrow"]["file"]); MM = ld(UI["move_marker"]["file"])
+RT = ld(UI["reticle"]["file"]); CD = ld(UI["cards"]["file"]); TT = ld(UI["edge_arrow_tintable"]["file"])
+lw, lwd = lum(COL["water"]), lum(COL["water_deep"])
+con = {}
+for n in RN:
+    fl = lum(COL[f"{n}_fur"])
+    con[n] = {"fur_vs_water_deep": round(abs(fl - lwd), 1), "fur_vs_water": round(abs(fl - lw), 1), "rim_foam_vs_water_deep": round(lum(COL["foam"]) - lwd, 1)}
+report["ui_edge_arrow_contrast"] = con
+report["ui_edge_arrow_fur_gray_pairs_under_12"] = [f"{a}-{b} {abs(lum(COL[a+'_fur'])-lum(COL[b+'_fur'])):.1f}" for a, b in itertools.combinations(RN, 2) if abs(lum(COL[a+'_fur'])-lum(COL[b+'_fur'])) < 12]
+if min(v["rim_foam_vs_water_deep"] for v in con.values()) < 100: fail("edge arrow rim contrast")
+# integer scale check helper: every 3x3 block uniform
+def int3(m):
+    px = m.load(); bad = 0
+    for y in range(0, m.height, 3):
+        for x in range(0, m.width, 3):
+            if len({px[x + i, y + j] for i in range(3) for j in range(3)}) > 1: bad += 1
+    return bad
+def rot_arrow(img, ang):   # img = a 32-column direction strip row
+    k = round(ang / (2 * math.pi / 32)) % 32
+    return img.crop((k * 13, 0, k * 13 + 13, 13))
+def edge_point(dx, dy, inset=9):
+    t = min((320 - inset) / abs(dx) if dx else 1e9, (180 - inset) / abs(dy) if dy else 1e9)
+    return 320 + dx * t, 180 + dy * t
+mo = RS["marker_offset"]; mk = ld(SPEC["hud"]["markers"]["file"]); RRG = ld(RS["rings"]["file"])
+def kl_scene(R, radius, cam, mons, telegraph=None, marker=None, reticle_at=None):
+    global CX, CY
+    CX, CY = 320 - cam[0], 180 - cam[1]
+    sc = arena(R, radius, telegraph_frame=telegraph)
+    arrows = 0
+    for i, (n, wx, wy, view, col, hp) in enumerate(mons):
+        x, y = CX + wx, CY + wy
+        if -20 < x < 660 and -10 < y < 380:
+            ri = RS["sheet"]["rows"].index(view)
+            put(sc, RRG.crop((i * 24, RN.index(n) * 10, i * 24 + 24, RN.index(n) * 10 + 10)), x, y, RS["rings"]["pivot"])
+            put(sc, RSH[n].crop((col * 40, ri * 44, col * 40 + 40, ri * 44 + 44)), x, y, RS["anchor"])
+            put(sc, frame_of(mk, 7, 7, i), x + mo[n][0], y + mo[n][1], (3, 3)); hpbar(sc, x, y + mo[n][1] + 23, hp)
+        else:
+            dx, dy = x - 320, y - 180; ex, ey = edge_point(dx, dy)
+            put(sc, rot_arrow(EA.crop((0, RN.index(n) * 13, 416, RN.index(n) * 13 + 13)), math.atan2(dy, dx)), ex, ey, (6, 6)); arrows += 1
+    if marker: put(sc, frame_of(MM, 17, 11, marker[2]), CX + marker[0], CY + marker[1], (8, 5))
+    if reticle_at: put(sc, frame_of(RT, 17, 17, reticle_at[2]), CX + reticle_at[0], CY + reticle_at[1], (8, 8))
+    CX, CY = 320, 180
+    return sc, arrows
+kl = {}
+# 2p Gate 1, R 288, round start: camera centred on own monkey (Patch at spawn -144,0), Cinder off-screen at +144? (on screen) -> pan to show arrow
+sc, a = kl_scene(288, 288, (-144, 0), [("patch", -144, 0, "side_r", 2, 100), ("cinder", 144, 0, "side_r", 3, 100)], marker=(-90, -30, 1))
+save_pair(sc, "kl_mockup_2p_R288_start"); kl["2p_start_arrows"] = a
+sc, a = kl_scene(288, 288, (-280, 60), [("patch", -230, 40, "side_r", 3, 85), ("cinder", 144, 0, "front", 0, 100)], marker=(-200, 20, 0))
+save_pair(sc, "kl_mockup_2p_R288_panned_edgearrow"); kl["2p_panned_arrows"] = a
+# late round: ring r 60 telegraphing (step to 48), camera panned to (0,300) so no part of the ring is on screen -> telegraph arrow
+sc, a = kl_scene(288, 60, (0, 300), [("patch", 20, 250, "back", 4, 45), ("cinder", -40, 20, "front", 0, 60)], telegraph=1)
+put(sc, RWT["patch"].crop((80, 44, 120, 88)), 340, 130, RS["anchor"])
+ex, ey = edge_point(0 - 0, (180 - 300 + 60) - 180 if False else -1)
+put(sc, rot_arrow(TA.crop((0, 0, 416, 13)), -math.pi / 2), 320, 9, (6, 6))
+save_pair(sc, "kl_mockup_2p_telegraph_offscreen_arrow"); kl["telegraph_arrow_shown"] = True
+# 8p Gate 1 fixture, R 336, spawns at 168, all 8 roster monkeys, camera panned to (200,120)
+m8 = []
+for i, n in enumerate(RN):
+    ang = math.radians(i * 45); m8.append((n, 168 * math.cos(ang), 168 * math.sin(ang), ["front", "side_r", "back"][i % 3], [0, 2, 3, 4, 1, 5, 0, 2][i], [100, 90, 75, 60, 45, 30, 100, 80][i]))
+sc, a = kl_scene(336, 336, (0, 0), m8); save_pair(sc, "kl_mockup_8p_R336_center"); kl["8p_center_arrows"] = a
+sc, a = kl_scene(336, 336, (200, 120), m8, reticle_at=(150, 60, 0)); save_pair(sc, "kl_mockup_8p_R336_panned_arrows"); kl["8p_panned_arrows"] = a
+# select load screen 640x360: 4x2 cards, engine text mocked with PIL default font
+ss = Image.new("RGBA", (640, 360), COL["leaf_dark"]); d5 = ImageDraw.Draw(ss)
+cards_txt = {"boulder": ("Heavyweight", 115, "slowest; hardest to knock back"), "brutus": ("Bruiser", 115, "slightly slow; resists knockback; stronger Slam"),
+  "tuck": ("Monk", 115, "slow; resists knockback; heals when unhurt"), "kip": ("Runner", 85, "fastest; knocked back the most"),
+  "flick": ("Quickcaster", 85, "fast; shorter cooldowns; easily knocked away"), "sage": ("Longcaster", 85, "longer spell range; weak knockback resistance"),
+  "patch": ("Survivor", 100, "normal speed and knockback; heals over time"), "cinder": ("Powercaster", 100, "stronger spells; longer cooldowns")}
+order = ["boulder", "brutus", "tuck", "kip", "flick", "sage", "patch", "cinder"]
+states = {"patch": 1, "cinder": 2, "brutus": 3}
+for k, n in enumerate(order):
+    x0, y0 = 50 + (k % 4) * 140, 22 + (k // 4) * 168
+    ss.alpha_composite(frame_of(CD, 100, 150, states.get(n, 0), RN.index(n)), (x0, y0))
+    ro, hp, tr = cards_txt[n]
+    d5.text((x0 + 5, y0 + 3), f"{n.capitalize()}", fill=COL["fx_white"])
+    words = f"{ro}, {hp} HP: {tr}".split(); ln, lines = "", []
+    for w_ in words:
+        if len(ln + " " + w_) > 15: lines.append(ln); ln = w_
+        else: ln = (ln + " " + w_).strip()
+    lines.append(ln)
+    for li, t in enumerate(lines[:3]): d5.text((x0 + 8, y0 + 114 + li * 10), t, fill=COL["foam"])
+d5.text((260, 4), "SELECT  20", fill=COL["fx_white"])
+save_pair(ss, "kl_mockup_select_screen")
+for nm in ("kl_mockup_2p_R288_start", "kl_mockup_8p_R336_panned_arrows", "kl_mockup_select_screen"):
+    kl[f"{nm}_non_uniform_3x3_blocks"] = int3(Image.open(os.path.join(PV, nm + ".png")).convert("RGB"))
+    if kl[f"{nm}_non_uniform_3x3_blocks"]: fail(f"{nm} not integer x3")
+report["kl_mockups"] = kl
+# proof sheet: cards, marker, arrows (8 angles, on water_deep and wood), tintable demo, telegraph, reticle; x4
+pf = Image.new("RGBA", (420, 330), COL["water_deep"]); d6 = ImageDraw.Draw(pf)
+pf.paste(Image.new("RGBA", (420, 60), COL["wood"]), (0, 270))
+for k, n in enumerate(RN):
+    pf.alpha_composite(CD.crop((0, k * 150, 400, k * 150 + 150)).resize((100, 37), Image.NEAREST), (2 + (k % 2) * 104, 2 + (k // 2) * 40)) if False else None
+for k, n in enumerate(RN):
+    for j in range(8):
+        pf.alpha_composite(rot_arrow(EA.crop((0, k * 13, 416, k * 13 + 13)), j * math.pi / 4), (8 + j * 16, 8 + k * 16))
+    pf.alpha_composite(EA.crop((13 * 3, k * 13, 13 * 4, k * 13 + 13)), (140, 8 + k * 16))
+    t = TT.crop((13 * 5, 0, 13 * 6, 13)).copy(); fc = COL[f"{n}_fur"]
+    tp = t.load()
+    for yy in range(13):
+        for xx in range(13):
+            if tp[xx, yy][3]: tp[xx, yy] = fc
+    t.alpha_composite(TT.crop((13 * 5, 13, 13 * 6, 26))); pf.alpha_composite(t, (160, 8 + k * 16))
+    for jj in range(2): pf.alpha_composite(EA.crop((0, k * 13, 13, k * 13 + 13)), (180 + jj * 0, 278 + 0) if False else (180 + k * 16, 280))
+for f in range(2): pf.alpha_composite(frame_of(TA, 13, 13, 0, f), (8 + f * 16, 150)); pf.alpha_composite(frame_of(TA, 13, 13, 0, f), (8 + f * 16, 300))
+for f in range(4): pf.alpha_composite(frame_of(MM, 17, 11, f), (50 + f * 20, 150)); pf.alpha_composite(frame_of(MM, 17, 11, f), (50 + f * 20, 300))
+for f in range(4): pf.alpha_composite(frame_of(RT, 17, 17, f), (140 + f * 20, 148)); pf.alpha_composite(frame_of(RT, 17, 17, f), (140 + f * 20, 296))
+for k in range(8): pf.alpha_composite(frame_of(CD, 100, 150, k % 4, k).resize((50, 75), Image.NEAREST), (230 + (k % 4) * 47 if False else 205 + (k % 4) * 53, 8 + (k // 4) * 80))
+pf.alpha_composite(CD.crop((0, 0, 400, 150)), (8, 175)) if False else None
+for st in range(4): pf.alpha_composite(frame_of(CD, 100, 150, st, RN.index("patch")).resize((50, 75), Image.NEAREST), (8 + st * 53, 175))
+pf4 = pf.resize((pf.width * 4, pf.height * 4), Image.NEAREST)
+pf4.convert("RGB").save(os.path.join(PV, "kl_proof_cards_marker_arrows_reticle.png")); to_gray(pf4).convert("RGB").save(os.path.join(PV, "kl_proof_cards_marker_arrows_reticle_gray.png"))
+# cards full sheet at x3 for review
+CD.resize((CD.width * 2, CD.height * 2), Image.NEAREST).convert("RGB").save(os.path.join(PV, "kl_cards_sheet_x2.png"))
+
 json.dump(report, open(os.path.join(PV, "verify_report.json"), "w"), indent=2)
 print(json.dumps(report, indent=2))
 

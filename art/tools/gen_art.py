@@ -690,4 +690,5 @@ def build_v2():
 
 if __name__ == "__main__":
     build(); build_v2(); build_v3(); build_v4()
-    from roster import build_roster, build_roster_full; build_roster(); build_roster_full(); print("built")
+    from roster import build_roster, build_roster_full; build_roster(); build_roster_full()
+    from ui_kl import build_kl; build_kl(); print("built")

@@ -116,3 +116,6 @@ Target met: **every pair ≤ 0.75 in all three views** (28 pairs × 3 views).
 - Run: Boulder, Flick, Kip get a 3-px leg lift with a 1-px stride, plus an arm swing (outer body columns move ±2 px vertically opposite the legs; Flick/Kip also ±1 px horizontally). Front run_0 vs idle_0 changed px: Boulder 13→52, Flick 6→54, Kip 6→43.
 - Water tint (all 8): foam waterline (2 rows) with a foam lip, solid water_deep below AY−8 and a water/water_deep dither between, instead of a sparse water checker. Existing palette colours only.
 - IoU after: idle worst 0.726 (front/idle_1 Boulder–Patch); run worst 0.723 (back/run_1/3); side worst 0.646. All ≤0.75.
+
+## Amendment K (2026-10-16)
+Roster sheets retagged G1-AC29 (moved from G2-AC46). Gate 1 uses idle_0-1 and run_0-3; splash, crouch and tint are Gate 2 (G2-AC17 scope). Readability is proofed at 640x360 ×3 (`preview/kl_mockup_*`); the 720x405 lineup/mockup is superseded by L.

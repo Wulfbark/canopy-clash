@@ -916,6 +916,174 @@
       ],
       "file": "sprites/hud/hud_roster_rings_sheet.png",
       "use": "identity ground ring around the shadow at the monkey anchor (ring inner edge just outside r): row = character, col = player. Engine draws it on the ground layer; the HUD-layer marker stays the primary cue."
+    },
+    "gate_ac": "G1-AC29 (Amend K; moved from G2-AC46): idle+run wired in Gate 1; splash/crouch etc. Gate 2 (G2-AC17 scope)"
+  },
+  "ui": {
+    "gate_ac": "Amend K/L: cards G1-AC30/31, move marker + edge arrows G1-AC36/37, reticle G2-AC49",
+    "cards": {
+      "frame": [
+        100,
+        150
+      ],
+      "rows": [
+        "boulder",
+        "brutus",
+        "tuck",
+        "patch",
+        "cinder",
+        "sage",
+        "flick",
+        "kip"
+      ],
+      "cols": [
+        "normal",
+        "highlight",
+        "locked",
+        "taken"
+      ],
+      "sheet": [
+        400,
+        1200
+      ],
+      "file": "sprites/ui/ui_select_cards_sheet.png",
+      "portrait_box": [
+        8,
+        19,
+        84,
+        92
+      ],
+      "portrait": "front idle_0 at x2 nearest, origin (10,20)",
+      "header_text_box": [
+        2,
+        2,
+        96,
+        13
+      ],
+      "text_panel": [
+        6,
+        113,
+        88,
+        33
+      ],
+      "use": "select load screen 4x2 grid at 640x360 (x3 = 1080p). Name/role/HP/trait text is engine-rendered exactly per Amend K card texts; art has no text."
+    },
+    "move_marker": {
+      "frame": [
+        17,
+        11
+      ],
+      "pivot": [
+        8,
+        5
+      ],
+      "cols": [
+        "f0",
+        "f1",
+        "f2",
+        "f3"
+      ],
+      "sheet": [
+        68,
+        11
+      ],
+      "fps": 15,
+      "file": "sprites/ui/ui_move_marker_sheet.png",
+      "use": "ground layer at the move-order point, plays once (shrinking ring) on right-click; accepted on water too"
+    },
+    "edge_arrows": {
+      "frame": [
+        13,
+        13
+      ],
+      "pivot": [
+        6,
+        6
+      ],
+      "points": "pre-rasterised 32 directions; pick round(angle/11.25) mod 32 (max 5.6 deg art error; the arrow position on the edge carries the exact angle)",
+      "cols": "dir_00..dir_31 (k*11.25 deg, 0=+x, y down)",
+      "sheet": [
+        416,
+        104
+      ],
+      "file": "sprites/ui/ui_edge_arrows_sheet.png",
+      "use": "pre-tinted fur arrows with foam rim (contrast on water) and dom-colour core; HUD layer at the screen edge",
+      "rows": [
+        "boulder",
+        "brutus",
+        "tuck",
+        "patch",
+        "cinder",
+        "sage",
+        "flick",
+        "kip"
+      ]
+    },
+    "edge_arrow_tintable": {
+      "frame": [
+        13,
+        13
+      ],
+      "pivot": [
+        6,
+        6
+      ],
+      "cols": "dir_00..dir_31",
+      "sheet": [
+        416,
+        26
+      ],
+      "file": "sprites/ui/ui_edge_arrow_tintable.png",
+      "use": "generic: multiply col 0 by fur colour, draw col 1 on top untinted",
+      "rows": [
+        "fill_mask_tint_me",
+        "rim_overlay_no_tint"
+      ]
+    },
+    "telegraph_arrow": {
+      "frame": [
+        13,
+        13
+      ],
+      "pivot": [
+        6,
+        6
+      ],
+      "cols": "dir_00..dir_31",
+      "sheet": [
+        416,
+        26
+      ],
+      "fps": 8,
+      "file": "sprites/ui/ui_telegraph_arrow_sheet.png",
+      "use": "G1-AC37 off-screen telegraph arrow, red/pulse with foam/water bar at the tip",
+      "rows": [
+        "f0",
+        "f1"
+      ]
+    },
+    "reticle": {
+      "frame": [
+        17,
+        17
+      ],
+      "pivot": [
+        8,
+        8
+      ],
+      "cols": [
+        "point_0",
+        "point_1",
+        "hover_0",
+        "hover_1"
+      ],
+      "sheet": [
+        68,
+        17
+      ],
+      "fps": 6,
+      "file": "sprites/ui/ui_reticle_sheet.png",
+      "use": "G2-AC49 targeting reticle at cursor; hover = over a monkey"
     }
   }
 }

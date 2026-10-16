@@ -146,3 +146,8 @@ D changes no prop sizes, states or radii: rock r 10 WU (sink telegraph state), t
   - Play it at the contact point on a hit, or on an obstacle contact (Amendment C). Then switch the trail to `ret_*`.
   - If the thrower is eliminated, the banana flies straight for 90 ticks. Keep the trail as it was at that moment.
 - **Grayscale:** the legs are told apart by shape (dots vs chevrons), not colour.
+
+## Amendments K and L (binding 2026-10-16)
+- No default monkey: the 8 roster sheets are the Gate 1 sprites (G1-AC29; idle + run wired; side_l = mirrored side_r). `monkey_p*` sheets are kept byte-identical but not loaded.
+- View fixed at 640x360, integer ×3 for 1080p; the 720x405 case is removed (L). The `roster_mockup_cam720x405_*` previews are superseded.
+- New UI art in `sprites/ui/` (spec `ui`): select cards 100x150 (normal/highlight/locked/taken; text engine-rendered), move marker 17x11 ×4, fur edge arrows 13x13 × 32 directions with foam rim, tintable arrow (mask + rim layers), telegraph arrow ×2 frames × 32 dirs, reticle 17x17 point/hover ×2. Details and risks: `ART_PLAN_K_L.md`.

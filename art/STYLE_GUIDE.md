@@ -48,3 +48,8 @@ The shield rim is `fx_white` (luminance 255) with a dark outline, the highest-co
 - **Coconut:** a small round dark-brown shell (5 px) with rotating "eyes" and a light highlight, trailing puff dots. On impact it bursts into husk shards and milk drops, unlike the white star hit spark.
 - **Bananarang:** a yellow crescent with brown tips that spins in 8 steps. The out leg has a dotted streak. The return leg has white chevrons pointing home. A bounce shows as a 4-ray contact flash.
 - **Retired:** Bolt, Swipe, Burst and Shield are no longer used. Don't reference them in new art.
+
+## Amendments K and L (binding 2026-10-16)
+- No default monkey: the 8 roster sheets are the Gate 1 sprites (G1-AC29; idle + run wired; side_l = mirrored side_r). `monkey_p*` sheets are kept byte-identical but not loaded.
+- View fixed at 640x360, integer ×3 for 1080p; the 720x405 case is removed (L). The `roster_mockup_cam720x405_*` previews are superseded.
+- New UI art in `sprites/ui/` (spec `ui`): select cards 100x150 (normal/highlight/locked/taken; text engine-rendered), move marker 17x11 ×4, fur edge arrows 13x13 × 32 directions with foam rim, tintable arrow (mask + rim layers), telegraph arrow ×2 frames × 32 dirs, reticle 17x17 point/hover ×2. Details and risks: `ART_PLAN_K_L.md`.
