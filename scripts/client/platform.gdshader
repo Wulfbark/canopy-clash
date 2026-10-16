@@ -7,7 +7,10 @@ uniform sampler2D ring_fx : filter_nearest;     // 64x48: crack_0, crack_1, flas
 uniform vec2 atlas_size = vec2(80.0, 16.0);
 uniform float tile = 16.0;
 uniform vec2 view_size = vec2(640.0, 360.0);
-uniform vec2 center = vec2(320.0, 180.0);
+uniform vec2 center = vec2(320.0, 180.0);      // world
+uniform vec2 origin = vec2(0.0, 0.0);          // world position of the rect's top-left (Amend G camera)
+varying vec2 wp;
+void vertex() { wp = VERTEX + origin; }      // interpolates to the exact world position of each pixel centre
 uniform float start_radius = 120.0;
 uniform float radius = 120.0;
 uniform float ring_w = 12.0;
@@ -18,7 +21,7 @@ uniform int crack_half = 30;
 vec4 over(vec4 base, vec4 top) { return top.a > 0.5 ? vec4(top.rgb, 1.0) : base; }
 
 void fragment() {
-	vec2 px = floor(UV * view_size) + 0.5;
+	vec2 px = wp;
 	vec2 rel = px - center;
 	float d = length(rel);
 	if (d > radius) { discard; }   // Amend F: nothing past the server radius (pixel centre test, same as QA)

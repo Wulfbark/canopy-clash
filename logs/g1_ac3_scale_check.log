@@ -1,0 +1,3 @@
+proof/g1_screen_1920x1080.png: 3x3 blocks=230400 non-uniform_pixels=0 distinct_colors=43
+proof/g1_ac23_4p_720x405_screen_1920x1080.png: logical=720x405 scale=2.667 1px_runs_h=0 1px_runs_v=0 min_run_h=2 min_run_v=2 distinct_colors=45
+proof/g1_ac23_8p_720x405_screen_1920x1080.png: logical=720x405 scale=2.667 1px_runs_h=0 1px_runs_v=0 min_run_h=2 min_run_v=2 distinct_colors=30

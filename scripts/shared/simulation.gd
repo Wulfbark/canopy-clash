@@ -28,6 +28,7 @@ func _init(r: GameRules = null) -> void:
 
 func add_player(p: Vector2) -> PlayerState:
 	var ps := PlayerState.new(players.size() + 1, p, rules.max_milli_hp)
+	ps.mass = rules.mass
 	players.append(ps)
 	return ps
 
@@ -51,22 +52,40 @@ func start_round(spawns: Array = []) -> void:
 	arena.reset(players.size(), tick_n, players.size())
 	_place_obstacles()
 
-## Gate 1 (Amendment D): 1 rock at 0.8R and 1 tree at 0.35R, on the halfway angles of spawn 1 (+90 / -90 deg).
-## Placed (or reset to full state) at every round start.
+## Gate 1 layout, positions scale with R (Amendment G; body sizes fixed):
+## 2-3 players: Amendment D pair, rock at 0.8R spawn1+90deg (straight up), tree at 0.35R spawn1-90deg (straight down).
+## 4-8 players (G1-AC23 fixture): Amendment C full layout at R, rocks on every halfway angle, trees too when n <= 4.
+## Rebuilt at full state on every round start.
 func _place_obstacles() -> void:
+	var old := obstacles.duplicate()
+	obstacles.clear()
+	if not obstacles_enabled: return
 	var g: Dictionary = rules.obs.gate1
 	var r0 := arena.radius
+	var n := players.size()
 	var a0 := PI  # spawn 1 angle (see spawn_points)
-	if obstacles.is_empty() and obstacles_enabled:
-		var oid := 1
+	var oid := 1
+	if n < int(rules.radius_table.bracket_split_at_players):
 		for kind in ["rock", "tree"]:
 			var d: Dictionary = g[kind]
 			for k in int(d["count"]):
 				var p := rules.center + Vector2.from_angle(a0 + deg_to_rad(float(d["angle_offset_from_spawn1_deg"]))) * (float(d["r_frac_of_start_radius"]) * r0)
 				obstacles.append(Obstacle.new(oid, kind, p, float(d["collision_radius_wu"]), int(d.get("hp_milli", 0))))
 				oid += 1
-	if not obstacles_enabled: obstacles.clear(); return
-	for o in obstacles: o.reset()
+	else:
+		var c: Dictionary = g.c_layout
+		var kinds := ["rock"]
+		if n <= int(c.trees_max_players): kinds.append("tree")
+		for kind in kinds:
+			for i in n:
+				var a := a0 + TAU * (i + 0.5) / n
+				var p := rules.center + Vector2.from_angle(a) * (float(c[kind + "_r_frac"]) * r0)
+				obstacles.append(Obstacle.new(oid, kind, p, float(g[kind]["collision_radius_wu"]), int(g[kind].get("hp_milli", 0))))
+				oid += 1
+	# same layout as last round: keep the objects, reset them to full state
+	if old.size() == obstacles.size() and range(old.size()).all(func(i): return old[i].kind == obstacles[i].kind and old[i].pos.is_equal_approx(obstacles[i].pos)):
+		obstacles.assign(old)
+		for o in obstacles: o.reset()
 	_olog("[server] obstacles reset tick=%d %s" % [tick_n, str(obstacles.map(func(o): return "%s#%d(%.1f,%.1f) r=%.0f hp_milli=%d" % [o.kind, o.id, o.pos.x, o.pos.y, o.radius, o.hp_milli]))])
 
 func _olog(l: String) -> void:
@@ -111,9 +130,13 @@ func step(inputs := {}) -> void:
 	# 3 move (same speed in and out of water) + knockback + obstacle block/slide/bounce/damage
 	for p in players:
 		if not p.alive: continue
-		p.pos += rules.move_delta(p.input_dir) + p.kb
+		p.walk = rules.move_delta(p.input_dir)
+		p.prev_pos = p.pos
+		p.pos += p.walk + p.kb
 		_collide_obstacles(p)
 		p.kb *= rules.kb_friction
+	# 3b Push (Amendment H): monkey-monkey walk push + overlap separation, then same-tick obstacle push-out
+	_resolve_monkeys()
 	# 4 water drain (entry tick included)
 	for p in players:
 		if not p.alive: continue
@@ -170,3 +193,72 @@ func _collide_obstacles(p: PlayerState) -> void:
 						o.broken_tick = tick_n
 						line += " -> STUMP"
 				_olog(line)
+
+## Amendment H, Gate 1 parts: solid r=7 bodies, equal-mass walk push / head-on stall, inverse-mass
+## separation, same-tick obstacle push-out. Ascending player id, up to max_passes_per_tick passes.
+## Knockback transfer is Gate 2 and not built.
+func _resolve_monkeys() -> void:
+	var contact := 2.0 * rules.collision_radius
+	var tol := float(rules.mc.overlap_tolerance_wu)
+	var f := float(rules.mc.walk_push_factor)
+	var live: Array[PlayerState] = []
+	for p in players:
+		if p.alive: live.append(p)
+	# walk push: once per contacting pair per tick, from this tick's walk vectors
+	for i in live.size():
+		for j in range(i + 1, live.size()):
+			var a := live[i]; var b := live[j]
+			var off := b.pos - a.pos
+			var d := off.length()
+			if d >= contact - tol: continue
+			var pre := b.prev_pos - a.prev_pos              # contact normal from start-of-tick positions
+			var n := pre.normalized() if pre.length() > 1e-6 else (off / d if d > 1e-6 else Vector2.RIGHT)
+			var wa := maxf(0.0, a.walk.dot(n))       # a walking into b
+			var wb := maxf(0.0, -b.walk.dot(n))      # b walking into a
+			if wa <= 0.0 and wb <= 0.0: continue
+			var v: float
+			if wa > 0.0 and wb > 0.0: v = (a.mass * wa - b.mass * wb) / (a.mass + b.mass)
+			elif wa > 0.0: v = f * wa * minf(1.0, a.mass / b.mass)
+			else: v = -f * wb * minf(1.0, b.mass / a.mass)
+			a.pos -= wa * n          # remove the into-contact walk component (walker slides tangentially)
+			b.pos += wb * n
+			a.pos += v * n           # pair moves along the normal at the push / drift speed
+			b.pos += v * n
+	# overlap separation by inverse mass, then obstacle push-out, repeated
+	for pass_i in int(rules.mc.max_passes_per_tick):
+		var any := false
+		for p in live:
+			if _push_out_obstacles(p): any = true
+		for i in live.size():
+			for j in range(i + 1, live.size()):
+				var a := live[i]; var b := live[j]
+				var off := b.pos - a.pos
+				var d := off.length()
+				if d >= contact: continue
+				var n := off / d if d > 1e-6 else Vector2.RIGHT
+				var delta := contact - d
+				var ia := 1.0 / a.mass; var ib := 1.0 / b.mass
+				a.pos -= n * delta * ia / (ia + ib)
+				b.pos += n * delta * ib / (ia + ib)
+				any = true
+		if not any: break
+
+## Positional obstacle push-out only (no bounce, no damage): used after monkey separation.
+func _push_out_obstacles(p: PlayerState) -> bool:
+	var moved := false
+	for o in obstacles:
+		if not o.collides(): continue
+		var off := p.pos - o.pos
+		var min_d := o.radius + rules.collision_radius
+		var d := off.length()
+		if d >= min_d: continue
+		p.pos = o.pos + (off / d if d > 1e-6 else Vector2.RIGHT) * min_d
+		moved = true
+	return moved
+
+func min_pair_distance() -> float:
+	var m := INF
+	for i in players.size():
+		for j in range(i + 1, players.size()):
+			if players[i].alive and players[j].alive: m = minf(m, players[i].pos.distance_to(players[j].pos))
+	return m

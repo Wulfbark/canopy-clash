@@ -15,170 +15,218 @@ ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
 WARNING: All audio drivers failed, falling back to the dummy driver.
      at: initialize (servers/audio/audio_server.cpp:258)
 
-[server] round start tick=0 players=2 start_radius=120.0 first_step_tick=339
-[server] obstacles reset tick=0 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
-[client] players=2 start_radius=120.0 spawn_ring=60.0 camera=static(320,180) zoom=1
-[edge] tick=0 server_radius=120.000 rays=360 worst_ray_gap=-0.977 median_edge=119.677 min_ray=119.023 max_ray=119.977 platform_pixels=45449 nonwater_beyond_r+0.5=205 water_inside_r-3=0 monkeys_hidden=false
-[ring] tick=30 rule_radius=120.0000 p1_sim=(260.0000,180.0000) p1_render=(260.0, 180.0) p1_hp_milli=100000 aim_deg=36.001
-[ring] tick=60 rule_radius=120.0000 p1_sim=(222.5000,180.0000) p1_render=(223.0, 180.0) p1_hp_milli=100000 aim_deg=73.243
-[client] p1 water=true tick=72 hp_milli=99850
-[ring] tick=90 rule_radius=120.0000 p1_sim=(185.0000,180.0000) p1_render=(185.0, 180.0) p1_hp_milli=97300 aim_deg=110.485
-[ring] tick=120 rule_radius=120.0000 p1_sim=(192.5000,180.0000) p1_render=(193.0, 180.0) p1_hp_milli=92800 aim_deg=147.728
-[client] p1 water=false tick=131 hp_milli=91150
-[ring] tick=150 rule_radius=120.0000 p1_sim=(230.0000,180.0000) p1_render=(230.0, 180.0) p1_hp_milli=91150 aim_deg=-175.030
-[ring] tick=180 rule_radius=120.0000 p1_sim=(267.5000,180.0000) p1_render=(268.0, 180.0) p1_hp_milli=91150 aim_deg=-137.788
-[ring] tick=210 rule_radius=120.0000 p1_sim=(305.0000,180.0000) p1_render=(305.0, 180.0) p1_hp_milli=91150 aim_deg=-100.546
-[ring] tick=240 rule_radius=120.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=-63.303
-[ring] tick=270 rule_radius=120.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=-26.061
-[server] telegraph start tick=279 ring=120.0->108.0 step_tick=339
-[ring] tick=300 rule_radius=120.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=11.181
-[ring] tick=330 rule_radius=120.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=48.423
-[server] step tick=339 t=5.650s radius=108.0 alive=2 next_step_tick=678
-[edge] tick=339 server_radius=108.000 rays=360 worst_ray_gap=-4.354 median_edge=106.717 min_ray=103.646 max_ray=107.919 platform_pixels=35957 nonwater_beyond_r+0.5=180 water_inside_r-3=32 monkeys_hidden=false
-[ring] tick=360 rule_radius=108.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=85.666
-[ring] tick=390 rule_radius=108.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=122.908
-[ring] tick=420 rule_radius=108.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=160.150
-[ring] tick=450 rule_radius=108.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=-162.608
-[ring] tick=480 rule_radius=108.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=-125.365
-[ring] tick=510 rule_radius=108.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=-88.123
-[ring] tick=540 rule_radius=108.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=-50.881
-[ring] tick=570 rule_radius=108.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=-13.639
-[ring] tick=600 rule_radius=108.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=23.604
-[server] telegraph start tick=618 ring=108.0->96.0 step_tick=678
-[ring] tick=630 rule_radius=108.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=60.846
-[ring] tick=660 rule_radius=108.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=98.088
-[server] step tick=678 t=11.300s radius=96.0 alive=2 next_step_tick=1017
-[edge] tick=678 server_radius=96.000 rays=360 worst_ray_gap=10.557 median_edge=94.723 min_ray=91.140 max_ray=106.557 platform_pixels=28574 nonwater_beyond_r+0.5=365 water_inside_r-3=30 monkeys_hidden=false
-[ring] tick=690 rule_radius=96.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=135.330
-[ring] tick=720 rule_radius=96.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=172.573
-[ring] tick=750 rule_radius=96.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=-150.185
-[ring] tick=780 rule_radius=96.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=-112.943
-[ring] tick=810 rule_radius=96.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=-75.700
-[ring] tick=840 rule_radius=96.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=-38.458
-[ring] tick=870 rule_radius=96.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=-1.216
-[ring] tick=900 rule_radius=96.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=36.026
-[ring] tick=930 rule_radius=96.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=73.269
-[server] telegraph start tick=957 ring=96.0->84.0 step_tick=1017
+[server] round start tick=0 players=2 start_radius=168.0 first_step_tick=339
+[server] obstacles reset tick=0 ["rock#1(320.0,45.6) r=10 hp_milli=0", "tree#2(320.0,238.8) r=6 hp_milli=30000"]
+[client] players=2 start_radius=168.0 spawn_ring=84.0 camera=static(320,180) zoom=1 logical_view=640x360 stretch=integer
+[edge] tick=0 server_radius=168.000 rays=360 worst_ray_gap=-0.900 median_edge=167.608 min_ray=167.100 max_ray=167.984 platform_pixels=88905 max_outside_gap=188.865 nonwater_beyond_r=205 water_inside_r-3=0 monkeys_hidden=false
+[ring] tick=30 rule_radius=168.0000 p1_sim=(236.0000,180.0000) p1_render=(236.0, 180.0) p1_hp_milli=100000 aim_deg=36.001
+[ring] tick=60 rule_radius=168.0000 p1_sim=(198.5000,180.0000) p1_render=(199.0, 180.0) p1_hp_milli=100000 aim_deg=73.243
+[ring] tick=90 rule_radius=168.0000 p1_sim=(161.0000,180.0000) p1_render=(161.0, 180.0) p1_hp_milli=100000 aim_deg=110.485
+[client] p1 water=true tick=91 hp_milli=99850
+[client] p1 water=false tick=112 hp_milli=96850
+[ring] tick=120 rule_radius=168.0000 p1_sim=(168.5000,180.0000) p1_render=(169.0, 180.0) p1_hp_milli=96850 aim_deg=147.728
+[ring] tick=150 rule_radius=168.0000 p1_sim=(206.0000,180.0000) p1_render=(206.0, 180.0) p1_hp_milli=96850 aim_deg=-175.030
+[ring] tick=180 rule_radius=168.0000 p1_sim=(243.5000,180.0000) p1_render=(244.0, 180.0) p1_hp_milli=96850 aim_deg=-137.788
+[ring] tick=210 rule_radius=168.0000 p1_sim=(281.0000,180.0000) p1_render=(281.0, 180.0) p1_hp_milli=96850 aim_deg=-100.546
+[ring] tick=240 rule_radius=168.0000 p1_sim=(318.5000,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=96850 aim_deg=-63.303
+[ring] tick=270 rule_radius=168.0000 p1_sim=(318.5000,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=96850 aim_deg=-26.061
+[server] telegraph start tick=279 ring=168.0->156.0 step_tick=339
+[ring] tick=300 rule_radius=168.0000 p1_sim=(318.5000,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=96850 aim_deg=11.181
+[ring] tick=330 rule_radius=168.0000 p1_sim=(318.5000,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=96850 aim_deg=48.423
+[server] step tick=339 t=5.650s radius=156.0 alive=2 next_step_tick=678
+[edge] tick=339 server_radius=156.000 rays=360 worst_ray_gap=-3.900 median_edge=154.727 min_ray=152.100 max_ray=155.989 platform_pixels=75343 max_outside_gap=200.865 nonwater_beyond_r=173 water_inside_r-3=58 monkeys_hidden=false
+[ring] tick=360 rule_radius=156.0000 p1_sim=(318.5000,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=96850 aim_deg=85.666
+[ring] tick=390 rule_radius=156.0000 p1_sim=(318.5000,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=96850 aim_deg=122.908
+[ring] tick=420 rule_radius=156.0000 p1_sim=(318.5000,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=96850 aim_deg=160.150
+[ring] tick=450 rule_radius=156.0000 p1_sim=(318.5000,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=96850 aim_deg=-162.608
+[ring] tick=480 rule_radius=156.0000 p1_sim=(318.5000,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=96850 aim_deg=-125.365
+[ring] tick=510 rule_radius=156.0000 p1_sim=(318.5000,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=96850 aim_deg=-88.123
+[ring] tick=540 rule_radius=156.0000 p1_sim=(318.5000,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=96850 aim_deg=-50.881
+[ring] tick=570 rule_radius=156.0000 p1_sim=(318.5000,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=96850 aim_deg=-13.639
+[ring] tick=600 rule_radius=156.0000 p1_sim=(318.5000,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=96850 aim_deg=23.604
+[server] telegraph start tick=618 ring=156.0->144.0 step_tick=678
+[ring] tick=630 rule_radius=156.0000 p1_sim=(318.5000,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=96850 aim_deg=60.846
+[ring] tick=660 rule_radius=156.0000 p1_sim=(318.5000,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=96850 aim_deg=98.088
+[server] step tick=678 t=11.300s radius=144.0 alive=2 next_step_tick=1017
+[edge] tick=678 server_radius=144.000 rays=360 worst_ray_gap=-4.177 median_edge=142.732 min_ray=139.823 max_ray=144.522 platform_pixels=64207 max_outside_gap=212.865 nonwater_beyond_r=180 water_inside_r-3=58 monkeys_hidden=false
+[ring] tick=690 rule_radius=144.0000 p1_sim=(318.5000,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=96850 aim_deg=135.330
+[ring] tick=720 rule_radius=144.0000 p1_sim=(318.5000,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=96850 aim_deg=172.573
+[ring] tick=750 rule_radius=144.0000 p1_sim=(318.5000,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=96850 aim_deg=-150.185
+[ring] tick=780 rule_radius=144.0000 p1_sim=(318.5000,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=96850 aim_deg=-112.943
+[ring] tick=810 rule_radius=144.0000 p1_sim=(318.5000,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=96850 aim_deg=-75.700
+[ring] tick=840 rule_radius=144.0000 p1_sim=(318.5000,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=96850 aim_deg=-38.458
+[ring] tick=870 rule_radius=144.0000 p1_sim=(318.5000,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=96850 aim_deg=-1.216
+[ring] tick=900 rule_radius=144.0000 p1_sim=(318.5000,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=96850 aim_deg=36.026
+[ring] tick=930 rule_radius=144.0000 p1_sim=(320.9287,179.6927) p1_render=(321.0, 180.0) p1_hp_milli=96850 aim_deg=73.269
+[server] telegraph start tick=957 ring=144.0->132.0 step_tick=1017
 [server] obstacle telegraph start rock#1 tick=957 step_tick=1017
-[ring] tick=960 rule_radius=96.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=110.511
-[ring] tick=990 rule_radius=96.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=147.753
-[server] step tick=1017 t=16.950s radius=84.0 alive=2 next_step_tick=1356
-[server] obstacle removed (sunk) rock#1 tick=1017 radius=84.0
-[edge] tick=1017 server_radius=84.000 rays=360 worst_ray_gap=18.560 median_edge=82.762 min_ray=79.073 max_ray=102.560 platform_pixels=21880 nonwater_beyond_r+0.5=396 water_inside_r-3=35 monkeys_hidden=false
-[ring] tick=1020 rule_radius=84.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=-175.005
-[ring] tick=1050 rule_radius=84.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=-137.762
-[ring] tick=1080 rule_radius=84.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=-100.520
-[ring] tick=1110 rule_radius=84.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=-63.278
-[ring] tick=1140 rule_radius=84.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=-26.036
-[ring] tick=1170 rule_radius=84.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=11.207
-[ring] tick=1200 rule_radius=84.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=48.449
-[ring] tick=1230 rule_radius=84.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=85.691
-[ring] tick=1260 rule_radius=84.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=122.933
-[ring] tick=1290 rule_radius=84.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=160.176
-[server] telegraph start tick=1296 ring=84.0->72.0 step_tick=1356
-[ring] tick=1320 rule_radius=84.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=-162.582
-[ring] tick=1350 rule_radius=84.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=-125.340
-[server] step tick=1356 t=22.600s radius=72.0 alive=2 next_step_tick=1695
-[edge] tick=1356 server_radius=72.000 rays=360 worst_ray_gap=-4.870 median_edge=70.799 min_ray=67.130 max_ray=71.976 platform_pixels=15901 nonwater_beyond_r+0.5=180 water_inside_r-3=24 monkeys_hidden=false
-[ring] tick=1380 rule_radius=72.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=-88.098
-[ring] tick=1410 rule_radius=72.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=-50.855
-[ring] tick=1440 rule_radius=72.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=-13.613
-[ring] tick=1470 rule_radius=72.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=23.629
-[ring] tick=1500 rule_radius=72.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=60.871
-[ring] tick=1530 rule_radius=72.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=98.114
-[ring] tick=1560 rule_radius=72.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=135.356
-[ring] tick=1590 rule_radius=72.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=172.598
-[ring] tick=1620 rule_radius=72.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=-150.159
-[server] telegraph start tick=1635 ring=72.0->60.0 step_tick=1695
-[ring] tick=1650 rule_radius=72.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=-112.917
-[ring] tick=1680 rule_radius=72.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=-75.675
-[server] step tick=1695 t=28.250s radius=60.0 alive=2 next_step_tick=2034
-[edge] tick=1695 server_radius=60.000 rays=360 worst_ray_gap=-3.853 median_edge=58.707 min_ray=56.147 max_ray=59.971 platform_pixels=11001 nonwater_beyond_r+0.5=180 water_inside_r-3=18 monkeys_hidden=false
-[ring] tick=1710 rule_radius=60.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=-38.433
-[ring] tick=1740 rule_radius=60.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=-1.191
-[ring] tick=1770 rule_radius=60.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=36.052
-[ring] tick=1800 rule_radius=60.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=73.294
-[ring] tick=1830 rule_radius=60.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=110.536
-[ring] tick=1860 rule_radius=60.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=147.778
-[ring] tick=1890 rule_radius=60.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=-174.979
-[ring] tick=1920 rule_radius=60.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=-137.737
-[ring] tick=1950 rule_radius=60.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=-100.495
-[server] telegraph start tick=1974 ring=60.0->48.0 step_tick=2034
-[ring] tick=1980 rule_radius=60.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=-63.252
-[ring] tick=2010 rule_radius=60.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=-26.010
-[server] step tick=2034 t=33.900s radius=48.0 alive=2 next_step_tick=2373
-[edge] tick=2034 server_radius=48.000 rays=360 worst_ray_gap=-4.451 median_edge=46.739 min_ray=43.549 max_ray=47.943 platform_pixels=7047 nonwater_beyond_r+0.5=180 water_inside_r-3=18 monkeys_hidden=false
-[ring] tick=2040 rule_radius=48.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=11.232
-[ring] tick=2070 rule_radius=48.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=48.474
-[ring] tick=2100 rule_radius=48.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=85.717
-[ring] tick=2130 rule_radius=48.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=122.959
-[ring] tick=2160 rule_radius=48.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=160.201
-[ring] tick=2190 rule_radius=48.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=-162.557
-[ring] tick=2220 rule_radius=48.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=-125.314
-[ring] tick=2250 rule_radius=48.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=-88.072
-[ring] tick=2280 rule_radius=48.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=-50.830
-[ring] tick=2310 rule_radius=48.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=-13.588
-[server] telegraph start tick=2313 ring=48.0->36.0 step_tick=2373
-[server] obstacle telegraph start tree#2 tick=2313 step_tick=2373
-[ring] tick=2340 rule_radius=48.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=23.655
-[ring] tick=2370 rule_radius=48.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=60.897
-[server] step tick=2373 t=39.550s radius=36.0 alive=2 next_step_tick=2712
-[server] obstacle removed (sunk) tree#2 tick=2373 radius=36.0
-[edge] tick=2373 server_radius=36.000 rays=360 worst_ray_gap=33.989 median_edge=34.907 min_ray=32.596 max_ray=69.989 platform_pixels=4660 nonwater_beyond_r+0.5=851 water_inside_r-3=12 monkeys_hidden=false
-[ring] tick=2400 rule_radius=36.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=98.139
-[ring] tick=2430 rule_radius=36.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=135.381
-[ring] tick=2460 rule_radius=36.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=172.624
-[ring] tick=2490 rule_radius=36.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=-150.134
-[ring] tick=2520 rule_radius=36.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=-112.892
-[ring] tick=2550 rule_radius=36.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=-75.650
-[ring] tick=2580 rule_radius=36.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=-38.407
-[ring] tick=2610 rule_radius=36.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=-1.165
-[ring] tick=2640 rule_radius=36.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=36.077
-[server] telegraph start tick=2652 ring=36.0->24.0 step_tick=2712
-[ring] tick=2670 rule_radius=36.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=73.320
-[ring] tick=2700 rule_radius=36.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=110.562
-[server] step tick=2712 t=45.200s radius=24.0 alive=2 next_step_tick=3051
-[edge] tick=2712 server_radius=24.000 rays=360 worst_ray_gap=11.107 median_edge=22.771 min_ray=19.812 max_ray=35.107 platform_pixels=2014 nonwater_beyond_r+0.5=380 water_inside_r-3=10 monkeys_hidden=false
-[ring] tick=2730 rule_radius=24.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=147.804
-[ring] tick=2760 rule_radius=24.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=-174.954
-[ring] tick=2790 rule_radius=24.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=-137.712
-[ring] tick=2820 rule_radius=24.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=-100.469
-[ring] tick=2850 rule_radius=24.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=-63.227
-[ring] tick=2880 rule_radius=24.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=-25.985
-[ring] tick=2910 rule_radius=24.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=11.257
-[ring] tick=2940 rule_radius=24.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=48.500
-[ring] tick=2970 rule_radius=24.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=85.742
-[server] telegraph start tick=2991 ring=24.0->12.0 step_tick=3051
-[ring] tick=3000 rule_radius=24.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=122.984
-[ring] tick=3030 rule_radius=24.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=160.227
-[server] step tick=3051 t=50.850s radius=12.0 alive=2 next_step_tick=3390
-[edge] tick=3051 server_radius=12.000 rays=360 worst_ray_gap=23.107 median_edge=12.979 min_ray=7.778 max_ray=35.107 platform_pixels=1048 nonwater_beyond_r+0.5=614 water_inside_r-3=6 monkeys_hidden=false
-[ring] tick=3060 rule_radius=12.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=-162.531
-[ring] tick=3090 rule_radius=12.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=-125.289
-[ring] tick=3120 rule_radius=12.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=-88.047
-[ring] tick=3150 rule_radius=12.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=-50.805
-[ring] tick=3180 rule_radius=12.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=-13.562
-[ring] tick=3210 rule_radius=12.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=23.680
-[ring] tick=3240 rule_radius=12.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=60.923
-[ring] tick=3270 rule_radius=12.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=98.164
-[ring] tick=3300 rule_radius=12.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=135.407
-[ring] tick=3330 rule_radius=12.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=172.649
-[server] telegraph start tick=3330 ring=12.0->0.0 step_tick=3390
-[ring] tick=3360 rule_radius=12.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=-150.109
-[ring] tick=3390 rule_radius=12.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=91150 aim_deg=-112.866
-[server] step tick=3390 t=56.500s radius=0.0 alive=2 next_step_tick=-1
-[client] p1 water=true tick=3390 hp_milli=91000
-[edge] tick=3390 server_radius=0.000 rays=360 worst_ray_gap=47.629 median_edge=5.701 min_ray=2.550 max_ray=47.629 platform_pixels=1138 nonwater_beyond_r+0.5=1138 water_inside_r-3=0 monkeys_hidden=false
-[ring] tick=3420 rule_radius=0.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=86650 aim_deg=-75.624
-[ring] tick=3450 rule_radius=0.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=82150 aim_deg=-38.382
-[ring] tick=3480 rule_radius=0.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=77650 aim_deg=-1.140
-[ring] tick=3510 rule_radius=0.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=73150 aim_deg=36.103
-[ring] tick=3540 rule_radius=0.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=68650 aim_deg=73.345
-[ring] tick=3570 rule_radius=0.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=64150 aim_deg=110.587
-[sim] eliminated id=2 tick=3591
-[server] shrink stopped at round end tick=3591 radius=0.000
-[sim] round end tick=3591 winner=1
-[ring] tick=3600 rule_radius=0.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=59650 aim_deg=147.829
-[ring] tick=3630 rule_radius=0.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=55150 aim_deg=-174.928
-[ring] tick=3660 rule_radius=0.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=50650 aim_deg=-137.686
-[ring] tick=3690 rule_radius=0.0000 p1_sim=(318.7500,180.0000) p1_render=(319.0, 180.0) p1_hp_milli=46150 aim_deg=-100.444
+[ring] tick=960 rule_radius=144.0000 p1_sim=(320.9287,179.6927) p1_render=(321.0, 180.0) p1_hp_milli=96850 aim_deg=110.511
+[ring] tick=990 rule_radius=144.0000 p1_sim=(320.9287,179.6927) p1_render=(321.0, 180.0) p1_hp_milli=96850 aim_deg=147.753
+[server] step tick=1017 t=16.950s radius=132.0 alive=2 next_step_tick=1356
+[server] obstacle removed (sunk) rock#1 tick=1017 radius=132.0
+[edge] tick=1017 server_radius=132.000 rays=360 worst_ray_gap=8.522 median_edge=130.815 min_ray=128.018 max_ray=140.522 platform_pixels=54001 max_outside_gap=224.865 nonwater_beyond_r=316 water_inside_r-3=53 monkeys_hidden=false
+[ring] tick=1020 rule_radius=132.0000 p1_sim=(320.9287,179.6927) p1_render=(321.0, 180.0) p1_hp_milli=96850 aim_deg=-175.005
+[ring] tick=1050 rule_radius=132.0000 p1_sim=(321.7899,179.1530) p1_render=(322.0, 179.0) p1_hp_milli=96850 aim_deg=-137.762
+[ring] tick=1080 rule_radius=132.0000 p1_sim=(321.7899,179.1530) p1_render=(322.0, 179.0) p1_hp_milli=96850 aim_deg=-100.520
+[ring] tick=1110 rule_radius=132.0000 p1_sim=(321.7899,179.1530) p1_render=(322.0, 179.0) p1_hp_milli=96850 aim_deg=-63.278
+[ring] tick=1140 rule_radius=132.0000 p1_sim=(321.7899,179.1530) p1_render=(322.0, 179.0) p1_hp_milli=96850 aim_deg=-26.036
+[ring] tick=1170 rule_radius=132.0000 p1_sim=(320.9788,179.4823) p1_render=(321.0, 179.0) p1_hp_milli=96850 aim_deg=11.207
+[ring] tick=1200 rule_radius=132.0000 p1_sim=(320.9788,179.4823) p1_render=(321.0, 179.0) p1_hp_milli=96850 aim_deg=48.449
+[ring] tick=1230 rule_radius=132.0000 p1_sim=(320.9788,179.4823) p1_render=(321.0, 179.0) p1_hp_milli=96850 aim_deg=85.691
+[ring] tick=1260 rule_radius=132.0000 p1_sim=(320.9788,179.4823) p1_render=(321.0, 179.0) p1_hp_milli=96850 aim_deg=122.933
+[ring] tick=1290 rule_radius=132.0000 p1_sim=(320.9788,179.4823) p1_render=(321.0, 179.0) p1_hp_milli=96850 aim_deg=160.176
+[server] telegraph start tick=1296 ring=132.0->120.0 step_tick=1356
+[ring] tick=1320 rule_radius=132.0000 p1_sim=(320.9788,179.4823) p1_render=(321.0, 179.0) p1_hp_milli=96850 aim_deg=-162.582
+[ring] tick=1350 rule_radius=132.0000 p1_sim=(320.9788,179.4823) p1_render=(321.0, 179.0) p1_hp_milli=96850 aim_deg=-125.340
+[server] step tick=1356 t=22.600s radius=120.0 alive=2 next_step_tick=1695
+[edge] tick=1356 server_radius=120.000 rays=360 worst_ray_gap=-4.412 median_edge=118.771 min_ray=115.588 max_ray=119.977 platform_pixels=44432 max_outside_gap=236.865 nonwater_beyond_r=173 water_inside_r-3=38 monkeys_hidden=false
+[ring] tick=1380 rule_radius=120.0000 p1_sim=(320.9788,179.4823) p1_render=(321.0, 179.0) p1_hp_milli=96850 aim_deg=-88.098
+[ring] tick=1410 rule_radius=120.0000 p1_sim=(320.9788,179.4823) p1_render=(321.0, 179.0) p1_hp_milli=96850 aim_deg=-50.855
+[ring] tick=1440 rule_radius=120.0000 p1_sim=(320.9788,179.4823) p1_render=(321.0, 179.0) p1_hp_milli=96850 aim_deg=-13.613
+[ring] tick=1470 rule_radius=120.0000 p1_sim=(320.9788,179.4823) p1_render=(321.0, 179.0) p1_hp_milli=96850 aim_deg=23.629
+[ring] tick=1500 rule_radius=120.0000 p1_sim=(320.9788,179.4823) p1_render=(321.0, 179.0) p1_hp_milli=96850 aim_deg=60.871
+[ring] tick=1530 rule_radius=120.0000 p1_sim=(320.9788,179.4823) p1_render=(321.0, 179.0) p1_hp_milli=96850 aim_deg=98.114
+[ring] tick=1560 rule_radius=120.0000 p1_sim=(318.4455,180.6434) p1_render=(318.0, 181.0) p1_hp_milli=96850 aim_deg=135.356
+[ring] tick=1590 rule_radius=120.0000 p1_sim=(318.4455,180.6434) p1_render=(318.0, 181.0) p1_hp_milli=96850 aim_deg=172.598
+[ring] tick=1620 rule_radius=120.0000 p1_sim=(317.6538,180.2520) p1_render=(318.0, 180.0) p1_hp_milli=96850 aim_deg=-150.159
+[server] telegraph start tick=1635 ring=120.0->108.0 step_tick=1695
+[ring] tick=1650 rule_radius=120.0000 p1_sim=(318.9138,179.5770) p1_render=(319.0, 180.0) p1_hp_milli=96850 aim_deg=-112.917
+[ring] tick=1680 rule_radius=120.0000 p1_sim=(318.9138,179.5770) p1_render=(319.0, 180.0) p1_hp_milli=96850 aim_deg=-75.675
+[server] step tick=1695 t=28.250s radius=108.0 alive=2 next_step_tick=2034
+[edge] tick=1695 server_radius=108.000 rays=360 worst_ray_gap=-4.354 median_edge=106.717 min_ray=103.646 max_ray=107.919 platform_pixels=35943 max_outside_gap=248.865 nonwater_beyond_r=173 water_inside_r-3=33 monkeys_hidden=false
+[ring] tick=1710 rule_radius=108.0000 p1_sim=(318.9138,179.5770) p1_render=(319.0, 180.0) p1_hp_milli=96850 aim_deg=-38.433
+[ring] tick=1740 rule_radius=108.0000 p1_sim=(318.9138,179.5770) p1_render=(319.0, 180.0) p1_hp_milli=96850 aim_deg=-1.191
+[ring] tick=1770 rule_radius=108.0000 p1_sim=(318.9138,179.5770) p1_render=(319.0, 180.0) p1_hp_milli=96850 aim_deg=36.052
+[ring] tick=1800 rule_radius=108.0000 p1_sim=(318.9138,179.5770) p1_render=(319.0, 180.0) p1_hp_milli=96850 aim_deg=73.294
+[ring] tick=1830 rule_radius=108.0000 p1_sim=(318.9138,179.5770) p1_render=(319.0, 180.0) p1_hp_milli=96850 aim_deg=110.536
+[ring] tick=1860 rule_radius=108.0000 p1_sim=(318.9138,179.5770) p1_render=(319.0, 180.0) p1_hp_milli=96850 aim_deg=147.778
+[ring] tick=1890 rule_radius=108.0000 p1_sim=(318.9138,179.5770) p1_render=(319.0, 180.0) p1_hp_milli=96850 aim_deg=-174.979
+[ring] tick=1920 rule_radius=108.0000 p1_sim=(318.9138,179.5770) p1_render=(319.0, 180.0) p1_hp_milli=96850 aim_deg=-137.737
+[ring] tick=1950 rule_radius=108.0000 p1_sim=(318.9138,179.5770) p1_render=(319.0, 180.0) p1_hp_milli=96850 aim_deg=-100.495
+[server] telegraph start tick=1974 ring=108.0->96.0 step_tick=2034
+[ring] tick=1980 rule_radius=108.0000 p1_sim=(318.9138,179.5770) p1_render=(319.0, 180.0) p1_hp_milli=96850 aim_deg=-63.252
+[ring] tick=2010 rule_radius=108.0000 p1_sim=(318.9138,179.5770) p1_render=(319.0, 180.0) p1_hp_milli=96850 aim_deg=-26.010
+[server] step tick=2034 t=33.900s radius=96.0 alive=2 next_step_tick=2373
+[edge] tick=2034 server_radius=96.000 rays=360 worst_ray_gap=-4.860 median_edge=94.723 min_ray=91.140 max_ray=95.971 platform_pixels=28353 max_outside_gap=260.865 nonwater_beyond_r=173 water_inside_r-3=32 monkeys_hidden=false
+[ring] tick=2040 rule_radius=96.0000 p1_sim=(318.9138,179.5770) p1_render=(319.0, 180.0) p1_hp_milli=96850 aim_deg=11.232
+[ring] tick=2070 rule_radius=96.0000 p1_sim=(318.9138,179.5770) p1_render=(319.0, 180.0) p1_hp_milli=96850 aim_deg=48.474
+[ring] tick=2100 rule_radius=96.0000 p1_sim=(318.9138,179.5770) p1_render=(319.0, 180.0) p1_hp_milli=96850 aim_deg=85.717
+[ring] tick=2130 rule_radius=96.0000 p1_sim=(318.9138,179.5770) p1_render=(319.0, 180.0) p1_hp_milli=96850 aim_deg=122.959
+[ring] tick=2160 rule_radius=96.0000 p1_sim=(318.9138,179.5770) p1_render=(319.0, 180.0) p1_hp_milli=96850 aim_deg=160.201
+[ring] tick=2190 rule_radius=96.0000 p1_sim=(318.9138,179.5770) p1_render=(319.0, 180.0) p1_hp_milli=96850 aim_deg=-162.557
+[ring] tick=2220 rule_radius=96.0000 p1_sim=(318.9138,179.5770) p1_render=(319.0, 180.0) p1_hp_milli=96850 aim_deg=-125.314
+[ring] tick=2250 rule_radius=96.0000 p1_sim=(318.9138,179.5770) p1_render=(319.0, 180.0) p1_hp_milli=96850 aim_deg=-88.072
+[ring] tick=2280 rule_radius=96.0000 p1_sim=(318.9138,179.5770) p1_render=(319.0, 180.0) p1_hp_milli=96850 aim_deg=-50.830
+[ring] tick=2310 rule_radius=96.0000 p1_sim=(318.9138,179.5770) p1_render=(319.0, 180.0) p1_hp_milli=96850 aim_deg=-13.588
+[server] telegraph start tick=2313 ring=96.0->84.0 step_tick=2373
+[ring] tick=2340 rule_radius=96.0000 p1_sim=(318.9138,179.5770) p1_render=(319.0, 180.0) p1_hp_milli=96850 aim_deg=23.655
+[ring] tick=2370 rule_radius=96.0000 p1_sim=(320.4239,178.1214) p1_render=(320.0, 178.0) p1_hp_milli=96850 aim_deg=60.897
+[server] step tick=2373 t=39.550s radius=84.0 alive=2 next_step_tick=2712
+[edge] tick=2373 server_radius=84.000 rays=360 worst_ray_gap=-4.927 median_edge=82.731 min_ray=79.073 max_ray=83.943 platform_pixels=21657 max_outside_gap=272.865 nonwater_beyond_r=173 water_inside_r-3=35 monkeys_hidden=false
+[ring] tick=2400 rule_radius=84.0000 p1_sim=(320.4239,178.1214) p1_render=(320.0, 178.0) p1_hp_milli=96850 aim_deg=98.139
+[ring] tick=2430 rule_radius=84.0000 p1_sim=(320.4239,178.1214) p1_render=(320.0, 178.0) p1_hp_milli=96850 aim_deg=135.381
+[ring] tick=2460 rule_radius=84.0000 p1_sim=(320.4239,178.1214) p1_render=(320.0, 178.0) p1_hp_milli=96850 aim_deg=172.624
+[ring] tick=2490 rule_radius=84.0000 p1_sim=(320.4239,178.1214) p1_render=(320.0, 178.0) p1_hp_milli=96850 aim_deg=-150.134
+[ring] tick=2520 rule_radius=84.0000 p1_sim=(320.4239,178.1214) p1_render=(320.0, 178.0) p1_hp_milli=96850 aim_deg=-112.892
+[ring] tick=2550 rule_radius=84.0000 p1_sim=(320.4239,178.1214) p1_render=(320.0, 178.0) p1_hp_milli=96850 aim_deg=-75.650
+[ring] tick=2580 rule_radius=84.0000 p1_sim=(320.7635,181.0549) p1_render=(321.0, 181.0) p1_hp_milli=96850 aim_deg=-38.407
+[ring] tick=2610 rule_radius=84.0000 p1_sim=(318.1353,180.3924) p1_render=(318.0, 180.0) p1_hp_milli=96850 aim_deg=-1.165
+[ring] tick=2640 rule_radius=84.0000 p1_sim=(318.1353,180.3924) p1_render=(318.0, 180.0) p1_hp_milli=96850 aim_deg=36.077
+[server] telegraph start tick=2652 ring=84.0->72.0 step_tick=2712
+[ring] tick=2670 rule_radius=84.0000 p1_sim=(318.1353,180.3924) p1_render=(318.0, 180.0) p1_hp_milli=96850 aim_deg=73.320
+[ring] tick=2700 rule_radius=84.0000 p1_sim=(318.1353,180.3924) p1_render=(318.0, 180.0) p1_hp_milli=96850 aim_deg=110.562
+[server] step tick=2712 t=45.200s radius=72.0 alive=2 next_step_tick=3051
+[edge] tick=2712 server_radius=72.000 rays=360 worst_ray_gap=-4.870 median_edge=70.799 min_ray=67.130 max_ray=73.638 platform_pixels=15911 max_outside_gap=284.865 nonwater_beyond_r=179 water_inside_r-3=23 monkeys_hidden=false
+[ring] tick=2730 rule_radius=72.0000 p1_sim=(318.1353,180.3924) p1_render=(318.0, 180.0) p1_hp_milli=96850 aim_deg=147.804
+[ring] tick=2760 rule_radius=72.0000 p1_sim=(318.1353,180.3924) p1_render=(318.0, 180.0) p1_hp_milli=96850 aim_deg=-174.954
+[ring] tick=2790 rule_radius=72.0000 p1_sim=(318.1353,180.3924) p1_render=(318.0, 180.0) p1_hp_milli=96850 aim_deg=-137.712
+[ring] tick=2820 rule_radius=72.0000 p1_sim=(318.3435,179.9982) p1_render=(318.0, 180.0) p1_hp_milli=96850 aim_deg=-100.469
+[ring] tick=2850 rule_radius=72.0000 p1_sim=(318.3435,179.9982) p1_render=(318.0, 180.0) p1_hp_milli=96850 aim_deg=-63.227
+[ring] tick=2880 rule_radius=72.0000 p1_sim=(318.3435,179.9982) p1_render=(318.0, 180.0) p1_hp_milli=96850 aim_deg=-25.985
+[ring] tick=2910 rule_radius=72.0000 p1_sim=(318.3435,179.9982) p1_render=(318.0, 180.0) p1_hp_milli=96850 aim_deg=11.257
+[ring] tick=2940 rule_radius=72.0000 p1_sim=(318.3435,179.9982) p1_render=(318.0, 180.0) p1_hp_milli=96850 aim_deg=48.500
+[ring] tick=2970 rule_radius=72.0000 p1_sim=(318.3435,179.9982) p1_render=(318.0, 180.0) p1_hp_milli=96850 aim_deg=85.742
+[server] telegraph start tick=2991 ring=72.0->60.0 step_tick=3051
+[ring] tick=3000 rule_radius=72.0000 p1_sim=(318.3435,179.9982) p1_render=(318.0, 180.0) p1_hp_milli=96850 aim_deg=122.984
+[ring] tick=3030 rule_radius=72.0000 p1_sim=(318.3435,179.9982) p1_render=(318.0, 180.0) p1_hp_milli=96850 aim_deg=160.227
+[server] step tick=3051 t=50.850s radius=60.0 alive=2 next_step_tick=3390
+[edge] tick=3051 server_radius=60.000 rays=360 worst_ray_gap=4.548 median_edge=58.809 min_ray=56.147 max_ray=64.548 platform_pixels=11099 max_outside_gap=296.865 nonwater_beyond_r=223 water_inside_r-3=17 monkeys_hidden=false
+[ring] tick=3060 rule_radius=60.0000 p1_sim=(318.3435,179.9982) p1_render=(318.0, 180.0) p1_hp_milli=96850 aim_deg=-162.531
+[ring] tick=3090 rule_radius=60.0000 p1_sim=(318.3435,179.9982) p1_render=(318.0, 180.0) p1_hp_milli=96850 aim_deg=-125.289
+[ring] tick=3120 rule_radius=60.0000 p1_sim=(318.3435,179.9982) p1_render=(318.0, 180.0) p1_hp_milli=96850 aim_deg=-88.047
+[ring] tick=3150 rule_radius=60.0000 p1_sim=(318.3435,179.9982) p1_render=(318.0, 180.0) p1_hp_milli=96850 aim_deg=-50.805
+[ring] tick=3180 rule_radius=60.0000 p1_sim=(318.3435,179.9982) p1_render=(318.0, 180.0) p1_hp_milli=96850 aim_deg=-13.562
+[ring] tick=3210 rule_radius=60.0000 p1_sim=(318.3435,179.9982) p1_render=(318.0, 180.0) p1_hp_milli=96850 aim_deg=23.680
+[ring] tick=3240 rule_radius=60.0000 p1_sim=(318.3435,179.9982) p1_render=(318.0, 180.0) p1_hp_milli=96850 aim_deg=60.923
+[ring] tick=3270 rule_radius=60.0000 p1_sim=(318.3435,179.9982) p1_render=(318.0, 180.0) p1_hp_milli=96850 aim_deg=98.164
+[ring] tick=3300 rule_radius=60.0000 p1_sim=(318.3435,179.9982) p1_render=(318.0, 180.0) p1_hp_milli=96850 aim_deg=135.407
+[ring] tick=3330 rule_radius=60.0000 p1_sim=(318.3435,179.9982) p1_render=(318.0, 180.0) p1_hp_milli=96850 aim_deg=172.649
+[server] telegraph start tick=3330 ring=60.0->48.0 step_tick=3390
+[server] obstacle telegraph start tree#2 tick=3330 step_tick=3390
+[ring] tick=3360 rule_radius=60.0000 p1_sim=(318.3435,179.9982) p1_render=(318.0, 180.0) p1_hp_milli=96850 aim_deg=-150.109
+[ring] tick=3390 rule_radius=60.0000 p1_sim=(318.3435,179.9982) p1_render=(318.0, 180.0) p1_hp_milli=96850 aim_deg=-112.866
+[server] step tick=3390 t=56.500s radius=48.0 alive=2 next_step_tick=3729
+[server] obstacle removed (sunk) tree#2 tick=3390 radius=48.0
+[edge] tick=3390 server_radius=48.000 rays=360 worst_ray_gap=16.502 median_edge=46.739 min_ray=43.549 max_ray=64.502 platform_pixels=7177 max_outside_gap=308.865 nonwater_beyond_r=320 water_inside_r-3=18 monkeys_hidden=false
+[ring] tick=3420 rule_radius=48.0000 p1_sim=(321.4398,180.5802) p1_render=(321.0, 181.0) p1_hp_milli=96850 aim_deg=-75.624
+[ring] tick=3450 rule_radius=48.0000 p1_sim=(321.4398,180.5802) p1_render=(321.0, 181.0) p1_hp_milli=96850 aim_deg=-38.382
+[ring] tick=3480 rule_radius=48.0000 p1_sim=(321.4398,180.5802) p1_render=(321.0, 181.0) p1_hp_milli=96850 aim_deg=-1.140
+[ring] tick=3510 rule_radius=48.0000 p1_sim=(321.4398,180.5802) p1_render=(321.0, 181.0) p1_hp_milli=96850 aim_deg=36.103
+[ring] tick=3540 rule_radius=48.0000 p1_sim=(321.4398,180.5802) p1_render=(321.0, 181.0) p1_hp_milli=96850 aim_deg=73.345
+[ring] tick=3570 rule_radius=48.0000 p1_sim=(321.4398,180.5802) p1_render=(321.0, 181.0) p1_hp_milli=96850 aim_deg=110.587
+[ring] tick=3600 rule_radius=48.0000 p1_sim=(320.8395,178.9626) p1_render=(321.0, 179.0) p1_hp_milli=96850 aim_deg=147.829
+[ring] tick=3630 rule_radius=48.0000 p1_sim=(320.8395,178.9626) p1_render=(321.0, 179.0) p1_hp_milli=96850 aim_deg=-174.928
+[ring] tick=3660 rule_radius=48.0000 p1_sim=(320.8395,178.9626) p1_render=(321.0, 179.0) p1_hp_milli=96850 aim_deg=-137.686
+[server] telegraph start tick=3669 ring=48.0->36.0 step_tick=3729
+[ring] tick=3690 rule_radius=48.0000 p1_sim=(320.3821,179.0921) p1_render=(320.0, 179.0) p1_hp_milli=96850 aim_deg=-100.444
+[ring] tick=3720 rule_radius=48.0000 p1_sim=(320.6497,178.3661) p1_render=(321.0, 178.0) p1_hp_milli=96850 aim_deg=-63.202
+[server] step tick=3729 t=62.150s radius=36.0 alive=2 next_step_tick=4068
+[edge] tick=3729 server_radius=36.000 rays=360 worst_ray_gap=-4.055 median_edge=34.763 min_ray=31.945 max_ray=37.020 platform_pixels=3998 max_outside_gap=320.865 nonwater_beyond_r=182 water_inside_r-3=12 monkeys_hidden=false
+[ring] tick=3750 rule_radius=36.0000 p1_sim=(320.6497,178.3661) p1_render=(321.0, 178.0) p1_hp_milli=96850 aim_deg=-25.959
+[ring] tick=3780 rule_radius=36.0000 p1_sim=(320.6497,178.3661) p1_render=(321.0, 178.0) p1_hp_milli=96850 aim_deg=11.283
+[ring] tick=3810 rule_radius=36.0000 p1_sim=(319.8398,177.6378) p1_render=(320.0, 178.0) p1_hp_milli=96850 aim_deg=48.525
+[ring] tick=3840 rule_radius=36.0000 p1_sim=(320.7237,178.5217) p1_render=(321.0, 179.0) p1_hp_milli=96850 aim_deg=85.768
+[ring] tick=3870 rule_radius=36.0000 p1_sim=(320.7237,178.5217) p1_render=(321.0, 179.0) p1_hp_milli=96850 aim_deg=123.010
+[ring] tick=3900 rule_radius=36.0000 p1_sim=(323.7734,179.4928) p1_render=(324.0, 179.0) p1_hp_milli=96850 aim_deg=160.252
+[ring] tick=3930 rule_radius=36.0000 p1_sim=(321.1218,180.3767) p1_render=(321.0, 180.0) p1_hp_milli=96850 aim_deg=-162.506
+[ring] tick=3960 rule_radius=36.0000 p1_sim=(322.0746,180.2931) p1_render=(322.0, 180.0) p1_hp_milli=96850 aim_deg=-125.263
+[ring] tick=3990 rule_radius=36.0000 p1_sim=(321.1907,179.4093) p1_render=(321.0, 179.0) p1_hp_milli=96850 aim_deg=-88.021
+[server] telegraph start tick=4008 ring=36.0->24.0 step_tick=4068
+[ring] tick=4020 rule_radius=36.0000 p1_sim=(321.6318,179.4084) p1_render=(322.0, 179.0) p1_hp_milli=96850 aim_deg=-50.779
+[ring] tick=4050 rule_radius=36.0000 p1_sim=(321.6318,179.4084) p1_render=(322.0, 179.0) p1_hp_milli=96850 aim_deg=-13.537
+[server] step tick=4068 t=67.800s radius=24.0 alive=2 next_step_tick=4407
+[edge] tick=4068 server_radius=24.000 rays=360 worst_ray_gap=15.300 median_edge=23.505 min_ray=19.812 max_ray=39.300 platform_pixels=2256 max_outside_gap=332.865 nonwater_beyond_r=589 water_inside_r-3=9 monkeys_hidden=false
+[ring] tick=4080 rule_radius=24.0000 p1_sim=(321.6318,179.4084) p1_render=(322.0, 179.0) p1_hp_milli=96850 aim_deg=23.706
+[ring] tick=4110 rule_radius=24.0000 p1_sim=(321.6183,180.9486) p1_render=(322.0, 181.0) p1_hp_milli=96850 aim_deg=60.948
+[ring] tick=4140 rule_radius=24.0000 p1_sim=(321.6183,180.9486) p1_render=(322.0, 181.0) p1_hp_milli=96850 aim_deg=98.190
+[ring] tick=4170 rule_radius=24.0000 p1_sim=(321.5771,179.7365) p1_render=(322.0, 180.0) p1_hp_milli=96850 aim_deg=135.432
+[ring] tick=4200 rule_radius=24.0000 p1_sim=(321.5771,179.7365) p1_render=(322.0, 180.0) p1_hp_milli=96850 aim_deg=172.674
+[ring] tick=4230 rule_radius=24.0000 p1_sim=(321.5771,179.7365) p1_render=(322.0, 180.0) p1_hp_milli=96850 aim_deg=-150.083
+[ring] tick=4260 rule_radius=24.0000 p1_sim=(321.5771,179.7365) p1_render=(322.0, 180.0) p1_hp_milli=96850 aim_deg=-112.841
+[ring] tick=4290 rule_radius=24.0000 p1_sim=(321.5771,179.7365) p1_render=(322.0, 180.0) p1_hp_milli=96850 aim_deg=-75.598
+[ring] tick=4320 rule_radius=24.0000 p1_sim=(321.5771,179.7365) p1_render=(322.0, 180.0) p1_hp_milli=96850 aim_deg=-38.357
+[server] telegraph start tick=4347 ring=24.0->12.0 step_tick=4407
+[ring] tick=4350 rule_radius=24.0000 p1_sim=(321.5771,179.7365) p1_render=(322.0, 180.0) p1_hp_milli=96850 aim_deg=-1.114
+[ring] tick=4380 rule_radius=24.0000 p1_sim=(321.5771,179.7365) p1_render=(322.0, 180.0) p1_hp_milli=96850 aim_deg=36.128
+[server] step tick=4407 t=73.450s radius=12.0 alive=2 next_step_tick=4746
+[edge] tick=4407 server_radius=12.000 rays=360 worst_ray_gap=23.419 median_edge=15.508 min_ray=8.276 max_ray=35.419 platform_pixels=1231 max_outside_gap=344.865 nonwater_beyond_r=818 water_inside_r-3=0 monkeys_hidden=false
+[ring] tick=4410 rule_radius=12.0000 p1_sim=(321.5771,179.7365) p1_render=(322.0, 180.0) p1_hp_milli=96850 aim_deg=73.370
+[ring] tick=4440 rule_radius=12.0000 p1_sim=(321.5771,179.7365) p1_render=(322.0, 180.0) p1_hp_milli=96850 aim_deg=110.613
+[ring] tick=4470 rule_radius=12.0000 p1_sim=(321.5771,179.7365) p1_render=(322.0, 180.0) p1_hp_milli=96850 aim_deg=147.855
+[ring] tick=4500 rule_radius=12.0000 p1_sim=(321.5771,179.7365) p1_render=(322.0, 180.0) p1_hp_milli=96850 aim_deg=-174.903
+[ring] tick=4530 rule_radius=12.0000 p1_sim=(321.5771,179.7365) p1_render=(322.0, 180.0) p1_hp_milli=96850 aim_deg=-137.661
+[ring] tick=4560 rule_radius=12.0000 p1_sim=(321.5771,179.7365) p1_render=(322.0, 180.0) p1_hp_milli=96850 aim_deg=-100.418
+[ring] tick=4590 rule_radius=12.0000 p1_sim=(321.5771,179.7365) p1_render=(322.0, 180.0) p1_hp_milli=96850 aim_deg=-63.176
+[ring] tick=4620 rule_radius=12.0000 p1_sim=(321.5771,179.7365) p1_render=(322.0, 180.0) p1_hp_milli=96850 aim_deg=-25.934
+[ring] tick=4650 rule_radius=12.0000 p1_sim=(321.5771,179.7365) p1_render=(322.0, 180.0) p1_hp_milli=96850 aim_deg=11.308
+[ring] tick=4680 rule_radius=12.0000 p1_sim=(321.5771,179.7365) p1_render=(322.0, 180.0) p1_hp_milli=96850 aim_deg=48.551
+[server] telegraph start tick=4686 ring=12.0->0.0 step_tick=4746
+[ring] tick=4710 rule_radius=12.0000 p1_sim=(321.5771,179.7365) p1_render=(322.0, 180.0) p1_hp_milli=96850 aim_deg=85.793
+[ring] tick=4740 rule_radius=12.0000 p1_sim=(321.5771,179.7365) p1_render=(322.0, 180.0) p1_hp_milli=96850 aim_deg=123.035
+[sim] eliminated id=2 tick=4745
+[server] shrink stopped at round end tick=4745 radius=12.000
+[sim] round end tick=4745 winner=1
+[ring] tick=4770 rule_radius=12.0000 p1_sim=(321.5771,179.7365) p1_render=(322.0, 180.0) p1_hp_milli=96850 aim_deg=160.277
+[ring] tick=4800 rule_radius=12.0000 p1_sim=(321.5771,179.7365) p1_render=(322.0, 180.0) p1_hp_milli=96850 aim_deg=-162.480
+[ring] tick=4830 rule_radius=12.0000 p1_sim=(321.5771,179.7365) p1_render=(322.0, 180.0) p1_hp_milli=96850 aim_deg=-125.238
+[ring] tick=4860 rule_radius=12.0000 p1_sim=(321.5771,179.7365) p1_render=(322.0, 180.0) p1_hp_milli=96850 aim_deg=-87.996

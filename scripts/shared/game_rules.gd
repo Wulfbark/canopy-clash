@@ -5,7 +5,13 @@ extends RefCounted
 var hz: int
 var center: Vector2
 var max_players: int
-var base_tiles: int
+var build_gate: int
+var radius_table: Dictionary
+var view_default: Vector2i
+var view_large: Vector2i
+var view_margin: float
+var mc: Dictionary
+var mass: float
 var ring_width: float
 var step_wu: float
 var interval_base: float
@@ -31,7 +37,13 @@ func _init(rules_path := "res://data/game_rules.json", player_path := "res://dat
 	hz = int(r.simulation_hz)
 	center = Vector2(r.arena.center[0], r.arena.center[1])
 	max_players = int(r.arena.max_players)
-	base_tiles = int(r.arena.start_radius.base_tiles)
+	build_gate = int(r.build_gate)
+	radius_table = r.arena.start_radius
+	var cam: Dictionary = r.arena.camera
+	view_default = Vector2i(int(cam.default_logical_view[0]), int(cam.default_logical_view[1]))
+	view_large = Vector2i(int(cam.large_logical_view[0]), int(cam.large_logical_view[1]))
+	view_margin = float(cam.margin_wu)
+	mc = r.monkey_collision
 	ring_width = float(r.arena.ring_width_wu)
 	step_wu = float(r.shrink.step_wu)
 	interval_base = float(r.shrink.interval_base_ticks)
@@ -50,10 +62,16 @@ func _init(rules_path := "res://data/game_rules.json", player_path := "res://dat
 	dmg_cap = float(obs.collision_damage.cap_hp)
 	collision_radius = float(p.defaults.collision_radius_wu)
 	move_speed = float(p.defaults.move_speed_wu_s)
+	mass = float(p.characters.placeholder_monkey.mass_factor)
 
 func start_radius(players: int) -> float:
 	var n := clampi(players, 1, max_players)
-	return float(base_tiles + int(floor(sqrt(float(n))))) * ring_width
+	var b := "players_2_3" if n < int(radius_table.bracket_split_at_players) else "players_4_8"
+	return float(radius_table[b]["gate%d" % build_gate])
+
+## Amendment G camera: default logical view unless 2R + 2*margin exceeds its height.
+func view_size(players: int) -> Vector2i:
+	return view_large if 2.0 * start_radius(players) + 2.0 * view_margin > view_default.y else view_default
 
 func spawn_ring_radius(players: int) -> float:
 	return start_radius(players) / 2.0

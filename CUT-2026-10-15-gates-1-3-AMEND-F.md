@@ -1,7 +1,7 @@
 Decision needed: approve the G1-AC8 edge tolerance.
 
 # Amendment F (Gate 1 AC8 edge tolerance)
-- Status: DRAFT. Warlock Sage signed off 2026-10-15 11:10 PM PT, with the per-ray limit tightened to 5 WU and the telegraph rule added. Waiting for the owner's approval.
+- Status: BINDING. Owner approved 2026-10-16 12:08 AM PT after Warlock Sage sign-off.
 - Date: 2026-10-15
 - Depends on: Amendments A-E (binding)
 

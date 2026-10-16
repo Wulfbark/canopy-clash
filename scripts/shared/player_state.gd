@@ -12,6 +12,9 @@ var in_water := false
 var water_entry_tick := -1
 var water_ticks := 0      # consecutive ticks in water
 var kb := Vector2.ZERO    # knockback velocity, WU/tick (Gate 1: fixture-injected only)
+var walk := Vector2.ZERO  # this tick's walk displacement (for Amendment H walk push)
+var mass := 1.0
+var prev_pos := Vector2.ZERO
 var dp_milli := 0         # damage points, stored from Gate 1 (HUD from Gate 2)
 
 func _init(pid: int, p: Vector2, max_milli := 100000) -> void:

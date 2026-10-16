@@ -30,6 +30,8 @@ var hpbar_cols := {}
 var water_colors := {}
 var debris := []        # [pos, start_tick]
 var last_radius := -1.0
+var view_rect := Rect2(0, 0, 640, 360)
+var platform_origin := Vector2.ZERO
 @onready var platform: ColorRect = $Platform
 @onready var actors: Node2D = $Actors
 
@@ -84,6 +86,7 @@ func _process(_d: float) -> void:
 	mat.set_shader_parameter("radius", r)
 	mat.set_shader_parameter("start_radius", sim.rules.start_radius(sim.players.size()))
 	mat.set_shader_parameter("center", sim.rules.center)
+	mat.set_shader_parameter("origin", platform_origin)
 	mat.set_shader_parameter("ring_w", sim.rules.ring_width)
 	mat.set_shader_parameter("telegraph_t", t - sim.arena.telegraph_start_tick if sim.arena.telegraphing(t) else -1)
 	queue_redraw()
@@ -93,8 +96,10 @@ func _draw() -> void:  # water layer
 	if sim == null: return
 	var secs := sim.tick_n / float(sim.rules.hz)
 	var wsrc := Rect2(tile_cols["water_0" if int(secs * WATER_FPS) % 2 == 0 else "water_1"] * tile, 0, tile, tile)
-	for y in range(0, 360, tile):
-		for x in range(0, 640, tile):
+	var x0 := int(floor(view_rect.position.x / tile)) * tile
+	var y0 := int(floor(view_rect.position.y / tile)) * tile
+	for y in range(y0, int(ceil(view_rect.end.y)), tile):
+		for x in range(x0, int(ceil(view_rect.end.x)), tile):
 			draw_texture_rect_region(_t(spec.tiles.file), Rect2(x, y, tile, tile), wsrc)
 
 func is_water_pixel(c: Color) -> bool:
@@ -180,16 +185,16 @@ func _draw_hud() -> void:
 	var dt := _t(dg.file)
 	var cw := int(dg.frame[0]); var ch := int(dg.frame[1])
 	var hp := GameRules.display_hp(me.hp_milli)
-	var x := 6.0
-	var y := 360.0 - 6.0 - ch
+	var x := view_rect.position.x + 6.0
+	var y: float = floor(view_rect.end.y) - 6.0 - ch
 	actors.draw_texture_rect_region(dt, Rect2(x, y, cw, ch), Rect2(10 * cw, 0, cw, ch)); x += cw + 2
 	for ch_ in str(hp):
 		actors.draw_texture_rect_region(dt, Rect2(x, y, cw, ch), Rect2(int(ch_) * cw, 0, cw, ch)); x += cw + 1
 	_hpbar(_t(spec.hud.hpbar.file), Vector2(x + 3, y + 1), me.hp_milli, int(spec.hud.hpbar.frame[0]), int(spec.hud.hpbar.frame[1]), me.in_water)
 	if sim.round_over:
 		var msg := "ROUND OVER - " + ("DRAW" if sim.winner_id < 0 else "P%d WINS" % sim.winner_id)
-		actors.draw_rect(Rect2(250, 8, 140, 16), Color("140c1c"))
-		actors.draw_string(ThemeDB.fallback_font, Vector2(258, 20), msg, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color.WHITE)
+		actors.draw_rect(Rect2(250, ceil(view_rect.position.y) + 8, 140, 16), Color("140c1c"))
+		actors.draw_string(ThemeDB.fallback_font, Vector2(258, ceil(view_rect.position.y) + 20), msg, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color.WHITE)
 
 func _prop_frame(name: String, col_name: String, at: Vector2) -> void:
 	var d: Dictionary = spec.props[name]

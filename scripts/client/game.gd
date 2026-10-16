@@ -9,6 +9,7 @@ var args := {}
 var p1: PlayerState
 var dummy: DummyDriver
 var last_radius := -1.0
+var view_rect := Rect2(0, 0, 640, 360)
 
 func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
@@ -34,9 +35,25 @@ func _ready() -> void:
 	sim.eliminated.connect(func(id, t): print("[sim] eliminated id=%d tick=%d" % [id, t]))
 	view = $ArenaView
 	view.sim = sim
+	# Amendment G camera: static, centred on world (320,180); 720x405 fractional nearest only when 2R+20 > 360.
+	var vs: Vector2i = sim.rules.view_size(n)
+	# 405 is odd, so a view centred exactly on y=180 starts at y=-22.5; snap the top-left to whole WU
+	# (camera centre 320,180.5) so logical pixels stay on the world grid. DEVIATIONS #25.
+	view_rect = Rect2((sim.rules.center - Vector2(vs) / 2.0).floor(), Vector2(vs))
+	$Camera2D.position = view_rect.get_center()
+	view.view_rect = view_rect
+	if vs != sim.rules.view_default:
+		get_window().content_scale_size = vs
+		get_window().content_scale_stretch = Window.CONTENT_SCALE_STRETCH_FRACTIONAL
+	for r in [$ArenaView/Platform, $Gray]:
+		r.position = view_rect.position
+		r.size = view_rect.size
+	var pm := $ArenaView/Platform.material as ShaderMaterial
+	pm.set_shader_parameter("view_size", view_rect.size)
+	view.platform_origin = view_rect.position
 	if args.has("grayscale"): $Gray.visible = true
 	if args.has("hide-monkeys"): $ArenaView/Actors.visible = false  # AC8 measurement: platform layer only
-	print("[client] players=%d start_radius=%.1f spawn_ring=%.1f camera=static(320,180) zoom=1" % [n, sim.arena.radius, sim.rules.spawn_ring_radius(n)])
+	print("[client] players=%d start_radius=%.1f spawn_ring=%.1f camera=static(320,180) zoom=1 logical_view=%dx%d stretch=%s" % [n, sim.arena.radius, sim.rules.spawn_ring_radius(n), int(view_rect.size.x), int(view_rect.size.y), "fractional_nearest" if view_rect.size.x != 640 else "integer"])
 
 func _bind_inputs() -> void:
 	for pair in [["move_up", KEY_W], ["move_down", KEY_S], ["move_left", KEY_A], ["move_right", KEY_D]]:
@@ -56,11 +73,15 @@ func _autoplay_p1(t: int) -> Vector2:
 ## G1-AC18 walking-contact demo: walk up into the rock (blocked), slide off diagonally, then down into the tree.
 func _autoplay_obstacles(t: int) -> Vector2:
 	var s := t / 60.0
+	var rk: Vector2 = sim.obstacles.filter(func(o): return o.kind == "rock")[0].pos
+	var tr: Vector2 = sim.obstacles.filter(func(o): return o.kind == "tree")[0].pos
+	var below_rock := rk + Vector2(0.5, 56.0)
+	var above_tree := tr + Vector2(-0.5, -32.0)
 	if s < 0.3: return Vector2.ZERO
-	if s < 1.6: return (Vector2(320.5, 140) - p1.pos) if p1.pos.distance_to(Vector2(320.5, 140)) > 1.5 else Vector2.ZERO
+	if s < 1.6: return (below_rock - p1.pos) if p1.pos.distance_to(below_rock) > 1.5 else Vector2.ZERO
 	if s < 3.0: return Vector2(0, -1)        # into rock bottom: blocked, slides right (x offset 0.5)
 	if s < 4.0: return Vector2(1, 1)
-	if s < 5.2: return (Vector2(319.5, 190) - p1.pos) if p1.pos.distance_to(Vector2(319.5, 190)) > 1.5 else Vector2.ZERO
+	if s < 5.2: return (above_tree - p1.pos) if p1.pos.distance_to(above_tree) > 1.5 else Vector2.ZERO
 	if s < 6.6: return Vector2(0, 1)         # into tree top: blocked, slides left
 	if s < 7.5: return Vector2(0, -1)
 	return Vector2.ZERO
@@ -111,9 +132,11 @@ func _measure_edge(r: float) -> Array:
 	var beyond := 0
 	var out_gap := 0.0
 	var water_in := 0
-	for y in 360:
-		for x in 640:
-			var d := Vector2(x + 0.5, y + 0.5).distance_to(c)
+	var W := img.get_width(); var H := img.get_height()
+	var o := -get_viewport().get_canvas_transform().origin   # world position of the frame's top-left pixel corner
+	for y in H:
+		for x in W:
+			var d := (o + Vector2(x + 0.5, y + 0.5)).distance_to(c)
 			var w: bool = view.is_water_pixel(img.get_pixel(x, y))
 			if not w:
 				count += 1
@@ -128,9 +151,9 @@ func _measure_edge(r: float) -> Array:
 		var edge := 0.0
 		var d := sim.rules.start_radius(sim.players.size()) + 20.0
 		while d >= 0.0:
-			var px := (c + dir * d).floor()
-			if px.x >= 0 and px.y >= 0 and px.x < 640 and px.y < 360 and not view.is_water_pixel(img.get_pixelv(Vector2i(px))):
-				edge = (px + Vector2(0.5, 0.5)).distance_to(c)
+			var px := (c + dir * d - o).floor()
+			if px.x >= 0 and px.y >= 0 and px.x < W and px.y < H and not view.is_water_pixel(img.get_pixelv(Vector2i(px))):
+				edge = (o + px + Vector2(0.5, 0.5)).distance_to(c)
 				break
 			d -= 0.25
 		found.append(edge)
