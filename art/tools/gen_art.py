@@ -689,4 +689,5 @@ def build_v2():
     strip_sheet([debris(f) for f in range(4)], 16, 16).save(j(A["debris"]["file"]))
 
 if __name__ == "__main__":
-    build(); build_v2(); build_v3(); build_v4(); print("built")
+    build(); build_v2(); build_v3(); build_v4()
+    from roster import build_roster, build_roster_full; build_roster(); build_roster_full(); print("built")

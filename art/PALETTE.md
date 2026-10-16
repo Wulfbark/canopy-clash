@@ -65,3 +65,43 @@ Canopy transparency is an engine setting (alpha 0.55, see SPRITE_SPEC). No partl
 
 ## Change note, 2026-10-15 (Amendment E, Game Art Director)
 Appended `fx_slam` #e0b860 (luminance 186.2). Existing rows are unchanged. HUD cooldown states use only existing colours: a ready icon has an fx_white frame (255), and a cooling icon has an outline frame (14.9) plus a dithered outline sweep.
+
+## Change note, 2026-10-16 (Amendment I roster, Game Art Director)
+Appended 32 roster colours: fur, fur shade, dominant and accent for each of the 8 monkeys. Existing ids and hexes are unchanged. Identity-colour clashes are listed in ROSTER_STYLE_SHEET.md; identity stays on the markers.
+
+| id | hex | luminance | role |
+|---|---|---|---|
+| boulder_fur | `#6a3e20` | 69.2 | Roster Boulder fur base (Amendment I, G2-AC46) |
+| boulder_fur_shade | `#4c2a12` | 47.5 | Roster Boulder fur shade (Amendment I, G2-AC46) |
+| boulder_dom | `#e8483a` | 105.0 | Roster Boulder dominant clothing: red vest (Amendment I, G2-AC46) |
+| boulder_acc | `#e6b98a` | 191.2 | Roster Boulder accent: exposed belly (Amendment I, G2-AC46) |
+| brutus_fur | `#4a4650` | 71.6 | Roster Brutus fur base (Amendment I, G2-AC46) |
+| brutus_fur_shade | `#2e2c34` | 45.0 | Roster Brutus fur shade (Amendment I, G2-AC46) |
+| brutus_dom | `#f07a1e` | 140.4 | Roster Brutus dominant clothing: orange singlet (Amendment I, G2-AC46) |
+| brutus_acc | `#e8d0b0` | 210.8 | Roster Brutus accent: oversized fists / hand wraps (Amendment I, G2-AC46) |
+| tuck_fur | `#d4a040` | 164.1 | Roster Tuck fur base (Amendment I, G2-AC46) |
+| tuck_fur_shade | `#a87a28` | 125.9 | Roster Tuck fur shade (Amendment I, G2-AC46) |
+| tuck_dom | `#efe2c0` | 226.3 | Roster Tuck dominant clothing: cream tunic (Amendment I, G2-AC46) |
+| tuck_acc | `#2a5fb8` | 90.2 | Roster Tuck accent: thick blue sash (Amendment I, G2-AC46) |
+| patch_fur | `#b08458` | 138.2 | Roster Patch fur base (Amendment I, G2-AC46) |
+| patch_fur_shade | `#86603a` | 101.3 | Roster Patch fur shade (Amendment I, G2-AC46) |
+| patch_dom | `#3e7e30` | 106.8 | Roster Patch dominant clothing: green poncho (Amendment I, G2-AC46) |
+| patch_acc | `#f4f2ea` | 241.8 | Roster Patch accent: white head wrap (Amendment I, G2-AC46) |
+| cinder_fur | `#38323e` | 52.1 | Roster Cinder fur base (Amendment I, G2-AC46) |
+| cinder_fur_shade | `#221e28` | 31.6 | Roster Cinder fur shade (Amendment I, G2-AC46) |
+| cinder_dom | `#ff8a1a` | 154.8 | Roster Cinder dominant clothing: orange sleeveless coat (Amendment I, G2-AC46) |
+| cinder_acc | `#e2d2a8` | 210.4 | Roster Cinder accent: cream trousers (Amendment I, G2-AC46) |
+| sage_fur | `#9a9aa2` | 154.6 | Roster Sage fur base (Amendment I, G2-AC46) |
+| sage_fur_shade | `#707078` | 112.6 | Roster Sage fur shade (Amendment I, G2-AC46) |
+| sage_dom | `#1c7a70` | 101.3 | Roster Sage dominant clothing: teal robe + pointed hood (Amendment I, G2-AC46) |
+| sage_acc | `#d9c58a` | 197.0 | Roster Sage accent: sand rope belt (Art choice; owner gave no accent) (Amendment I, G2-AC46) |
+| flick_fur | `#b8502e` | 99.7 | Roster Flick fur base (Amendment I, G2-AC46) |
+| flick_fur_shade | `#8a3820` | 71.7 | Roster Flick fur shade (Amendment I, G2-AC46) |
+| flick_dom | `#5a2e98` | 63.0 | Roster Flick dominant clothing: oversized purple jacket (Amendment I, G2-AC46) |
+| flick_acc | `#f0c040` | 193.0 | Roster Flick accent: yellow collar/cuffs (Art choice; owner gave no accent) (Amendment I, G2-AC46) |
+| kip_fur | `#cfa06a` | 166.1 | Roster Kip fur base (Amendment I, G2-AC46) |
+| kip_fur_shade | `#a87c4c` | 129.9 | Roster Kip fur shade (Amendment I, G2-AC46) |
+| kip_dom | `#2f6fd0` | 104.4 | Roster Kip dominant clothing: blue shorts (Amendment I, G2-AC46) |
+| kip_acc | `#ffd23f` | 209.0 | Roster Kip accent: long yellow scarf (Amendment I, G2-AC46) |
+
+- 2026-10-16: sage_acc (sand belt) and flick_acc (yellow collar) are owner-approved FINAL. No new colours in pass 3.

@@ -1,6 +1,6 @@
 {
-  "files_checked": 42,
-  "sizes_checked": 42,
+  "files_checked": 75,
+  "sizes_checked": 75,
   "slam_frame2_max_reach_px": 18.25,
   "slam_frame2_axis_reach_px": [
     18,
@@ -73,6 +73,421 @@
     "swipe",
     "burst",
     "shield"
+  ],
+  "roster_silhouette_iou": {
+    "front": {
+      "worst_pair": "boulder-patch",
+      "worst_iou": 0.719,
+      "top3": [
+        [
+          "boulder-patch",
+          0.719
+        ],
+        [
+          "boulder-tuck",
+          0.674
+        ],
+        [
+          "patch-sage",
+          0.625
+        ]
+      ],
+      "mean": 0.49
+    },
+    "back": {
+      "worst_pair": "boulder-patch",
+      "worst_iou": 0.723,
+      "top3": [
+        [
+          "boulder-patch",
+          0.723
+        ],
+        [
+          "boulder-tuck",
+          0.69
+        ],
+        [
+          "patch-sage",
+          0.62
+        ]
+      ],
+      "mean": 0.494
+    },
+    "side_r": {
+      "worst_pair": "brutus-cinder",
+      "worst_iou": 0.645,
+      "top3": [
+        [
+          "brutus-cinder",
+          0.645
+        ],
+        [
+          "boulder-brutus",
+          0.618
+        ],
+        [
+          "boulder-tuck",
+          0.613
+        ]
+      ],
+      "mean": 0.488
+    }
+  },
+  "roster_iou_per_frame_worst_pair": {
+    "front/idle_0": [
+      "boulder-patch",
+      0.719
+    ],
+    "back/idle_0": [
+      "boulder-patch",
+      0.723
+    ],
+    "side_r/idle_0": [
+      "brutus-cinder",
+      0.645
+    ],
+    "front/idle_1": [
+      "boulder-patch",
+      0.726
+    ],
+    "back/idle_1": [
+      "boulder-patch",
+      0.726
+    ],
+    "side_r/idle_1": [
+      "brutus-cinder",
+      0.643
+    ],
+    "front/run_0": [
+      "boulder-patch",
+      0.712
+    ],
+    "back/run_0": [
+      "boulder-patch",
+      0.715
+    ],
+    "side_r/run_0": [
+      "brutus-cinder",
+      0.646
+    ],
+    "front/run_1": [
+      "boulder-patch",
+      0.719
+    ],
+    "back/run_1": [
+      "boulder-patch",
+      0.723
+    ],
+    "side_r/run_1": [
+      "brutus-cinder",
+      0.645
+    ],
+    "front/run_2": [
+      "boulder-patch",
+      0.713
+    ],
+    "back/run_2": [
+      "boulder-patch",
+      0.717
+    ],
+    "side_r/run_2": [
+      "brutus-cinder",
+      0.642
+    ],
+    "front/run_3": [
+      "boulder-patch",
+      0.719
+    ],
+    "back/run_3": [
+      "boulder-patch",
+      0.723
+    ],
+    "side_r/run_3": [
+      "brutus-cinder",
+      0.645
+    ]
+  },
+  "roster_iou_worst_overall_idle_run": [
+    "front/idle_1 boulder-patch",
+    0.726
+  ],
+  "roster_sheet_idle0_equals_turnaround": true,
+  "roster_crouch2_vs_idle0_iou": {
+    "boulder": 0.603,
+    "brutus": 0.659,
+    "tuck": 0.635,
+    "patch": 0.634,
+    "cinder": 0.513,
+    "sage": 0.699,
+    "flick": 0.604,
+    "kip": 0.54
+  },
+  "roster_run0_vs_idle0_changed_px_front": {
+    "boulder": 52,
+    "brutus": 10,
+    "tuck": 10,
+    "patch": 10,
+    "cinder": 8,
+    "sage": 23,
+    "flick": 54,
+    "kip": 43
+  },
+  "roster_footprint": {
+    "boulder": {
+      "r_wu": 9.0,
+      "outer_pixel_centre_px": 9.0,
+      "pixel_edge_px": 9.5
+    },
+    "brutus": {
+      "r_wu": 8.5,
+      "outer_pixel_centre_px": 8.0,
+      "pixel_edge_px": 8.5
+    },
+    "tuck": {
+      "r_wu": 8.0,
+      "outer_pixel_centre_px": 8.0,
+      "pixel_edge_px": 8.5
+    },
+    "patch": {
+      "r_wu": 7.0,
+      "outer_pixel_centre_px": 7.0,
+      "pixel_edge_px": 7.5
+    },
+    "cinder": {
+      "r_wu": 7.0,
+      "outer_pixel_centre_px": 7.0,
+      "pixel_edge_px": 7.5
+    },
+    "sage": {
+      "r_wu": 6.5,
+      "outer_pixel_centre_px": 6.0,
+      "pixel_edge_px": 6.5
+    },
+    "flick": {
+      "r_wu": 6.0,
+      "outer_pixel_centre_px": 6.0,
+      "pixel_edge_px": 6.5
+    },
+    "kip": {
+      "r_wu": 5.5,
+      "outer_pixel_centre_px": 5.0,
+      "pixel_edge_px": 5.5
+    }
+  },
+  "roster_front_bbox_wh_incl_shadow": {
+    "boulder": [
+      29,
+      31
+    ],
+    "brutus": [
+      37,
+      35
+    ],
+    "tuck": [
+      33,
+      29
+    ],
+    "patch": [
+      25,
+      28
+    ],
+    "cinder": [
+      33,
+      36
+    ],
+    "sage": [
+      23,
+      40
+    ],
+    "flick": [
+      27,
+      40
+    ],
+    "kip": [
+      23,
+      24
+    ]
+  },
+  "roster_gray_contrast": {
+    "boulder": {
+      "fur_vs_dom": 35.8,
+      "dom_vs_acc": 86.2
+    },
+    "brutus": {
+      "fur_vs_dom": 68.9,
+      "dom_vs_acc": 70.3
+    },
+    "tuck": {
+      "fur_vs_dom": 62.2,
+      "dom_vs_acc": 136.2
+    },
+    "patch": {
+      "fur_vs_dom": 31.4,
+      "dom_vs_acc": 135.1
+    },
+    "cinder": {
+      "fur_vs_dom": 102.6,
+      "dom_vs_acc": 55.6
+    },
+    "sage": {
+      "fur_vs_dom": 53.3,
+      "dom_vs_acc": 95.7
+    },
+    "flick": {
+      "fur_vs_dom": 36.6,
+      "dom_vs_acc": 130.0
+    },
+    "kip": {
+      "fur_vs_dom": 61.7,
+      "dom_vs_acc": 104.6
+    }
+  },
+  "identity_colour_clashes_rgb_lt_90": [
+    [
+      "P6",
+      "tuck_acc",
+      16.3
+    ],
+    [
+      "P4",
+      "cinder_dom",
+      20.5
+    ],
+    [
+      "P4",
+      "brutus_dom",
+      27.3
+    ],
+    [
+      "P1",
+      "tuck_dom",
+      28.3
+    ],
+    [
+      "P7",
+      "flick_dom",
+      29.3
+    ],
+    [
+      "P6",
+      "kip_dom",
+      29.7
+    ],
+    [
+      "P1",
+      "brutus_acc",
+      41.9
+    ],
+    [
+      "P4",
+      "tuck_fur",
+      42.1
+    ],
+    [
+      "P1",
+      "cinder_acc",
+      44.7
+    ],
+    [
+      "P8",
+      "boulder_fur",
+      45.3
+    ],
+    [
+      "P4",
+      "flick_acc",
+      51.2
+    ],
+    [
+      "P1",
+      "patch_acc",
+      59.0
+    ],
+    [
+      "P4",
+      "kip_acc",
+      68.1
+    ],
+    [
+      "P6",
+      "sage_dom",
+      69.6
+    ],
+    [
+      "P1",
+      "sage_acc",
+      70.7
+    ],
+    [
+      "P1",
+      "boulder_acc",
+      73.7
+    ],
+    [
+      "P4",
+      "kip_fur",
+      75.7
+    ],
+    [
+      "P8",
+      "cinder_fur",
+      76.4
+    ],
+    [
+      "P4",
+      "boulder_dom",
+      76.8
+    ],
+    [
+      "P3",
+      "tuck_fur",
+      78.7
+    ],
+    [
+      "P8",
+      "brutus_fur",
+      81.0
+    ],
+    [
+      "P5",
+      "kip_fur",
+      82.6
+    ],
+    [
+      "P4",
+      "patch_fur",
+      84.1
+    ],
+    [
+      "P8",
+      "flick_fur",
+      86.6
+    ],
+    [
+      "P6",
+      "flick_dom",
+      87.7
+    ],
+    [
+      "P7",
+      "tuck_acc",
+      87.9
+    ],
+    [
+      "P5",
+      "boulder_dom",
+      89.0
+    ],
+    [
+      "P3",
+      "patch_fur",
+      89.6
+    ],
+    [
+      "P4",
+      "flick_fur",
+      90.0
+    ]
   ],
   "canopy": {
     "engine_alpha": 0.55,

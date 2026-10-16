@@ -192,6 +192,166 @@
       "id": "fx_slam",
       "hex": "#e0b860",
       "role": "Canopy Slam shockwave dust band and Slam HUD icon (Amendment E)"
+    },
+    {
+      "id": "boulder_fur",
+      "hex": "#6a3e20",
+      "role": "Roster Boulder fur base (Amendment I, G2-AC46)"
+    },
+    {
+      "id": "boulder_fur_shade",
+      "hex": "#4c2a12",
+      "role": "Roster Boulder fur shade (Amendment I, G2-AC46)"
+    },
+    {
+      "id": "boulder_dom",
+      "hex": "#e8483a",
+      "role": "Roster Boulder dominant clothing: red vest (Amendment I, G2-AC46)"
+    },
+    {
+      "id": "boulder_acc",
+      "hex": "#e6b98a",
+      "role": "Roster Boulder accent: exposed belly (Amendment I, G2-AC46)"
+    },
+    {
+      "id": "brutus_fur",
+      "hex": "#4a4650",
+      "role": "Roster Brutus fur base (Amendment I, G2-AC46)"
+    },
+    {
+      "id": "brutus_fur_shade",
+      "hex": "#2e2c34",
+      "role": "Roster Brutus fur shade (Amendment I, G2-AC46)"
+    },
+    {
+      "id": "brutus_dom",
+      "hex": "#f07a1e",
+      "role": "Roster Brutus dominant clothing: orange singlet (Amendment I, G2-AC46)"
+    },
+    {
+      "id": "brutus_acc",
+      "hex": "#e8d0b0",
+      "role": "Roster Brutus accent: oversized fists / hand wraps (Amendment I, G2-AC46)"
+    },
+    {
+      "id": "tuck_fur",
+      "hex": "#d4a040",
+      "role": "Roster Tuck fur base (Amendment I, G2-AC46)"
+    },
+    {
+      "id": "tuck_fur_shade",
+      "hex": "#a87a28",
+      "role": "Roster Tuck fur shade (Amendment I, G2-AC46)"
+    },
+    {
+      "id": "tuck_dom",
+      "hex": "#efe2c0",
+      "role": "Roster Tuck dominant clothing: cream tunic (Amendment I, G2-AC46)"
+    },
+    {
+      "id": "tuck_acc",
+      "hex": "#2a5fb8",
+      "role": "Roster Tuck accent: thick blue sash (Amendment I, G2-AC46)"
+    },
+    {
+      "id": "patch_fur",
+      "hex": "#b08458",
+      "role": "Roster Patch fur base (Amendment I, G2-AC46)"
+    },
+    {
+      "id": "patch_fur_shade",
+      "hex": "#86603a",
+      "role": "Roster Patch fur shade (Amendment I, G2-AC46)"
+    },
+    {
+      "id": "patch_dom",
+      "hex": "#3e7e30",
+      "role": "Roster Patch dominant clothing: green poncho (Amendment I, G2-AC46)"
+    },
+    {
+      "id": "patch_acc",
+      "hex": "#f4f2ea",
+      "role": "Roster Patch accent: white head wrap (Amendment I, G2-AC46)"
+    },
+    {
+      "id": "cinder_fur",
+      "hex": "#38323e",
+      "role": "Roster Cinder fur base (Amendment I, G2-AC46)"
+    },
+    {
+      "id": "cinder_fur_shade",
+      "hex": "#221e28",
+      "role": "Roster Cinder fur shade (Amendment I, G2-AC46)"
+    },
+    {
+      "id": "cinder_dom",
+      "hex": "#ff8a1a",
+      "role": "Roster Cinder dominant clothing: orange sleeveless coat (Amendment I, G2-AC46)"
+    },
+    {
+      "id": "cinder_acc",
+      "hex": "#e2d2a8",
+      "role": "Roster Cinder accent: cream trousers (Amendment I, G2-AC46)"
+    },
+    {
+      "id": "sage_fur",
+      "hex": "#9a9aa2",
+      "role": "Roster Sage fur base (Amendment I, G2-AC46)"
+    },
+    {
+      "id": "sage_fur_shade",
+      "hex": "#707078",
+      "role": "Roster Sage fur shade (Amendment I, G2-AC46)"
+    },
+    {
+      "id": "sage_dom",
+      "hex": "#1c7a70",
+      "role": "Roster Sage dominant clothing: teal robe + pointed hood (Amendment I, G2-AC46)"
+    },
+    {
+      "id": "sage_acc",
+      "hex": "#d9c58a",
+      "role": "Roster Sage accent: sand rope belt (owner-approved FINAL 2026-10-16) (Amendment I, G2-AC46)"
+    },
+    {
+      "id": "flick_fur",
+      "hex": "#b8502e",
+      "role": "Roster Flick fur base (Amendment I, G2-AC46)"
+    },
+    {
+      "id": "flick_fur_shade",
+      "hex": "#8a3820",
+      "role": "Roster Flick fur shade (Amendment I, G2-AC46)"
+    },
+    {
+      "id": "flick_dom",
+      "hex": "#5a2e98",
+      "role": "Roster Flick dominant clothing: oversized purple jacket (Amendment I, G2-AC46)"
+    },
+    {
+      "id": "flick_acc",
+      "hex": "#f0c040",
+      "role": "Roster Flick accent: yellow collar/cuffs (owner-approved FINAL 2026-10-16) (Amendment I, G2-AC46)"
+    },
+    {
+      "id": "kip_fur",
+      "hex": "#cfa06a",
+      "role": "Roster Kip fur base (Amendment I, G2-AC46)"
+    },
+    {
+      "id": "kip_fur_shade",
+      "hex": "#a87c4c",
+      "role": "Roster Kip fur shade (Amendment I, G2-AC46)"
+    },
+    {
+      "id": "kip_dom",
+      "hex": "#2f6fd0",
+      "role": "Roster Kip dominant clothing: blue shorts (Amendment I, G2-AC46)"
+    },
+    {
+      "id": "kip_acc",
+      "hex": "#ffd23f",
+      "role": "Roster Kip accent: long yellow scarf (Amendment I, G2-AC46)"
     }
   ],
   "players": [
@@ -236,5 +396,5 @@
       "marker": "tee"
     }
   ],
-  "amended": "2026-10-15 (Amendments A + C: HP bar, obstacles, ring FX; Amendment E: Canopy Slam)"
+  "amended": "2026-10-15 (Amendments A + C: HP bar, obstacles, ring FX; Amendment E: Canopy Slam); Amendment I: roster (32 colours)"
 }

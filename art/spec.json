@@ -737,5 +737,185 @@
       "hit",
       "splash"
     ]
+  },
+  "roster": {
+    "status": "full sheets pass 3 (idle/run/splash/crouch + water tint + rings), Amendment I, Gate 2 / G2-AC46; Gate 1 keeps the default monkey",
+    "frame": [
+      40,
+      44
+    ],
+    "anchor": [
+      20,
+      38
+    ],
+    "anchor_meaning": "ground-shadow centre = collision centre (shadow ellipse rx = r px, 1 WU = 1 px)",
+    "characters": {
+      "boulder": 9.0,
+      "brutus": 8.5,
+      "tuck": 8.0,
+      "patch": 7.0,
+      "cinder": 7.0,
+      "sage": 6.5,
+      "flick": 6.0,
+      "kip": 5.5
+    },
+    "turnaround": {
+      "cols": [
+        "front_idle",
+        "back_idle",
+        "side_r_idle"
+      ],
+      "sheet": [
+        120,
+        44
+      ],
+      "file": "sprites/roster/roster_{name}_turnaround.png"
+    },
+    "identity": "no player colour baked in; identity = hud_markers overlay on the HUD layer at marker_offset + hud_roster_rings ground ring",
+    "marker_offset": {
+      "boulder": [
+        0,
+        -34
+      ],
+      "brutus": [
+        0,
+        -38
+      ],
+      "tuck": [
+        0,
+        -32
+      ],
+      "patch": [
+        0,
+        -31
+      ],
+      "cinder": [
+        0,
+        -39
+      ],
+      "sage": [
+        0,
+        -43
+      ],
+      "flick": [
+        0,
+        -43
+      ],
+      "kip": [
+        0,
+        -27
+      ]
+    },
+    "marker_offset_note": "hud_markers 7x7 centre, relative to anchor (20,38); first pass from front idle head top",
+    "sheet": {
+      "rows": [
+        "front",
+        "back",
+        "side_r"
+      ],
+      "cols": [
+        "idle_0",
+        "idle_1",
+        "run_0",
+        "run_1",
+        "run_2",
+        "run_3",
+        "splash_0",
+        "splash_1",
+        "splash_2",
+        "splash_3"
+      ],
+      "sheet": [
+        400,
+        132
+      ],
+      "file": "sprites/roster/roster_{name}_sheet.png",
+      "fps": {
+        "idle": 4,
+        "run": 10,
+        "splash": "10, once, hold last"
+      }
+    },
+    "crouch": {
+      "rows": [
+        "front",
+        "back",
+        "side_r"
+      ],
+      "cols": [
+        "crouch_0",
+        "crouch_1",
+        "crouch_2"
+      ],
+      "sheet": [
+        120,
+        132
+      ],
+      "file": "sprites/roster/roster_{name}_crouch_sheet.png",
+      "timing": "crouch_0 ticks T..T+3, crouch_1 T+4..T+7, crouch_2 T+8..T+11 (same as monkey_crouch)"
+    },
+    "water_tint": {
+      "rows": [
+        "front",
+        "back",
+        "side_r"
+      ],
+      "cols": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "frame": [
+        40,
+        44
+      ],
+      "sheet": [
+        160,
+        132
+      ],
+      "anchor": [
+        20,
+        38
+      ],
+      "file": "sprites/roster/roster_{name}_water_tint.png",
+      "use": "per-character overlay (silhouettes differ, so the default 32x32 status_water_tint cannot be reused); same anchor, 8 fps loop while in water"
+    },
+    "rings": {
+      "frame": [
+        24,
+        10
+      ],
+      "pivot": [
+        12,
+        5
+      ],
+      "rows": [
+        "boulder",
+        "brutus",
+        "tuck",
+        "patch",
+        "cinder",
+        "sage",
+        "flick",
+        "kip"
+      ],
+      "cols": [
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5",
+        "p6",
+        "p7",
+        "p8"
+      ],
+      "sheet": [
+        192,
+        80
+      ],
+      "file": "sprites/hud/hud_roster_rings_sheet.png",
+      "use": "identity ground ring around the shadow at the monkey anchor (ring inner edge just outside r): row = character, col = player. Engine draws it on the ground layer; the HUD-layer marker stays the primary cue."
+    }
   }
 }

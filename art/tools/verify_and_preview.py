@@ -102,6 +102,79 @@ for r in range(8):
 report["bananarang_out_vs_return_trail_shape_diff_px_min"] = min(diffs)
 if min(diffs) < 5: fail("out/return trails too similar")
 report["retired_fx"] = SPEC["retired_fx"]["names"]
+# ---------- Amendment I roster ----------
+RS = SPEC["roster"]; RN = list(RS["characters"])
+for nme in RN:
+    rel = RS["turnaround"]["file"].format(name=nme); exp[rel] = RS["turnaround"]["sheet"]
+    q = os.path.join(ART, rel)
+    if not os.path.exists(q) or list(Image.open(q).size) != RS["turnaround"]["sheet"]: fail(f"roster {nme} size")
+report["sizes_checked"] = len(exp)
+def rmask(nme, col):
+    im = Image.open(os.path.join(ART, RS["turnaround"]["file"].format(name=nme))).convert("RGBA").crop((col * 40, 0, col * 40 + 40, 44))
+    return {(x, y) for y in range(44) for x in range(40) if im.getpixel((x, y))[3] and im.getpixel((x, y))[:3] != COL["shadow"][:3]}, im
+iou = {}
+for vi, vn in enumerate(("front", "back", "side_r")):
+    m = {n: rmask(n, vi)[0] for n in RN}
+    pairs = sorted(((len(m[a] & m[b]) / len(m[a] | m[b]), a, b) for a, b in itertools.combinations(RN, 2)), reverse=True)
+    iou[vn] = {"worst_pair": f"{pairs[0][1]}-{pairs[0][2]}", "worst_iou": round(pairs[0][0], 3), "top3": [(f"{a}-{b}", round(v, 3)) for v, a, b in pairs[:3]], "mean": round(sum(p[0] for p in pairs) / len(pairs), 3)}
+report["roster_silhouette_iou"] = iou
+# full roster sheets (pass 3)
+for key in ("sheet", "crouch", "water_tint"):
+    v = RS[key]
+    if [v["frame"][0] * len(v["cols"]) if "frame" in v else 40 * len(v["cols"]), 44 * len(v["rows"])] != v["sheet"]: fail(f"roster {key} grid")
+    for nme in RN:
+        rel = v["file"].format(name=nme); exp[rel] = v["sheet"]
+        q = os.path.join(ART, rel)
+        if not os.path.exists(q) or list(Image.open(q).size) != v["sheet"]: fail(f"{rel} size")
+rg = RS["rings"]; exp[rg["file"]] = rg["sheet"]
+if list(Image.open(os.path.join(ART, rg["file"])).size) != rg["sheet"]: fail("rings size")
+report["sizes_checked"] = len(exp)
+def smask(nme, key, col, row):
+    im = Image.open(os.path.join(ART, RS[key]["file"].format(name=nme))).convert("RGBA").crop((col * 40, row * 44, col * 40 + 40, row * 44 + 44))
+    return {(x, y) for y in range(44) for x in range(40) if im.getpixel((x, y))[3] and im.getpixel((x, y))[:3] not in (COL["shadow"][:3], COL["fx_slam"][:3], COL["fx_white"][:3])}
+fr_iou = {}; worst_all = (0, "")
+cols = RS["sheet"]["cols"]
+for ci, cn in enumerate(cols[:6]):          # idle_0-1, run_0-3
+    for ri, vn in enumerate(RS["sheet"]["rows"]):
+        m = {n: smask(n, "sheet", ci, ri) for n in RN}
+        v, a, b = max((len(m[a] & m[b]) / len(m[a] | m[b]), a, b) for a, b in itertools.combinations(RN, 2))
+        fr_iou[f"{vn}/{cn}"] = (f"{a}-{b}", round(v, 3))
+        if v > worst_all[0]: worst_all = (v, f"{vn}/{cn} {a}-{b}")
+        if v > 0.75: fail(f"roster IoU {vn}/{cn} {a}-{b} {v:.3f} > 0.75")
+report["roster_iou_per_frame_worst_pair"] = fr_iou
+report["roster_iou_worst_overall_idle_run"] = [worst_all[1], round(worst_all[0], 3)]
+# idle_0 in the sheet must equal the turnaround frame (same art)
+same = all(Image.open(os.path.join(ART, RS["sheet"]["file"].format(name=n))).convert("RGBA").crop((0, ri * 44, 40, ri * 44 + 44)).tobytes() ==
+           Image.open(os.path.join(ART, RS["turnaround"]["file"].format(name=n))).convert("RGBA").crop((ri * 40, 0, ri * 40 + 40, 44)).tobytes() for n in RN for ri in range(3))
+report["roster_sheet_idle0_equals_turnaround"] = same
+if not same: fail("idle_0 != turnaround")
+# crouch reads vs idle: silhouette IoU idle_0 vs crouch_2 per character (lower = more visible tell)
+report["roster_crouch2_vs_idle0_iou"] = {n: round(len(smask(n, "sheet", 0, 0) & smask(n, "crouch", 2, 0)) / len(smask(n, "sheet", 0, 0) | smask(n, "crouch", 2, 0)), 3) for n in RN}
+# run frames differ from idle (legs move): changed pixels idle_0 vs run_0 front
+report["roster_run0_vs_idle0_changed_px_front"] = {n: len(smask(n, "sheet", 0, 0) ^ smask(n, "sheet", 2, 0)) for n in RN}
+# footprint check: shadow half-width at the anchor row == r
+fp = {}
+for nme, r in RS["characters"].items():
+    _, im = rmask(nme, 0); ay = RS["anchor"][1]
+    xs = [x for x in range(40) if im.getpixel((x, ay + 2))[3] or im.getpixel((x, ay))[3]]
+    row = [x for x in range(40) if im.getpixel((x, ay))[3]]
+    fp[nme] = {"r_wu": r, "outer_pixel_centre_px": (row[-1] - row[0]) / 2 if row else None, "pixel_edge_px": (row[-1] - row[0] + 1) / 2 if row else None}
+report["roster_footprint"] = fp
+# bbox (fit check vs 32x32)
+bb = {}
+for nme in RN:
+    _, im = rmask(nme, 0); b = im.split()[3].point(lambda a: 255 if a else 0).getbbox(); bb[nme] = [b[2] - b[0], b[3] - b[1]]
+report["roster_front_bbox_wh_incl_shadow"] = bb
+# grayscale contrast fur vs dominant, dominant vs accent
+report["roster_gray_contrast"] = {n: {"fur_vs_dom": round(abs(lum(COL[n + "_fur"]) - lum(COL[n + "_dom"])), 1), "dom_vs_acc": round(abs(lum(COL[n + "_dom"]) - lum(COL[n + "_acc"])), 1)} for n in RN}
+# clashes with player identity colours (RGB distance < 90)
+cl = []
+for pp in PLAYERS:
+    for n in RN:
+        for suf in ("dom", "acc", "fur"):
+            a, b = COL[pp["color"]], COL[f"{n}_{suf}"]; dist = math.dist(a[:3], b[:3])
+            if dist < 90: cl.append((f"P{pp['n']}", f"{n}_{suf}", round(dist, 1)))
+report["identity_colour_clashes_rgb_lt_90"] = sorted(cl, key=lambda t: t[2])
 # canopy: source pixels opaque (checked above for every file); transparency is an engine setting
 cp = SPEC["props"]["canopy"]
 if not (0 < cp["engine_alpha"] < 1): fail("canopy engine_alpha must be in (0,1)")
@@ -339,10 +412,80 @@ dr3 = ImageDraw.Draw(bigb)
 dr3.text((6, 4), "Amend B: Coconut (P1 -> P5: flight spin, impact; impact frames 0-4; 8 dirs) | Bananarang (P2 -> P6: out leg dotted streak, bounce on hit, return leg chevrons; bounce frames 0-3)", fill=(255, 255, 255, 255))
 bigb.convert("RGB").save(os.path.join(PV, "proof_amendB_coconut_bananarang.png")); to_gray(bigb).convert("RGB").save(os.path.join(PV, "proof_amendB_coconut_bananarang_gray.png"))
 
+# ---------- roster lineups ----------
+def lineup(view_cols=(0,), bg=COL["wood"], silhouette=False):
+    w = 44 * len(RN); h = 48 * len(view_cols)
+    im = Image.new("RGBA", (w, h), bg)
+    for vi, col in enumerate(view_cols):
+        for i, nme in enumerate(RN):
+            fr = Image.open(os.path.join(ART, RS["turnaround"]["file"].format(name=nme))).convert("RGBA").crop((col * 40, 0, col * 40 + 40, 44))
+            if silhouette:
+                a = fr.split()[3]; fr = Image.new("RGBA", fr.size, (0, 0, 0, 255)); fr.putalpha(a)
+            im.alpha_composite(fr, (i * 44 + 2, vi * 48 + 2))
+    return im
+lu = lineup((0, 1, 2))
+lu.convert("RGB").save(os.path.join(PV, "roster_lineup_1x.png")); to_gray(lu).convert("RGB").save(os.path.join(PV, "roster_lineup_1x_gray.png"))
+camf = 1920 / 720   # 720x405 logical view shown at 1080p (x2.667, nearest, non-integer)
+lc = lu.resize((round(lu.width * camf), round(lu.height * camf)), Image.NEAREST)
+lc.convert("RGB").save(os.path.join(PV, "roster_lineup_cam720x405_at1080p.png")); to_gray(lc).convert("RGB").save(os.path.join(PV, "roster_lineup_cam720x405_at1080p_gray.png"))
+sil = lineup((0, 1, 2), bg=(255, 255, 255, 255), silhouette=True)
+sil.resize((sil.width * 3, sil.height * 3), Image.NEAREST).convert("RGB").save(os.path.join(PV, "roster_silhouettes_3x.png"))
+
+# ---------- roster pass 3 previews ----------
+import shutil
+RSH = {n: ld(RS["sheet"]["file"].format(name=n)) for n in RN}; RCR = {n: ld(RS["crouch"]["file"].format(name=n)) for n in RN}
+RWT = {n: ld(RS["water_tint"]["file"].format(name=n)) for n in RN}; RRG = ld(RS["rings"]["file"])
+RFR = lambda n, key, c, r_: (RSH if key == "sheet" else RCR)[n].crop((c * 40, r_ * 44, c * 40 + 40, r_ * 44 + 44))
+seqr = [("sheet", 0, f) for _ in range(2) for f in (0, 1)] + [("sheet", 0, 2 + f) for _ in range(2) for f in range(4)] + \
+       [("sheet", 2, 2 + f) for _ in range(2) for f in range(4)] + [("crouch", 0, f) for f in (0, 0, 1, 1, 2, 2)] + \
+       [("sheet", 0, 6 + f) for f in range(4)] + [("sheet", 0, 9)] * 2
+gfr = []
+for key, row, col in seqr:
+    fr = Image.new("RGBA", (8 * 44, 48), COL["wood"])
+    for i, n in enumerate(RN): fr.alpha_composite(RFR(n, key, col, row), (i * 44 + 2, 2))
+    gfr.append(fr.resize((fr.width * 3, fr.height * 3), Image.NEAREST).convert("RGB"))
+gfr[0].save(os.path.join(PV, "roster_anim_idle_run_crouch_splash.gif"), save_all=True, append_images=gfr[1:], duration=120, loop=0, disposal=1)
+# 720x405 camera mockup: Amendment G Gate 1 4-8p case (R 192), 8 different monkeys, markers on the HUD layer, rings, HP bars
+_W, _H, _CX, _CY = W, H, CX, CY
+W, H, CX, CY = 720, 405, 360, 202
+Rg = 192
+sc = arena(Rg, Rg - 12, telegraph_frame=None, crack=None)
+mk = ld(SPEC["hud"]["markers"]["file"]); mo = RS["marker_offset"]
+hpv = [100, 85, 60, 45, 30, 20, 100, 70]
+views = ["front", "side_r", "front", "back", "front", "side_r", "front", "front"]
+anims = [("sheet", 0), ("sheet", 3), ("crouch", 2), ("sheet", 1), ("sheet", 4), ("sheet", 2), ("sheet", 0), ("sheet", 5)]
+for i, n in enumerate(RN[:7]):
+    a = math.radians(i * 51 + 10); x, y = CX + math.cos(a) * Rg / 2, CY + math.sin(a) * Rg / 2
+    ri = RS["sheet"]["rows"].index(views[i]); key, col = anims[i]
+    put(sc, RRG.crop((i * 24, RN.index(n) * 10, i * 24 + 24, RN.index(n) * 10 + 10)), x, y, RS["rings"]["pivot"])
+    fr = RFR(n, key, col, ri)
+    if i == 5: fr = fr.transpose(Image.FLIP_LEFT_RIGHT)
+    put(sc, fr, x, y, RS["anchor"])
+    put(sc, frame_of(mk, 7, 7, i), x + mo[n][0], y + mo[n][1], (3, 3))
+    hpbar(sc, x, y + mo[n][1] + 30 - 7, hpv[i])
+# one monkey (Kip) in water with its tint overlay + pulse
+a = math.radians(200); x, y = CX + math.cos(a) * (Rg - 12 + 10), CY + math.sin(a) * (Rg - 12 + 10)
+put(sc, RFR("kip", "sheet", 0, 0), x, y, RS["anchor"]); put(sc, RWT["kip"].crop((40, 0, 80, 44)), x, y, RS["anchor"])
+put(sc, frame_of(mk, 7, 7, 7), x + mo["kip"][0], y + mo["kip"][1], (3, 3)); hpbar(sc, x, y + mo["kip"][1] + 23, 22, pulse=0)
+mock = sc.resize((1920, 1080), Image.NEAREST)
+mock.convert("RGB").save(os.path.join(PV, "roster_mockup_cam720x405_8monkeys.png")); to_gray(mock).convert("RGB").save(os.path.join(PV, "roster_mockup_cam720x405_8monkeys_gray.png"))
+W, H, CX, CY = _W, _H, _CX, _CY
+# roster contact sheet (all full sheets, crouch, tint, rings) colour + gray
+rit = [RS[k]["file"].format(name=n) for n in RN for k in ("sheet", "crouch", "water_tint")] + [RS["rings"]["file"]]
+rims = [ld(f) for f in rit]; x = y = 8; rowh = 0; pl = []
+for im in rims:
+    w2, h2 = im.width * 2, im.height * 2
+    if x + w2 + 8 > 1840: x = 8; y += rowh + 22; rowh = 0
+    pl.append((x, y + 14)); x += w2 + 8; rowh = max(rowh, h2)
+rc = Image.new("RGBA", (1840, y + rowh + 30), (128, 128, 128, 255)); d4 = ImageDraw.Draw(rc)
+for (px, py), im, f in zip(pl, rims, rit):
+    rc.alpha_composite(im.resize((im.width * 2, im.height * 2), Image.NEAREST), (px, py)); d4.text((px, py - 13), os.path.basename(f), fill=(0, 0, 0, 255))
+rc.convert("RGB").save(os.path.join(PV, "roster_contact_sheet_color.png")); to_gray(rc).convert("RGB").save(os.path.join(PV, "roster_contact_sheet_gray.png"))
+
 # contact sheet
 items = [os.path.join(ART, SPEC["monkey"]["file"].format(n=p["n"])) for p in PLAYERS] + [os.path.join(ART, SPEC["tiles"]["file"])] + \
         [os.path.join(ART, SPEC["fx"]["file"].format(name=n)) for n in ("bolt", "knockback", "shield", "hit", "splash", "swipe", "burst")] + \
-        [os.path.join(ART, v["file"]) for sec in ("hud", "status", "props", "arena", "abilities") for v in SPEC[sec].values() if isinstance(v, dict) and "file" in v] + [os.path.join(ART, SPEC["monkey_crouch"]["file"].format(n=p["n"])) for p in PLAYERS]
+        [os.path.join(ART, v["file"]) for sec in ("hud", "status", "props", "arena", "abilities") for v in SPEC[sec].values() if isinstance(v, dict) and "file" in v] + [os.path.join(ART, SPEC["monkey_crouch"]["file"].format(n=p["n"])) for p in PLAYERS] + [os.path.join(ART, SPEC["roster"]["turnaround"]["file"].format(name=n)) for n in SPEC["roster"]["characters"]]
 ims = [Image.open(f).convert("RGBA") for f in items]
 sc_ = 2; pad = 12; x = y = pad; rowh = 0; placements = []
 for im in ims:
