@@ -14,9 +14,9 @@ var step_wu: float
 var interval_base: float
 var final_radius: float
 var telegraph_ticks: int
-var drain_milli: int
-var bar_yellow_milli: int
-var bar_red_milli: int
+var drain_hp: float
+var bar_yellow_hp: float
+var bar_red_hp: float
 var chars: Dictionary        # data/characters.json (Amendment K: roster only, no default monkey)
 var char_order: Array = []
 var mass_min: float
@@ -53,9 +53,9 @@ func _init(rules_path := "res://data/game_rules.json", chars_path := "res://data
 	interval_base = float(r.shrink.interval_base_ticks)
 	final_radius = float(r.shrink.final_radius_wu)
 	telegraph_ticks = int(r.shrink.telegraph_ticks)
-	drain_milli = int(r.water.drain_milli_hp_per_tick)
-	bar_yellow_milli = int(r.health.bar.yellow_at_or_below_milli_hp)
-	bar_red_milli = int(r.health.bar.red_at_or_below_milli_hp)
+	drain_hp = float(r.water.drain_hp_per_tick)
+	bar_yellow_hp = float(r.health.bar.yellow_at_or_below_hp)
+	bar_red_hp = float(r.health.bar.red_at_or_below_hp)
 	dummy = r.gate1_test_monkey
 	obs = DataLoader.load_json("res://data/obstacles.json")
 	restitution = float(obs.knockback_bounce.normal_restitution)
@@ -92,8 +92,8 @@ func card_text(id: String) -> String:
 	var e: Dictionary = chars[id]
 	return _card_fmt.format({"name": e.name, "role": e.role, "hp": int(e.hp), "trait": e.trait})
 
-func char_max_milli(id: String) -> int:
-	return int(round(float(chars[id].hp) * 1000.0))
+func char_max_hp(id: String) -> float:
+	return float(chars[id].hp)
 
 func spawn_ring_radius(players: int) -> float:
 	return start_radius(players) / 2.0
@@ -108,20 +108,18 @@ func is_in_water(pos: Vector2, safe_radius: float, r: float) -> bool:
 	return pos.distance_to(center) + r > safe_radius
 
 ## "green" > yellow threshold, "yellow" <= 60 HP and > 30 HP, "red" <= 30 HP
-func bar_band(milli_hp: int) -> String:
-	if milli_hp <= bar_red_milli: return "red"
-	if milli_hp <= bar_yellow_milli: return "yellow"
+func bar_band(hp: float) -> String:
+	if hp <= bar_red_hp: return "red"
+	if hp <= bar_yellow_hp: return "yellow"
 	return "green"
 
 
 ## HUD HP readout: rounded up, so 0 is shown only once hp <= 0 (eliminated). PM-approved 2026-10-15.
-static func display_hp(milli_hp: int) -> int:
-	return int(ceil(maxi(milli_hp, 0) / 1000.0))
+static func display_hp(hp: float) -> int:
+	return int(ceil(maxf(hp, 0.0)))
 
 ## Collision damage in HP (float): 0 at or below threshold, else min(cap, coeff*sqrt(speed-threshold)).
 func collision_damage_hp(speed: float) -> float:
 	if speed <= dmg_threshold: return 0.0
 	return minf(dmg_cap, dmg_coeff * sqrt(speed - dmg_threshold))
 
-static func hp_to_milli(hp: float) -> int:
-	return int(round(hp * 1000.0))

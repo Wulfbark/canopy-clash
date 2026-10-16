@@ -26,7 +26,7 @@ tools/record_obstacles.sh # proof/g1_obstacles_session.mp4 (rock 930/990, tree 3
 
 ## Layout
 - `data/game_rules.json`, `data/player_state.json`, `data/ability_data.json` — every rule number.
-- `scripts/shared/` — GameRules, ArenaState (server-authoritative radius, 12 WU steps, 60-tick telegraph), PlayerState (milli-HP), Simulation (60 Hz), DummyDriver (G1-AC13), Obstacle (Amendment D rock/tree; numbers in data/obstacles.json).
+- `scripts/shared/` — GameRules, ArenaState (server-authoritative radius, 12 WU steps, 60-tick telegraph), PlayerState (float64 HP/DP, AMEND-O Q-O9), Simulation (60 Hz), DummyDriver (G1-AC13), Obstacle (Amendment D rock/tree; numbers in data/obstacles.json).
 - `scripts/client/` — game.gd (select -> countdown -> round, RMB/S input, CameraRig), select_view.gd (K select cards), arena_view.gd (display only: roster sheets, HP bars, markers, edge/telegraph arrows, move marker, HUD), camera_rig.gd, indicators.gd, controls.gd, platform.gdshader (server-radius ring cut), grayscale shader.
 - `scripts/server/server_main.gd` — headless server entry (stub until Gate 3).
 - `tests/run_tests.gd` — headless tests. `proof/`, `logs/` — evidence.

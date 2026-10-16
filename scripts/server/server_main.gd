@@ -24,7 +24,7 @@ func _initialize() -> void:
 	var kill_at := int(args.get("kill-at", "-1"))
 	while not sim.round_over:
 		if sim.tick_n == kill_at:
-			sim.players[0].hp_milli = 0
+			sim.players[0].hp = 0.0
 			print("[server] forced 0 HP id=1 tick=%d" % kill_at)
 		var inputs := {}
 		if dummy:

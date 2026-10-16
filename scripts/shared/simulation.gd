@@ -43,7 +43,7 @@ func start_round(spawns: Array = []) -> void:
 	winner_id = -1
 	for i in players.size():
 		var p := players[i]
-		p.hp_milli = p.max_milli
+		p.hp = p.max_hp
 		p.order_active = false
 		p.path.clear()
 		p.steer_locked = false
@@ -54,7 +54,7 @@ func start_round(spawns: Array = []) -> void:
 		p.water_entry_tick = -1
 		p.water_ticks = 0
 		p.kb = Vector2.ZERO
-		p.dp_milli = 0
+		p.dp = 0.0
 		if i < spawns.size(): p.pos = spawns[i]
 	arena.reset(players.size(), tick_n, players.size())
 	_place_obstacles()
@@ -122,7 +122,7 @@ func _place_obstacles() -> void:
 			var d: Dictionary = g[kind]
 			for k in int(d["count"]):
 				var p := rules.center + Vector2.from_angle(a0 + deg_to_rad(float(d["angle_offset_from_spawn1_deg"]))) * (float(d["r_frac_of_start_radius"]) * r0)
-				obstacles.append(Obstacle.new(oid, kind, p, float(d["collision_radius_wu"]), int(d.get("hp_milli", 0))))
+				obstacles.append(Obstacle.new(oid, kind, p, float(d["collision_radius_wu"]), float(d.get("hp", 0.0))))
 				oid += 1
 	else:
 		var c: Dictionary = g.c_layout
@@ -132,13 +132,13 @@ func _place_obstacles() -> void:
 			for i in n:
 				var a := a0 + TAU * (i + 0.5) / n
 				var p := rules.center + Vector2.from_angle(a) * (float(c[kind + "_r_frac"]) * r0)
-				obstacles.append(Obstacle.new(oid, kind, p, float(g[kind]["collision_radius_wu"]), int(g[kind].get("hp_milli", 0))))
+				obstacles.append(Obstacle.new(oid, kind, p, float(g[kind]["collision_radius_wu"]), float(g[kind].get("hp", 0.0))))
 				oid += 1
 	# same layout as last round: keep the objects, reset them to full state
 	if old.size() == obstacles.size() and range(old.size()).all(func(i): return old[i].kind == obstacles[i].kind and old[i].pos.is_equal_approx(obstacles[i].pos)):
 		obstacles.assign(old)
 		for o in obstacles: o.reset()
-	_olog("[server] obstacles reset tick=%d %s" % [tick_n, str(obstacles.map(func(o): return "%s#%d(%.1f,%.1f) r=%.0f hp_milli=%d" % [o.kind, o.id, o.pos.x, o.pos.y, o.radius, o.hp_milli]))])
+	_olog("[server] obstacles reset tick=%d %s" % [tick_n, str(obstacles.map(func(o): return "%s#%d(%.1f,%.1f) r=%.0f hp=%.6f" % [o.kind, o.id, o.pos.x, o.pos.y, o.radius, o.hp]))])
 
 func _olog(l: String) -> void:
 	obstacle_log.append(l)
@@ -202,15 +202,15 @@ func step(inputs := {}) -> void:
 		if wet:
 			if not p.in_water: p.water_entry_tick = tick_n
 			p.water_ticks = p.water_ticks + 1 if p.in_water else 1
-			p.hp_milli -= rules.drain_milli
+			p.hp -= rules.drain_hp
 		else:
 			p.water_ticks = 0
 		p.in_water = wet
 		if trace:
-			trace_lines.append("tick=%d id=%d dist+r=%.4f radius=%.4f water=%s hp_milli=%d" % [tick_n, p.id, p.pos.distance_to(rules.center) + p.r, arena.radius, wet, p.hp_milli])
+			trace_lines.append("tick=%d id=%d dist+r=%.4f radius=%.4f water=%s hp=%.6f" % [tick_n, p.id, p.pos.distance_to(rules.center) + p.r, arena.radius, wet, p.hp])
 	# 5 eliminations (hp <= 0) and round end
 	for p in players:
-		if p.alive and p.hp_milli <= 0:
+		if p.alive and p.hp <= 0.0:
 			p.alive = false
 			p.in_water = false
 			p.eliminated_tick = tick_n
@@ -240,14 +240,14 @@ func _collide_obstacles(p: PlayerState) -> void:
 			var dmg := rules.collision_damage_hp(speed)
 			p.kb = p.kb - (1.0 + rules.restitution) * vn * n   # normal reversed x0.5, tangential kept
 			if dmg > 0.0:
-				var m := GameRules.hp_to_milli(dmg)
-				p.hp_milli -= m
-				p.dp_milli += m
-				var line := "[server] collision tick=%d monkey=%d %s#%d speed=%.4f dmg_milli=%d monkey_hp_milli=%d dp_milli=%d" % [tick_n, p.id, o.kind, o.id, speed, m, p.hp_milli, p.dp_milli]
+				var m := dmg
+				p.hp -= m
+				p.dp += m
+				var line := "[server] collision tick=%d monkey=%d %s#%d speed=%.4f dmg=%.6f monkey_hp=%.6f dp=%.6f" % [tick_n, p.id, o.kind, o.id, speed, m, p.hp, p.dp]
 				if o.kind == "tree":
-					o.hp_milli -= m
-					line += " tree_hp_milli=%d" % o.hp_milli
-					if o.hp_milli <= 0 and o.broken_tick < 0:
+					o.hp -= m
+					line += " tree_hp=%.6f" % o.hp
+					if o.hp <= 0.0 and o.broken_tick < 0:
 						o.broken_tick = tick_n
 						line += " -> STUMP"
 				_olog(line)

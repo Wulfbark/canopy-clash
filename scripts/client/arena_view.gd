@@ -220,11 +220,11 @@ func _draw_bar_and_marker(p: PlayerState) -> void:
 	_hpbar(_t(hb.file), origin, p, fw, fh)
 
 func _hpbar(bar_tex: Texture2D, origin: Vector2, p: PlayerState, fw: int, fh: int) -> void:
-	var milli := p.hp_milli
+	var hpv := p.hp
 	actors.draw_texture_rect_region(bar_tex, Rect2(origin, Vector2(fw, fh)), Rect2(hpbar_cols["track"] * fw, 0, fw, fh))
-	var fill_px := int(ceil(18.0 * maxi(milli, 0) / float(p.max_milli)))
+	var fill_px := int(ceil(18.0 * maxf(hpv, 0.0) / p.max_hp))
 	if fill_px > 0:
-		var col: int = hpbar_cols["fill_" + sim.rules.bar_band(milli)]
+		var col: int = hpbar_cols["fill_" + sim.rules.bar_band(hpv)]
 		actors.draw_texture_rect_region(bar_tex, Rect2(origin, Vector2(1 + fill_px, fh)), Rect2(col * fw, 0, 1 + fill_px, fh))
 	if p.in_water:
 		var pc: int = hpbar_cols["pulse_%d" % ((sim.tick_n / PULSE_HALF_TICKS) % 2)]
@@ -271,7 +271,7 @@ func _draw_hud() -> void:
 	var dg: Dictionary = spec.hud.digits
 	var dt := _t(dg.file)
 	var cw := int(dg.frame[0]); var ch := int(dg.frame[1])
-	var hp := GameRules.display_hp(me.hp_milli)
+	var hp := GameRules.display_hp(me.hp)
 	var inset := float(ui.hud.hp_text_inset_px)
 	var x := view_rect.position.x + inset
 	var y: float = view_rect.end.y - inset - ch
@@ -308,7 +308,7 @@ func _draw_obstacle(o: Obstacle, t: int) -> void:
 	elif o.is_stump():
 		_prop_frame("stump", "telegraph_0" if tele and (t / PROP_TELEGRAPH_HALF) % 2 == 0 else "idle", at)
 	else:
-		var base := "damaged" if o.hp_milli <= o.max_hp_milli / 2 else "idle"
+		var base := "damaged" if o.hp <= o.max_hp / 2.0 else "idle"
 		_prop_frame("tree_trunk", tf if tele else base, at)
 
 func _draw_canopy(o: Obstacle) -> void:

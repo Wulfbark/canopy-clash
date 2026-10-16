@@ -51,7 +51,7 @@
   },
   "water": {
     "rule": "dist + collision_radius > safe_radius",
-    "drain_milli_hp_per_tick": 150,
+    "drain_hp_per_tick": 0.15,
     "slow": null,
     "grace_ticks": 0,
     "can_exit": true
@@ -60,8 +60,8 @@
     "regen": null,
     "death": "hp_lte_0",
     "bar": {
-      "yellow_at_or_below_milli_hp": 60000,
-      "red_at_or_below_milli_hp": 30000
+      "yellow_at_or_below_hp": 60.0,
+      "red_at_or_below_hp": 30.0
     },
     "max_hp": "per character, data/characters.json"
   },

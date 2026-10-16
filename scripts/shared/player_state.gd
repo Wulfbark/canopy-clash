@@ -4,7 +4,7 @@ extends RefCounted
 
 var id: int
 var char_id := ""
-var max_milli := 100000
+var max_hp := 100.0
 var walk_speed := 0.0     # WU/tick
 var mass := 1.0
 var r := 7.0              # body radius WU
@@ -13,12 +13,12 @@ var prev_pos := Vector2.ZERO
 var facing := Vector2.RIGHT   # last move direction (display)
 var alive := true
 var eliminated_tick := -1
-var hp_milli: int
+var hp: float   # AMEND-O Q-O9: float64 HP, no rounding
 var in_water := false
 var water_entry_tick := -1
 var water_ticks := 0
 var kb := Vector2.ZERO    # knockback velocity WU/tick (Gate 1: fixture-injected only)
-var dp_milli := 0
+var dp := 0.0
 var walk := Vector2.ZERO  # this tick's walk displacement
 # Amendment L move order
 var order_active := false
@@ -35,8 +35,8 @@ func _init(pid: int, p: Vector2) -> void:
 func apply_character(rules: GameRules, cid: String) -> void:
 	var e: Dictionary = rules.chars[cid]
 	char_id = cid
-	max_milli = rules.char_max_milli(cid)
+	max_hp = rules.char_max_hp(cid)
 	walk_speed = float(e.walk_wu_per_tick)
 	mass = float(e.mass)
 	r = float(e.r)
-	hp_milli = max_milli
+	hp = max_hp

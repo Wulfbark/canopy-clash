@@ -13,7 +13,7 @@
       "r_frac_of_start_radius": 0.35,
       "angle_offset_from_spawn1_deg": -90,
       "collision_radius_wu": 6,
-      "hp_milli": 30000
+      "hp": 30.0
     },
     "layout_by_players": {
       "2_3": "amend_d_pair (rock spawn1+90deg, tree spawn1-90deg)",

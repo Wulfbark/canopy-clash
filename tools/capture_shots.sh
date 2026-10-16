@@ -31,7 +31,7 @@ shot g1_2p_telegraph 160 $FP
 shot g1_2p_dropped 205 $FP
 shot g1_4p_intact 30 --players=4
 shot g1_8p_intact 30 --players=8
-shot g1_hp_bars_61_60_31_30_water 20 --players=5 --no-dummy --set-hp=1:61000,2:60000,3:31000,4:30000 --place=2:200:150,3:200:210,4:110:150,5:-20:180
+shot g1_hp_bars_61_59.95_31_30_water 20 --players=5 --no-dummy --set-hp=1:61,2:59.95,3:31,4:30 --place=2:200:150,3:200:210,4:110:150,5:-20:180
 shot g1_obst_monkey_under_canopy 30 $FP --no-dummy --place-near=1:tree:0:14
 shot g1_obst_stump 30 $FP --no-dummy --tree-hp=0 --place-near=1:tree:0:5
 shot g1_obst_rock_telegraph 950 $FP --no-dummy --place-near=1:rock:0:40

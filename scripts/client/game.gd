@@ -8,7 +8,7 @@ extends Node2D
 ##   --fixture-picks=a,b,...           proof fixture: human locks a at --pick-tick, other slots forced to b,... (DEVIATIONS)
 ##   --autoplay  --autoplay-obstacles  --cam=x:y (park camera centre)  --log-edge  --log-ring  --log-arrows
 ##   --screenshot=PATH --shot-tick=N (round tick; --shot-select-tick=N select screen; --shot-global-tick=N countdown) --quit-after-shot
-##   --set-hp=id:milli,...  --place=id:x:y,...  --place-near=id:rock|tree:dx:dy,...  --tree-hp=MILLI  --quit-after-ticks=N  --quit-after-round-end  --grayscale
+##   --set-hp=id:hp,...  --place=id:x:y,...  --place-near=id:rock|tree:dx:dy,...  --tree-hp=HP  --quit-after-ticks=N  --quit-after-round-end  --grayscale
 
 var rules: GameRules
 var sim: Simulation
@@ -66,10 +66,10 @@ func _on_select_done(t: int) -> void:
 		dummy = DummyDriver.new(rules, int(args.get("dummy-seed", rules.dummy.default_seed)))
 	if args.has("set-hp"):
 		for e in String(args["set-hp"]).split(","):
-			var q := e.split(":"); sim.players[int(q[0]) - 1].hp_milli = int(q[1])
+			var q := e.split(":"); sim.players[int(q[0]) - 1].hp = float(q[1])
 	if args.has("tree-hp"):
 		for o in sim.obstacles:
-			if o.kind == "tree": o.hp_milli = int(args["tree-hp"])
+			if o.kind == "tree": o.hp = float(args["tree-hp"])
 	if args.has("place"):
 		for e in String(args["place"]).split(","):
 			var q := e.split(":"); sim.players[int(q[0]) - 1].pos = Vector2(float(q[1]), float(q[2]))
@@ -209,9 +209,9 @@ func _round_tick() -> void:
 		return
 	$Overlay/Countdown.text = ""
 	if p1.in_water != was_wet:
-		print("[client] p1 water=%s tick=%d hp_milli=%d" % [p1.in_water, t, p1.hp_milli])
+		print("[client] p1 water=%s tick=%d hp=%.6f" % [p1.in_water, t, p1.hp])
 	if args.has("log-ring") and sim.tick_n % 30 == 0:
-		print("[ring] tick=%d rule_radius=%.4f p1_sim=(%.4f,%.4f) p1_render=%s p1_hp_milli=%d cam=(%.0f,%.0f)" % [sim.tick_n, sim.arena.radius, p1.pos.x, p1.pos.y, p1.pos.round(), p1.hp_milli, cam.centre.x, cam.centre.y])
+		print("[ring] tick=%d rule_radius=%.4f p1_sim=(%.4f,%.4f) p1_render=%s p1_hp=%.6f cam=(%.0f,%.0f)" % [sim.tick_n, sim.arena.radius, p1.pos.x, p1.pos.y, p1.pos.round(), p1.hp, cam.centre.x, cam.centre.y])
 	if args.has("log-arrows") and sim.tick_n % 30 == 0:
 		print("[arrows] tick=%d view=%s drawn=%s" % [sim.tick_n, str(view_rect), str(view.arrows_drawn)])
 	if args.has("log-edge") and (sim.arena.radius != last_radius or sim.tick_n == 1):
