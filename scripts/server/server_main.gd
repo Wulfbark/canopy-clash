@@ -1,0 +1,22 @@
+extends SceneTree
+## Headless server entry (Gate 1 stub: runs authoritative arena sim; ENet is Gate 3).
+## godot --headless -s res://scripts/server/server_main.gd -- --players=N --kill-at=TICK
+func _initialize() -> void:
+	var args := {}
+	for a in OS.get_cmdline_user_args():
+		var kv := a.trim_prefix("--").split("=", true, 1)
+		args[kv[0]] = kv[1] if kv.size() > 1 else ""
+	var sim := Simulation.new()
+	var n := int(args.get("players", "2"))
+	for i in n:
+		sim.add_player(sim.rules.center)  # parked at centre; eliminated only by radius 0 or --kill-at
+	var kill_at := int(args.get("kill-at", "-1"))
+	print("[server] start players=%d hz=%d" % [n, sim.rules.hz])
+	while sim.arena.radius > 0.0 or sim.alive_count() > 0:
+		if sim.tick_n == kill_at:
+			sim.players[0].alive = false
+			print("[server] forced elimination tick=%d alive=%d" % [kill_at, sim.alive_count()])
+		sim.step()
+		if sim.tick_n > 60 * 600: break
+	print("[server] radius 0 at tick=%d (%.3fs); alive=%d" % [sim.tick_n - 1, (sim.tick_n - 1) / 60.0, sim.alive_count()])
+	quit()

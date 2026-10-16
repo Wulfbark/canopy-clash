@@ -1,0 +1,30 @@
+{
+  "version": "placeholder-v1 (2026-10-15)",
+  "logical_viewport": [640, 360],
+  "display_scale": 3,
+  "directions": ["e", "se", "s", "sw", "w", "nw", "n", "ne"],
+  "direction_angles_deg": [0, 45, 90, 135, 180, 225, 270, 315],
+  "monkey": {
+    "frame": [32, 32], "pivot": [16, 28],
+    "rows": ["front", "back", "side_r"],
+    "cols": ["idle_0","idle_1","run_0","run_1","run_2","run_3","splash_0","splash_1","splash_2","splash_3"],
+    "sheet": [320, 96],
+    "file": "sprites/monkey/monkey_p{n}_sheet.png"
+  },
+  "tiles": {
+    "tile": [16, 16],
+    "cols": ["platform_fill","platform_edge_n","water_0","water_1","water_shore_n"],
+    "sheet": [80, 16],
+    "file": "sprites/tiles/tiles_jungle_placeholder.png"
+  },
+  "fx": {
+    "bolt":      {"frame": [16, 16],   "pivot": [8, 8],    "frames": 3, "rows": "directions", "sheet": [48, 128]},
+    "swipe":     {"frame": [64, 64],   "pivot": [32, 32],  "frames": 4, "rows": "directions", "sheet": [256, 512]},
+    "burst":     {"frame": [112, 112], "pivot": [56, 56],  "frames": 4, "rows": "directions", "sheet": [448, 896]},
+    "knockback": {"frame": [32, 32],   "pivot": [16, 16],  "frames": 4, "rows": "directions", "sheet": [128, 256]},
+    "shield":    {"frame": [32, 32],   "pivot": [16, 28],  "frames": 4, "rows": 1, "sheet": [128, 32]},
+    "hit":       {"frame": [16, 16],   "pivot": [8, 8],    "frames": 4, "rows": 1, "sheet": [64, 16]},
+    "splash":    {"frame": [32, 32],   "pivot": [16, 28],  "frames": 4, "rows": 1, "sheet": [128, 32]},
+    "file": "sprites/fx/fx_{name}_sheet.png"
+  }
+}

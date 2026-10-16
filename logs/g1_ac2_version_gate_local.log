@@ -1,0 +1,10 @@
+=== run A: pinned 4.7.2 ===
+engine version: got=4.7.2.stable.official.ed1daf0bf want=4.7.2.stable.official.ed1daf0bf
+engine sha256 : got=8d106cbe6144c2dc7e881d61d2429c1a8a76e6b22ef48bd5e48dcf934953f71e want=8d106cbe6144c2dc7e881d61d2429c1a8a76e6b22ef48bd5e48dcf934953f71e
+OK: engine pinned
+exit=0
+=== run B: 4.8-beta1 ===
+engine version: got=4.8.beta1.official.4d10419ca want=4.7.2.stable.official.ed1daf0bf
+engine sha256 : got=28485fbd0e4cda4c503c5f3227d9b296fd5b1b4398f9fb00e9a6d72544b55e82 want=8d106cbe6144c2dc7e881d61d2429c1a8a76e6b22ef48bd5e48dcf934953f71e
+FAIL: engine version mismatch
+exit=1

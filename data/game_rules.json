@@ -1,0 +1,11 @@
+{
+  "simulation_hz": 60,
+  "arena": {
+    "center": [320, 180],
+    "radius_keyframes_s": [[0, 136], [20, 136], [75, 50], [90, 14]],
+    "final_shrink": {"starts_at_s": 90, "step_wu": 3.5, "steps": [14, 10.5, 7, 3.5, 0], "interval_base_ticks": 600, "interval_rule": "round_half_up(base * sqrt(alive))"},
+    "round_timeout": null
+  },
+  "water": {"lethal_on_entry": true, "rule": "dist + collision_radius > safe_radius"},
+  "spawn": {"ring_radius_wu": 70, "max_radius_adjustment_wu": 5}
+}

@@ -1,0 +1,33 @@
+{
+  "files_checked": 16,
+  "sizes_checked": 16,
+  "player_luminance": {
+    "P1": 240.7,
+    "P2": 213.1,
+    "P3": 184.5,
+    "P4": 159.5,
+    "P5": 128.4,
+    "P6": 99.5,
+    "P7": 71.6,
+    "P8": 43.0
+  },
+  "min_pairwise_player_luminance_diff": {
+    "value": 24.9,
+    "pair": "P3-P4"
+  },
+  "adjacent_steps": [
+    28.6,
+    28.0,
+    28.9,
+    31.1,
+    24.9,
+    28.6,
+    27.6
+  ],
+  "marker_min_hamming_px_of_25": 4,
+  "marker_vs_outline_min_diff": 28.1,
+  "shield_rim_vs_fur_diff": 157.7,
+  "shield_rim_vs_platform_diff": 154.7,
+  "platform_edge_vs_water_diff": 151.2,
+  "pass": true
+}

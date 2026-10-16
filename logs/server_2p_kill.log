@@ -1,0 +1,10 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[server] start players=2 hz=60
+[server] step tick=5400 t=90.000s radius=14.0 alive=2 next_interval_ticks=849
+[server] forced elimination tick=6000 alive=1
+[server] step tick=6249 t=104.150s radius=10.5 alive=1 next_interval_ticks=600
+[server] step tick=6849 t=114.150s radius=7.0 alive=1 next_interval_ticks=600
+[server] step tick=7449 t=124.150s radius=3.5 alive=1 next_interval_ticks=600
+[server] step tick=8049 t=134.150s radius=0.0 alive=0 next_interval_ticks=0
+[server] radius 0 at tick=8049 (134.150s); alive=0

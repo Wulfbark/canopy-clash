@@ -1,0 +1,5 @@
+{
+  "_note": "Gate 1 only: movement/aim. Combat abilities are Gate 2 and are intentionally not defined yet.",
+  "move": {"speed_wu_s": 75, "directions": 8, "normalize_diagonals": true},
+  "aim": {"mode": "continuous"}
+}

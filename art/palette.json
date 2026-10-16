@@ -1,0 +1,43 @@
+{
+  "name": "canopy-clash-placeholder-v1",
+  "locked": "2026-10-15",
+  "luminance_formula": "Y = 0.2126 R + 0.7152 G + 0.0722 B (sRGB 0-255, no linearisation)",
+  "colors": [
+    {"id": "transparent", "hex": "#00000000", "role": "Empty pixel (alpha 0). Only fully transparent or fully opaque pixels are allowed."},
+    {"id": "outline",     "hex": "#140c1c", "role": "1px outline on every sprite, monkey eyes, marker outlines"},
+    {"id": "shadow",      "hex": "#3a2e3f", "role": "Ground shadow under monkeys (opaque, no alpha)"},
+    {"id": "fur_dark",    "hex": "#5a3a22", "role": "Monkey fur shade, tail, back of legs"},
+    {"id": "fur",         "hex": "#8a5a32", "role": "Monkey fur base (identical for all players)"},
+    {"id": "skin",        "hex": "#d8a878", "role": "Muzzle, belly, palms, inner ears"},
+    {"id": "wood_dark",   "hex": "#4e3b1f", "role": "Platform tile shade / crack lines"},
+    {"id": "wood",        "hex": "#7d6233", "role": "Platform tile base"},
+    {"id": "moss",        "hex": "#5f8a3a", "role": "Platform top-edge moss strip (edge readability)"},
+    {"id": "edge_light",  "hex": "#c9d48a", "role": "Platform rim highlight, 1px, marks the walkable edge"},
+    {"id": "water_deep",  "hex": "#173a5e", "role": "Water base"},
+    {"id": "water",       "hex": "#2a6a9a", "role": "Water ripple mid-tone"},
+    {"id": "foam",        "hex": "#e6f4f1", "role": "Water foam, splash droplets, shoreline"},
+    {"id": "fx_white",    "hex": "#ffffff", "role": "Effect cores, hit sparks, shield rim (max luminance for grayscale)"},
+    {"id": "fx_bolt",     "hex": "#ffd23f", "role": "Seed Bolt body / trail"},
+    {"id": "fx_swipe",    "hex": "#ff7b3a", "role": "Swipe arc"},
+    {"id": "fx_burst",    "hex": "#c56cf0", "role": "Wand Burst cone"},
+    {"id": "fx_shield",   "hex": "#7fe0a0", "role": "Leaf Shield ring fill / leaves"},
+    {"id": "p1",          "hex": "#fff3b0", "role": "Player 1 identity (marker: circle)"},
+    {"id": "p2",          "hex": "#8ee6ff", "role": "Player 2 identity (marker: square)"},
+    {"id": "p3",          "hex": "#98d02f", "role": "Player 3 identity (marker: triangle)"},
+    {"id": "p4",          "hex": "#f5922a", "role": "Player 4 identity (marker: diamond)"},
+    {"id": "p5",          "hex": "#ef5e90", "role": "Player 5 identity (marker: plus)"},
+    {"id": "p6",          "hex": "#256eb4", "role": "Player 6 identity (marker: X)"},
+    {"id": "p7",          "hex": "#7331a7", "role": "Player 7 identity (marker: ring)"},
+    {"id": "p8",          "hex": "#7a1426", "role": "Player 8 identity (marker: bar / T)"}
+  ],
+  "players": [
+    {"n":1,"color":"p1","marker":"circle"},
+    {"n":2,"color":"p2","marker":"square"},
+    {"n":3,"color":"p3","marker":"triangle"},
+    {"n":4,"color":"p4","marker":"diamond"},
+    {"n":5,"color":"p5","marker":"plus"},
+    {"n":6,"color":"p6","marker":"x"},
+    {"n":7,"color":"p7","marker":"ring"},
+    {"n":8,"color":"p8","marker":"tee"}
+  ]
+}

@@ -1,0 +1,37 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS T-G1-AC4-move-(1.0, 0.0) disp=75.00000
+PASS T-G1-AC4-move-(1.0, 1.0) disp=74.99976
+PASS T-G1-AC4-move-(0.0, 1.0) disp=75.00000
+PASS T-G1-AC4-move-(-1.0, 1.0) disp=74.99976
+PASS T-G1-AC4-move-(-1.0, 0.0) disp=75.00000
+PASS T-G1-AC4-move-(-1.0, -1.0) disp=74.99976
+PASS T-G1-AC4-move-(0.0, -1.0) disp=75.00000
+PASS T-G1-AC4-move-(1.0, -1.0) disp=74.99976
+PASS T-G1-AC4-8dir-only 
+PASS T-G1-AC6-radius-0s got=136.0000 want=136.0
+PASS T-G1-AC6-radius-10s got=136.0000 want=136.0
+PASS T-G1-AC6-radius-20s got=136.0000 want=136.0
+PASS T-G1-AC6-radius-47.5s got=93.0000 want=93.0
+PASS T-G1-AC6-radius-75s got=50.0000 want=50.0
+PASS T-G1-AC6-radius-82.5s got=32.0000 want=32.0
+PASS T-G1-AC6-radius-90s got=14.0000 want=14.0
+PASS T-G1-AC6-interval-2alive 849
+PASS T-G1-AC6-interval-4alive 1200
+PASS T-G1-AC6-round-half-up 
+[server] step tick=5400 t=90.000s radius=14.0 alive=4 next_interval_ticks=1200
+[server] step tick=6600 t=110.000s radius=10.5 alive=4 next_interval_ticks=1200
+[server] step tick=7800 t=130.000s radius=7.0 alive=3 next_interval_ticks=1039
+[server] step tick=8839 t=147.317s radius=3.5 alive=3 next_interval_ticks=1039
+[server] step tick=9878 t=164.633s radius=0.0 alive=3 next_interval_ticks=0
+PASS T-G1-AC6-final-steps got=[[5400, 14.0], [6600, 10.5], [7800, 7.0], [8839, 3.5], [9878, 0.0]] want=[[5400, 14.0], [6600, 10.5], [7800, 7.0], [8839, 3.5], [9878, 0.0]]
+PASS T-G1-AC6-step-size-3.5 
+[server] step tick=5400 t=90.000s radius=14.0 alive=2 next_interval_ticks=849
+PASS T-G1-AC6-midinterval-elim-keeps-current 
+PASS T-G1-AC7-equal-is-safe 
+PASS T-G1-AC7-over-is-water 
+PASS T-G1-AC7-elim-tick elim=[3]
+PASS T-G1-AC7-no-slow 
+PASS T-G1-AC7-dead-stays-dead 
+PASS T-G1-AC9-sim-unrounded pos=(326.187164,186.187164) render=(326.0, 186.0)
+RESULT passes=28 fails=0

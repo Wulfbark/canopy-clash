@@ -1,0 +1,33 @@
+# Canopy Clash: placeholder art style guide (Gates 1-3)
+
+Scope: placeholders for G1-AC11 and G2-AC17 only. No costumes, outfits, props, or body variants before Gate 3 (the 4x4 costumes are Out until Gate 5 under the cut). All 8 players share one monkey body. Only the identity colour and the marker change.
+
+## Look
+- Crisp, readable pixel art, top-down 3/4 view. 640x360 logical viewport shown at 3x (1920x1080) using integer scaling.
+- Readability beats detail. Each object has one silhouette, a 1px outline, and at most 3 interior tones.
+- Every sprite gets a 1px outline in `outline` #140c1c (4-connected). No anti-aliasing, gradients, dithering, or alpha blending.
+- Monkeys get an opaque ground-shadow ellipse (`shadow`) under the feet, drawn only on empty pixels and never over the sprite.
+- Light comes from the top. Platform rims get a 1px `edge_light` highlight so the edge reads against water even in grayscale.
+
+## Identity (players must be distinguishable without colour)
+- An overhead marker (5x5 shape, outlined to 7x7) sits above the head in every view and frame, including splash. Shapes: circle, square, triangle, diamond, plus, X, ring, tee.
+- A matching identity scarf band runs across the chest in the player's colour.
+- The 8 identity colours are spaced about 28 luminance steps apart (see PALETTE.md).
+- Fur, body shape, size, and collision radius are identical for every player (fairness rule 6).
+
+## Effects (distinct by shape and motion, not colour)
+| Effect | Shape | Motion |
+|---|---|---|
+| Seed Bolt | small round seed with a straight trail | travels; trail flickers 3 frames |
+| Swipe | thin crescent arc, 110°, reach 27 | sweeps across in 3 frames, then thins out |
+| Wand Burst | wide striped wedge, 65°, reach 52 | grows outward, then breaks into a dashed rim |
+| Leaf Shield | white circular ring plus 6 leaf pips around the monkey | pops up, the pips rotate, then it shatters into dashes |
+| Hit | 4/8-point star spark | flashes, expands into dots, scatters |
+| Knockback | 3 parallel speed lines behind the push direction | streaks shrink and trail off |
+| Splash | foam ring plus a crown of droplets | rises, then the ring widens and fades |
+
+The shield rim is `fx_white` (luminance 255) with a dark outline, the highest-contrast element on screen, so a raised shield reads in grayscale.
+
+## Do / don't
+- Do: use only palette.json colours, integer pixel positions, and nearest-neighbour scaling.
+- Don't: use colour-only differences, sub-pixel motion in source art, glow or blur, or costume details.

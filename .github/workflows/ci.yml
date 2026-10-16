@@ -1,0 +1,17 @@
+name: ci
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  gate1:
+    runs-on: ubuntu-24.04
+    env:
+      GODOT_RELEASE: 4.7.2-stable   # any other value (e.g. 4.8-beta1) must fail check_engine_version
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch Godot
+        run: |
+          curl -sSLfo g.zip "https://github.com/godotengine/godot-builds/releases/download/${GODOT_RELEASE}/Godot_v${GODOT_RELEASE}_linux.x86_64.zip"
+          echo "$(grep binary_zip_sha512 ENGINE_VERSION | cut -d= -f2)  g.zip" | sha512sum -c - || { echo "FAIL: zip checksum mismatch"; exit 1; }
+          unzip -q g.zip && mv Godot_v*_linux.x86_64 godot && chmod +x godot
+      - run: tools/check_engine_version.sh ./godot
+      - run: ./godot --headless --import || true
+      - run: ./godot --headless -s res://tests/run_tests.gd

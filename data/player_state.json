@@ -1,0 +1,5 @@
+{
+  "defaults": {"collision_radius_wu": 7, "move_speed_wu_s": 75, "move_directions": 8, "aim": "continuous"},
+  "characters": {"placeholder_monkey": {"mass_factor": 1.0}},
+  "mass_factor_range": {"min": 0.95, "max": 1.5, "inclusive": true}
+}
