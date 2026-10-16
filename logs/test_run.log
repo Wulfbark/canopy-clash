@@ -46,4 +46,5 @@ PASS T-ROUND-END-before-final
 [sim] round end tick=7098 winner=draw
 PASS T-ROUND-END-draw-same-tick [[7098, -1]]
 PASS T-ROUND-END-final-no-step-after end_tick=7098 radius=7.00
-RESULT passes=33 fails=0
+PASS T-G1-AC11-art-sheets-load 
+RESULT passes=34 fails=0

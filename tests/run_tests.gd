@@ -15,6 +15,7 @@ func _initialize() -> void:
 	t_g1_ac7_water()
 	t_g1_ac9_no_rounding()
 	t_round_end_stops_shrink()
+	t_g1_ac11_sprites_wired()
 	print("RESULT passes=%d fails=%d" % [passes, fails])
 	quit(1 if fails else 0)
 
@@ -126,3 +127,13 @@ func t_round_end_stops_shrink() -> void:
 			if t > s2.round_end_tick: steps_after += 1
 	check("T-ROUND-END-draw-same-tick", e2.size() == 1 and e2[0][1] == -1, str(e2))
 	check("T-ROUND-END-final-no-step-after", steps_after == 0 and s2.arena.radius > 0.0, "end_tick=%d radius=%.2f" % [s2.round_end_tick, s2.arena.radius])
+
+func t_g1_ac11_sprites_wired() -> void:
+	var v = load("res://scripts/client/arena_view.gd").new()
+	v._ready()
+	var ok: bool = v.tiles != null and v.tiles.get_size() == Vector2(80, 16)
+	for i in range(1, 9):
+		var t: Texture2D = v.sheet_for(i)
+		ok = ok and t != null and t.get_size() == Vector2(320, 96)
+	check("T-G1-AC11-art-sheets-load", ok)
+	v.free()

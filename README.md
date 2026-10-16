@@ -13,7 +13,7 @@ $GODOT --headless --import                                  # first time
 $GODOT --headless -s res://tests/run_tests.gd               # tests (exit 0 = all pass)
 $GODOT                                                      # play: WASD move, mouse aim (P1). P2 is an idle placeholder in Gate 1.
 $GODOT -- --log-ring                                        # play + log rule radius vs drawn radius
-$GODOT -- --autoplay --log-ring --quit-after-ticks=10300    # scripted demo through full shrink
+$GODOT -- --autoplay --log-ring --quit-after-ticks=9200    # scripted demo through full shrink
 $GODOT -- --grayscale                                       # grayscale check view
 $GODOT --headless -s res://scripts/server/server_main.gd -- --players=4 [--kill-at=TICK]   # server stub, logs shrink steps
 tools/check_engine_version.sh $GODOT
