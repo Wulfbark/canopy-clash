@@ -510,4 +510,27 @@ for v, a, f in seq:
 frames[0].save(os.path.join(PV, "anim_idle_run_splash.gif"), save_all=True, append_images=frames[1:], duration=140, loop=0, disposal=1)
 json.dump(report, open(os.path.join(PV, "verify_report.json"), "w"), indent=2)
 print(json.dumps(report, indent=2))
-sys.exit(0 if ok else 1)
+
+# ---------- register hash check (runs after every output above is written) ----------
+# Definition (QA run c9755d0): sha256 of the file bytes at `path` (repo-relative), first 12 lowercase hex chars,
+# in the column whose header is "sha256 (12)". Columns are located by header name, never by index.
+import hashlib, re
+REPO = os.path.dirname(ART)
+def register_mismatches():
+    rows = [l.rstrip("\n") for l in open(os.path.join(REPO, "ASSET_REGISTER.md")) if l.startswith("| ")]
+    hdr = [c.strip() for c in rows[0].split("|")]
+    hi = hdr.index("sha256 (12)"); bad = []
+    for l in rows[1:]:
+        c = [x.strip() for x in l.split("|")]
+        m = re.search(r"`([^`]+)`", l)
+        if len(c) != len(hdr): bad.append(f"column count {len(c)} != {len(hdr)}: {l[:60]}"); continue
+        if not m: continue
+        fp = os.path.join(REPO, m.group(1))
+        if not os.path.exists(fp): bad.append(f"missing file {m.group(1)}"); continue
+        want = hashlib.sha256(open(fp, "rb").read()).hexdigest()[:12]
+        if c[hi] != want: bad.append(f"{m.group(1)} register {c[hi]} actual {want}")
+    return len(rows) - 1, bad
+nrows, bad = register_mismatches()
+print(f"REGISTER: {nrows} rows, {len(bad)} mismatches")
+for b in bad: print("FAIL: register", b)
+sys.exit(0 if ok and not bad else 1)
