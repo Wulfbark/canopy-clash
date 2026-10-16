@@ -1,0 +1,1 @@
+[shot-log] 2026-10-16T10:16:52Z shot=g1_ac38_telegraph_early_color seed=1 layout=injected fixture-picks=true (patch,cinder) args=--screenshot=/workspace/canopy-clash/proof/g1_ac38_telegraph_early_color.png --shot-tick=140 --quit-after-ticks=142 --fixture-picks=patch,cinder --pick-tick=2 --fixture-layout

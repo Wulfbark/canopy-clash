@@ -1,9 +1,9 @@
-[server] obstacles reset tick=0 ["rock#1(320.0,-50.4) r=10 hp_milli=0", "tree#2(320.0,280.8) r=6 hp_milli=30000"]
+[server] obstacles reset tick=0 ["rock#1(320.0,-50.4) r=10 hp=0.000000", "tree#2(320.0,280.8) r=6 hp=30.000000"]
 [server] obstacle telegraph start rock#1 tick=930 step_tick=990
 [server] obstacle removed (sunk) rock#1 tick=990 radius=228.0
 [server] obstacle telegraph start tree#2 tick=3108 step_tick=3168
 [server] obstacle removed (sunk) tree#2 tick=3168 radius=96.0
-[server] obstacles reset tick=3300 ["rock#1(320.0,-50.4) r=10 hp_milli=0", "tree#2(320.0,280.8) r=6 hp_milli=30000"]
+[server] obstacles reset tick=3300 ["rock#1(320.0,-50.4) r=10 hp=0.000000", "tree#2(320.0,280.8) r=6 hp=30.000000"]
 [server] round start tick=0 players=2 start_radius=288.0 first_step_tick=198
 [server] telegraph start tick=138 ring=288.0->276.0 step_tick=198
 [server] step tick=198 t=3.300s radius=276.0 alive=2 next_step_tick=396

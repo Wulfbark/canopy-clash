@@ -1,1 +1,1 @@
-[shot-log] 2026-10-16T09:59:41Z shot=g1_screen_2p_1920x1080 seed=1 fixture-picks=true (patch,cinder) args=--players=2 --fixture-picks=patch,cinder --pick-tick=2
+[shot-log] 2026-10-16T10:20:44Z shot=g1_screen_2p_1920x1080 seed=1 layout=injected fixture-picks=true (patch,cinder) args=--players=2 --fixture-picks=patch,cinder --pick-tick=2 --fixture-layout

@@ -1,0 +1,20 @@
+{
+  "_source": "AMEND-M placement YAML + AMEND-N G1-AC40/41 (Gate 1 random layout per round) + AMEND-O (mud not in Gate 1 pool until built in Gate 2). Binding 2026-10-16.",
+  "seed_rule": "layout seed = match_seed + round_index",
+  "gate1_pool_built": ["rock", "tree"],
+  "gate1_pool_stage": "pool1",
+  "order": ["shipwreck", "big_boulder", "mud", "rock", "palm", "tree", "tall_grass"],
+  "bands_R": {"rock": [0.70, 0.85], "tree": [0.25, 0.45], "big_boulder": [0.50, 0.75], "palm": [0.55, 0.80], "shipwreck_centre": [0.15, 0.45], "tall_grass": [0.25, 0.60], "mud_centre": [0.15, 0.75]},
+  "solid_radius_wu": {"rock": 10, "tree": 6, "palm": 5, "big_boulder": 16},
+  "min_edge_gap_wu": 20,
+  "min_from_spawn_wu": 25,
+  "centre_clear_wu": 15,
+  "draws_per_object": 32,
+  "max_respins": 256,
+  "sampling": "radius area-uniform in band, angle uniform",
+  "counts_gate1": {"_rule": "Gate 2 base x1.5 rounded up (AMEND-M count table)", "rock": "ceil(1.5*n)", "tree_players_max": 4, "tree": 2},
+  "footprint_cap_frac": 0.12,
+  "footprint_drop_order": ["palm", "tree", "rock", "shipwreck", "big_boulder"],
+  "fallbacks_file": "res://data/layout_fallbacks_gate1.json",
+  "fixture_match_seed": 1
+}

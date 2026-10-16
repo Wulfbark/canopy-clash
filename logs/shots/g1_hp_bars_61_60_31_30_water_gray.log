@@ -1,1 +1,0 @@
-[shot-log] 2026-10-16T09:55:53Z shot=g1_hp_bars_61_60_31_30_water_gray seed=1 fixture-picks=false args=--screenshot=/workspace/canopy-clash/proof/g1_hp_bars_61_60_31_30_water_gray.png --shot-tick=20 --quit-after-ticks=22 --grayscale --players=5 --no-dummy --set-hp=1:61000,2:60000,3:31000,4:30000 --place=2:200:150,3:200:210,4:110:150,5:-20:180

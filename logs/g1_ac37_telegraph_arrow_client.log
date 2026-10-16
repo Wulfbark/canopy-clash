@@ -1,4 +1,5 @@
-[fixture] proof fixture flags in use: ["fixture-picks", "pick-tick", "place", "cam"]
+[fixture] proof fixture flags in use: ["fixture-picks", "pick-tick", "place", "cam", "fixture-layout"]
+[fixture] fixture-injected layout (D/C fixed positions) in use
 [client] select screen open global_tick=0 players=2 (1 human, 1 test monkeys)
 [client] arena loaded behind select screen at global_tick=0 (rules, art, platform shader)
 [select] tick=2 id=1 highlight patch

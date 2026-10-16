@@ -1,14 +1,33 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5205:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5205:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5205:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5728:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) Unknown PCM default
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:97)
+WARNING: All audio drivers failed, falling back to the dummy driver.
+     at: initialize (servers/audio/audio_server.cpp:258)
+
+[fixture] proof fixture flags in use: ["fixture-picks", "pick-tick", "place", "fixture-layout"]
+[fixture] fixture-injected layout (D/C fixed positions) in use
 [client] select screen open global_tick=0 players=2 (1 human, 1 test monkeys)
 [client] arena loaded behind select screen at global_tick=0 (rules, art, platform shader)
 [select] tick=1 id=1 highlight patch
 [select] tick=1 id=1 LOCK patch
-[select] tick=1 id=2 assigned cinder (test monkey after human lock)
-[select] start tick=1 picks=["patch", "cinder"]
+[select] tick=2 id=2 assigned cinder (test monkey, tick after human lock)
+[select] start tick=3 picks=["patch", "cinder"]
 [fixture] picks forced to ["patch", "cinder"] (proof fixture, DEVIATIONS)
 [server] round start tick=0 players=2 start_radius=288.0 first_step_tick=198
-[server] obstacles reset tick=0 ["rock#1(320.0,-50.4) r=10 hp_milli=0", "tree#2(320.0,280.8) r=6 hp_milli=30000"]
-[client] select screen closed select_tick=1 global_tick=0 picks=["patch", "cinder"] countdown_ticks=180
-[client] players=2 start_radius=288.0 spawn_ring=144.0 camera=pan start_on_own_monkey=(313.0,180.0) logical_view=640x360 integer_scale
+[server] obstacles reset tick=0 ["rock#1(320.0,-50.4) r=10 hp=0.000000", "tree#2(320.0,280.8) r=6 hp=30.000000"]
+[client] select screen closed select_tick=3 global_tick=0 picks=["patch", "cinder"] countdown_ticks=180
+[client] players=2 start_radius=288.0 spawn_ring=144.0 camera=pan start_on_own_monkey=(317.0,180.0) logical_view=640x360 integer_scale
 [client] countdown over global_tick=180 round tick 0 next
 [edge] tick=0 server_radius=288.000 rays=360 worst_ray_gap=-1.029 median_edge=287.662 min_ray=286.971 max_ray=287.963 platform_pixels=260600 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=0 layer=platform_offscreen_624x624
 [server] telegraph start tick=138 ring=288.0->276.0 step_tick=198
@@ -83,7 +102,7 @@
 [edge] tick=4356 server_radius=24.000 rays=360 worst_ray_gap=-4.188 median_edge=22.638 min_ray=19.812 max_ray=23.927 platform_pixels=1627 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=10 layer=platform_offscreen_624x624
 [server] telegraph start tick=4494 ring=24.0->12.0 step_tick=4554
 [server] step tick=4554 t=75.900s radius=12.0 alive=2 next_step_tick=4752
-[client] p1 water=true tick=4554 hp_milli=99850
+[client] p1 water=true tick=4554 hp=99.850000
 [edge] tick=4554 server_radius=12.000 rays=360 worst_ray_gap=-4.222 median_edge=10.607 min_ray=7.778 max_ray=11.853 platform_pixels=365 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=4 layer=platform_offscreen_624x624
 [server] telegraph start tick=4692 ring=12.0->0.0 step_tick=4752
 [server] step tick=4752 t=79.200s radius=0.0 alive=2 next_step_tick=-1
@@ -92,4 +111,4 @@
 [sim] eliminated id=2 tick=5220
 [server] shrink stopped at round end tick=5220 radius=0.000
 [sim] round end tick=5220 winner=draw
-[client] p1 water=false tick=5220 hp_milli=-50
+[client] p1 water=false tick=5220 hp=-0.050000

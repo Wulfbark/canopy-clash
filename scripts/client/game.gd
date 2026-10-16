@@ -5,6 +5,7 @@ extends Node2D
 ## effect in Gate 1, arrows / edge-scroll = camera pan. P2 = G1-AC13 test monkey (move orders, seeded); P3+ idle.
 ## Fixture flags (after --): --players=N --dummy-seed=S --no-dummy --select-seed=S
 ##   --pick=CID [--pick-tick=N]        human highlights + locks CID on select tick N (default 30)
+##   --fixture-layout (inject D/C fixed layout)  --match-seed=S (fixed layout seed)
 ##   --fixture-picks=a,b,...           proof fixture: human locks a at --pick-tick, other slots forced to b,... (DEVIATIONS)
 ##   --autoplay  --autoplay-obstacles  --cam=x:y (park camera centre)  --log-edge  --log-ring  --log-arrows
 ##   --screenshot=PATH --shot-tick=N (round tick; --shot-select-tick=N select screen; --shot-global-tick=N countdown) --quit-after-shot
@@ -39,6 +40,11 @@ func _ready() -> void:
 	n = clampi(int(args.get("players", 2)), 2, rules.max_players)
 	# K: the select screen is the load screen; the arena (sim, art, platform) loads behind it.
 	sim = Simulation.new(rules)
+	# AMEND-N G1-AC40: live = random layout per round (server seed); fixtures inject the D/C layout or fix the seed
+	sim.layout_mode = "injected" if args.has("fixture-layout") else "random"
+	sim.match_seed = int(args["match-seed"]) if args.has("match-seed") else randi()
+	if sim.layout_mode == "random": print("[client] layout random per round match_seed=%d%s" % [sim.match_seed, " (fixture seed)" if args.has("match-seed") else ""])
+	else: print("[fixture] fixture-injected layout (D/C fixed positions) in use")
 	view = $ArenaView
 	sel = $Select
 	sel.rules = rules

@@ -3,13 +3,15 @@
 # integer-scale check. Fixture picks Patch (P1, human) vs Cinder (P2) unless stated (--fixture-picks, DEVIATIONS).
 set -u; cd "$(dirname "$0")/.."; G="${1:-$HOME/bin/godot}"; mkdir -p proof logs
 Xvfb :78 -screen 0 1920x1080x24 >/dev/null 2>&1 & XP=$!; sleep 1
-FP="--fixture-picks=patch,cinder --pick-tick=2"
+FP="--fixture-picks=patch,cinder --pick-tick=2 --fixture-layout"
+FL="--fixture-layout"
 # PM ruling #35: every capture gets logs/shots/<shot id>.log (shot id, seed, fixture-picks flag, full args).
 SEED=$(python3 -c "import json;print(json.load(open('data/game_rules.json'))['dummy']['default_seed'])" 2>/dev/null || echo 1)
 mkdir -p logs/shots; rm -f logs/shots/*.log
-logshot() { local id=$1; shift; local fp=false sd=$SEED a
-  for a in "$@"; do case $a in --fixture-picks=*) fp="true (${a#*=})";; --dummy-seed=*) sd=${a#*=};; esac; done
-  local line="[shot-log] $(date -u +%FT%TZ) shot=$id seed=$sd fixture-picks=$fp args=$*"
+logshot() { local id=$1; shift; local fp=false sd=$SEED lay="random(unseeded)" a
+  for a in "$@"; do case $a in --fixture-picks=*) fp="true (${a#*=})";; --dummy-seed=*) sd=${a#*=};; --fixture-layout) lay=injected;; --match-seed=*) lay="random(match_seed=${a#*=})";; esac; done
+  [[ " $* " == *" --fixture-layout "* ]] && lay=injected
+  local line="[shot-log] $(date -u +%FT%TZ) shot=$id seed=$sd layout=$lay fixture-picks=$fp args=$*"
   echo "$line" >> logs/shots/$id.log; echo "$line" >> logs/shots/INDEX.log; }
 run() { local a; for a in "$@"; do [[ $a == --screenshot=* ]] && { local f=${a##*/}; logshot "${f%.png}" "$@"; }; done
   DISPLAY=:78 timeout 600 "$G" --rendering-driver opengl3 --resolution 1920x1080 -- "$@" 2>&1 | grep -E "^\[(client|select|shot|fixture|arrows)\]" ; }
@@ -29,15 +31,21 @@ run $FP --screenshot=$PWD/proof/g1_countdown.png --shot-global-tick=60 --quit-af
 shot g1_2p_intact 30 $FP
 shot g1_2p_telegraph 160 $FP
 shot g1_2p_dropped 205 $FP
-shot g1_4p_intact 30 --players=4
-shot g1_8p_intact 30 --players=8
-shot g1_hp_bars_61_59.95_31_30_water 20 --players=5 --no-dummy --set-hp=1:61,2:59.95,3:31,4:30 --place=2:200:150,3:200:210,4:110:150,5:-20:180
+shot g1_4p_intact 30 --players=4 $FL
+shot g1_8p_intact 30 --players=8 $FL
+shot g1_hp_bars_61_59.95_31_30_water 20 --players=5 $FL --no-dummy --set-hp=1:61,2:59.95,3:31,4:30 --place=2:200:150,3:200:210,4:110:150,5:-20:180
 shot g1_obst_monkey_under_canopy 30 $FP --no-dummy --place-near=1:tree:0:14
 shot g1_obst_stump 30 $FP --no-dummy --tree-hp=0 --place-near=1:tree:0:5
 shot g1_obst_rock_telegraph 950 $FP --no-dummy --place-near=1:rock:0:40
+# AMEND-N G1-AC38: doomed band early / late in the 60-tick telegraph (2p: telegraph 138..197), color + grayscale
+shot g1_ac38_telegraph_early 140 $FP
+shot g1_ac38_telegraph_late 196 $FP
+# AMEND-N G1-AC40: random per-round layout on fixed seeds (2p R288 and 8p R336)
+shot g1_ac40_random_layout_2p_seed7 30 --fixture-picks=patch,cinder --pick-tick=2 --match-seed=7
+shot g1_ac40_random_layout_8p_seed7 30 --players=8 --match-seed=7
 # L edge arrows (G1-AC35): camera parked at the bound, 4p, every monkey off-screen
-shot g1_edge_arrows_4p 40 --players=4 --no-dummy --cam=320:-200 --log-arrows
-run --players=4 --no-dummy --cam=320:-200 --log-arrows --quit-after-ticks=61 > logs/g1_ac35_edge_arrows_client.log
+shot g1_edge_arrows_4p 40 --players=4 $FL --no-dummy --cam=320:-200 --log-arrows
+run --players=4 --no-dummy --cam=320:-200 $FL --log-arrows --quit-after-ticks=61 > logs/g1_ac35_edge_arrows_client.log
 # L telegraph arrow (G1-AC37): camera parked at C+(220,220); ring off-screen during the 4296..4355 telegraph
 run $FP --no-dummy --place=1:313:180,2:327:180 --cam=540:400 --log-arrows --screenshot=$PWD/proof/g1_telegraph_arrow.png --shot-tick=4320 --quit-after-ticks=4322 > logs/g1_ac37_telegraph_arrow_client.log; up g1_telegraph_arrow
 # live 1920x1080 X grabs for the integer-scale check (G1-AC3): 2p R288 and 4p R336

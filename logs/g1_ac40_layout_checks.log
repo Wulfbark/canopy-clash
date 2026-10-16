@@ -1,0 +1,17 @@
+[layout-check] gate=1 pool=rock+tree R=288 n=2 seeds=1000 failures=0 counts={ "rock": 3, "tree": 2 }
+[layout-check] gate=1 pool=rock+tree R=336 n=2 seeds=1000 failures=0 counts={ "rock": 3, "tree": 2 }
+[layout-check] gate=1 pool=rock+tree R=288 n=3 seeds=1000 failures=0 counts={ "rock": 5, "tree": 2 }
+[layout-check] gate=1 pool=rock+tree R=336 n=3 seeds=1000 failures=0 counts={ "rock": 5, "tree": 2 }
+[layout-check] gate=1 pool=rock+tree R=288 n=4 seeds=1000 failures=0 counts={ "rock": 6, "tree": 2 }
+[layout-check] gate=1 pool=rock+tree R=336 n=4 seeds=1000 failures=0 counts={ "rock": 6, "tree": 2 }
+[layout-check] gate=1 pool=rock+tree R=288 n=5 seeds=1000 failures=0 counts={ "rock": 8, "tree": 0 }
+[layout-check] gate=1 pool=rock+tree R=336 n=5 seeds=1000 failures=0 counts={ "rock": 8, "tree": 0 }
+[layout-check] gate=1 pool=rock+tree R=288 n=6 seeds=1000 failures=0 counts={ "rock": 9, "tree": 0 }
+[layout-check] gate=1 pool=rock+tree R=336 n=6 seeds=1000 failures=0 counts={ "rock": 9, "tree": 0 }
+[layout-check] gate=1 pool=rock+tree R=288 n=7 seeds=1000 failures=0 counts={ "rock": 11, "tree": 0 }
+[layout-check] gate=1 pool=rock+tree R=336 n=7 seeds=1000 failures=0 counts={ "rock": 11, "tree": 0 }
+[layout-check] gate=1 pool=rock+tree R=288 n=8 seeds=1000 failures=0 counts={ "rock": 12, "tree": 0 }
+[layout-check] gate=1 pool=rock+tree R=336 n=8 seeds=1000 failures=0 counts={ "rock": 12, "tree": 0 }
+[layout-check] total=14000 failures=0 fallbacks_used=0 max_respins=0
+[layout-check] seed 42 round 0: ["rock207.923767090,5.746780396", "rock529.408325195,230.409103394", "rock445.827270508,378.656646729", "tree421.933898926,255.351776123", "tree403.541687012,163.216400146"]
+[layout-check] seed 42 round 1: ["rock434.373901367,-35.157928467", "rock134.968566895,69.773582458", "rock183.683624268,-13.702743530", "tree398.662567139,193.825271606", "tree366.277648926,261.613769531"]

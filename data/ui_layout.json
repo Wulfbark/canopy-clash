@@ -35,6 +35,11 @@
   "countdown": {
     "_note": "label rect/font in scenes/main.tscn Overlay/Countdown: rect 290,150-350,210 logical px, font 48, outline 8"
   },
+  "platform": {
+    "_source": "AMEND-N G1-AC38: doomed band value ramps toward wet sand over the 60-tick telegraph (palette wet_sand), plus Art ring_fx dark cracks + pulse",
+    "wet_sand_hex": "7a6a50",
+    "telegraph_wet_sand_ramp_max": 0.45
+  },
   "hud": {
     "hp_text_inset_px": 6,
     "hpbar_gap_above_marker_px": 6,

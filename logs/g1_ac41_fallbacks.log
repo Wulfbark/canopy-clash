@@ -1,0 +1,14 @@
+[fallback] forced cap R=288 n=2 loaded=gate1_pool1_R288_n2 objects=5 check=PASS
+[fallback] forced cap R=336 n=2 loaded=gate1_pool1_R336_n2 objects=5 check=PASS
+[fallback] forced cap R=288 n=3 loaded=gate1_pool1_R288_n3 objects=7 check=PASS
+[fallback] forced cap R=336 n=3 loaded=gate1_pool1_R336_n3 objects=7 check=PASS
+[fallback] forced cap R=288 n=4 loaded=gate1_pool1_R288_n4 objects=8 check=PASS
+[fallback] forced cap R=336 n=4 loaded=gate1_pool1_R336_n4 objects=8 check=PASS
+[fallback] forced cap R=288 n=5 loaded=gate1_pool1_R288_n5 objects=8 check=PASS
+[fallback] forced cap R=336 n=5 loaded=gate1_pool1_R336_n5 objects=8 check=PASS
+[fallback] forced cap R=288 n=6 loaded=gate1_pool1_R288_n6 objects=9 check=PASS
+[fallback] forced cap R=336 n=6 loaded=gate1_pool1_R336_n6 objects=9 check=PASS
+[fallback] forced cap R=288 n=7 loaded=gate1_pool1_R288_n7 objects=11 check=PASS
+[fallback] forced cap R=336 n=7 loaded=gate1_pool1_R336_n7 objects=11 check=PASS
+[fallback] forced cap R=288 n=8 loaded=gate1_pool1_R288_n8 objects=12 check=PASS
+[fallback] forced cap R=336 n=8 loaded=gate1_pool1_R336_n8 objects=12 check=PASS

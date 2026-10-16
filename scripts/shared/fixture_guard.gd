@@ -1,7 +1,7 @@
 class_name FixtureGuard
 extends RefCounted
 ## PM ruling #35: proof fixture flags are client/test only. A live (server) process must refuse to start with any.
-const FIXTURE_ONLY := ["fixture-picks", "pick", "pick-tick", "place", "place-near", "set-hp", "tree-hp", "autoplay", "autoplay-obstacles", "cam"]
+const FIXTURE_ONLY := ["fixture-picks", "pick", "pick-tick", "place", "place-near", "set-hp", "tree-hp", "autoplay", "autoplay-obstacles", "cam", "fixture-layout", "match-seed"]
 
 ## Returns the fixture flags present in args (empty = clean).
 static func found(args: Dictionary) -> Array:

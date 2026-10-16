@@ -44,6 +44,9 @@ func _initialize() -> void:
 	t_g1_ac28_per_character_body()
 	t_g1_ac29_roster_art()
 	t_g1_ac30_select()
+	t_g1_ac40_layout()
+	t_g1_ac41_fallbacks()
+	t_g1_ac11_no_seams_grass_floor()
 	t_g1_ac30_card_layout_fix_c()
 	t_g1_ac32_start_rule()
 	t_g1_ac33_countdown()
@@ -695,6 +698,77 @@ func t_g1_ac29_roster_art() -> void:
 		ok = ok and t != null and t.get_size() == Vector2(400, 132)
 	var view := FileAccess.get_file_as_string("res://scripts/client/arena_view.gd")
 	check("T-G1-AC29-8-roster-sheets-load-and-wired", ok and view.contains("roster.sheet.file") and not view.contains("monkey.file"))
+
+# ---------------- AMEND-N G1-AC40 / AC41: random Gate 1 layout per round ----------------
+func t_g1_ac40_layout() -> void:
+	var r := GameRules.new()
+	var g := LayoutGen.new(r)
+	var sim := Simulation.new(r)
+	var lines: Array[String] = []
+	var want_rocks := [3, 5, 6, 8, 9, 11, 12]
+	var ok_counts := true
+	var fails := 0; var total := 0; var fallbacks := 0; var max_respins := 0
+	for n in range(2, 9):
+		var c := g.counts_gate1(n)
+		ok_counts = ok_counts and int(c.rock) == want_rocks[n - 2] and int(c.tree) == (2 if n <= 4 else 0)
+		for R in [288.0, 336.0]:
+			var sp := []
+			var rr: float = R / 2.0
+			for i in n: sp.append(r.center + Vector2.from_angle(PI + TAU * i / n) * rr)
+			var cell_fail := 0
+			for seed_v in 1000:
+				var res := g.generate(R, n, sp, seed_v)
+				total += 1
+				if res.fallback: fallbacks += 1
+				max_respins = maxi(max_respins, int(res.respins))
+				var e := g.check(res.objects, R, n, sp)
+				if e != "": fails += 1; cell_fail += 1
+			lines.append("[layout-check] gate=1 pool=rock+tree R=%d n=%d seeds=1000 failures=%d counts=%s" % [int(R), n, cell_fail, str(g.capped_counts(c, R))])
+	check("T-G1-AC40-counts-rocks-ceil1.5n-trees-2-at-2-4p", ok_counts)
+	check("T-G1-AC40-all-checks-n2-8-R288-336-1000-seeds", fails == 0 and total == 14000, "fails=%d fallbacks=%d max_respins=%d" % [fails, fallbacks, max_respins])
+	# determinism: same seed + round index -> identical; different round index -> different
+	var mk := func(ms: int, rounds: int) -> Array:
+		var s := Simulation.new(r)
+		s.layout_mode = "random"; s.match_seed = ms
+		var sp2 := s.spawn_points(2)
+		for i in 2: s.add_player(sp2[i], r.char_order[i])
+		var out := []
+		for k in rounds:
+			s.start_round(sp2)
+			out.append(s.obstacles.map(func(o): return "%s%.9f,%.9f" % [o.kind, o.pos.x, o.pos.y]))
+		return out
+	var a: Array = mk.call(42, 2); var b: Array = mk.call(42, 2)
+	check("T-G1-AC40-same-seed-identical-different-round-different", str(a) == str(b) and str(a[0]) != str(a[1]))
+	var inj := Simulation.new(r)
+	check("T-G1-AC40-fixtures-use-injected-layout-by-default", inj.layout_mode == "injected" and FixtureGuard.FIXTURE_ONLY.has("fixture-layout") and FixtureGuard.FIXTURE_ONLY.has("match-seed"))
+	lines.append("[layout-check] total=%d failures=%d fallbacks_used=%d max_respins=%d" % [total, fails, fallbacks, max_respins])
+	lines.append("[layout-check] seed 42 round 0: %s" % str(a[0]))
+	lines.append("[layout-check] seed 42 round 1: %s" % str(a[1]))
+	save_log("res://logs/g1_ac40_layout_checks.log", lines)
+
+func t_g1_ac11_no_seams_grass_floor() -> void:
+	var sh := FileAccess.get_file_as_string("res://scripts/client/platform.gdshader")
+	var view := FileAccess.get_file_as_string("res://scripts/client/arena_view.gd")
+	var spec := DataLoader.load_json("res://art/spec.json")
+	var ui := DataLoader.load_json("res://data/ui_layout.json")
+	check("T-G1-AC11-N-grass-floor-no-seam-row-sampled-ramp-from-data", sh.contains("floor_tiles") and not sh.contains("8.0 + floor(m)") and not sh.contains("ring_w);\n\t\tif (m < 8.0)") and view.contains("spec.floor") and spec.floor.seams_drawn == false and ui.platform.has("telegraph_wet_sand_ramp_max"))
+
+func t_g1_ac41_fallbacks() -> void:
+	var r := GameRules.new()
+	var g := LayoutGen.new(r)
+	var lines: Array[String] = []
+	var bad := 0; var n_checked := 0
+	for n in range(2, 9):
+		for R in [288.0, 336.0]:
+			var sp := []
+			for i in n: sp.append(r.center + Vector2.from_angle(PI + TAU * i / n) * (R / 2.0))
+			var res := g.generate(R, n, sp, 123, true)
+			var e := g.check(res.objects, R, n, sp)
+			n_checked += 1
+			if e != "" or not res.fallback or res.key != g.fallback_key(R, n): bad += 1
+			lines.append("[fallback] forced cap R=%d n=%d loaded=%s objects=%d check=%s" % [int(R), n, res.key, res.objects.size(), "PASS" if e == "" else e])
+	check("T-G1-AC41-14-built-stage-fallbacks-pass-and-forced-cap-loads-right-one", bad == 0 and n_checked == 14 and g.fb.size() == 42)
+	save_log("res://logs/g1_ac41_fallbacks.log", lines)
 
 # ---------------- K select / start / countdown ----------------
 func t_g1_ac30_card_layout_fix_c() -> void:

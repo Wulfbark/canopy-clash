@@ -18,6 +18,8 @@ func _initialize() -> void:
 		for i in n: spawns.append(sim.rules.center)
 	for i in n: sim.add_player(spawns[i], sim.rules.char_order[i])   # Gate 1 stub: roster order (no select on the server yet)
 	print("[server] start players=%d hz=%d spawn_ring=%.1f" % [n, sim.rules.hz, sim.rules.spawn_ring_radius(n)])
+	sim.layout_mode = "random"
+	sim.match_seed = randi()
 	sim.start_round(spawns)
 	sim.eliminated.connect(func(id, t): print("[server] eliminated id=%d tick=%d alive=%d" % [id, t, sim.alive_count()]))
 	var dummy: DummyDriver = DummyDriver.new(sim.rules, int(args["dummy-seed"])) if args.has("dummy-seed") else null

@@ -19,6 +19,13 @@ var global_tick := 0            # ticks since match start (countdown included)
 var countdown_left := 0         # K G1-AC33: frozen while > 0
 var order_log: Array[String] = []
 var round_index := 0
+## AMEND-N G1-AC40: "random" = server layout per round from match_seed + round_index (live default in the client);
+## "injected" = fixture-injected layout (the old D/C fixed positions; D/J2/K3 fixtures and unit tests).
+var layout_mode := "injected"
+var match_seed := 1
+var layout_info: Dictionary = {}
+var layout_log: Array[String] = []
+var _gen: LayoutGen
 var round_over := false
 var round_end_tick := -1
 var winner_id := -1
@@ -58,6 +65,7 @@ func start_round(spawns: Array = []) -> void:
 		if i < spawns.size(): p.pos = spawns[i]
 	arena.reset(players.size(), tick_n, players.size())
 	_place_obstacles()
+	round_index += 1
 
 ## K G1-AC33: 180-tick countdown on the arena before round tick 0; nothing moves, commands are ignored (L Q-L17).
 func begin_countdown() -> void:
@@ -112,6 +120,18 @@ func _place_obstacles() -> void:
 	var old := obstacles.duplicate()
 	obstacles.clear()
 	if not obstacles_enabled: return
+	if layout_mode == "random":
+		if _gen == null: _gen = LayoutGen.new(rules)
+		var sp := spawn_points(players.size())
+		layout_info = _gen.generate(arena.radius, players.size(), sp, match_seed + round_index)
+		var k := 1
+		for o in layout_info.objects:
+			var hp0: float = float(rules.obs.gate1[o.kind].get("hp", 0.0))
+			obstacles.append(Obstacle.new(k, o.kind, o.pos, o.r, hp0)); k += 1
+		var line := "[server] layout round=%d seed=%d (match_seed %d + round %d) R=%.0f n=%d respins=%d fallback=%s %s" % [round_index, match_seed + round_index, match_seed, round_index, arena.radius, players.size(), layout_info.respins, str(layout_info.fallback), str(layout_info.objects.map(func(o): return "%s(%.2f,%.2f)" % [o.kind, o.pos.x - rules.center.x, o.pos.y - rules.center.y]))]
+		layout_log.append(line); print(line)
+		_olog("[server] obstacles reset tick=%d %s" % [tick_n, str(obstacles.map(func(o): return "%s#%d(%.1f,%.1f) r=%.0f hp=%.6f" % [o.kind, o.id, o.pos.x, o.pos.y, o.radius, o.hp]))])
+		return
 	var g: Dictionary = rules.obs.gate1
 	var r0 := arena.radius
 	var n := players.size()

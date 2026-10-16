@@ -1,16 +1,35 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5205:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5205:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5205:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5728:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) Unknown PCM default
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:97)
+WARNING: All audio drivers failed, falling back to the dummy driver.
+     at: initialize (servers/audio/audio_server.cpp:258)
+
+[fixture] proof fixture flags in use: ["fixture-picks", "pick-tick", "place", "fixture-layout"]
+[fixture] fixture-injected layout (D/C fixed positions) in use
 [client] select screen open global_tick=0 players=4 (1 human, 3 test monkeys)
 [client] arena loaded behind select screen at global_tick=0 (rules, art, platform shader)
 [select] tick=1 id=1 highlight patch
 [select] tick=1 id=1 LOCK patch
-[select] tick=1 id=2 assigned cinder (test monkey after human lock)
-[select] tick=1 id=3 assigned boulder (test monkey after human lock)
-[select] tick=1 id=4 assigned sage (test monkey after human lock)
-[select] start tick=1 picks=["patch", "cinder", "boulder", "sage"]
-[fixture] picks forced to ["patch", "cinder", "kip", "flick"] (proof fixture, DEVIATIONS)
+[select] tick=2 id=2 assigned cinder (test monkey, tick after human lock)
+[select] tick=2 id=3 assigned boulder (test monkey, tick after human lock)
+[select] tick=2 id=4 assigned sage (test monkey, tick after human lock)
+[select] start tick=3 picks=["patch", "cinder", "boulder", "sage"]
+[fixture] picks forced to ["patch", "cinder", "boulder", "sage"] (proof fixture, DEVIATIONS)
 [server] round start tick=0 players=4 start_radius=336.0 first_step_tick=280
-[server] obstacles reset tick=0 ["rock#1(129.9,-10.1) r=10 hp_milli=0", "rock#2(510.1,-10.1) r=10 hp_milli=0", "rock#3(510.1,370.1) r=10 hp_milli=0", "rock#4(129.9,370.1) r=10 hp_milli=0", "tree#5(236.8,96.8) r=6 hp_milli=30000", "tree#6(403.2,96.8) r=6 hp_milli=30000", "tree#7(403.2,263.2) r=6 hp_milli=30000", "tree#8(236.8,263.2) r=6 hp_milli=30000"]
-[client] select screen closed select_tick=1 global_tick=0 picks=["patch", "cinder", "kip", "flick"] countdown_ticks=180
-[client] players=4 start_radius=336.0 spawn_ring=168.0 camera=pan start_on_own_monkey=(313.0,180.0) logical_view=640x360 integer_scale
+[server] obstacles reset tick=0 ["rock#1(129.9,-10.1) r=10 hp=0.000000", "rock#2(510.1,-10.1) r=10 hp=0.000000", "rock#3(510.1,370.1) r=10 hp=0.000000", "rock#4(129.9,370.1) r=10 hp=0.000000", "tree#5(236.8,96.8) r=6 hp=30.000000", "tree#6(403.2,96.8) r=6 hp=30.000000", "tree#7(403.2,263.2) r=6 hp=30.000000", "tree#8(236.8,263.2) r=6 hp=30.000000"]
+[client] select screen closed select_tick=3 global_tick=0 picks=["patch", "cinder", "boulder", "sage"] countdown_ticks=180
+[client] players=4 start_radius=336.0 spawn_ring=168.0 camera=pan start_on_own_monkey=(314.0,180.0) logical_view=640x360 integer_scale
 [client] countdown over global_tick=180 round tick 0 next
 [edge] tick=0 server_radius=336.000 rays=360 worst_ray_gap=-1.099 median_edge=335.646 min_ray=334.901 max_ray=335.980 platform_pixels=354680 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=0 layer=platform_offscreen_720x720
 [server] telegraph start tick=220 ring=336.0->324.0 step_tick=280
@@ -69,55 +88,55 @@
 [server] telegraph start tick=4420 ring=156.0->144.0 step_tick=4480
 [server] step tick=4480 t=74.667s radius=144.0 alive=4 next_step_tick=4760
 [edge] tick=4480 server_radius=144.000 rays=360 worst_ray_gap=-4.177 median_edge=142.718 min_ray=139.823 max_ray=143.967 platform_pixels=64013 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=59 layer=platform_offscreen_720x720
-[sim] eliminated id=3 tick=4486
-[sim] eliminated id=4 tick=4486
 [server] telegraph start tick=4700 ring=144.0->132.0 step_tick=4760
-[server] step tick=4760 t=79.333s radius=132.0 alive=2 next_step_tick=4958
+[server] step tick=4760 t=79.333s radius=132.0 alive=4 next_step_tick=5040
 [edge] tick=4760 server_radius=132.000 rays=360 worst_ray_gap=-3.982 median_edge=130.784 min_ray=128.018 max_ray=131.987 platform_pixels=53658 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=53 layer=platform_offscreen_720x720
-[server] telegraph start tick=4898 ring=132.0->120.0 step_tick=4958
-[server] step tick=4958 t=82.633s radius=120.0 alive=2 next_step_tick=5156
-[edge] tick=4958 server_radius=120.000 rays=360 worst_ray_gap=-4.412 median_edge=118.754 min_ray=115.588 max_ray=119.977 platform_pixels=44259 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=38 layer=platform_offscreen_720x720
-[server] telegraph start tick=5096 ring=120.0->108.0 step_tick=5156
-[server] obstacle telegraph start tree#5 tick=5096 step_tick=5156
-[server] obstacle telegraph start tree#6 tick=5096 step_tick=5156
-[server] obstacle telegraph start tree#7 tick=5096 step_tick=5156
-[server] obstacle telegraph start tree#8 tick=5096 step_tick=5156
-[server] step tick=5156 t=85.933s radius=108.0 alive=2 next_step_tick=5354
-[server] obstacle removed (sunk) tree#5 tick=5156 radius=108.0
-[server] obstacle removed (sunk) tree#6 tick=5156 radius=108.0
-[server] obstacle removed (sunk) tree#7 tick=5156 radius=108.0
-[server] obstacle removed (sunk) tree#8 tick=5156 radius=108.0
-[edge] tick=5156 server_radius=108.000 rays=360 worst_ray_gap=-4.354 median_edge=106.717 min_ray=103.646 max_ray=107.919 platform_pixels=35770 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=33 layer=platform_offscreen_720x720
-[server] telegraph start tick=5294 ring=108.0->96.0 step_tick=5354
-[server] step tick=5354 t=89.233s radius=96.0 alive=2 next_step_tick=5552
-[edge] tick=5354 server_radius=96.000 rays=360 worst_ray_gap=-4.860 median_edge=94.723 min_ray=91.140 max_ray=95.971 platform_pixels=28180 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=32 layer=platform_offscreen_720x720
-[server] telegraph start tick=5492 ring=96.0->84.0 step_tick=5552
-[server] step tick=5552 t=92.533s radius=84.0 alive=2 next_step_tick=5750
-[edge] tick=5552 server_radius=84.000 rays=360 worst_ray_gap=-4.927 median_edge=82.731 min_ray=79.073 max_ray=83.943 platform_pixels=21484 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=35 layer=platform_offscreen_720x720
-[server] telegraph start tick=5690 ring=84.0->72.0 step_tick=5750
-[server] step tick=5750 t=95.833s radius=72.0 alive=2 next_step_tick=5948
-[edge] tick=5750 server_radius=72.000 rays=360 worst_ray_gap=-4.870 median_edge=70.799 min_ray=67.130 max_ray=71.976 platform_pixels=15721 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=24 layer=platform_offscreen_720x720
-[server] telegraph start tick=5888 ring=72.0->60.0 step_tick=5948
-[server] step tick=5948 t=99.133s radius=60.0 alive=2 next_step_tick=6146
-[edge] tick=5948 server_radius=60.000 rays=360 worst_ray_gap=-3.853 median_edge=58.707 min_ray=56.147 max_ray=59.971 platform_pixels=10821 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=18 layer=platform_offscreen_720x720
-[server] telegraph start tick=6086 ring=60.0->48.0 step_tick=6146
-[server] step tick=6146 t=102.433s radius=48.0 alive=2 next_step_tick=6344
-[edge] tick=6146 server_radius=48.000 rays=360 worst_ray_gap=-4.451 median_edge=46.739 min_ray=43.549 max_ray=47.943 platform_pixels=6857 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=18 layer=platform_offscreen_720x720
-[server] telegraph start tick=6284 ring=48.0->36.0 step_tick=6344
-[server] step tick=6344 t=105.733s radius=36.0 alive=2 next_step_tick=6542
-[edge] tick=6344 server_radius=36.000 rays=360 worst_ray_gap=-4.055 median_edge=34.677 min_ray=31.945 max_ray=35.924 platform_pixels=3790 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=14 layer=platform_offscreen_720x720
-[server] telegraph start tick=6482 ring=36.0->24.0 step_tick=6542
-[server] step tick=6542 t=109.033s radius=24.0 alive=2 next_step_tick=6740
-[edge] tick=6542 server_radius=24.000 rays=360 worst_ray_gap=-4.188 median_edge=22.638 min_ray=19.812 max_ray=23.927 platform_pixels=1627 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=10 layer=platform_offscreen_720x720
-[server] telegraph start tick=6680 ring=24.0->12.0 step_tick=6740
-[server] step tick=6740 t=112.333s radius=12.0 alive=2 next_step_tick=6938
-[client] p1 water=true tick=6740 hp_milli=99850
-[edge] tick=6740 server_radius=12.000 rays=360 worst_ray_gap=-4.222 median_edge=10.607 min_ray=7.778 max_ray=11.853 platform_pixels=365 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=4 layer=platform_offscreen_720x720
-[server] telegraph start tick=6878 ring=12.0->0.0 step_tick=6938
-[server] step tick=6938 t=115.633s radius=0.0 alive=2 next_step_tick=-1
-[edge] tick=6938 server_radius=0.000 rays=360 worst_ray_gap=0.000 median_edge=0.000 min_ray=0.000 max_ray=0.000 platform_pixels=0 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=0 layer=platform_offscreen_720x720
-[sim] eliminated id=1 tick=7406
-[sim] eliminated id=2 tick=7406
-[server] shrink stopped at round end tick=7406 radius=0.000
-[sim] round end tick=7406 winner=draw
-[client] p1 water=false tick=7406 hp_milli=-50
+[server] telegraph start tick=4980 ring=132.0->120.0 step_tick=5040
+[server] step tick=5040 t=84.000s radius=120.0 alive=4 next_step_tick=5320
+[edge] tick=5040 server_radius=120.000 rays=360 worst_ray_gap=-4.412 median_edge=118.754 min_ray=115.588 max_ray=119.977 platform_pixels=44259 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=38 layer=platform_offscreen_720x720
+[server] telegraph start tick=5260 ring=120.0->108.0 step_tick=5320
+[server] obstacle telegraph start tree#5 tick=5260 step_tick=5320
+[server] obstacle telegraph start tree#6 tick=5260 step_tick=5320
+[server] obstacle telegraph start tree#7 tick=5260 step_tick=5320
+[server] obstacle telegraph start tree#8 tick=5260 step_tick=5320
+[server] step tick=5320 t=88.667s radius=108.0 alive=4 next_step_tick=5600
+[server] obstacle removed (sunk) tree#5 tick=5320 radius=108.0
+[server] obstacle removed (sunk) tree#6 tick=5320 radius=108.0
+[server] obstacle removed (sunk) tree#7 tick=5320 radius=108.0
+[server] obstacle removed (sunk) tree#8 tick=5320 radius=108.0
+[edge] tick=5320 server_radius=108.000 rays=360 worst_ray_gap=-4.354 median_edge=106.717 min_ray=103.646 max_ray=107.919 platform_pixels=35770 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=33 layer=platform_offscreen_720x720
+[server] telegraph start tick=5540 ring=108.0->96.0 step_tick=5600
+[server] step tick=5600 t=93.333s radius=96.0 alive=4 next_step_tick=5880
+[edge] tick=5600 server_radius=96.000 rays=360 worst_ray_gap=-4.860 median_edge=94.723 min_ray=91.140 max_ray=95.971 platform_pixels=28180 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=32 layer=platform_offscreen_720x720
+[server] telegraph start tick=5820 ring=96.0->84.0 step_tick=5880
+[server] step tick=5880 t=98.000s radius=84.0 alive=4 next_step_tick=6160
+[edge] tick=5880 server_radius=84.000 rays=360 worst_ray_gap=-4.927 median_edge=82.731 min_ray=79.073 max_ray=83.943 platform_pixels=21484 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=35 layer=platform_offscreen_720x720
+[server] telegraph start tick=6100 ring=84.0->72.0 step_tick=6160
+[server] step tick=6160 t=102.667s radius=72.0 alive=4 next_step_tick=6440
+[edge] tick=6160 server_radius=72.000 rays=360 worst_ray_gap=-4.870 median_edge=70.799 min_ray=67.130 max_ray=71.976 platform_pixels=15721 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=24 layer=platform_offscreen_720x720
+[server] telegraph start tick=6380 ring=72.0->60.0 step_tick=6440
+[server] step tick=6440 t=107.333s radius=60.0 alive=4 next_step_tick=6720
+[edge] tick=6440 server_radius=60.000 rays=360 worst_ray_gap=-3.853 median_edge=58.707 min_ray=56.147 max_ray=59.971 platform_pixels=10821 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=18 layer=platform_offscreen_720x720
+[server] telegraph start tick=6660 ring=60.0->48.0 step_tick=6720
+[server] step tick=6720 t=112.000s radius=48.0 alive=4 next_step_tick=7000
+[edge] tick=6720 server_radius=48.000 rays=360 worst_ray_gap=-4.451 median_edge=46.739 min_ray=43.549 max_ray=47.943 platform_pixels=6857 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=18 layer=platform_offscreen_720x720
+[server] telegraph start tick=6940 ring=48.0->36.0 step_tick=7000
+[server] step tick=7000 t=116.667s radius=36.0 alive=4 next_step_tick=7280
+[edge] tick=7000 server_radius=36.000 rays=360 worst_ray_gap=-4.055 median_edge=34.677 min_ray=31.945 max_ray=35.924 platform_pixels=3790 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=14 layer=platform_offscreen_720x720
+[server] telegraph start tick=7220 ring=36.0->24.0 step_tick=7280
+[server] step tick=7280 t=121.333s radius=24.0 alive=4 next_step_tick=7560
+[edge] tick=7280 server_radius=24.000 rays=360 worst_ray_gap=-4.188 median_edge=22.638 min_ray=19.812 max_ray=23.927 platform_pixels=1627 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=10 layer=platform_offscreen_720x720
+[server] telegraph start tick=7500 ring=24.0->12.0 step_tick=7560
+[server] step tick=7560 t=126.000s radius=12.0 alive=4 next_step_tick=7840
+[client] p1 water=true tick=7560 hp=99.850000
+[edge] tick=7560 server_radius=12.000 rays=360 worst_ray_gap=-4.222 median_edge=10.607 min_ray=7.778 max_ray=11.853 platform_pixels=365 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=4 layer=platform_offscreen_720x720
+[server] telegraph start tick=7780 ring=12.0->0.0 step_tick=7840
+[server] step tick=7840 t=130.667s radius=0.0 alive=4 next_step_tick=-1
+[edge] tick=7840 server_radius=0.000 rays=360 worst_ray_gap=0.000 median_edge=0.000 min_ray=0.000 max_ray=0.000 platform_pixels=0 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=0 layer=platform_offscreen_720x720
+[sim] eliminated id=4 tick=8126
+[sim] eliminated id=1 tick=8226
+[sim] eliminated id=2 tick=8226
+[server] shrink stopped at round end tick=8226 radius=0.000
+[sim] round end tick=8226 winner=3
+[client] p1 water=false tick=8226 hp=-0.050000
+[sim] eliminated id=3 tick=8326

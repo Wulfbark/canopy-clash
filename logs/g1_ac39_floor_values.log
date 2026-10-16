@@ -1,0 +1,7 @@
+[floor-value] tile=g0 mean_luma=181.24 base=181.24 dev=+0.00% PASS
+[floor-value] tile=g1 mean_luma=180.07 base=181.24 dev=-0.65% PASS
+[floor-value] tile=g2 mean_luma=181.22 base=181.24 dev=-0.01% PASS
+[floor-value] tile=g3 mean_luma=180.15 base=181.24 dev=-0.60% PASS
+[floor-value] tile=g4 mean_luma=180.38 base=181.24 dev=-0.47% PASS
+[floor-value] tile=g5 mean_luma=179.76 base=181.24 dev=-0.82% PASS
+[floor-value] all variants within +-10% of base: PASS

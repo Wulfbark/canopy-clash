@@ -62,6 +62,14 @@ func _ready() -> void:
 				water_colors[img.get_pixel(tile_cols[cname] * tile + x, y).to_html(false)] = true
 	var mat := platform.material as ShaderMaterial
 	mat.set_shader_parameter("tiles", _t(spec.tiles.file))
+	var fl: Dictionary = spec.floor
+	mat.set_shader_parameter("floor_tiles", _t(fl.file))
+	mat.set_shader_parameter("floor_variants", (fl.cols_grass as Array).size())
+	mat.set_shader_parameter("floor_size", Vector2(fl.sheet[0], fl.sheet[1]))
+	var pr: Dictionary = ui.platform
+	var ws := Color(String(pr.wet_sand_hex))
+	mat.set_shader_parameter("wet_sand", Vector3(ws.r, ws.g, ws.b))
+	mat.set_shader_parameter("wet_ramp_max", float(pr.telegraph_wet_sand_ramp_max))
 	mat.set_shader_parameter("rim_strip", _t(spec.arena.rim_strip.file))
 	mat.set_shader_parameter("ring_fx", _t(spec.arena.ring_fx.file))
 	for k in ["move_marker", "edge_arrow_tintable", "telegraph_arrow", "cards"]: _t(spec.ui[k].file)
