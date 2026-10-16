@@ -1,10 +1,11 @@
 BINDING: approved by the owner in PM chat on 2026-10-16 at 11:03 AM PT. Covers the original draft plus the owner answers Q-A1 to Q-A7 and the two [GUESS] tolerances.
+NOTE: Q-A1 to Q-A7 at the end of this file replace anything earlier that conflicts with them. The camera is perspective, about 70° FOV, with a 56° pitch. Any orthographic wording below is superseded.
 
-**STATUS: DRAFT, NOT BINDING.** Needs the owner's direct approval (base cut rules 2 and 5). Warlock Sage's delegated approval covered only the night of 2026-10-16 and has ended. Order: after M → N → O (binding) and P (draft). Where Q rewords an AC, Q governs once approved.
+**STATUS: BINDING (owner 2026-10-16 11:03 AM PT).** Needs the owner's direct approval (base cut rules 2 and 5). Warlock Sage's delegated approval covered only the night of 2026-10-16 and has ended. Order: after M → N → O (binding) and P (draft). Where Q rewords an AC, Q governs once approved.
 
 # Canopy Clash — Amendment Q to PRD Cut "Gates 1-3" (CUT-2026-10-15-gates-1-3.md): 2D → 3D view layer
 - Date: 2026-10-16 (drafted ~11:00 AM PT)
-- Status: DRAFT. Owner approved **planning only** (2026-10-16, via Warlock Sage). No game code changes until approved.
+- Status: BINDING. The owner approved it in PM chat on 2026-10-16 at 11:03 AM PT.
 - Source: `proposals/3d-switch-plan.md` at commit `ad90dbf` (builder, "planning only, no code changes"). Owner direction relayed by Warlock Sage: 3D models/particles for monkeys, rocks, boulders, trees, palms, wrecks, grass, mud, water, platform and spell FX; fixed tilted top-down camera like WC3; controls and camera behaviour per Amendment L, no zoom; simulation stays flat; every approved number carries over; arcs cosmetic; UI stays 2D.
 - Depends on: base cut and AMEND-A … AMEND-O (binding); AMEND-P (draft). Engine stays Godot 4.7.2-stable.official (G1-AC1/AC2 unchanged).
 - Tags: **[F]** fact from the plan or Warlock/WC3, **[J]** Warlock Sage call, **[B]** builder proposal (plan), **[GUESS]** placeholder. Rules 1–6 of the base cut apply.
@@ -20,7 +21,7 @@ BINDING: approved by the owner in PM chat on 2026-10-16 at 11:03 AM PT. Covers t
 ## In (dated 2026-10-16)
 - Compatibility renderer (OpenGL 3.3 / GLES3) for the client [B].
 - New view layer `scripts/client/view3d/` replacing `arena_view.gd` drawing only: `world_map.gd`, `arena3d.gd`, `camera3d_rig.gd` [B].
-- Fixed orthographic camera, 56° pitch, 1 WU = 1 unit (spec below).
+- Fixed perspective camera, ~70° FOV, 56° pitch (Q-A1), 1 WU = 1 unit (spec below).
 - 3D platform (shader cut at the server radius), water plane, ring telegraph, obstacles, monkeys (model + AnimationPlayer idle/run/splash/eliminate), particles.
 - 2D UI kept on a 640x360 CanvasLayer: HP bars, scoreboard, edge arrows (`indicators.gd`), select screen (`select_view.gd` + `pixfont.gd`), move marker, telegraph arrow.
 - Proof pipeline: client proof/screenshot jobs under `xvfb-run … --rendering-driver opengl3`, deterministic fixed sun, MSAA off, fixed seed, golden-image comparison with tolerance; top-down orthographic proof render for AC8/AC38/AC39.
@@ -44,7 +45,7 @@ world_map:                        # world_map.gd, the single mapping [B]
   height: cosmetic_only           # monkey models, coconut arc, sink animation
   inverse: "screen ray -> y=0 plane -> WU"   # right-click move and mouse aim
 camera:                           # camera3d_rig.gd follows CameraRig.centre; CameraRig unchanged
-  projection: orthographic        # Q-Q1
+  projection: perspective  # fov ~70, Q-A1
   pitch_deg_below_horizontal: 56  # WC3 default angle of attack (304 deg = -56) [F]; Q-Q3
   yaw_deg: 0                      # north up
   roll_deg: 0
@@ -71,7 +72,7 @@ Unaffected (sim/server/data; logs and numeric tests stand): G1-AC1, AC2, AC4–A
 - **G1-AC8 (danger edge vs server radius)** → "(a) An offscreen top-down orthographic render (pitch 90°, 1 WU = 1 px) of the platform mesh with the same cut shader passes the same 360 rays at the same tolerance as today (≤ 5.0, nothing drawn outside the radius). (b) For 36 rays, the edge seen through the gameplay camera, unprojected to y = 0, is within the same tolerance of the server radius. The edge is shader-cut or ≥ 128 segments, so polygon error doesn't eat headroom (2D worst today 4.927 / 5.0)." Proof: log (per-ray table, both checks) + fixture id + screenshot (top-down proof render).
 - **G1-AC10 / G1-AC12 (owner sign-offs)** → "Same protocol and wording, on the 3D client build." Proof: video/recording (consent) + written sign-off; build SHA recorded.
 - **G1-AC11 (art: placeholder monkey, tiles)** → "Platform is a ground mesh/material with the cut at the server radius by shader/mask (same contract as `platform.gdshader`); no 16x16 tile requirement. Placeholder monkey is a 3D model (primitive first, glTF later) at the collision radius with a facing cue, ground shadow/blob, identity marker, and idle/run/splash/eliminate animation. Two players distinguishable in grayscale at 1080p." Proof: screenshot (color + grayscale) + SHA with asset register rows.
-- **G1-AC14 (camera)** → "CameraRig behaviour unchanged (pan 4 WU/tick, clamp start radius + 24 WU, edge-scroll off when unfocused, starts on own monkey). Camera3D is fixed orthographic, pitch 56°, yaw 0, roll 0, no zoom or rotate, 640 WU horizontal. 'On screen' = a point on y = 0 inside the camera frustum." Proof: fixture id (camera params, pan delta per tick in WU) + log + screenshot.
+- **G1-AC14 (camera)** → "CameraRig behaviour unchanged (pan 4 WU/tick, clamp start radius + 24 WU, edge-scroll off when unfocused, starts on own monkey). Camera3D is fixed perspective, FOV ~70°, pitch 56°, yaw 0, roll 0, no zoom or rotate. 'On screen' = a point on y = 0 inside the camera frustum." Proof: fixture id (camera params, pan delta per tick in WU) + log + screenshot.
 - **G1-AC16 (HP bar)** → "A 2D bar drawn at `unproject_position(monkey_pos + up × h)` snapped to integer pixels; colour thresholds (green > 60, yellow ≤ 60, red ≤ 30) and ceil(HP) display unchanged." Proof: screenshot + fixture id (HP 59.95 → 60 yellow; 0.01 → 1).
 - **G1-AC22 (obstacle art)** → "Rock and trunk models with footprints at the collision radii 10 / 6 WU (footprint ring test). The canopy fades to ≤ 50% alpha when a monkey is under it or behind it from the camera's view." Proof: fixture id (footprint ring vs collision radius) + screenshot (monkey under and behind canopy).
 - **G1-AC23 (large-arena fixtures)** → "Same fixtures and seeds, captured in 3D." Proof: screenshot + fixture id.
