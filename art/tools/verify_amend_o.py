@@ -137,9 +137,11 @@ def run(fail):
                 row = {"layout": key, "i": i, "k": len(cc), "length_wu": o.get("length_wu"), "extent_wu": round(ext, 2), "connected": O.connected(cc), "cap_ok": capok}
                 pt.append(row)
                 if not (row["connected"] and capok and 60 - .05 <= o.get("length_wu", ext) <= 80 + .05 and len(cc) in (3, 4, 5)): bad.append(row)
-        rep["fallback_layouts_check"] = {"file": "proposals/O-reference-fallback-layouts.json (PM, read only, not committed)", "mud_patches": len(pt), "split": sum(not r["connected"] for r in pt),
+        fbrep = {"file": "proposals/O-reference-fallback-layouts.json (PM, read only, not committed)", "mud_patches": len(pt), "split": sum(not r["connected"] for r in pt),
             "over_cap": sum(not r["cap_ok"] for r in pt), "length_range": [min(r["length_wu"] for r in pt), max(r["length_wu"] for r in pt)], "failing": bad}
-    else: rep["fallback_layouts_check"] = "file not present (PM file; skipped)"
+        if bad: fail(f"PM fallback mud patches failing: {len(bad)}")
+        print("FALLBACK_CHECK:", json.dumps(fbrep))   # stdout only: the PM file is not in the repo, so it stays out of verify_report.json (hash-stable on a clean checkout)
+    else: print("FALLBACK_CHECK: file not present (PM file, untracked; skipped)")
     # 5b) teleport (G3-AC16)
     tp = A["teleport"]; ti = ld(tp["file"]); tpv = tp["pivot"]
     def stats(r, c_):

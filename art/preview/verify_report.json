@@ -1245,17 +1245,6 @@
       "max_tries_used": 3,
       "offset_cap": "0.9 x (r_prev + r_next)"
     },
-    "fallback_layouts_check": {
-      "file": "proposals/O-reference-fallback-layouts.json (PM, read only, not committed)",
-      "mud_patches": 84,
-      "split": 0,
-      "over_cap": 0,
-      "length_range": [
-        60.0,
-        80.0
-      ],
-      "failing": []
-    },
     "teleport": {
       "frames": 6,
       "ticks_per_frame": 2,
