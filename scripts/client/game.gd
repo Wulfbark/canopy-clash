@@ -1,6 +1,6 @@
 extends Node2D
 ## Client entry (Gate 1 test build). P1 = WASD + mouse. P2 = deterministic moving dummy (G1-AC13).
-## Flags (after --): --players=N  --dummy-seed=S  --no-dummy  --autoplay  --log-edge  --log-ring
+## Flags (after --): --players=N  --dummy-seed=S  --no-dummy  --autoplay  --log-edge  --log-ring  --hide-monkeys
 ##   --screenshot=PATH --shot-tick=N  --set-hp=id:milli,...  --place=id:x:y,...  --quit-after-ticks=N  --quit-after-round-end  --grayscale
 
 var sim: Simulation
@@ -32,6 +32,7 @@ func _ready() -> void:
 	view = $ArenaView
 	view.sim = sim
 	if args.has("grayscale"): $Gray.visible = true
+	if args.has("hide-monkeys"): $ArenaView/Actors.visible = false  # AC8 measurement: platform layer only
 	print("[client] players=%d start_radius=%.1f spawn_ring=%.1f camera=static(320,180) zoom=1" % [n, sim.arena.radius, sim.rules.spawn_ring_radius(n)])
 
 func _bind_inputs() -> void:
@@ -70,7 +71,8 @@ func _physics_process(_d: float) -> void:
 		var r := sim.arena.radius
 		last_radius = r
 		await RenderingServer.frame_post_draw
-		print("[edge] tick=%d server_radius=%.3f rendered_edge_radius=%.3f" % [t, r, _measure_edge(r)])
+		var m := _measure_edge(r)
+		print("[edge] tick=%d server_radius=%.3f rendered_edge_radius=%.3f gap=%.3f platform_pixels=%d monkeys_hidden=%s" % [t, r, m[0], m[0] - r, m[1], not $ArenaView/Actors.visible])
 	if args.has("screenshot") and sim.tick_n == int(args.get("shot-tick", 30)):
 		await RenderingServer.frame_post_draw
 		var img := get_viewport().get_texture().get_image()
@@ -82,8 +84,12 @@ func _physics_process(_d: float) -> void:
 		get_tree().quit()
 
 ## Reads the rendered 640x360 frame and finds the platform's outer edge along 8 rays (median).
-func _measure_edge(r: float) -> float:
+func _measure_edge(r: float) -> Array:
 	var img := get_viewport().get_texture().get_image()
+	var count := 0
+	for y in 360:
+		for x in 640:
+			if not view.is_water_pixel(img.get_pixel(x, y)): count += 1
 	var c := sim.rules.center
 	var found := []
 	for k in 8:
@@ -98,4 +104,4 @@ func _measure_edge(r: float) -> float:
 			d -= 0.25
 		found.append(edge)
 	found.sort()
-	return (found[3] + found[4]) / 2.0
+	return [(found[3] + found[4]) / 2.0, count]

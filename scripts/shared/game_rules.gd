@@ -67,3 +67,7 @@ func move_delta(input_dir: Vector2) -> Vector2:
 	if d == Vector2.ZERO:
 		return Vector2.ZERO
 	return d.normalized() * move_speed / hz
+
+## HUD HP readout: rounded up, so 0 is shown only once hp <= 0 (eliminated). PM-approved 2026-10-15.
+static func display_hp(milli_hp: int) -> int:
+	return int(ceil(maxi(milli_hp, 0) / 1000.0))

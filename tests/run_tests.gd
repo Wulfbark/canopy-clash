@@ -21,6 +21,7 @@ func _initialize() -> void:
 	t_g1_ac15_hp()
 	t_g1_ac16_bar_bands()
 	t_round_end()
+	t_g1_ac16_hud_display_hp()
 	t_g1_ac11_sprites_wired()
 	print("RESULT passes=%d fails=%d" % [passes, fails])
 	quit(1 if fails else 0)
@@ -229,3 +230,17 @@ func t_g1_ac11_sprites_wired() -> void:
 		ok = ok and t != null and t.get_size() == Vector2(320, 96)
 	ok = ok and load("res://art/sprites/fx/fx_splash_sheet.png") != null
 	check("T-G1-AC11-art-sheets-load", ok)
+
+func t_g1_ac16_hud_display_hp() -> void:
+	var cases := {100000: 100, 99850: 100, 61000: 61, 60001: 61, 1000: 1, 150: 1, 1: 1, 0: 0, -50: 0}
+	var ok := true
+	for k in cases: ok = ok and GameRules.display_hp(k) == cases[k]
+	# in a live sim: a monkey at 150 milli shows 1 while alive, 0 on the tick it is eliminated
+	var s := sim_with(3, [C + Vector2(120, 0), C, C])
+	s.players[0].hp_milli = 300
+	s.step()
+	var shown_alive := GameRules.display_hp(s.players[0].hp_milli)
+	var alive_a := s.players[0].alive
+	s.step()
+	ok = ok and alive_a and shown_alive == 1 and not s.players[0].alive and GameRules.display_hp(s.players[0].hp_milli) == 0
+	check("T-G1-AC16-hud-hp-rounds-up-0-only-on-elim", ok)

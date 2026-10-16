@@ -175,7 +175,7 @@ func _draw_hud() -> void:
 	var dg: Dictionary = spec.hud.digits
 	var dt := _t(dg.file)
 	var cw := int(dg.frame[0]); var ch := int(dg.frame[1])
-	var hp := int(ceil(maxi(me.hp_milli, 0) / 1000.0))
+	var hp := GameRules.display_hp(me.hp_milli)
 	var x := 6.0
 	var y := 360.0 - 6.0 - ch
 	actors.draw_texture_rect_region(dt, Rect2(x, y, cw, ch), Rect2(10 * cw, 0, cw, ch)); x += cw + 2

@@ -168,5 +168,7 @@ PASS T-ROUND-END-no-step-after
 [server] shrink stopped at round end tick=3723 radius=0.000
 [sim] round end tick=3723 winner=2
 PASS T-ROUND-END-unequal-hp-winner [[3723, 2]]
+[server] round start tick=0 players=3 start_radius=120.0 first_step_tick=416
+PASS T-G1-AC16-hud-hp-rounds-up-0-only-on-elim 
 PASS T-G1-AC11-art-sheets-load 
-RESULT passes=50 fails=0
+RESULT passes=51 fails=0
