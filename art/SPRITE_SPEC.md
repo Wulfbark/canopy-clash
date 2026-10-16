@@ -41,3 +41,51 @@ Aim is continuous (G1-AC5), so pick the nearest of the 8 rows (round(angle/45) m
 cd art/tools && python3 gen_art.py && python3 verify_and_preview.py
 ```
 `verify_and_preview.py` exits non-zero if any pixel is off-palette or semi-transparent, a size doesn't match spec.json, player luminance separation drops below 20, or markers repeat. It writes `preview/verify_report.json`.
+
+---
+# Amendments A + C additions (2026-10-15)
+Existing files, sheet layouts and spec.json keys are unchanged (build 8c30aee reads `monkey` and `tiles`). New assets live under new top-level spec.json keys: `wu_to_px`, `hud`, `status`, `props`, `arena`.
+
+## Scale
+1 WU = 1 px (binding cut, "Units": 1 px = 1 WU at the 640x360 logical viewport), shown at 3x at 1080p. Collision radii are drawn 1:1. The footprint circle including its outline has a radius of 10 px for the rock (diameter 21) and 6 px for the trunk (diameter 13). The verifier measures the footprint at the pivot row.
+
+## HP bar (G1-AC16): `sprites/hud/hud_hpbar_sheet.png`, 120x5, frames 20x5
+- Columns: `track`, `fill_green`, `fill_yellow`, `fill_red`, `pulse_0`, `pulse_1`. Pivot (10,4). Draw it at monkey pivot + (0,-30), just above the overhead marker.
+- Draw order: track, then the fill cropped to x < 1 + ceil(18*hp/100). Use green when hp > 60, yellow when 30 < hp <= 60, red when hp <= 30 (OQ-A6).
+- Grayscale cues: fill length, a distinct brightness per state (143/214/75 against a 35 track), and a pattern per state (solid, ticks, dashed).
+- In water: draw `pulse_0`/`pulse_1` (a red border, then a white border) over the bar, alternating every 8 ticks. Stop on the first dry tick.
+- HUD own-HP readout: `sprites/hud/hud_digits_sheet.png` (55x7, 5x7 cells: 0-9 plus `hp_icon`) with the same HP bar, both at 3x integer scale, bottom-left.
+- Z order: monkeys < canopy < HP bars (and the marker overlay, see Gaps).
+
+## Water feedback (G1-AC16)
+- `sprites/status/status_water_tint_sheet.png`, 128x96: rows front/back/side_r × 4 frames, 32x32, pivot (16,28), same as the monkey. Overlay it on the monkey's current view while in water, loop at 8 fps, and mirror it with side_r. It adds dithered water over the lower body, steam puffs and flail marks. Optionally also modulate the monkey to Color(0.75,0.85,1.0).
+- Splash is covered: `fx_splash` plays once on the water entry tick. The monkey `splash_0..3` frames are now the elimination animation (HP reaches 0 while in water). Water fill reuses `water_0/1`.
+
+## Props (Amendment C)
+| asset | file | frame | pivot (= collision centre) | collision | columns |
+|---|---|---|---|---|---|
+| rock (Gate 2) | sprites/props/prop_rock_sheet.png | 24x28 | 12,16 | r 10 WU | idle, telegraph_0, telegraph_1, sink_0, sink_1 |
+| tree trunk (Gate 3) | sprites/props/prop_tree_trunk_sheet.png | 20x24 | 10,14 | r 6 WU | idle, damaged (HP <= 15, optional), telegraph_0, telegraph_1, sink_0 |
+| stump | sprites/props/prop_stump_sheet.png | 16x16 | 8,9 | none | idle, telegraph_0 |
+| canopy | sprites/props/prop_canopy_sheet.png | 64x56 | 32,40 (place on the trunk pivot) | none (art only) | solid, dither50 |
+
+- Telegraph frames alternate every 10 ticks during the ring's 60-tick telegraph. A sinking obstacle uses its `sink_*` frames on the step tick, purely as a visual; collision is removed on that tick.
+- **Canopy transparency:** the source pixels are opaque (the verifier enforces alpha 0 or 255 in every file). The engine draws `solid` with modulate alpha **0.55** (`spec.json props.canopy.engine_alpha`; the verifier checks 0 < a < 1). If per-sprite alpha isn't available, draw `dither50` (a checkerboard; the verifier checks it keeps 45–55% of the pixels) at full opacity. Canopies draw above monkeys and props and below HP bars. No stealth.
+
+## Shrinking rings (Amendment A, G1-AC8/11/12)
+The 16x16 tiles stay as texture only. One shader (or a mask) on the arena quad takes these uniforms: `center = (320,180)`, `start_radius R0` (server value), `radius` (the server's current safe radius, updated on the step tick), `ring_w = 12`, `telegraph_t` (0..60 ticks, or -1 when off).
+
+For each fragment, compute `d = distance(px_center, center)`, `u = int(atan2 * d) mod 64` (arc length in px), `inward = radius - d`:
+1. If `d > radius`: draw water (`water_0/1`). This is the lethal edge, with no separate line.
+2. If `inward < 8`: sample `arena_rim_strip` row `rim_intact` (before any drop) or `rim_broken` (after the first drop) at (u, inward). Transparent texels show the water underneath, which gives a jagged plank edge.
+3. Else if `(R0 - d) mod 12 < 8`: sample row `seam` at (u, (R0-d) mod 12), which puts a ring seam every 12 WU from R0, independent of the tile seams.
+4. Else: the platform_fill tile at (x mod 16, y mod 16).
+5. If `inward < 12` and the telegraph is active: overlay `arena_ring_fx_strip` `crack_0` for ticks 0–29 and `crack_1` for 30–59, plus `flash_0`/`flash_1` (edge_light, then fx_white) alternating every 10 ticks. The drop happens on the server step tick, never early.
+6. On the step tick: spawn `arena_plank_debris_sheet` (4 frames, 16x16, pivot 8,8, 10 fps, once) about every 24 px along the dropped arc, just outside the new radius.
+
+- Rim strip `sprites/arena/arena_rim_strip.png` is 64x24 (rows rim_intact, seam, rim_broken, each 64x8).
+- Ring FX `sprites/arena/arena_ring_fx_strip.png` is 64x48 (rows crack_0, crack_1, flash_0, flash_1, each 64x12).
+- The mockup `preview/mockup_1080p_amendAC.png` uses a Python version of this shader (`arena()` in `tools/verify_and_preview.py`).
+
+## Identity marker overlay (canopy safety, Amendment C)
+`sprites/hud/hud_markers_sheet.png`, 56x7: 8 frames of 7x7 (p1..p8), pivot (3,3). Draw at monkey pivot + (0,-25) on the HUD layer above the canopy. It is pixel-identical to the marker baked into the monkey sheets, so no canopy can hide identity.

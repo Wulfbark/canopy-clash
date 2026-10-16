@@ -290,5 +290,234 @@ def build():
         fw, fh = SPEC["fx"][name]["frame"]
         sheet([[fn(f) for f in range(SPEC["fx"][name]["frames"])]], fw, fh).save(os.path.join(OUT, fxf.format(name=name)))
 
+
+# ======================= Amendments A + C (2026-10-15) =======================
+def strip_sheet(frames, fw, fh, vertical=False):
+    rows = [[f] for f in frames] if vertical else [frames]
+    return sheet(rows, fw, fh)
+
+# ---------- HUD: HP bar ----------
+def hp_track():
+    g = Grid(20, 5)
+    g.rect(1, 1, 18, 3, "hp_empty")
+    g.outline()
+    for x in (0, 19):  # square corners
+        for y in (0, 4): g.p[y][x] = "outline"
+    # threshold notches at 30% and 60% of the 18px fill (bottom row bumps)
+    return g
+
+def hp_fill(color):
+    g = Grid(20, 5)
+    g.rect(1, 1, 18, 3, color)
+    if color == "hp_yellow":
+        for x in range(3, 19, 3): g.set(x, 3, "outline")
+    if color == "hp_red":
+        for x in range(1, 19):
+            if x % 2: g.set(x, 1, "hp_empty")
+    return g
+
+def hp_pulse(f):
+    g = Grid(20, 5)
+    c = "hp_pulse" if f == 0 else "fx_white"
+    for x in range(20): g.set(x, 0, c); g.set(x, 4, c)
+    for y in range(5): g.set(0, y, c); g.set(19, y, c)
+    return g
+
+DIG = {"0":["###","#.#","#.#","#.#","###"],"1":[".#.","##.",".#.",".#.","###"],"2":["###","..#","###","#..","###"],
+       "3":["###","..#",".##","..#","###"],"4":["#.#","#.#","###","..#","..#"],"5":["###","#..","###","..#","###"],
+       "6":["###","#..","###","#.#","###"],"7":["###","..#",".#.",".#.",".#."],"8":["###","#.#","###","#.#","###"],
+       "9":["###","#.#","###","..#","###"],"hp_icon":["#.#","###","###",".#.","..."]}
+def digit(k):
+    g = Grid(5, 7)
+    for j, row in enumerate(DIG[k]):
+        for i, ch in enumerate(row):
+            if ch == "#": g.set(1 + i, 1 + j, "hp_red" if k == "hp_icon" else "fx_white")
+    g.outline(); return g
+
+# ---------- status: water tint ----------
+def water_tint(view, f):
+    base = monkey(view, "idle", f % 2, {"color": "p1", "marker": "circle"})
+    g = Grid(32, 32)
+    for y in range(32):
+        for x in range(32):
+            c = base.p[y][x]
+            if c not in (None, "shadow", "outline") and 8 <= y and (x + y + f) % 2 == 0 and y >= 19 - (f % 2):
+                g.p[y][x] = "water"
+    # steam puffs rising beside the head
+    for i, (x, y) in enumerate([(6, 12), (25, 10), (8, 6), (23, 4)]):
+        yy = y - f
+        if (i + f) % 4 != 3:
+            g.set(x, yy, "foam"); g.set(x + 1, yy, "foam"); g.set(x, yy - 1, "fx_white")
+    # flail marks by the hands (alternate sides)
+    side = [(7, 18), (25, 18)][f % 2]
+    for k in range(3): g.set(side[0] + (k if f % 2 else -k), side[1] - k, "hp_pulse")
+    return g
+
+# ---------- props ----------
+def rock(state):
+    g = Grid(24, 28); cx, cy = 12, 16
+    sink = {"sink_0": 4, "sink_1": 9}.get(state, 0)
+    g.ellipse(cx, cy + sink, 9, 9, "rock_dark")
+    g.ellipse(cx, cy - 2 + sink, 9, 8, "rock")
+    g.ellipse(cx - 2, cy - 5 + sink, 4, 3, "rock_light")
+    for (x, y) in [(15, 14), (16, 15), (17, 15), (8, 18), (9, 19)]: g.set(x, y + sink, "rock_dark")
+    if state.startswith("telegraph"):
+        for (x, y) in [(12, 8), (12, 9), (13, 10), (13, 11), (12, 12), (11, 13), (14, 12), (15, 13)]:
+            g.set(x, y, "outline")
+    if sink:
+        for y in range(cy + 4, 28):
+            for x in range(24): g.p[y][x] = None
+    g.outline()
+    if state == "telegraph_1":  # flash rim, readable in grayscale
+        for y in range(28):
+            for x in range(24):
+                if g.p[y][x] == "outline": g.p[y][x] = "fx_white"
+    if sink:
+        for x in range(24):
+            for y in range(cy + 3, cy + 6):
+                d = ((x - cx) / 11.5) ** 2 + ((y - cy - 4) / 2.0) ** 2
+                if 0.45 <= d <= 1: g.p[y][x] = "foam"
+    return g
+
+def trunk(state):
+    g = Grid(20, 24); cx, cy = 10, 14
+    sink = 5 if state == "sink_0" else 0
+    g.ellipse(cx, cy + sink, 5, 4, "fur_dark")              # footprint r=6 incl. outline
+    g.rect(cx - 4, 2 + sink, cx + 4, cy + sink, "fur_dark")   # trunk column going up
+    g.rect(cx - 2, 2 + sink, cx - 1, cy + sink, "wood")       # bark highlight
+    g.set(cx + 2, 6 + sink, "wood_dark"); g.set(cx + 3, 9 + sink, "wood_dark")
+    if state == "damaged":
+        for (x, y) in [(10, 5), (11, 6), (10, 7), (11, 8), (12, 9)]: g.set(x, y, "skin")
+        g.set(6, 11, "leaf_dark")
+    if state.startswith("telegraph"):
+        for (x, y) in [(9, 8), (10, 9), (9, 10), (10, 11)]: g.set(x, y, "outline")
+    if sink:
+        for y in range(cy + 3, 24):
+            for x in range(20): g.p[y][x] = None
+    g.outline()
+    if state == "telegraph_1":
+        for y in range(24):
+            for x in range(20):
+                if g.p[y][x] == "outline": g.p[y][x] = "fx_white"
+    if sink:
+        for x in range(20):
+            for y in range(cy + 2, cy + 6):
+                d = ((x - cx) / 8.5) ** 2 + ((y - cy - 3) / 2.0) ** 2
+                if 0.45 <= d <= 1: g.p[y][x] = "foam"
+    return g
+
+def stump(state):
+    g = Grid(16, 16); cx, cy = 8, 9
+    g.ellipse(cx, cy, 5, 4, "fur_dark")
+    g.ellipse(cx, cy - 1, 4, 3, "skin")
+    g.ellipse(cx, cy - 1, 2, 1, "wood")
+    g.set(cx, cy - 1, "wood_dark")
+    for (x, y) in [(3, 6), (12, 5), (5, 4)]: g.set(x, y, "fur_dark")  # splinters
+    g.outline()
+    if state == "telegraph_0":
+        for y in range(16):
+            for x in range(16):
+                if g.p[y][x] == "outline": g.p[y][x] = "fx_white"
+    return g
+
+def canopy(mode):
+    g = Grid(64, 56); cx, cy = 32, 22
+    blobs = [(32, 22, 22, 16), (18, 26, 12, 10), (46, 26, 12, 10), (26, 12, 11, 8), (40, 12, 11, 8), (32, 32, 14, 8)]
+    for (x, y, rx, ry) in blobs: g.ellipse(x, y, rx, ry, "leaf_dark")
+    for (x, y, rx, ry) in blobs: g.ellipse(x - 1, y - 2, rx - 3, ry - 3, "leaf")
+    for (x, y) in [(24, 10), (38, 9), (16, 22), (46, 21), (31, 18), (28, 30), (40, 28)]:
+        g.ellipse(x, y, 3, 2, "leaf_light")
+    g.outline()
+    if mode == "dither50":
+        for y in range(56):
+            for x in range(64):
+                if (x + y) % 2: g.p[y][x] = None
+    return g
+
+# ---------- arena (Amendment A rings) ----------
+def rim(kind):
+    g = Grid(64, 8)
+    for y in range(8):
+        for x in range(64):
+            g.p[y][x] = "wood"
+    if kind == "rim_intact":
+        for x in range(64):
+            g.p[0][x] = "edge_light"; g.p[1][x] = "moss"; g.p[2][x] = "moss" if x % 5 else "wood_dark"; g.p[3][x] = "wood_dark"
+        for x in range(0, 64, 16): 
+            for y in range(4, 8): g.p[y][x] = "wood_dark"
+    elif kind == "seam":
+        for x in range(64):
+            g.p[3][x] = "outline"; g.p[4][x] = "wood_dark"; g.p[2][x] = "edge_light" if x % 4 else "wood"
+    elif kind == "rim_broken":
+        prof = [0, 1, 0, 2, 3, 1, 0, 0, 2, 4, 2, 1, 0, 1, 3, 1] * 4
+        for x in range(64):
+            top = prof[x]
+            for y in range(top): g.p[y][x] = None
+            g.p[top][x] = "edge_light"
+            if top + 1 < 8: g.p[top + 1][x] = "wood_dark"
+            if x % 9 == 4 and top + 2 < 8: g.p[top + 2][x] = "wood_dark"
+    return g
+
+def ring_fx(kind):
+    g = Grid(64, 12)
+    if kind.startswith("crack"):
+        n = 1 if kind == "crack_0" else 2
+        paths = [[(4, 0), (5, 1), (5, 2), (6, 3), (7, 4), (7, 5), (8, 6)], [(22, 0), (21, 1), (21, 2), (22, 3), (23, 4), (22, 5), (21, 6), (21, 7), (22, 8)],
+                 [(40, 0), (41, 1), (42, 2), (42, 3), (41, 4), (41, 5), (42, 6)], [(55, 0), (55, 1), (54, 2), (54, 3), (55, 4), (56, 5), (56, 6), (57, 7), (57, 8), (58, 9)]]
+        for i, path in enumerate(paths):
+            ln = len(path) if n == 2 else len(path) // 2 + 1
+            for (x, y) in path[:ln]: g.set(x, y, "outline")
+        if n == 2:
+            for x in range(64):
+                if x % 7 in (0, 1): g.set(x, 11, "outline")   # ring seam opening up
+    else:
+        c = "edge_light" if kind == "flash_0" else "fx_white"
+        for y in range(12):
+            for x in range(64):
+                if (x + y) % 4 == 0 or y in (0, 11): g.p[y][x] = c
+    return g
+
+def debris(f):
+    g = Grid(16, 16)
+    sink = [0, 1, 3, 6][f]
+    pts = [[(4, 6, 11, 8)], [(5, 5, 11, 7)], [(5, 7, 10, 9)], [(6, 9, 9, 10)]][f]
+    for (x0, y0, x1, y1) in pts:
+        g.rect(x0, y0 + sink // 2, x1, y1 + sink // 2, "wood")
+        g.rect(x0, y1 + sink // 2, x1, y1 + sink // 2, "wood_dark")
+        g.set(x0 + 1, y0 + sink // 2, "moss")
+    g.outline()
+    r = 3 + f * 2
+    for x in range(16):
+        for y in range(9, 16):
+            d = ((x - 8) / (r + .5)) ** 2 + ((y - 12) / 2.0) ** 2
+            if f >= 1 and 0.45 <= d <= 1: g.p[y][x] = "foam"
+    if f == 3:
+        for y in range(12, 16):
+            for x in range(16):
+                if g.p[y][x] not in (None, "foam"): g.p[y][x] = None
+    return g
+
+def marker_overlay(p):
+    g = Grid(7, 7); draw_marker(g, p["marker"], p["color"], 1, 1); g.outline(); return g
+
+def build_v2():
+    S = SPEC
+    j = lambda rel: os.path.join(OUT, rel)
+    strip_sheet([marker_overlay(p) for p in PLAYERS], 7, 7).save(j(S["hud"]["markers"]["file"]))
+    hb = S["hud"]["hpbar"]
+    strip_sheet([hp_track(), hp_fill("hp_green"), hp_fill("hp_yellow"), hp_fill("hp_red"), hp_pulse(0), hp_pulse(1)], 20, 5).save(j(hb["file"]))
+    strip_sheet([digit(k) for k in S["hud"]["digits"]["cols"]], 5, 7).save(j(S["hud"]["digits"]["file"]))
+    wt = S["status"]["water_tint"]
+    sheet([[water_tint(v, f) for f in range(4)] for v in wt["rows"]], 32, 32).save(j(wt["file"]))
+    P = S["props"]
+    strip_sheet([rock(c) for c in P["rock"]["cols"]], 24, 28).save(j(P["rock"]["file"]))
+    strip_sheet([trunk(c) for c in P["tree_trunk"]["cols"]], 20, 24).save(j(P["tree_trunk"]["file"]))
+    strip_sheet([stump(c) for c in P["stump"]["cols"]], 16, 16).save(j(P["stump"]["file"]))
+    strip_sheet([canopy(c) for c in P["canopy"]["cols"]], 64, 56).save(j(P["canopy"]["file"]))
+    A = S["arena"]
+    strip_sheet([rim(r) for r in A["rim_strip"]["rows"]], 64, 8, vertical=True).save(j(A["rim_strip"]["file"]))
+    strip_sheet([ring_fx(r) for r in A["ring_fx"]["rows"]], 64, 12, vertical=True).save(j(A["ring_fx"]["file"]))
+    strip_sheet([debris(f) for f in range(4)], 16, 16).save(j(A["debris"]["file"]))
+
 if __name__ == "__main__":
-    build(); print("built")
+    build(); build_v2(); print("built")

@@ -1,30 +1,475 @@
 {
   "version": "placeholder-v1 (2026-10-15)",
-  "logical_viewport": [640, 360],
+  "logical_viewport": [
+    640,
+    360
+  ],
   "display_scale": 3,
-  "directions": ["e", "se", "s", "sw", "w", "nw", "n", "ne"],
-  "direction_angles_deg": [0, 45, 90, 135, 180, 225, 270, 315],
+  "directions": [
+    "e",
+    "se",
+    "s",
+    "sw",
+    "w",
+    "nw",
+    "n",
+    "ne"
+  ],
+  "direction_angles_deg": [
+    0,
+    45,
+    90,
+    135,
+    180,
+    225,
+    270,
+    315
+  ],
   "monkey": {
-    "frame": [32, 32], "pivot": [16, 28],
-    "rows": ["front", "back", "side_r"],
-    "cols": ["idle_0","idle_1","run_0","run_1","run_2","run_3","splash_0","splash_1","splash_2","splash_3"],
-    "sheet": [320, 96],
+    "frame": [
+      32,
+      32
+    ],
+    "pivot": [
+      16,
+      28
+    ],
+    "rows": [
+      "front",
+      "back",
+      "side_r"
+    ],
+    "cols": [
+      "idle_0",
+      "idle_1",
+      "run_0",
+      "run_1",
+      "run_2",
+      "run_3",
+      "splash_0",
+      "splash_1",
+      "splash_2",
+      "splash_3"
+    ],
+    "sheet": [
+      320,
+      96
+    ],
     "file": "sprites/monkey/monkey_p{n}_sheet.png"
   },
   "tiles": {
-    "tile": [16, 16],
-    "cols": ["platform_fill","platform_edge_n","water_0","water_1","water_shore_n"],
-    "sheet": [80, 16],
+    "tile": [
+      16,
+      16
+    ],
+    "cols": [
+      "platform_fill",
+      "platform_edge_n",
+      "water_0",
+      "water_1",
+      "water_shore_n"
+    ],
+    "sheet": [
+      80,
+      16
+    ],
     "file": "sprites/tiles/tiles_jungle_placeholder.png"
   },
   "fx": {
-    "bolt":      {"frame": [16, 16],   "pivot": [8, 8],    "frames": 3, "rows": "directions", "sheet": [48, 128]},
-    "swipe":     {"frame": [64, 64],   "pivot": [32, 32],  "frames": 4, "rows": "directions", "sheet": [256, 512]},
-    "burst":     {"frame": [112, 112], "pivot": [56, 56],  "frames": 4, "rows": "directions", "sheet": [448, 896]},
-    "knockback": {"frame": [32, 32],   "pivot": [16, 16],  "frames": 4, "rows": "directions", "sheet": [128, 256]},
-    "shield":    {"frame": [32, 32],   "pivot": [16, 28],  "frames": 4, "rows": 1, "sheet": [128, 32]},
-    "hit":       {"frame": [16, 16],   "pivot": [8, 8],    "frames": 4, "rows": 1, "sheet": [64, 16]},
-    "splash":    {"frame": [32, 32],   "pivot": [16, 28],  "frames": 4, "rows": 1, "sheet": [128, 32]},
+    "bolt": {
+      "frame": [
+        16,
+        16
+      ],
+      "pivot": [
+        8,
+        8
+      ],
+      "frames": 3,
+      "rows": "directions",
+      "sheet": [
+        48,
+        128
+      ]
+    },
+    "swipe": {
+      "frame": [
+        64,
+        64
+      ],
+      "pivot": [
+        32,
+        32
+      ],
+      "frames": 4,
+      "rows": "directions",
+      "sheet": [
+        256,
+        512
+      ]
+    },
+    "burst": {
+      "frame": [
+        112,
+        112
+      ],
+      "pivot": [
+        56,
+        56
+      ],
+      "frames": 4,
+      "rows": "directions",
+      "sheet": [
+        448,
+        896
+      ]
+    },
+    "knockback": {
+      "frame": [
+        32,
+        32
+      ],
+      "pivot": [
+        16,
+        16
+      ],
+      "frames": 4,
+      "rows": "directions",
+      "sheet": [
+        128,
+        256
+      ]
+    },
+    "shield": {
+      "frame": [
+        32,
+        32
+      ],
+      "pivot": [
+        16,
+        28
+      ],
+      "frames": 4,
+      "rows": 1,
+      "sheet": [
+        128,
+        32
+      ]
+    },
+    "hit": {
+      "frame": [
+        16,
+        16
+      ],
+      "pivot": [
+        8,
+        8
+      ],
+      "frames": 4,
+      "rows": 1,
+      "sheet": [
+        64,
+        16
+      ]
+    },
+    "splash": {
+      "frame": [
+        32,
+        32
+      ],
+      "pivot": [
+        16,
+        28
+      ],
+      "frames": 4,
+      "rows": 1,
+      "sheet": [
+        128,
+        32
+      ]
+    },
     "file": "sprites/fx/fx_{name}_sheet.png"
+  },
+  "wu_to_px": {
+    "value": 1,
+    "source": "binding cut, Units: 1 px = 1 WU at the 640x360 logical viewport; 3x integer scale at 1080p"
+  },
+  "hud": {
+    "hpbar": {
+      "frame": [
+        20,
+        5
+      ],
+      "pivot": [
+        10,
+        4
+      ],
+      "offset_from_monkey_pivot": [
+        0,
+        -30
+      ],
+      "cols": [
+        "track",
+        "fill_green",
+        "fill_yellow",
+        "fill_red",
+        "pulse_0",
+        "pulse_1"
+      ],
+      "sheet": [
+        120,
+        5
+      ],
+      "fill_rect": [
+        1,
+        1,
+        18,
+        3
+      ],
+      "fill_px": "ceil(18 * hp / 100) (0 HP = 0 px; 1-5.55 HP = 1 px)",
+      "state": {
+        "fill_green": "hp > 60",
+        "fill_yellow": "30 < hp <= 60",
+        "fill_red": "hp <= 30"
+      },
+      "pulse": "in water: draw pulse_0/pulse_1 OVER track+fill, alternating every 8 ticks; stop on the first dry tick",
+      "file": "sprites/hud/hud_hpbar_sheet.png"
+    },
+    "digits": {
+      "frame": [
+        5,
+        7
+      ],
+      "cols": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "hp_icon"
+      ],
+      "sheet": [
+        55,
+        7
+      ],
+      "use": "HUD own-HP readout: hp_icon + up to 3 digits, drawn at 3x integer scale with the hpbar at 3x",
+      "file": "sprites/hud/hud_digits_sheet.png"
+    },
+    "markers": {
+      "frame": [
+        7,
+        7
+      ],
+      "pivot": [
+        3,
+        3
+      ],
+      "offset_from_monkey_pivot": [
+        0,
+        -25
+      ],
+      "cols": [
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5",
+        "p6",
+        "p7",
+        "p8"
+      ],
+      "sheet": [
+        56,
+        7
+      ],
+      "use": "identity marker overlay drawn on the HUD layer (above canopy) at the same spot as the baked marker, so a canopy never hides identity. Offset tracks the idle bob if desired (+0/+1 px).",
+      "file": "sprites/hud/hud_markers_sheet.png"
+    }
+  },
+  "status": {
+    "water_tint": {
+      "frame": [
+        32,
+        32
+      ],
+      "pivot": [
+        16,
+        28
+      ],
+      "rows": [
+        "front",
+        "back",
+        "side_r"
+      ],
+      "cols": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "sheet": [
+        128,
+        96
+      ],
+      "use": "overlay on the monkey while in water (same pivot, same row as the monkey view; mirror with side_r); 8 fps loop; also modulate the monkey Color(0.75,0.85,1.0) if the engine supports it. Splash: fx_splash plays once on the entry tick; monkey splash_0..3 frames are the elimination (0 HP in water).",
+      "file": "sprites/status/status_water_tint_sheet.png"
+    }
+  },
+  "props": {
+    "rock": {
+      "frame": [
+        24,
+        28
+      ],
+      "pivot": [
+        12,
+        16
+      ],
+      "collision_radius_wu": 10,
+      "cols": [
+        "idle",
+        "telegraph_0",
+        "telegraph_1",
+        "sink_0",
+        "sink_1"
+      ],
+      "sheet": [
+        120,
+        28
+      ],
+      "use": "pivot = collision centre; footprint circle r=10 px. telegraph_0/1 alternate every 10 ticks for the ring's 60-tick telegraph; sink_0/1 on the step tick (visual only, collision already gone)",
+      "file": "sprites/props/prop_rock_sheet.png"
+    },
+    "tree_trunk": {
+      "frame": [
+        20,
+        24
+      ],
+      "pivot": [
+        10,
+        14
+      ],
+      "collision_radius_wu": 6,
+      "cols": [
+        "idle",
+        "damaged",
+        "telegraph_0",
+        "telegraph_1",
+        "sink_0"
+      ],
+      "sheet": [
+        100,
+        24
+      ],
+      "use": "damaged when tree HP <= 15 (optional state)",
+      "file": "sprites/props/prop_tree_trunk_sheet.png"
+    },
+    "stump": {
+      "frame": [
+        16,
+        16
+      ],
+      "pivot": [
+        8,
+        9
+      ],
+      "collision_radius_wu": 0,
+      "cols": [
+        "idle",
+        "telegraph_0"
+      ],
+      "sheet": [
+        32,
+        16
+      ],
+      "file": "sprites/props/prop_stump_sheet.png"
+    },
+    "canopy": {
+      "frame": [
+        64,
+        56
+      ],
+      "pivot": [
+        32,
+        40
+      ],
+      "cols": [
+        "solid",
+        "dither50"
+      ],
+      "sheet": [
+        128,
+        56
+      ],
+      "engine_alpha": 0.55,
+      "z": "above monkeys and props, BELOW hp bars and the identity-marker overlay",
+      "use": "pivot sits on the trunk pivot. Default: draw 'solid' with modulate alpha 0.55. Fallback if per-sprite alpha is unavailable: draw 'dither50' (checkerboard, every other pixel transparent) at full opacity. Source pixels are opaque in both.",
+      "file": "sprites/props/prop_canopy_sheet.png"
+    }
+  },
+  "arena": {
+    "ring_width_wu": 12,
+    "rim_strip": {
+      "frame": [
+        64,
+        8
+      ],
+      "rows": [
+        "rim_intact",
+        "seam",
+        "rim_broken"
+      ],
+      "sheet": [
+        64,
+        24
+      ],
+      "use": "shader samples U = arc length (px) mod 64, V = px inward from the edge (0..7)",
+      "file": "sprites/arena/arena_rim_strip.png"
+    },
+    "ring_fx": {
+      "frame": [
+        64,
+        12
+      ],
+      "rows": [
+        "crack_0",
+        "crack_1",
+        "flash_0",
+        "flash_1"
+      ],
+      "sheet": [
+        64,
+        48
+      ],
+      "use": "overlay on the outer ring only (radius-12 < d <= radius). U = arc length mod 64, V = px inward 0..11",
+      "file": "sprites/arena/arena_ring_fx_strip.png"
+    },
+    "debris": {
+      "frame": [
+        16,
+        16
+      ],
+      "pivot": [
+        8,
+        8
+      ],
+      "cols": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "sheet": [
+        64,
+        16
+      ],
+      "use": "spawn 1 per ~24 px of dropped arc on the step tick, 10 fps, once",
+      "file": "sprites/arena/arena_plank_debris_sheet.png"
+    }
   }
 }

@@ -1,6 +1,27 @@
 {
-  "files_checked": 16,
-  "sizes_checked": 16,
+  "files_checked": 27,
+  "sizes_checked": 27,
+  "canopy": {
+    "engine_alpha": 0.55,
+    "solid_px": 1616,
+    "dither50_px": 806,
+    "dither_ratio": 0.499
+  },
+  "rock_footprint_halfwidth_px_incl_outline": 10.5,
+  "rock_collision_radius_wu": 10,
+  "tree_trunk_footprint_halfwidth_px_incl_outline": 6.5,
+  "tree_trunk_collision_radius_wu": 6,
+  "hp_luminance": {
+    "hp_green": 143.2,
+    "hp_yellow": 214.0,
+    "hp_red": 75.3,
+    "hp_empty": 35.3,
+    "outline": 14.9,
+    "hp_pulse": 125.1,
+    "fx_white": 255.0
+  },
+  "hp_min_pairwise_fill_track_diff": 40.0,
+  "hp_pattern_cues": "green solid, yellow 1px ticks every 3rd col, red dashed top row; plus fill length",
   "player_luminance": {
     "P1": 240.7,
     "P2": 213.1,

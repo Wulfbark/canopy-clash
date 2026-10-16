@@ -4,7 +4,7 @@ Original 2D pixel-art multiplayer arena brawler. PC first, 2-8 players. Working 
 Make a PLAYABLE game. Movement, knockback, and a full round come first; costumes and content come later. All numbers are initial values.
 
 ## Goal
-Monkeys with four body shapes (Round, Broad, Lanky, Tufted) wear four outfits (Stargazer, Jungle scientist, Canopy guard, Trail explorer), and every outfit fits every body. The goal is to push others off a shrinking platform into water. There's no health bar. MVP: a complete five-round online match with a lobby, shops, scoring, and a winner.
+Monkeys with four body shapes (Round, Broad, Lanky, Tufted) wear four outfits (Stargazer, Jungle scientist, Canopy guard, Trail explorer), and every outfit fits every body. The goal is to push others off a shrinking platform into water. Each monkey has a health bar (amended 2026-10-15, owner request; see Amendments A/B). MVP: a complete five-round online match with a lobby, shops, scoring, and a winner.
 
 ## MVP scope
 One fixed-camera jungle arena with a shrinking circular platform and water around it. Free-for-all, 2-8 players. Six actions. Four bodies and four outfits with contextual props. Between-round shop, spectating, scoreboard, results. Direct-IP or LAN joining only.
@@ -21,8 +21,8 @@ Scoring: sole survivor gets 3. Each credited elimination gets 1, capped at 2 per
 
 ## Arena and elimination
 Center (320,180). Safe radius is 136 from 0-20s, shrinks linearly to 50 by 75s, then to 14 by 90s. The collapse visual is jagged tiles, but the server rule is a circle.
-Player collision radius is 7. A player is in water when dist + 7 > safe_radius. Water sets movement to 75% and builds exposure; 1.2s accumulated eliminates. Fully back inside, exposure decays at 2x the rate. Dash works out of water. Shields don't block water.
-Impact meter runs 0-100 and rises on hits. After 2s without a hit it decays 8/s.
+Player collision radius is 7. A player is in water when dist + 7 > safe_radius. (Amended 2026-10-15, Warlock Sage per owner request; replaces the exposure/instant-death water rules) Water drains 0.15 HP per tick (9/s), with no slow and no grace; players can walk out. 100 HP, no regen in Gates 1-3, death at 0 HP, full HP each round.
+(Amended 2026-10-15) The impact meter is replaced by damage points (DP): spell damage lowers HP and adds the same DP; knockback scales with DP; water adds no DP.
 
 ## Controls and abilities
 | Input | Ability | Behavior | CD |

@@ -31,3 +31,9 @@ The shield rim is `fx_white` (luminance 255) with a dark outline, the highest-co
 ## Do / don't
 - Do: use only palette.json colours, integer pixel positions, and nearest-neighbour scaling.
 - Don't: use colour-only differences, sub-pixel motion in source art, glow or blur, or costume details.
+
+## Amendments A + C (2026-10-15)
+- **HP bar:** a small outlined bar above the marker. Fill length, brightness and pattern (solid, ticks, dashed) each tell the state, so colour is never the only cue. In water, the border pulses red and white.
+- **Water:** steam puffs, flail marks and a dithered water tint while a monkey is in water. Splash on entry. The sink animation is the elimination.
+- **Rock:** a cool grey boulder. **Tree trunk:** dark bark (fur_dark/wood). **Stump:** a pale cut top (skin) with rings. **Canopy:** 3 leaf greens, opaque source pixels drawn at 0.55 alpha in the engine, under HP bars.
+- **Rings:** seams every 12 WU. The outer ring cracks and flashes edge_light/fx_white for 60 ticks, then drops into plank debris. The visible platform edge is the lethal edge.
