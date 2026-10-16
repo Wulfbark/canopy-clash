@@ -1,0 +1,13 @@
+[fixture] T-G1-AC10 boulder+patch round_end=[[5320, 2]]
+[server] telegraph start tick=4692 ring=12.0->0.0 step_tick=4752
+[server] step tick=4752 t=79.200s radius=0.0 alive=2 next_step_tick=-1
+[server] shrink stopped at round end tick=5320 radius=0.000
+[fixture] T-G1-AC10 kip+flick round_end=[[5318, -1]]
+[server] telegraph start tick=4692 ring=12.0->0.0 step_tick=4752
+[server] step tick=4752 t=79.200s radius=0.0 alive=2 next_step_tick=-1
+[server] shrink stopped at round end tick=5318 radius=0.000
+[fixture] T-G1-AC10 patch+cinder round_end=[[5220, 1]]
+[server] telegraph start tick=4692 ring=12.0->0.0 step_tick=4752
+[server] step tick=4752 t=79.200s radius=0.0 alive=2 next_step_tick=-1
+[server] shrink stopped at round end tick=5220 radius=0.000
+[fixture] all 28 unique pairs worst=5320 (boulder+brutus)

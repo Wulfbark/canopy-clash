@@ -1,0 +1,9 @@
+[select] tick=0 id=1 highlight patch
+[select] tick=0 id=2 highlight cinder
+[select] tick=300 id=1 LOCK patch
+[select] tick=300 id=2 LOCK cinder
+[select] start tick=300 picks=["patch", "cinder"]
+[select] tick=0 id=1 highlight patch
+[select] tick=0 id=1 LOCK patch
+[select] tick=1200 id=2 assigned cinder (timeout)
+[select] start tick=1200 picks=["patch", "cinder"]

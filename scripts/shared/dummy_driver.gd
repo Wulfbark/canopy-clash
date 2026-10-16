@@ -1,25 +1,25 @@
 class_name DummyDriver
 extends RefCounted
-## G1-AC13 deterministic moving test opponent. Same seed -> same input sequence -> same path.
-## Uses ordinary 8-dir move input, so it obeys the same move/water/shrink rules as players.
+## G1-AC13 deterministic moving test monkey (Amendment L): issues ordinary move orders through the player command
+## path. Same seed -> same order sequence -> same path. It is not a bot (no casting); scripted bots are G2-AC1.
 
 var rules: GameRules
 var rng := RandomNumberGenerator.new()
-var dir := Vector2.ZERO
 var every: int
 var home_frac: float
-const DIRS := [Vector2(1,0),Vector2(1,1),Vector2(0,1),Vector2(-1,1),Vector2(-1,0),Vector2(-1,-1),Vector2(0,-1),Vector2(1,-1)]
+var dist: float
 
 func _init(r: GameRules, seed_value: int) -> void:
 	rules = r
 	rng.seed = seed_value
-	every = int(r.dummy.repick_every_ticks)
+	every = int(r.dummy.order_every_ticks)
 	home_frac = float(r.dummy.home_when_dist_over_radius_frac)
+	dist = float(r.dummy.order_distance_wu)
 
-func input_for(p: PlayerState, tick: int, radius: float) -> Vector2:
-	if tick % every == 0:
-		if p.pos.distance_to(rules.center) > radius * home_frac:
-			dir = (rules.center - p.pos)
-		else:
-			dir = DIRS[rng.randi_range(0, 7)]
-	return dir
+## Returns a command dict for this tick ({} = no new command).
+func command_for(p: PlayerState, tick: int, radius: float) -> Dictionary:
+	if tick % every != 0: return {}
+	if p.pos.distance_to(rules.center) > radius * home_frac:
+		return {"order": p.pos + (rules.center - p.pos).normalized() * dist}
+	var a := rng.randf() * TAU
+	return {"order": p.pos + Vector2.from_angle(a) * dist}

@@ -1,0 +1,4 @@
+[order] tick=0 id=1 seq=1 dest=(320.0000,-90.4000) waypoints=3
+[order] tick=90 id=1 arrived (320.0000,-90.4000)
+[order] tick=0 id=1 seq=1 dest=(620.0000,180.0000) waypoints=1
+[order] tick=1 id=1 seq=2 dest=(632.0000,180.0000) waypoints=1

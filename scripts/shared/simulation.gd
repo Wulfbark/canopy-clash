@@ -14,7 +14,10 @@ var players: Array[PlayerState] = []
 var obstacles: Array[Obstacle] = []
 var obstacle_log: Array[String] = []
 var obstacles_enabled := true   # unit tests of pure movement may disable
-var tick_n := 0
+var tick_n := 0                 # round tick; 0 = first tick after the countdown (K Q-K9)
+var global_tick := 0            # ticks since match start (countdown included)
+var countdown_left := 0         # K G1-AC33: frozen while > 0
+var order_log: Array[String] = []
 var round_index := 0
 var round_over := false
 var round_end_tick := -1
@@ -26,9 +29,10 @@ func _init(r: GameRules = null) -> void:
 	rules = r if r else GameRules.new()
 	arena = ArenaState.new(rules, 2, 0)
 
-func add_player(p: Vector2) -> PlayerState:
-	var ps := PlayerState.new(players.size() + 1, p, rules.max_milli_hp)
-	ps.mass = rules.mass
+## Amendment K: every monkey is one of the 8 roster characters (no default). Picks are unique (SelectServer).
+func add_player(p: Vector2, char_id: String) -> PlayerState:
+	var ps := PlayerState.new(players.size() + 1, p)
+	ps.apply_character(rules, char_id)
 	players.append(ps)
 	return ps
 
@@ -39,18 +43,66 @@ func start_round(spawns: Array = []) -> void:
 	winner_id = -1
 	for i in players.size():
 		var p := players[i]
-		p.hp_milli = rules.max_milli_hp
+		p.hp_milli = p.max_milli
+		p.order_active = false
+		p.path.clear()
+		p.steer_locked = false
+		p.fixture_walk_dir = Vector2.ZERO
 		p.alive = true
 		p.eliminated_tick = -1
 		p.in_water = false
 		p.water_entry_tick = -1
 		p.water_ticks = 0
-		p.input_dir = Vector2.ZERO
 		p.kb = Vector2.ZERO
 		p.dp_milli = 0
 		if i < spawns.size(): p.pos = spawns[i]
 	arena.reset(players.size(), tick_n, players.size())
 	_place_obstacles()
+
+## K G1-AC33: 180-tick countdown on the arena before round tick 0; nothing moves, commands are ignored (L Q-L17).
+func begin_countdown() -> void:
+	countdown_left = rules.countdown_ticks
+
+## L move order: destination clamped to map bounds (start radius + 24), water allowed; A* around obstacles.
+func issue_order(p: PlayerState, dest: Vector2) -> void:
+	var b := rules.map_bound(players.size())
+	var off := dest - rules.center
+	if off.length() > b: dest = rules.center + off.normalized() * b
+	p.order_active = true
+	p.order_dest = dest
+	p.order_seq += 1
+	p.path = Pathing.find(rules, p.pos, dest, obstacles, p.r, b)
+	order_log.append("[order] tick=%d id=%d seq=%d dest=(%.4f,%.4f) waypoints=%d" % [tick_n, p.id, p.order_seq, dest.x, dest.y, p.path.size()])
+
+func stop_order(p: PlayerState) -> void:
+	p.order_active = false
+	p.path.clear()
+	order_log.append("[order] tick=%d id=%d stop" % [tick_n, p.id])
+
+## Walk displacement for this tick toward the next waypoint at the monkey's walk speed, no overshoot.
+func _walk_step(p: PlayerState) -> Vector2:
+	if p.fixture_walk_dir != Vector2.ZERO: return p.fixture_walk_dir.normalized() * p.walk_speed
+	if not p.order_active or p.steer_locked: return Vector2.ZERO
+	var budget := p.walk_speed
+	var at := p.pos
+	while not p.path.is_empty():
+		var wp: Vector2 = p.path[0]
+		var d := at.distance_to(wp)
+		if d <= budget:
+			budget -= d
+			at = wp
+			p.path.remove_at(0)
+			if p.path.is_empty():
+				p.order_active = false   # arrival: stops on the point
+				order_log.append("[order] tick=%d id=%d arrived (%.4f,%.4f)" % [tick_n, p.id, wp.x, wp.y])
+			else:
+				if budget <= 1e-9: break
+				continue
+			break
+		at += (wp - at) / d * budget
+		budget = 0.0
+		break
+	return at - p.pos
 
 ## Gate 1 layout, positions scale with R (Amendment G; body sizes fixed):
 ## 2-3 players: Amendment D pair, rock at 0.8R spawn1+90deg (straight up), tree at 0.35R spawn1-90deg (straight down).
@@ -110,6 +162,10 @@ func alive_count() -> int:
 	return n
 
 func step(inputs := {}) -> void:
+	global_tick += 1
+	if countdown_left > 0:     # frozen: no shrink, drain, movement; commands ignored, not queued
+		countdown_left -= 1
+		return
 	# 1 arena radius (+ obstacle telegraph / sinking on the same server step tick)
 	arena.tick(tick_n, alive_count())
 	for o in obstacles:
@@ -120,17 +176,19 @@ func step(inputs := {}) -> void:
 			o.sunk = true
 			o.sunk_tick = tick_n
 			_olog("[server] obstacle removed (sunk) %s#%d tick=%d radius=%.1f" % [o.kind, o.id, tick_n, arena.radius])
-	# 2 inputs
+	# 2 commands (L): move order (RMB), stop (S); fixture-only direct walk
 	for p in players:
 		if p.alive and inputs.has(p.id):
-			p.input_dir = inputs[p.id].get("move", Vector2.ZERO)
-			if inputs[p.id].has("aim"):
-				var a: Vector2 = inputs[p.id]["aim"]
-				if a.length() > 0.0001: p.aim = a.normalized()
+			var c: Dictionary = inputs[p.id]
+			if c.get("stop", false): stop_order(p)
+			if c.has("order"): issue_order(p, c["order"])
+			if c.has("walk_dir"): p.fixture_walk_dir = c["walk_dir"]
 	# 3 move (same speed in and out of water) + knockback + obstacle block/slide/bounce/damage
 	for p in players:
 		if not p.alive: continue
-		p.walk = rules.move_delta(p.input_dir)
+		p.steer_locked = p.kb.length() >= p.walk_speed and p.kb.length() > 0.0   # L Q-L3
+		p.walk = _walk_step(p)
+		if p.walk.length() > 1e-6: p.facing = p.walk.normalized()
 		p.prev_pos = p.pos
 		p.pos += p.walk + p.kb
 		_collide_obstacles(p)
@@ -140,7 +198,7 @@ func step(inputs := {}) -> void:
 	# 4 water drain (entry tick included)
 	for p in players:
 		if not p.alive: continue
-		var wet := rules.is_in_water(p.pos, arena.radius)
+		var wet := rules.is_in_water(p.pos, arena.radius, p.r)
 		if wet:
 			if not p.in_water: p.water_entry_tick = tick_n
 			p.water_ticks = p.water_ticks + 1 if p.in_water else 1
@@ -149,7 +207,7 @@ func step(inputs := {}) -> void:
 			p.water_ticks = 0
 		p.in_water = wet
 		if trace:
-			trace_lines.append("tick=%d id=%d dist+7=%.4f radius=%.4f water=%s hp_milli=%d" % [tick_n, p.id, p.pos.distance_to(rules.center) + rules.collision_radius, arena.radius, wet, p.hp_milli])
+			trace_lines.append("tick=%d id=%d dist+r=%.4f radius=%.4f water=%s hp_milli=%d" % [tick_n, p.id, p.pos.distance_to(rules.center) + p.r, arena.radius, wet, p.hp_milli])
 	# 5 eliminations (hp <= 0) and round end
 	for p in players:
 		if p.alive and p.hp_milli <= 0:
@@ -171,7 +229,7 @@ func _collide_obstacles(p: PlayerState) -> void:
 	for o in obstacles:
 		if not o.collides(): continue
 		var off := p.pos - o.pos
-		var min_d := o.radius + rules.collision_radius
+		var min_d := o.radius + p.r
 		var d := off.length()
 		if d >= min_d: continue
 		var n := off / d if d > 1e-6 else Vector2.RIGHT
@@ -198,7 +256,6 @@ func _collide_obstacles(p: PlayerState) -> void:
 ## separation, same-tick obstacle push-out. Ascending player id, up to max_passes_per_tick passes.
 ## Knockback transfer is Gate 2 and not built.
 func _resolve_monkeys() -> void:
-	var contact := 2.0 * rules.collision_radius
 	var tol := float(rules.mc.overlap_tolerance_wu)
 	var f := float(rules.mc.walk_push_factor)
 	var live: Array[PlayerState] = []
@@ -208,6 +265,7 @@ func _resolve_monkeys() -> void:
 	for i in live.size():
 		for j in range(i + 1, live.size()):
 			var a := live[i]; var b := live[j]
+			var contact := a.r + b.r
 			var off := b.pos - a.pos
 			var d := off.length()
 			if d >= contact - tol: continue
@@ -232,6 +290,7 @@ func _resolve_monkeys() -> void:
 		for i in live.size():
 			for j in range(i + 1, live.size()):
 				var a := live[i]; var b := live[j]
+				var contact := a.r + b.r
 				var off := b.pos - a.pos
 				var d := off.length()
 				if d >= contact: continue
@@ -249,16 +308,17 @@ func _push_out_obstacles(p: PlayerState) -> bool:
 	for o in obstacles:
 		if not o.collides(): continue
 		var off := p.pos - o.pos
-		var min_d := o.radius + rules.collision_radius
+		var min_d := o.radius + p.r
 		var d := off.length()
 		if d >= min_d: continue
 		p.pos = o.pos + (off / d if d > 1e-6 else Vector2.RIGHT) * min_d
 		moved = true
 	return moved
 
-func min_pair_distance() -> float:
+## Smallest (centre distance - (r1 + r2)) over live pairs; >= -0.001 means no overlap (H G1-AC24, K r1 + r2).
+func min_pair_gap() -> float:
 	var m := INF
 	for i in players.size():
 		for j in range(i + 1, players.size()):
-			if players[i].alive and players[j].alive: m = minf(m, players[i].pos.distance_to(players[j].pos))
+			if players[i].alive and players[j].alive: m = minf(m, players[i].pos.distance_to(players[j].pos) - players[i].r - players[j].r)
 	return m

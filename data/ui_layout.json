@@ -1,0 +1,60 @@
+{
+  "_source": "Display-only layout for the Gate 1 client (K select screen, L HUD/indicators). No rule numbers; art sizes come from art/spec.json.",
+  "select": {
+    "grid_cols": 4,
+    "grid_origin_px": [
+      90,
+      26
+    ],
+    "grid_gap_px": [
+      20,
+      8
+    ],
+    "title_pos_px": [
+      90,
+      16
+    ],
+    "font_size_px": 8,
+    "header_font_size_px": 8,
+    "lock_button_rect_px": [
+      270,
+      336,
+      100,
+      18
+    ],
+    "timer_pos_px": [
+      480,
+      16
+    ],
+    "background_hex": "140c1c",
+    "text_hex": "f4f4e8",
+    "button_hex": "3c8a3c",
+    "button_disabled_hex": "4a4650",
+    "card_text_font_size_px": 6,
+    "card_text_max_lines": 5,
+    "header_outline_px": 2,
+    "outline_hex": "140c1c"
+  },
+  "countdown": {
+    "_note": "label rect/font in scenes/main.tscn Overlay/Countdown: rect 290,150-350,210 logical px, font 48, outline 8"
+  },
+  "hud": {
+    "hp_text_inset_px": 6,
+    "hpbar_gap_above_marker_px": 6,
+    "round_over_rect_px": [
+      250,
+      8,
+      140,
+      16
+    ]
+  },
+  "anim": {
+    "idle_fps": 4,
+    "run_fps": 10,
+    "splash_fps": 10,
+    "water_tint_fps": 8,
+    "water_tiles_fps": 3,
+    "telegraph_arrow_fps": 8,
+    "move_marker_fps": 15
+  }
+}

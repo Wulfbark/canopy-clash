@@ -1,24 +1,48 @@
-[server] start players=2 hz=60 spawn_ring=60.0
-[server] round start tick=0 players=2 start_radius=120.0 first_step_tick=339
-[server] obstacles reset tick=0 ["rock#1(320.0,84.0) r=10 hp_milli=0", "tree#2(320.0,222.0) r=6 hp_milli=30000"]
-[server] telegraph start tick=279 ring=120.0->108.0 step_tick=339
-[server] step tick=339 t=5.650s radius=108.0 alive=2 next_step_tick=678
-[server] telegraph start tick=618 ring=108.0->96.0 step_tick=678
-[server] step tick=678 t=11.300s radius=96.0 alive=2 next_step_tick=1017
-[server] telegraph start tick=957 ring=96.0->84.0 step_tick=1017
-[server] obstacle telegraph start rock#1 tick=957 step_tick=1017
-[server] step tick=1017 t=16.950s radius=84.0 alive=2 next_step_tick=1356
-[server] obstacle removed (sunk) rock#1 tick=1017 radius=84.0
-[server] telegraph start tick=1296 ring=84.0->72.0 step_tick=1356
-[server] step tick=1356 t=22.600s radius=72.0 alive=2 next_step_tick=1695
-[server] telegraph start tick=1635 ring=72.0->60.0 step_tick=1695
-[server] step tick=1695 t=28.250s radius=60.0 alive=2 next_step_tick=2034
-[server] telegraph start tick=1974 ring=60.0->48.0 step_tick=2034
-[server] step tick=2034 t=33.900s radius=48.0 alive=2 next_step_tick=2373
-[server] telegraph start tick=2313 ring=48.0->36.0 step_tick=2373
-[server] obstacle telegraph start tree#2 tick=2313 step_tick=2373
-[server] eliminated id=1 tick=2361 alive=1
-[server] eliminated id=2 tick=2361 alive=0
-[server] shrink stopped at round end tick=2361 radius=48.000
-[sim] round end tick=2361 winner=draw
-[server] round over tick=2361 (39.350s); final radius=48.000 alive=0 winner=draw
+[server] telegraph start tick=138 ring=288.0->276.0 step_tick=198
+[server] step tick=198 t=3.300s radius=276.0 alive=2 next_step_tick=396
+[server] telegraph start tick=336 ring=276.0->264.0 step_tick=396
+[server] step tick=396 t=6.600s radius=264.0 alive=2 next_step_tick=594
+[server] telegraph start tick=534 ring=264.0->252.0 step_tick=594
+[server] step tick=594 t=9.900s radius=252.0 alive=2 next_step_tick=792
+[server] telegraph start tick=732 ring=252.0->240.0 step_tick=792
+[server] step tick=792 t=13.200s radius=240.0 alive=2 next_step_tick=990
+[server] telegraph start tick=930 ring=240.0->228.0 step_tick=990
+[server] step tick=990 t=16.500s radius=228.0 alive=2 next_step_tick=1188
+[server] telegraph start tick=1128 ring=228.0->216.0 step_tick=1188
+[server] step tick=1188 t=19.800s radius=216.0 alive=2 next_step_tick=1386
+[server] telegraph start tick=1326 ring=216.0->204.0 step_tick=1386
+[server] step tick=1386 t=23.100s radius=204.0 alive=2 next_step_tick=1584
+[server] telegraph start tick=1524 ring=204.0->192.0 step_tick=1584
+[server] step tick=1584 t=26.400s radius=192.0 alive=2 next_step_tick=1782
+[server] telegraph start tick=1722 ring=192.0->180.0 step_tick=1782
+[server] step tick=1782 t=29.700s radius=180.0 alive=2 next_step_tick=1980
+[server] telegraph start tick=1920 ring=180.0->168.0 step_tick=1980
+[server] step tick=1980 t=33.000s radius=168.0 alive=2 next_step_tick=2178
+[server] telegraph start tick=2118 ring=168.0->156.0 step_tick=2178
+[server] step tick=2178 t=36.300s radius=156.0 alive=2 next_step_tick=2376
+[server] telegraph start tick=2316 ring=156.0->144.0 step_tick=2376
+[server] step tick=2376 t=39.600s radius=144.0 alive=2 next_step_tick=2574
+[server] telegraph start tick=2514 ring=144.0->132.0 step_tick=2574
+[server] step tick=2574 t=42.900s radius=132.0 alive=2 next_step_tick=2772
+[server] telegraph start tick=2712 ring=132.0->120.0 step_tick=2772
+[server] step tick=2772 t=46.200s radius=120.0 alive=2 next_step_tick=2970
+[server] telegraph start tick=2910 ring=120.0->108.0 step_tick=2970
+[server] step tick=2970 t=49.500s radius=108.0 alive=2 next_step_tick=3168
+[server] telegraph start tick=3108 ring=108.0->96.0 step_tick=3168
+[server] step tick=3168 t=52.800s radius=96.0 alive=2 next_step_tick=3366
+[server] telegraph start tick=3306 ring=96.0->84.0 step_tick=3366
+[server] step tick=3366 t=56.100s radius=84.0 alive=2 next_step_tick=3564
+[server] telegraph start tick=3504 ring=84.0->72.0 step_tick=3564
+[server] step tick=3564 t=59.400s radius=72.0 alive=2 next_step_tick=3762
+[server] telegraph start tick=3702 ring=72.0->60.0 step_tick=3762
+[server] step tick=3762 t=62.700s radius=60.0 alive=2 next_step_tick=3960
+[server] telegraph start tick=3900 ring=60.0->48.0 step_tick=3960
+[server] step tick=3960 t=66.000s radius=48.0 alive=2 next_step_tick=4158
+[server] telegraph start tick=4098 ring=48.0->36.0 step_tick=4158
+[server] step tick=4158 t=69.300s radius=36.0 alive=2 next_step_tick=4356
+[server] telegraph start tick=4296 ring=36.0->24.0 step_tick=4356
+[server] step tick=4356 t=72.600s radius=24.0 alive=2 next_step_tick=4554
+[server] telegraph start tick=4494 ring=24.0->12.0 step_tick=4554
+[server] step tick=4554 t=75.900s radius=12.0 alive=2 next_step_tick=4752
+[server] telegraph start tick=4692 ring=12.0->0.0 step_tick=4752
+[server] step tick=4752 t=79.200s radius=0.0 alive=2 next_step_tick=-1

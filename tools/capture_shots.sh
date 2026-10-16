@@ -1,28 +1,40 @@
 #!/usr/bin/env bash
-# Gate 1 (Amendment A) proof screenshots: in-engine 640x360 frames + 3x nearest 1920x1080 copies.
-set -u; cd "$(dirname "$0")/.."; G="${1:-$HOME/bin/godot}"; mkdir -p proof
+# Gate 1 (K/L) proof screenshots: in-engine 640x360 frames + 3x nearest 1920x1080 copies; live X grabs for the
+# integer-scale check. Fixture picks Patch (P1, human) vs Cinder (P2) unless stated (--fixture-picks, DEVIATIONS).
+set -u; cd "$(dirname "$0")/.."; G="${1:-$HOME/bin/godot}"; mkdir -p proof logs
 Xvfb :78 -screen 0 1920x1080x24 >/dev/null 2>&1 & XP=$!; sleep 1
+FP="--fixture-picks=patch,cinder --pick-tick=2"
+run() { DISPLAY=:78 timeout 600 "$G" --rendering-driver opengl3 --resolution 1920x1080 -- "$@" 2>&1 | grep -E "^\[(client|select|shot|fixture|arrows)\]" ; }
+up() { ffmpeg -y -loglevel error -i proof/$1.png -vf scale=1920:1080:flags=neighbor proof/$1_1080p.png; }
 shot() { local name=$1 tick=$2; shift 2
   for mode in color gray; do
     local extra=""; [[ $mode == gray ]] && extra="--grayscale"
-    DISPLAY=:78 "$G" --rendering-driver opengl3 --resolution 1920x1080 -- --screenshot=$PWD/proof/${name}_${mode}.png --shot-tick=$tick --quit-after-ticks=$((tick+2)) $extra "$@" >/dev/null 2>&1
-    ffmpeg -y -loglevel error -i proof/${name}_${mode}.png -vf scale=1920:1080:flags=neighbor proof/${name}_${mode}_1080p.png
+    run --screenshot=$PWD/proof/${name}_${mode}.png --shot-tick=$tick --quit-after-ticks=$((tick+2)) $extra "$@" >/dev/null
+    up ${name}_${mode}
   done; echo "shot $name"; }
-shot g1_2p_intact 30
-shot g1_2p_telegraph 300
-shot g1_2p_dropped 345
+# K select load screen (G1-AC30/31) and the frozen countdown (G1-AC33)
+run --screenshot=$PWD/proof/g1_select_screen.png --shot-select-tick=60 --quit-after-shot > logs/g1_ac31_select_screen_client.log; up g1_select_screen
+run --players=8 --screenshot=$PWD/proof/g1_select_screen_8p.png --shot-select-tick=60 --quit-after-shot >/dev/null; up g1_select_screen_8p
+run $FP --screenshot=$PWD/proof/g1_countdown.png --shot-global-tick=60 --quit-after-shot > logs/g1_ac33_countdown_client.log; up g1_countdown
+shot g1_2p_intact 30 $FP
+shot g1_2p_telegraph 160 $FP
+shot g1_2p_dropped 205 $FP
 shot g1_4p_intact 30 --players=4
 shot g1_8p_intact 30 --players=8
-shot g1_hp_bars_61_60_31_30_water 20 --players=5 --no-dummy --set-hp=1:61000,2:60000,3:31000,4:30000 --place=5:506:180
-shot g1_obst_monkey_under_canopy 30 --no-dummy --place=2:320:230.8
-shot g1_obst_stump 30 --no-dummy --tree-hp=0 --place=2:320:221.8
-shot g1_obst_rock_telegraph 985 --no-dummy
-# live 1920x1080 X grab for integer-scale check
-DISPLAY=:78 "$G" --rendering-driver opengl3 --resolution 1920x1080 --position 0,0 -- --quit-after-ticks=400 >/dev/null 2>&1 & GP=$!
-sleep 3; ffmpeg -y -loglevel error -draw_mouse 0 -f x11grab -video_size 1920x1080 -i :78 -frames:v 1 proof/g1_screen_1920x1080.png; wait $GP
-# G1-AC23 / G1-AC3 large case: live 1920x1080 grabs of the 720x405 view (4p and 8p fixtures)
-for n in 4 8; do
-  DISPLAY=:78 "$G" --rendering-driver opengl3 --resolution 1920x1080 --position 0,0 -- --players=$n --quit-after-ticks=400 >/dev/null 2>&1 & GP=$!
-  sleep 3; ffmpeg -y -loglevel error -draw_mouse 0 -f x11grab -video_size 1920x1080 -i :78 -frames:v 1 proof/g1_ac23_${n}p_720x405_screen_1920x1080.png; wait $GP
+shot g1_hp_bars_61_60_31_30_water 20 --players=5 --no-dummy --set-hp=1:61000,2:60000,3:31000,4:30000 --place=2:200:150,3:200:210,4:110:150,5:-20:180
+shot g1_obst_monkey_under_canopy 30 $FP --no-dummy --place-near=1:tree:0:14
+shot g1_obst_stump 30 $FP --no-dummy --tree-hp=0 --place-near=1:tree:0:5
+shot g1_obst_rock_telegraph 950 $FP --no-dummy --place-near=1:rock:0:40
+# L edge arrows (G1-AC35): camera parked at the bound, 4p, every monkey off-screen
+shot g1_edge_arrows_4p 40 --players=4 --no-dummy --cam=320:-200 --log-arrows
+run --players=4 --no-dummy --cam=320:-200 --log-arrows --quit-after-ticks=61 > logs/g1_ac35_edge_arrows_client.log
+# L telegraph arrow (G1-AC37): camera parked at C+(220,220); ring off-screen during the 4296..4355 telegraph
+run $FP --no-dummy --place=1:313:180,2:327:180 --cam=540:400 --log-arrows --screenshot=$PWD/proof/g1_telegraph_arrow.png --shot-tick=4320 --quit-after-ticks=4322 > logs/g1_ac37_telegraph_arrow_client.log; up g1_telegraph_arrow
+# live 1920x1080 X grabs for the integer-scale check (G1-AC3): 2p R288 and 4p R336
+for n in 2 4; do
+  DISPLAY=:78 "$G" --rendering-driver opengl3 --resolution 1920x1080 --position 0,0 -- --players=$n $FP --quit-after-ticks=400 >/dev/null 2>&1 & GP=$!
+  sleep 8; ffmpeg -y -loglevel error -draw_mouse 0 -f x11grab -video_size 1920x1080 -i :78 -frames:v 1 proof/g1_screen_${n}p_1920x1080.png; wait $GP
 done
+DISPLAY=:78 "$G" --rendering-driver opengl3 --resolution 1920x1080 --position 0,0 -- --quit-after-ticks=99999 >/dev/null 2>&1 & GP=$!
+sleep 5; ffmpeg -y -loglevel error -draw_mouse 0 -f x11grab -video_size 1920x1080 -i :78 -frames:v 1 proof/g1_select_screen_1920x1080.png; kill $GP
 kill $XP

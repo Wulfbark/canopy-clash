@@ -1,0 +1,142 @@
+{
+  "_source": "AMEND-I roster stats + AMEND-K (roster only, no default monkey; Gate 1 applies hp/walk/mass/r; perks load but act from Gate 2)",
+  "order": [
+    "boulder",
+    "brutus",
+    "tuck",
+    "kip",
+    "flick",
+    "sage",
+    "patch",
+    "cinder"
+  ],
+  "mass_range": {
+    "min": 0.85,
+    "max": 1.5,
+    "inclusive": true
+  },
+  "gate1_active_stats": [
+    "hp",
+    "walk_wu_per_tick",
+    "mass",
+    "r"
+  ],
+  "card_format": "{name}, {role}, {hp} HP: {trait}",
+  "characters": {
+    "boulder": {
+      "name": "Boulder",
+      "role": "Heavyweight",
+      "hp": 115,
+      "walk_wu_per_tick": 1.05,
+      "mass": 1.4,
+      "r": 9.0,
+      "trait": "slowest; hardest to knock back",
+      "perks_gate2": {}
+    },
+    "brutus": {
+      "name": "Brutus",
+      "role": "Bruiser",
+      "hp": 115,
+      "walk_wu_per_tick": 1.15,
+      "mass": 1.2,
+      "r": 8.5,
+      "trait": "slightly slow; resists knockback; stronger Slam",
+      "perks_gate2": {
+        "slam": {
+          "damage": 12,
+          "dp": 12,
+          "base_knockback": 1.25
+        }
+      }
+    },
+    "tuck": {
+      "name": "Tuck",
+      "role": "Monk",
+      "hp": 115,
+      "walk_wu_per_tick": 1.1,
+      "mass": 1.2,
+      "r": 8.0,
+      "trait": "slow; resists knockback; heals when unhurt",
+      "perks_gate2": {
+        "regen": {
+          "hp_per_s": 1.0,
+          "after_no_damage_ticks": 180,
+          "milli_hp": 50,
+          "every_ticks": 3
+        }
+      }
+    },
+    "kip": {
+      "name": "Kip",
+      "role": "Runner",
+      "hp": 85,
+      "walk_wu_per_tick": 1.45,
+      "mass": 0.85,
+      "r": 5.5,
+      "trait": "fastest; knocked back the most",
+      "perks_gate2": {}
+    },
+    "flick": {
+      "name": "Flick",
+      "role": "Quickcaster",
+      "hp": 85,
+      "walk_wu_per_tick": 1.35,
+      "mass": 0.9,
+      "r": 6.0,
+      "trait": "fast; shorter cooldowns; easily knocked away",
+      "perks_gate2": {
+        "cooldown_mult": 0.85,
+        "cooldown_round": "half_up"
+      }
+    },
+    "sage": {
+      "name": "Sage",
+      "role": "Longcaster",
+      "hp": 85,
+      "walk_wu_per_tick": 1.25,
+      "mass": 0.92,
+      "r": 6.5,
+      "trait": "longer spell range; weak knockback resistance",
+      "perks_gate2": {
+        "range_mult": 1.2,
+        "bananarang_turn_clamp": [
+          34,
+          90
+        ]
+      }
+    },
+    "patch": {
+      "name": "Patch",
+      "role": "Survivor",
+      "hp": 100,
+      "walk_wu_per_tick": 1.25,
+      "mass": 1.0,
+      "r": 7.0,
+      "trait": "normal speed and knockback; heals over time",
+      "perks_gate2": {
+        "regen": {
+          "hp_per_s": 0.75,
+          "always": true,
+          "milli_hp": 25,
+          "every_ticks": 2,
+          "in_water": false
+        }
+      }
+    },
+    "cinder": {
+      "name": "Cinder",
+      "role": "Powercaster",
+      "hp": 100,
+      "walk_wu_per_tick": 1.25,
+      "mass": 1.0,
+      "r": 7.0,
+      "trait": "stronger spells; longer cooldowns",
+      "perks_gate2": {
+        "damage_mult": 1.15,
+        "push_mult": 1.15,
+        "cooldown_mult": 1.15,
+        "slam_self_cost": 2
+      }
+    }
+  }
+}

@@ -1,5 +1,5 @@
 {
-  "_source": "CUT-2026-10-15-gates-1-3.md + AMEND-A (binding 2026-10-15 10:48 PM PT) + AMEND-G/H (binding 2026-10-16 12:08 AM PT)",
+  "_source": "CUT-2026-10-15-gates-1-3.md + AMEND-A (binding 2026-10-15 10:48 PM PT) + AMEND-G/H (binding 2026-10-16 12:08 AM PT) + AMEND-J/K/L (binding 2026-10-16 1:33 AM PT)",
   "simulation_hz": 60,
   "arena": {
     "center": [
@@ -10,40 +10,40 @@
     "start_radius": {
       "by_bracket_and_gate": true,
       "players_2_3": {
-        "gate1": 168,
-        "gate2": 156,
-        "gate3": 156
+        "gate1": 288,
+        "gate2": 252,
+        "gate3": 252
       },
       "players_4_8": {
-        "gate1": 192,
-        "gate2": 168,
-        "gate3": 168
+        "gate1": 336,
+        "gate2": 300,
+        "gate3": 300
       },
       "bracket_split_at_players": 4
     },
     "ring_width_wu": 12,
     "camera": {
-      "mode": "static_full_arena",
-      "default_logical_view": [
+      "mode": "client_pan",
+      "logical_view": [
         640,
         360
       ],
-      "large_logical_view": [
-        720,
-        405
-      ],
-      "use_large_when": "2*R + 2*margin > default_view_height",
-      "margin_wu": 10,
-      "centre_world": [
-        320,
-        180
-      ]
+      "integer_scale_only": true,
+      "pan_speed_wu_per_tick": 4,
+      "bounds_wu_beyond_start_radius": 24,
+      "start": "centred_on_own_monkey_each_round",
+      "edge_scroll_margin_px": 8,
+      "edge_scroll_margin_note": "logical px from the view edge (= 24 screen px at 1080p); builder's choice, DEVIATIONS #33",
+      "edge_scroll_when_unfocused": false,
+      "offscreen_monkeys": "edge_arrow_fur_colour",
+      "offscreen_telegraph_arrow": true,
+      "arrow_inset_px": 10
     },
     "round_timeout": null
   },
   "shrink": {
     "step_wu": 12,
-    "interval_base_ticks": 240,
+    "interval_base_ticks": 140,
     "interval_rule": "round_half_up(interval_base_ticks * sqrt(alive))",
     "initial_hold_ticks": 0,
     "final_radius_wu": 0,
@@ -57,13 +57,13 @@
     "can_exit": true
   },
   "health": {
-    "max_milli_hp": 100000,
     "regen": null,
     "death": "hp_lte_0",
     "bar": {
       "yellow_at_or_below_milli_hp": 60000,
       "red_at_or_below_milli_hp": 30000
-    }
+    },
+    "max_hp": "per character, data/characters.json"
   },
   "spawn": {
     "ring_radius": "start_radius / 2",
@@ -72,12 +72,6 @@
   "round_end": {
     "when": "alive <= 1 (round started with >= 2)",
     "same_tick_final_zero_hp": "draw"
-  },
-  "gate1_test_opponent": {
-    "kind": "deterministic_moving_dummy",
-    "default_seed": 1,
-    "repick_every_ticks": 30,
-    "home_when_dist_over_radius_frac": 0.5
   },
   "build_gate": 1,
   "monkey_collision": {
@@ -93,5 +87,74 @@
     "order": "ascending_player_id",
     "obstacle_push_out": "same_tick",
     "knockback_transfer": "gate2 (not built)"
+  },
+  "controls": {
+    "_source": "AMEND-L (Warlock 1.02 standard WC3 input)",
+    "move": "RMB_ground",
+    "stop": "S",
+    "hotkeys": {
+      "coconut": "G",
+      "bananarang": "D",
+      "lightning": "E",
+      "teleport": "R",
+      "canopy_slam": "F"
+    },
+    "reserved": [
+      "T",
+      "Y",
+      "C"
+    ],
+    "unbound": [
+      "W",
+      "A",
+      "Q",
+      "Z",
+      "X",
+      "V",
+      "B",
+      "Space"
+    ],
+    "gamepad": null,
+    "gate1_abilities": "none (hotkeys have no effect in Gate 1)"
+  },
+  "pathing": {
+    "algorithm": "grid_a_star",
+    "tile_wu": 12,
+    "diagonal": true,
+    "around": "obstacles",
+    "monkeys_block": false,
+    "destination_clamp": "start_radius + bounds_wu_beyond_start_radius",
+    "water_destinations_allowed": true,
+    "smoothing": "line_of_sight"
+  },
+  "move_order": {
+    "ends": [
+      "arrival",
+      "stop"
+    ],
+    "no_overshoot": true,
+    "blocked_walker_keeps_pushing": true
+  },
+  "knockback_order": {
+    "suspend": true,
+    "steering_locked_while": "knockback_speed >= walk",
+    "then": "resume_same_destination"
+  },
+  "selection": {
+    "unique": true,
+    "two_step": "highlight_then_lock",
+    "timer_ticks": 1200,
+    "on_timeout": "keep_untaken_highlight_else_random_untaken",
+    "test_monkey_pick": "random_untaken_right_after_human_lock",
+    "ends_early": "all_humans_locked",
+    "countdown_ticks": 180,
+    "seed_default": 1
+  },
+  "gate1_test_monkey": {
+    "kind": "move_order_driver",
+    "default_seed": 1,
+    "order_every_ticks": 30,
+    "home_when_dist_over_radius_frac": 0.5,
+    "order_distance_wu": 40
   }
 }

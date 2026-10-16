@@ -1,0 +1,12 @@
+[client] select screen open global_tick=0 players=2 (1 human, 1 test monkeys)
+[client] arena loaded behind select screen at global_tick=0 (rules, art, platform shader)
+[select] tick=1 id=1 highlight patch
+[select] tick=1 id=1 LOCK patch
+[select] tick=1 id=2 assigned cinder (test monkey after human lock)
+[select] start tick=1 picks=["patch", "cinder"]
+[fixture] picks forced to ["patch", "cinder"] (proof fixture, DEVIATIONS)
+[server] round start tick=0 players=2 start_radius=288.0 first_step_tick=198
+[server] obstacles reset tick=0 ["rock#1(320.0,-50.4) r=10 hp_milli=0", "tree#2(320.0,280.8) r=6 hp_milli=30000"]
+[client] select screen closed select_tick=1 global_tick=0 picks=["patch", "cinder"] countdown_ticks=180
+[client] players=2 start_radius=288.0 spawn_ring=144.0 camera=pan start_on_own_monkey=(176.0,180.0) logical_view=640x360 integer_scale
+[shot] saved /tmp/s/cd.png global_tick=60 countdown_left=120

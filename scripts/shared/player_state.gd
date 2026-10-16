@@ -1,23 +1,42 @@
 class_name PlayerState
 extends RefCounted
+## One monkey. Stats come from data/characters.json (Amendment K: per-character HP, walk, mass, r in Gate 1).
 
 var id: int
+var char_id := ""
+var max_milli := 100000
+var walk_speed := 0.0     # WU/tick
+var mass := 1.0
+var r := 7.0              # body radius WU
 var pos: Vector2          # float sim position, never rounded
-var aim := Vector2.RIGHT  # continuous unit vector
-var input_dir := Vector2.ZERO
+var prev_pos := Vector2.ZERO
+var facing := Vector2.RIGHT   # last move direction (display)
 var alive := true
 var eliminated_tick := -1
-var hp_milli: int         # integer thousandths of HP
+var hp_milli: int
 var in_water := false
 var water_entry_tick := -1
-var water_ticks := 0      # consecutive ticks in water
-var kb := Vector2.ZERO    # knockback velocity, WU/tick (Gate 1: fixture-injected only)
-var walk := Vector2.ZERO  # this tick's walk displacement (for Amendment H walk push)
-var mass := 1.0
-var prev_pos := Vector2.ZERO
-var dp_milli := 0         # damage points, stored from Gate 1 (HUD from Gate 2)
+var water_ticks := 0
+var kb := Vector2.ZERO    # knockback velocity WU/tick (Gate 1: fixture-injected only)
+var dp_milli := 0
+var walk := Vector2.ZERO  # this tick's walk displacement
+# Amendment L move order
+var order_active := false
+var order_dest := Vector2.ZERO
+var path: Array[Vector2] = []    # remaining waypoints, last = order_dest
+var order_seq := 0
+var steer_locked := false
+var fixture_walk_dir := Vector2.ZERO   # test fixtures only (D AC18-20 "injected walk velocity"); never bound to input
 
-func _init(pid: int, p: Vector2, max_milli := 100000) -> void:
+func _init(pid: int, p: Vector2) -> void:
 	id = pid
 	pos = p
+
+func apply_character(rules: GameRules, cid: String) -> void:
+	var e: Dictionary = rules.chars[cid]
+	char_id = cid
+	max_milli = rules.char_max_milli(cid)
+	walk_speed = float(e.walk_wu_per_tick)
+	mass = float(e.mass)
+	r = float(e.r)
 	hp_milli = max_milli

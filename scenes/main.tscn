@@ -1,9 +1,10 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/client/game.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/client/arena_view.gd" id="2"]
 [ext_resource type="Shader" path="res://scripts/client/gray.gdshader" id="3"]
 [ext_resource type="Shader" path="res://scripts/client/platform.gdshader" id="4"]
+[ext_resource type="Script" path="res://scripts/client/select_view.gd" id="5"]
 
 [sub_resource type="ShaderMaterial" id="m1"]
 shader = ExtResource("3")
@@ -35,3 +36,19 @@ material = SubResource("m1")
 offset_right = 640.0
 offset_bottom = 360.0
 mouse_filter = 2
+
+[node name="Select" type="Node2D" parent="."]
+script = ExtResource("5")
+
+[node name="Overlay" type="CanvasLayer" parent="."]
+
+[node name="Countdown" type="Label" parent="Overlay"]
+offset_left = 290.0
+offset_top = 150.0
+offset_right = 350.0
+offset_bottom = 210.0
+theme_override_colors/font_outline_color = Color(0.078, 0.047, 0.11, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 48
+horizontal_alignment = 1
+vertical_alignment = 1

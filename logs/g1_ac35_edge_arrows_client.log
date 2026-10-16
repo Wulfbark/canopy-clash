@@ -1,0 +1,12 @@
+[client] select screen open global_tick=0 players=4 (1 human, 3 test monkeys)
+[client] arena loaded behind select screen at global_tick=0 (rules, art, platform shader)
+[select] tick=1200 id=1 assigned brutus (timeout)
+[select] tick=1200 id=2 assigned boulder (timeout)
+[select] tick=1200 id=3 assigned kip (timeout)
+[select] tick=1200 id=4 assigned patch (timeout)
+[select] start tick=1200 picks=["brutus", "boulder", "kip", "patch"]
+[client] select screen closed select_tick=1200 global_tick=0 picks=["brutus", "boulder", "kip", "patch"] countdown_ticks=180
+[client] players=4 start_radius=336.0 spawn_ring=168.0 camera=pan start_on_own_monkey=(320.0,-180.0) logical_view=640x360 integer_scale
+[client] countdown over global_tick=180 round tick 0 next
+[arrows] tick=30 view=[P: (0.0, -360.0), S: (640.0, 360.0)] drawn=[["monkey", 1, (241.0, -10.0), 2.00742340087891], ["monkey", 2, (320.0, -10.0), 1.57079637050629], ["monkey", 3, (399.0, -10.0), 1.13416922092438], ["monkey", 4, (320.0, -10.0), 1.570796251297]]
+[arrows] tick=60 view=[P: (0.0, -360.0), S: (640.0, 360.0)] drawn=[["monkey", 1, (241.0, -10.0), 2.00742340087891], ["monkey", 2, (320.0, -10.0), 1.57079637050629], ["monkey", 3, (399.0, -10.0), 1.13416922092438], ["monkey", 4, (320.0, -10.0), 1.570796251297]]

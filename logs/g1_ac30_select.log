@@ -1,0 +1,15 @@
+[select] tick=0 id=1 highlight kip
+[select] tick=0 id=2 highlight kip
+[select] tick=0 id=1 LOCK kip
+[select] tick=0 id=2 highlight kip REJECTED
+[select] tick=0 id=2 lock kip REJECTED (taken or nothing highlighted)
+[select] tick=0 id=1 highlight sage
+[select] tick=0 id=2 highlight flick
+[select] tick=0 id=2 LOCK flick
+[select] tick=1200 id=1 timeout keeps highlight sage
+[select] tick=1200 id=3 assigned kip (timeout)
+[select] start tick=1200 picks=["sage", "flick", "kip"]
+[select] tick=0 id=1 highlight patch
+[select] tick=100 id=1 LOCK patch
+[select] tick=100 id=2 assigned cinder (test monkey after human lock)
+[select] start tick=100 picks=["patch", "cinder"]

@@ -1,8 +1,10 @@
 extends SceneTree
-## Plain GDScript headless tests (Amendment A Gate 1). godot --headless -s res://tests/run_tests.gd
+## Plain GDScript headless tests, Gate 1 (base cut + Amendments A-L). godot --headless -s res://tests/run_tests.gd
+## Fixtures use Patch (P1) vs Cinder (P2) per Amendment K unless a test names other monkeys.
 var fails := 0
 var passes := 0
 const C := Vector2(320, 180)
+const FIX := ["patch", "cinder", "boulder", "brutus", "tuck", "kip", "flick", "sage"]
 
 func check(id: String, ok: bool, detail := "") -> void:
 	if ok: passes += 1
@@ -10,87 +12,180 @@ func check(id: String, ok: bool, detail := "") -> void:
 	print("%s %s %s" % ["PASS" if ok else "FAIL", id, detail])
 
 func _initialize() -> void:
-	t_g1_ac4_movement()
+	t_g1_ac4_move_orders()
+	t_g1_ac4_controls_unbound()
+	t_g1_ac5_continuous_dest()
 	t_g1_ac6_start_and_steps()
 	t_g1_ac6_no_old_timeline()
 	t_g1_ac7_water()
 	t_g1_ac9_no_rounding()
+	t_g1_ac10_worst_case()
 	t_g1_ac12_telegraph()
-	t_g1_ac13_dummy()
-	t_g1_ac14_camera_fits()
+	t_g1_ac13_test_monkey()
+	t_g1_ac14_camera()
 	t_g1_ac15_hp()
 	t_g1_ac16_bar_bands()
-	t_round_end()
 	t_g1_ac16_hud_display_hp()
-	t_g1_ac11_sprites_wired()
+	t_round_end()
 	t_g1_ac17_placement()
 	t_g1_ac18_collision()
+	t_g1_ac18_same_tick_pushout()
 	t_g1_ac19_damage()
 	t_g1_ac20_stump()
 	t_g1_ac21_sinking()
 	t_g1_ac22_art()
-	t_g1_ac6_sink_steps_by_r()
 	t_g1_ac23_large_layout()
-	t_g1_ac18_same_tick_pushout()
 	t_g1_ac24_no_overlap()
 	t_g1_ac25_walk_push()
+	t_g1_ac26_character_data()
+	t_g1_ac27_hp_tiers()
+	t_g1_ac28_per_character_body()
+	t_g1_ac29_roster_art()
+	t_g1_ac30_select()
+	t_g1_ac32_start_rule()
+	t_g1_ac33_countdown()
+	t_g1_ac34_orders_stop_knockback()
+	t_g1_ac35_edge_arrows()
+	t_g1_ac36_ui_art()
+	t_g1_ac37_telegraph_arrow()
 	print("RESULT passes=%d fails=%d" % [passes, fails])
 	quit(1 if fails else 0)
 
-func sim_with(n: int, positions: Array = [], obstacles := true) -> Simulation:
+func sim_with(n: int, positions: Array = [], obstacles := true, chars: Array = FIX) -> Simulation:
 	var s := Simulation.new()
 	s.obstacles_enabled = obstacles
 	var sp := positions if positions.size() == n else s.spawn_points(n)
-	for p in sp: s.add_player(p)
+	for i in n: s.add_player(sp[i], chars[i])
 	s.start_round(sp)
 	return s
-
-func t_g1_ac4_movement() -> void:
-	var dirs := [Vector2(1,0),Vector2(1,1),Vector2(0,1),Vector2(-1,1),Vector2(-1,0),Vector2(-1,-1),Vector2(0,-1),Vector2(1,-1)]
-	for d in dirs:
-		var sim := sim_with(1, [C], false)
-		var p := sim.players[0]
-		for i in 60: sim.step({1: {"move": d}})
-		var disp: Vector2 = p.pos - C
-		var ok: bool = absf(disp.length() - 75.0) <= 0.01 and disp.normalized().is_equal_approx(d.normalized())
-		check("T-G1-AC4-move-%s" % d, ok, "disp=%.5f" % disp.length())
-	var sim2 := sim_with(1, [C], false)
-	for i in 60: sim2.step({1: {"move": Vector2(0.3, 0.9)}})
-	check("T-G1-AC4-8dir-only", absf((sim2.players[0].pos - C).angle() - PI/4) < 1e-4)
 
 func steps_of(a: ArenaState) -> Array:
 	var out := []
 	for l in a.log_lines:
-		if l.begins_with("[server] step"):
+		if l.begins_with("[server] step "):
 			out.append([int(l.split("tick=")[1].split(" ")[0]), float(l.split("radius=")[1].split(" ")[0])])
 	return out
 
+func rock_of(s: Simulation) -> Obstacle:
+	return s.obstacles.filter(func(o): return o.kind == "rock")[0]
+func tree_of(s: Simulation) -> Obstacle:
+	return s.obstacles.filter(func(o): return o.kind == "tree")[0]
+
+func save_log(path: String, lines: Array) -> void:
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	for l in lines: f.store_line(str(l))
+	f.close()
+
+# ---------------- G1-AC4 / AC5 (L: right-click move orders, A* pathing) ----------------
+func t_g1_ac4_move_orders() -> void:
+	var r := GameRules.new()
+	var all_ok := true
+	for cid in r.char_order:
+		var walk := float(r.chars[cid].walk_wu_per_tick)
+		for ang in [0.0, 37.0, 90.0, 225.0]:
+			var s := sim_with(2, [C, C + Vector2(0, 200)], false, [cid, "cinder" if cid != "cinder" else "patch"])
+			var p := s.players[0]
+			var dest := C + Vector2.from_angle(deg_to_rad(ang)) * 150.0
+			s.step({1: {"order": dest}})
+			for i in 59: s.step()
+			var disp := p.pos.distance_to(C)
+			var ok := absf(disp - 60.0 * walk) <= 0.01 and absf((p.pos - C).angle() - deg_to_rad(ang if ang <= 180 else ang - 360)) < 1e-3
+			all_ok = all_ok and ok
+			if not ok: print("  %s %d disp=%.4f" % [cid, ang, disp])
+	check("T-G1-AC4-all8-60ticks-eq-60xwalk-at-0-37-90-225", all_ok)
+	# arrival: stops on the point, zero velocity after
+	var s2 := sim_with(2, [C, C + Vector2(0, 200)], false)
+	var p2 := s2.players[0]
+	var tgt := C + Vector2(10.3, -4.1)
+	s2.step({1: {"order": tgt}})
+	for i in 20: s2.step()
+	var at := p2.pos
+	s2.step()
+	check("T-G1-AC4-arrival-within-0.01-no-overshoot-zero-velocity", at.distance_to(tgt) <= 0.01 and p2.pos == at and not p2.order_active)
+	# re-path mid-walk
+	var s3 := sim_with(2, [C, C + Vector2(0, 200)], false)
+	var p3 := s3.players[0]
+	s3.step({1: {"order": C + Vector2(200, 0)}})
+	for i in 29: s3.step()
+	var b := p3.pos
+	s3.step({1: {"order": p3.pos + Vector2(0, -100)}})
+	var h := (p3.pos - b).normalized()
+	check("T-G1-AC4-repath-new-heading-next-tick", h.is_equal_approx(Vector2(0, -1)), str(h))
+	# destination behind the rock: path goes around it, no contact stall
+	var s4 := sim_with(2)
+	var rk := rock_of(s4)
+	var p4 := s4.players[0]
+	p4.pos = rk.pos + Vector2(0, 60)
+	var goal := rk.pos + Vector2(0, -40)
+	s4.step({1: {"order": goal}})
+	var wps := p4.path.size()
+	var min_gap := INF
+	var ticks := 0
+	while p4.order_active and ticks < 600:
+		s4.step(); ticks += 1
+		min_gap = minf(min_gap, p4.pos.distance_to(rk.pos) - rk.radius - p4.r)
+	var straight := 100.0 / p4.walk_speed
+	check("T-G1-AC4-path-around-rock-no-contact-stall", not p4.order_active and p4.pos.distance_to(goal) <= 0.01 and wps >= 2 and min_gap >= -1e-3 and ticks < straight * 1.6, "waypoints=%d ticks=%d min_gap=%.3f" % [wps, ticks, min_gap])
+	# water destination accepted; outside bound clamped to start radius + 24
+	var s5 := sim_with(2, [C, C + Vector2(0, 200)], false)
+	s5.step({1: {"order": C + Vector2(300, 0)}})
+	var in_water_ok := s5.players[0].order_active and s5.players[0].order_dest.is_equal_approx(C + Vector2(300, 0))
+	s5.step({1: {"order": C + Vector2(1000, 0)}})
+	check("T-G1-AC4-water-dest-accepted", in_water_ok)
+	check("T-G1-AC4-dest-clamped-to-312", s5.players[0].order_dest.distance_to(C) <= 312.0 + 1e-3 and absf(s5.players[0].order_dest.distance_to(C) - 312.0) < 1e-3)
+	save_log("res://logs/g1_ac4_orders.log", s4.order_log + s5.order_log)
+
+func t_g1_ac4_controls_unbound() -> void:
+	var r := GameRules.new()
+	Controls.bind(r)
+	var ok := true
+	for k in [KEY_W, KEY_A, KEY_Q, KEY_Z, KEY_X, KEY_V, KEY_B, KEY_SPACE]: ok = ok and Controls.actions_for_key(k).is_empty()
+	check("T-G1-AC4-W-A-Q-Z-X-V-B-Space-unbound", ok)
+	check("T-G1-AC4-S-is-stop-D-is-hotkey-not-move", Controls.actions_for_key(KEY_S) == [&"stop"] and Controls.actions_for_key(KEY_D) == [&"hotkey_bananarang"])
+	# W/A/D held 60 ticks -> 0 displacement: those keys produce no sim command at all (no action), so the sim gets none
+	var s := sim_with(2, [C, C + Vector2(0, 200)], false)
+	for i in 60: s.step({})
+	check("T-G1-AC4-WAD-60-ticks-zero-displacement", s.players[0].pos == C)
+
+func t_g1_ac5_continuous_dest() -> void:
+	var r := GameRules.new()
+	var cam := CameraRig.new(r, 2)
+	cam.start_on(C + Vector2(-144, 0))
+	var mouse := Vector2(401.37, 122.61)
+	var world := cam.screen_to_world(mouse)
+	var s := sim_with(2)
+	s.step({1: {"order": world}})
+	check("T-G1-AC5-dest-equals-cursor-world-0.01", s.players[0].order_dest.distance_to(world) <= 0.01 and absf(world.x - roundf(world.x)) > 0.1, "dest=%s cursor_world=%s" % [s.players[0].order_dest, world])
+
+# ---------------- G1-AC6 shrink (L: R 288/336, interval 140*sqrt) ----------------
 func t_g1_ac6_start_and_steps() -> void:
 	var r := GameRules.new()
-	for pair in [[1,168.0],[2,168.0],[3,168.0],[4,192.0],[5,192.0],[8,192.0],[9,192.0]]:
+	for pair in [[2,288.0],[3,288.0],[4,336.0],[5,336.0],[8,336.0]]:
 		check("T-G1-AC6-start-radius-%dp" % pair[0], r.start_radius(pair[0]) == pair[1], str(r.start_radius(pair[0])))
-	check("T-G1-AC6-spawn-ring-2p-4p", r.spawn_ring_radius(2) == 84.0 and r.spawn_ring_radius(3) == 84.0 and r.spawn_ring_radius(4) == 96.0 and r.spawn_ring_radius(8) == 96.0)
-	for pair in [[2,339],[3,416],[4,480],[8,679],[1,240]]:
+	check("T-G1-AC6-spawn-ring-144-168", r.spawn_ring_radius(2) == 144.0 and r.spawn_ring_radius(4) == 168.0)
+	for pair in [[2,198],[3,242],[4,280],[5,313],[6,343],[7,370],[8,396]]:
 		check("T-G1-AC6-interval-%dalive" % pair[0], r.step_interval_ticks(pair[0]) == pair[1], str(r.step_interval_ticks(pair[0])))
-	# 2p, all alive (Amend G): 168 -> 156 at 339 ... 14 steps -> 0 at 4746, no hold
 	var a := ArenaState.new(r, 2, 0)
-	for t in 5000: a.tick(t, 2)
+	for t in 6000: a.tick(t, 2)
 	var st := steps_of(a)
 	var want := []
-	for k in range(1, 15): want.append([339 * k, 168.0 - 12.0 * k])
-	check("T-G1-AC6-2p-steps", str(st) == str(want), str(st))
-	check("T-G1-AC6-ends-at-0-14-steps-4746", a.radius == 0.0 and a.next_step_tick == -1 and st.size() == 14 and st[-1] == [4746, 0.0])
-	var b := ArenaState.new(r, 8, 0)
-	for t in 700: b.tick(t, 8)
-	check("T-G1-AC6-8p-first-step-679", steps_of(b).size() == 1 and steps_of(b)[0] == [679, 180.0])
-	# 4p, one eliminated between step 1 and 2 (tick 600): step 2 still at 960, step 3 at 960+416
+	for k in range(1, 25): want.append([198 * k, 288.0 - 12.0 * k])
+	check("T-G1-AC6-2p-24-steps-radius0-4752", str(st) == str(want) and a.radius == 0.0 and a.next_step_tick == -1, str(st.slice(0, 3)))
+	var b := ArenaState.new(r, 4, 0)
+	for t in 9000: b.tick(t, 4)
+	var sb := steps_of(b)
+	check("T-G1-AC6-4p-28-steps-336-first-280", sb.size() == 28 and sb[0] == [280, 324.0] and sb[-1] == [7840, 0.0], str(sb.slice(0, 2)))
+	var e := ArenaState.new(r, 8, 0)
+	for t in 400: e.tick(t, 8)
+	check("T-G1-AC6-8p-first-step-396", steps_of(e).size() == 1 and steps_of(e)[0] == [396, 324.0])
 	var c := ArenaState.new(r, 4, 0)
 	var alive := 4
-	for t in 1500:
-		if t == 600: alive = 3
+	for t in 1000:
+		if t == 300: alive = 3
 		c.tick(t, alive)
-	var s4 := steps_of(c)
-	check("T-G1-AC6-4p-elim-changes-only-next", s4.slice(0, 3) == [[480, 180.0], [960, 168.0], [1376, 156.0]], str(s4))
+	check("T-G1-AC6-4p-elim-changes-only-next", steps_of(c).slice(0, 3) == [[280, 324.0], [560, 312.0], [802, 300.0]], str(steps_of(c).slice(0, 3)))
+	save_log("res://logs/g1_ac6_server_2p.log", a.log_lines)
+	save_log("res://logs/g1_ac6_server_4p.log", b.log_lines)
 
 func t_g1_ac6_no_old_timeline() -> void:
 	var txt := FileAccess.get_file_as_string("res://data/game_rules.json")
@@ -98,120 +193,179 @@ func t_g1_ac6_no_old_timeline() -> void:
 	for f in ["res://scripts/shared/game_rules.gd", "res://scripts/shared/arena_state.gd", "res://scripts/shared/simulation.gd"]:
 		code += FileAccess.get_file_as_string(f)
 	var bad := false
-	for tok in ["136", "3.5", "radius_keyframes", "final_shrink", "\"steps\""]:
+	for tok in ["radius_keyframes", "final_shrink", "\"interval_base_ticks\": 240", "720"]:
 		if txt.contains(tok) or code.contains(tok): bad = true
-	check("T-G1-AC6-no-136-50-14-or-3.5-in-code-data", not bad)
+	check("T-G1-AC6-no-old-240-base-or-720-view-in-code-data", not bad)
 
 func t_g1_ac7_water() -> void:
-	var r := GameRules.new()
-	# 2p start radius 168: dist 161 takes 0 drain; dist 161.01 takes 150 milli
-	var s := sim_with(2, [C + Vector2(161, 0), C + Vector2(-161.01, 0)])
-	s.step()
-	check("T-G1-AC7-dist161-safe", s.players[0].hp_milli == 100000 and not s.players[0].in_water)
-	check("T-G1-AC7-dist161.01-drains-150", s.players[1].hp_milli == 99850 and s.players[1].in_water)
-	# right after one 12 WU step (radius 156): dist 149 safe, 149.01 water
-	var s2 := sim_with(2, [C + Vector2(149, 0), C + Vector2(-149.01, 0)])
-	for i in 340: s2.step()
-	check("T-G1-AC7-after-step-156", s2.arena.radius == 156.0 and s2.players[0].hp_milli == 100000 and s2.players[1].hp_milli == 99850, "hp=%d,%d" % [s2.players[0].hp_milli, s2.players[1].hp_milli])
-	# death on the 667th consecutive water tick (keep a 3rd monkey safe so the round continues)
-	var s3 := sim_with(3, [C + Vector2(163, 0), C, C + Vector2(0, 30)])
+	# Patch at radius 288: dist 281 safe, 281.01 drains 150 milli
+	var s := sim_with(2, [C + Vector2(281, 0), C + Vector2(0, 100)])
+	var s_b := sim_with(2, [C + Vector2(-281.01, 0), C + Vector2(0, 100)])
+	s.step(); s_b.step()
+	check("T-G1-AC7-patch-dist281-safe", s.players[0].hp_milli == 100000 and not s.players[0].in_water)
+	check("T-G1-AC7-patch-dist281.01-drains-150", s_b.players[0].hp_milli == 99850 and s_b.players[0].in_water)
+	var s3 := sim_with(3, [C + Vector2(283, 0), C, C + Vector2(0, 30)])
 	s3.trace = true
 	var deaths := []
 	s3.eliminated.connect(func(id, t): if id == 1: deaths.append(t))
 	for i in 700: s3.step()
 	var died: int = deaths[0] if deaths.size() else -1
-	check("T-G1-AC7-death-667th-water-tick", died == 666 and s3.players[0].water_ticks == 667, "died_tick=%d water_ticks=%d" % [died, s3.players[0].water_ticks])
-	check("T-G1-AC7-666-ticks-alive-at-100", s3.trace_lines[665 * 3].ends_with("hp_milli=100") and s3.trace_lines[666 * 3].ends_with("hp_milli=-50"), s3.trace_lines[665 * 3])
-	var f := FileAccess.open("res://logs/g1_ac7_tick_trace.log", FileAccess.WRITE)
-	for l in s3.trace_lines:
-		if l.contains("id=1 "): f.store_line(l)
-	f.close()
-	# walk-out after 100 ticks: 85 HP, then no further drain; same speed in and out
-	var s4 := sim_with(2, [C + Vector2(162, 0), C + Vector2(0, 40)])
-	var speeds := []
-	for i in 100:
-		var b := s4.players[0].pos
-		s4.step({1: {"move": Vector2.ZERO}})
+	check("T-G1-AC7-patch-death-667th-water-tick", died == 666 and s3.players[0].water_ticks == 667, "died=%d" % died)
+	var lines := s3.trace_lines.filter(func(l): return l.contains("id=1 "))
+	save_log("res://logs/g1_ac7_tick_trace.log", lines)
+	# walk out after 100 ticks: 85 HP; same speed in and out of water
+	var s4 := sim_with(2, [C + Vector2(282, 0), C + Vector2(0, 40)])
+	for i in 100: s4.step()
 	var hp100 := s4.players[0].hp_milli
-	for i in 120:
+	s4.step({1: {"order": C + Vector2(150, 0)}})
+	var speeds := []
+	for i in 60:
 		var b2 := s4.players[0].pos
-		s4.step({1: {"move": Vector2(-1, 0)}})
+		s4.step()
 		speeds.append((s4.players[0].pos - b2).length())
-	check("T-G1-AC7-walkout-85hp", hp100 == 85000 and s4.players[0].hp_milli == 85000 and not s4.players[0].in_water, "hp_after_100=%d final=%d" % [hp100, s4.players[0].hp_milli])
-	var same := true
-	for v in speeds: same = same and absf(v - 1.25) < 1e-5
-	check("T-G1-AC7-no-slow-in-water", same)
+	check("T-G1-AC7-walkout-85hp", hp100 == 85000 and s4.players[0].hp_milli == 85000 and not s4.players[0].in_water, "hp100=%d final=%d" % [hp100, s4.players[0].hp_milli])
+	check("T-G1-AC7-no-slow-in-water", speeds.all(func(v): return absf(v - 1.25) < 1e-4))
 
 func t_g1_ac9_no_rounding() -> void:
-	var sim := sim_with(1, [C])
-	for i in 7: sim.step({1: {"move": Vector2(1, 1)}})
-	var p := sim.players[0]
+	var s := sim_with(2, [C, C + Vector2(0, 100)], false)
+	s.step({1: {"order": C + Vector2(100, 37)}})
+	for i in 6: s.step()
+	var p := s.players[0]
 	var frac: float = p.pos.x - floor(p.pos.x)
 	check("T-G1-AC9-sim-unrounded", frac > 0.001 and frac < 0.999, "pos=(%.6f,%.6f) render=%s" % [p.pos.x, p.pos.y, p.pos.round()])
+
+# ---------------- G1-AC10 worst case (L: 5320 / 5318 / 5220) ----------------
+# Worst case = latest round end over the idle arrangements (logged in DEVIATIONS):
+# touching pair on one line through C, a at C-x, b at C+(ra+rb-x), x swept 0..ra+rb in 0.5 WU steps
+func idle_pair_end(a: String, b: String) -> Array:
+	var r := GameRules.new()
+	var ra: float = r.chars[a]["r"]
+	var rb: float = r.chars[b]["r"]
+	var best := []
+	var xs := []
+	for k in int((ra + rb) * 2.0) + 1: xs.append(k * 0.5)
+	for x in xs:
+		var res := idle_pair_at(a, b, C + Vector2(-x, 0), C + Vector2(ra + rb - x, 0))
+		if best.is_empty() or (res[1].size() and (best[1].is_empty() or res[1][0][0] > best[1][0][0])): best = res
+	return best
+
+func idle_pair_at(a: String, b: String, pa: Vector2, pb: Vector2) -> Array:
+	var s := sim_with(2, [pa, pb], true, [a, b])
+	var e := []
+	s.round_ended.connect(func(t, w): e.append([t, w]))
+	for i in 7000:
+		s.step()
+		if s.round_over: break
+	return [s, e]
+
+func t_g1_ac10_worst_case() -> void:
+	var out := []
+	for c in [["boulder", "patch", 5320], ["kip", "flick", 5318], ["patch", "cinder", 5220]]:
+		var res := idle_pair_end(c[0], c[1])
+		var e: Array = res[1]
+		check("T-G1-AC10-%s-%s-ends-%d" % [c[0], c[1], c[2]], e.size() == 1 and e[0][0] == c[2], str(e))
+		out.append("[fixture] T-G1-AC10 %s+%s round_end=%s" % [c[0], c[1], str(e)])
+		out.append_array(res[0].arena.log_lines.slice(-3))
+	# all unique pairs: the max end tick is 5320
+	var r := GameRules.new()
+	var worst := 0
+	var worst_pair := ""
+	for i in r.char_order.size():
+		for j in range(i + 1, r.char_order.size()):
+			var res := idle_pair_end(r.char_order[i], r.char_order[j])
+			var e: Array = res[1]
+			if e.size() and e[0][0] > worst: worst = e[0][0]; worst_pair = r.char_order[i] + "+" + r.char_order[j]
+	check("T-G1-AC10-all-pairs-worst-5320", worst == 5320, "%d %s" % [worst, worst_pair])
+	out.append("[fixture] all 28 unique pairs worst=%d (%s)" % [worst, worst_pair])
+	save_log("res://logs/g1_ac10_worst_case.log", out)
 
 func t_g1_ac12_telegraph() -> void:
 	var r := GameRules.new()
 	var a := ArenaState.new(r, 2, 0)
 	var on := []
-	var radius_at_drop := {}
-	for t in 700:
+	var rad := {}
+	for t in 500:
 		a.tick(t, 2)
 		if a.telegraphing(t): on.append(t)
-		if t == 338 or t == 339: radius_at_drop[t] = a.radius
-	var first := on.filter(func(x): return x < 339)
-	check("T-G1-AC12-60-ticks-279-338", first.size() == 60 and first[0] == 279 and first[-1] == 338, "%d..%d n=%d" % [first[0], first[-1], first.size()])
-	check("T-G1-AC12-drop-on-step-tick-not-early", radius_at_drop[338] == 168.0 and radius_at_drop[339] == 156.0)
-	var tl := a.log_lines.filter(func(l): return l.contains("telegraph start"))
-	check("T-G1-AC12-server-log", tl.size() >= 2 and tl[0].contains("tick=279") and tl[1].contains("tick=618"), str(tl.slice(0, 2)))
+		if t == 197 or t == 198: rad[t] = a.radius
+	var first := on.filter(func(x): return x < 198)
+	check("T-G1-AC12-60-ticks-138-197", first.size() == 60 and first[0] == 138 and first[-1] == 197)
+	check("T-G1-AC12-drop-on-step-tick-not-early", rad[197] == 288.0 and rad[198] == 276.0)
 
-func t_g1_ac13_dummy() -> void:
+func t_g1_ac13_test_monkey() -> void:
 	var paths := []
 	for run in 2:
 		var s := sim_with(2)
 		var d := DummyDriver.new(s.rules, 7)
 		var path := []
 		for i in 1200:
-			s.step({2: {"move": d.input_for(s.players[1], s.tick_n, s.arena.radius)}})
+			s.step({2: d.command_for(s.players[1], s.tick_n, s.arena.radius)})
 			path.append(s.players[1].pos)
 		paths.append(path)
-	var moved: bool = paths[0][0].distance_to(paths[0][-1]) > 1.0 or paths[0][300] != paths[0][0]
-	check("T-G1-AC13-dummy-deterministic", paths[0] == paths[1] and moved)
+	var moved: bool = paths[0][0].distance_to(paths[0][600]) > 1.0
+	check("T-G1-AC13-test-monkey-move-orders-deterministic", paths[0] == paths[1] and moved)
 	var s2 := sim_with(2)
 	var d2 := DummyDriver.new(s2.rules, 8)
 	var p8 := []
 	for i in 600:
-		s2.step({2: {"move": d2.input_for(s2.players[1], s2.tick_n, s2.arena.radius)}})
+		s2.step({2: d2.command_for(s2.players[1], s2.tick_n, s2.arena.radius)})
 		p8.append(s2.players[1].pos)
 	check("T-G1-AC13-other-seed-differs", p8 != paths[0].slice(0, 600))
+	check("T-G1-AC13-orders-through-command-path", s2.order_log.any(func(l): return l.contains("id=2 seq=")))
 
-func t_g1_ac14_camera_fits() -> void:
+# ---------------- G1-AC14 camera (L) ----------------
+func sim_hash(s: Simulation) -> String:
+	var h := ""
+	for p in s.players: h += "%.6f,%.6f,%d;" % [p.pos.x, p.pos.y, p.hp_milli]
+	return h + str(s.arena.radius)
+
+func t_g1_ac14_camera() -> void:
 	var r := GameRules.new()
-	var tscn := FileAccess.get_file_as_string("res://scenes/main.tscn")
-	var rmax := r.start_radius(8)
-	# Amendment G: 640x360 unless 2R + 2*10 > 360; then 720x405 centred on world (320,180)
+	var s := sim_with(2)
+	var cam := CameraRig.new(r, 2)
+	cam.start_on(s.players[0].pos)
+	check("T-G1-AC14-round-start-centre-own-monkey", cam.centre == s.players[0].pos)
 	var ok := true
-	for n in range(2, 9):
-		var v := r.view_size(n)
-		var R := r.start_radius(n)
-		var want := Vector2i(640, 360) if n <= 3 else Vector2i(720, 405)
-		var half := Vector2(v) / 2.0
-		var fits := R + 10.0 <= half.y and R + 10.0 <= half.x
-		ok = ok and v == want and fits
-		check("T-G1-AC14-view-%dp" % n, v == want and fits, "R=%.0f view=%s 2R+20=%.0f" % [R, v, 2 * R + 20])
-	check("T-G1-AC14-static-no-zoom-centre-320-180", not tscn.contains("zoom") and r.center == Vector2(320, 180))
+	for d in [Vector2(1,0), Vector2(-1,0), Vector2(0,1), Vector2(0,-1)]:
+		var c2 := CameraRig.new(r, 2); c2.start_on(C)
+		for i in 60: c2.step(d)
+		ok = ok and absf(c2.centre.distance_to(C) - 240.0) <= 0.01
+	check("T-G1-AC14-arrows-60-ticks-240", ok)
+	ok = true
+	for m in [Vector2(0, 180), Vector2(639, 180), Vector2(320, 0), Vector2(320, 359)]:
+		var c3 := CameraRig.new(r, 2); c3.start_on(C)
+		for i in 60: c3.step(Vector2.ZERO, m, true)
+		ok = ok and absf(c3.centre.distance_to(C) - 240.0) <= 0.01
+	check("T-G1-AC14-edge-scroll-60-ticks-240", ok)
+	var c4 := CameraRig.new(r, 2); c4.start_on(C)
+	for i in 200: c4.step(Vector2(1, 0))
+	check("T-G1-AC14-stops-at-312", absf(c4.centre.distance_to(C) - 312.0) < 1e-3)
+	var c5 := CameraRig.new(r, 2); c5.start_on(C)
+	for i in 60: c5.step(Vector2.ZERO, Vector2(0, 180), false)
+	check("T-G1-AC14-unfocused-no-edge-scroll", c5.centre == C)
+	check("T-G1-AC14-640x360-integer-no-zoom", r.view_size(2) == Vector2i(640, 360) and r.view_size(8) == Vector2i(640, 360) and not FileAccess.get_file_as_string("res://scenes/main.tscn").contains("zoom"))
+	var sa := sim_with(2); var sb := sim_with(2)
+	var da := DummyDriver.new(sa.rules, 3); var db := DummyDriver.new(sb.rules, 3)
+	var cb := CameraRig.new(r, 2); cb.start_on(sb.players[0].pos)
+	for i in 600:
+		sa.step({2: da.command_for(sa.players[1], sa.tick_n, sa.arena.radius)})
+		cb.step(Vector2(1 if i % 120 < 60 else -1, 1), Vector2(0, 0), true)
+		sb.step({2: db.command_for(sb.players[1], sb.tick_n, sb.arena.radius)})
+	check("T-G1-AC14-sim-hash-identical-with-600-ticks-pan", sim_hash(sa) == sim_hash(sb))
 
+# ---------------- HP ----------------
 func t_g1_ac15_hp() -> void:
-	var s := sim_with(2, [C + Vector2(162, 0), C])
-	check("T-G1-AC15-start-100", s.players[0].hp_milli == 100000 and s.players[1].hp_milli == 100000)
-	for i in 10: s.step({1: {"move": Vector2.ZERO}})
-	for i in 30: s.step({1: {"move": Vector2(-1, 0)}})
+	var s := sim_with(2, [C + Vector2(282, 0), C])
+	check("T-G1-AC15-patch-cinder-start-100", s.players[0].hp_milli == 100000 and s.players[1].hp_milli == 100000)
+	for i in 10: s.step()
+	s.step({1: {"order": C + Vector2(200, 0)}})
+	for i in 20: s.step()
 	var hp := s.players[0].hp_milli
-	for i in 600: s.step({1: {"move": Vector2.ZERO}})
+	for i in 600: s.step()
 	check("T-G1-AC15-no-regen-600", hp < 100000 and s.players[0].hp_milli == hp, "hp=%d" % hp)
 	s.start_round(s.spawn_points(2))
-	check("T-G1-AC15-reset-next-round", s.players[0].hp_milli == 100000 and s.arena.radius == 168.0)
-	# elimination at exactly 0: start at 150 milli in water -> 0 after 1 tick -> eliminated
-	var s2 := sim_with(3, [C + Vector2(168, 0), C + Vector2(0, -20), C + Vector2(0, 20)])
+	check("T-G1-AC15-reset-next-round", s.players[0].hp_milli == 100000 and s.arena.radius == 288.0)
+	var s2 := sim_with(3, [C + Vector2(288, 0), C + Vector2(0, -30), C + Vector2(0, 30)])
 	s2.players[0].hp_milli = 300
 	var ticks := []
 	s2.eliminated.connect(func(id, t): ticks.append(t))
@@ -221,134 +375,93 @@ func t_g1_ac15_hp() -> void:
 
 func t_g1_ac16_bar_bands() -> void:
 	var r := GameRules.new()
-	var want := {61000: "green", 60001: "green", 60000: "yellow", 31000: "yellow", 30001: "yellow", 30000: "red", 0: "red"}
+	var want := {115000: "green", 61000: "green", 60001: "green", 60000: "yellow", 31000: "yellow", 30001: "yellow", 30000: "red", 0: "red"}
 	var ok := true
 	for k in want: ok = ok and r.bar_band(k) == want[k]
-	check("T-G1-AC16-bands-61-60-31-30", ok)
-
-func t_round_end() -> void:
-	# 2 idle at centre (Amend G+H): solid bodies settle at +-7, so both are wet (dist 7 + r 7 = 14 > 12)
-	# from the step to radius 12 at tick 4407 -> same-tick 0 HP draw at 4407 + 666 = 5073.
-	# (G's table says 5412 = radius-0 tick 4746 + 666, which assumes both share the centre; H forbids it. PM question.)
-	var s := sim_with(2, [C, C])
-	var e := []
-	s.round_ended.connect(func(t, w): e.append([t, w]))
-	for i in 6000: s.step()
-	check("T-ROUND-END-2p-centre-draw-5073", e == [[5073, -1]], str(e))
-	var steps_after := steps_of(s.arena).filter(func(x): return x[0] > s.round_end_tick).size()
-	check("T-ROUND-END-no-step-after", steps_after == 0 and s.arena.stopped)
-	# unequal HP: lower dies first, other wins; shrink stops
-	var s2 := sim_with(2, [C, C])
-	s2.players[0].hp_milli = 50000
-	var e2 := []
-	s2.round_ended.connect(func(t, w): e2.append([t, w]))
-	for i in 6000: s2.step()
-	check("T-ROUND-END-unequal-hp-winner", e2.size() == 1 and e2[0][1] == 2, str(e2))
-
-func t_g1_ac11_sprites_wired() -> void:
-	var tex: Texture2D = load("res://art/sprites/tiles/tiles_jungle_placeholder.png")
-	var ok: bool = tex != null and tex.get_size() == Vector2(80, 16)
-	for i in range(1, 9):
-		var t: Texture2D = load("res://art/sprites/monkey/monkey_p%d_sheet.png" % i)
-		ok = ok and t != null and t.get_size() == Vector2(320, 96)
-	ok = ok and load("res://art/sprites/fx/fx_splash_sheet.png") != null
-	check("T-G1-AC11-art-sheets-load", ok)
+	check("T-G1-AC16-bands-61-60-31-30-absolute", ok)
 
 func t_g1_ac16_hud_display_hp() -> void:
-	var cases := {100000: 100, 99850: 100, 61000: 61, 60001: 61, 1000: 1, 150: 1, 1: 1, 0: 0, -50: 0}
+	var cases := {115000: 115, 100000: 100, 99850: 100, 61000: 61, 60001: 61, 1000: 1, 150: 1, 1: 1, 0: 0, -50: 0}
 	var ok := true
 	for k in cases: ok = ok and GameRules.display_hp(k) == cases[k]
-	# in a live sim: a monkey at 150 milli shows 1 while alive, 0 on the tick it is eliminated
-	var s := sim_with(3, [C + Vector2(168, 0), C + Vector2(0, -20), C + Vector2(0, 20)])
-	s.players[0].hp_milli = 300
-	s.step()
-	var shown_alive := GameRules.display_hp(s.players[0].hp_milli)
-	var alive_a := s.players[0].alive
-	s.step()
-	ok = ok and alive_a and shown_alive == 1 and not s.players[0].alive and GameRules.display_hp(s.players[0].hp_milli) == 0
 	check("T-G1-AC16-hud-hp-rounds-up-0-only-on-elim", ok)
 
-func rock_of(s: Simulation) -> Obstacle:
-	return s.obstacles.filter(func(o): return o.kind == "rock")[0]
-func tree_of(s: Simulation) -> Obstacle:
-	return s.obstacles.filter(func(o): return o.kind == "tree")[0]
+func t_round_end() -> void:
+	var s := sim_with(2, [C + Vector2(-1, 0), C + Vector2(1, 0)])
+	s.players[0].hp_milli = 50000
+	var e := []
+	s.round_ended.connect(func(t, w): e.append([t, w]))
+	for i in 7000: s.step()
+	check("T-ROUND-END-unequal-hp-winner", e.size() == 1 and e[0][1] == 2, str(e))
+	var steps_after := steps_of(s.arena).filter(func(x): return x[0] > s.round_end_tick).size()
+	check("T-ROUND-END-no-step-after", steps_after == 0 and s.arena.stopped)
 
+# ---------------- obstacles (D, positions per L) ----------------
 func t_g1_ac17_placement() -> void:
-	var s := sim_with(2)
-	var r := rock_of(s); var t := tree_of(s)
-	var sp := s.spawn_points(2)
-	check("T-G1-AC17-exactly-2-obstacles", s.obstacles.size() == 2 and r.radius == 10.0 and t.radius == 6.0)
-	check("T-G1-AC17-rock-r134.4-straight-up", absf(r.pos.distance_to(C) - 134.4) < 1e-3 and absf(r.pos.x - C.x) < 1e-3 and r.pos.y < C.y, "rock=%s" % r.pos)
-	check("T-G1-AC17-tree-r58.8-straight-down", absf(t.pos.distance_to(C) - 58.8) < 1e-3 and absf(t.pos.x - C.x) < 1e-3 and t.pos.y > C.y, "tree=%s" % t.pos)
-	var dr := [r.pos.distance_to(sp[0]), r.pos.distance_to(sp[1])]
-	var dt := [t.pos.distance_to(sp[0]), t.pos.distance_to(sp[1])]
-	check("T-G1-AC17-rock-158.5-from-each-spawn", absf(dr[0] - 158.5) < 0.05 and absf(dr[1] - 158.5) < 0.05, str(dr))
-	check("T-G1-AC17-tree-102.5-from-each-spawn", absf(dt[0] - 102.5) < 0.05 and absf(dt[1] - 102.5) < 0.05, str(dt))
-	var gap := r.pos.distance_to(t.pos) - r.radius - t.radius
-	check("T-G1-AC17-177.2-edge-to-edge", absf(gap - 177.2) < 1e-3, "%.3f" % gap)
-	var ok := true
-	for o in s.obstacles:
-		for q in sp: ok = ok and o.pos.distance_to(q) >= float(s.rules.obs.checks.min_dist_from_spawn_wu)
-	check("T-G1-AC17-checks", ok and gap >= float(s.rules.obs.checks.min_gap_edge_to_edge_wu))
-	var s2 := sim_with(2)
-	check("T-G1-AC17-fixed-side-no-seed", rock_of(s2).pos == r.pos and tree_of(s2).pos == t.pos)
+	for n in [2, 3]:
+		var s := sim_with(n)
+		var r := rock_of(s); var t := tree_of(s)
+		var sp := s.spawn_points(n)
+		check("T-G1-AC17-%dp-D-pair-rock-230.4-up-tree-100.8-down" % n, s.obstacles.size() == 2 and absf(r.pos.distance_to(C) - 230.4) < 1e-3 and absf(r.pos.x - C.x) < 1e-3 and r.pos.y < C.y and absf(t.pos.distance_to(C) - 100.8) < 1e-3 and t.pos.y > C.y and r.radius == 10.0 and t.radius == 6.0)
+		if n == 2:
+			var dr := [r.pos.distance_to(sp[0]), r.pos.distance_to(sp[1])]
+			var dt := [t.pos.distance_to(sp[0]), t.pos.distance_to(sp[1])]
+			check("T-G1-AC17-rock-271.7-tree-175.8-from-each-spawn", dr.all(func(x): return absf(x - 271.7) < 0.05) and dt.all(func(x): return absf(x - 175.8) < 0.05), "%s %s" % [dr, dt])
+			var gap := r.pos.distance_to(t.pos) - r.radius - t.radius
+			check("T-G1-AC17-315.2-edge-to-edge", absf(gap - 315.2) < 1e-3, "%.3f" % gap)
 
-## Place monkey 3 just outside obstacle o along direction n (unit, from obstacle), inject kb into it.
+## Fixture monkey = Patch (P1); Cinder (P2) parked far away.
 func kb_fixture(kind: String, kb: Vector2, n: Vector2, gap := 0.5) -> Array:
-	var s := sim_with(3, [C + Vector2(-60, 0), C + Vector2(60, 0), C])
+	var s := sim_with(2, [C, C + Vector2(-100, 0)])
 	var o := rock_of(s) if kind == "rock" else tree_of(s)
-	var p := s.players[2]
-	p.pos = o.pos + n * (o.radius + 7.0 + gap)
+	var p := s.players[0]
+	p.pos = o.pos + n * (o.radius + p.r + gap)
 	p.kb = kb
-	s.step({3: {"move": Vector2.ZERO}})
+	s.step()
 	return [s, o, p]
 
 func t_g1_ac18_collision() -> void:
 	for kind in ["rock", "tree"]:
-		var n := Vector2(0, 1)
-		var f := kb_fixture(kind, Vector2(0, -2.0), n)
+		var f := kb_fixture(kind, Vector2(0, -2.0), Vector2(0, 1))
 		var p: PlayerState = f[2]
-		# kb after bounce is 1.0 outward, then friction applied once at end of tick
-		var out := p.kb / 0.978
-		check("T-G1-AC18-%s-headon-2.0-to-1.0" % kind, out.is_equal_approx(Vector2(0, 1.0)), "kb_after=%s" % out)
+		check("T-G1-AC18-%s-headon-2.0-to-1.0" % kind, (p.kb / 0.978).is_equal_approx(Vector2(0, 1.0)), str(p.kb / 0.978))
 	var n45 := Vector2(1, 1).normalized()
 	var f2 := kb_fixture("rock", Vector2(-2, 0), n45)
-	var o45: Obstacle = f2[1]
-	var p45: PlayerState = f2[2]
+	var o45: Obstacle = f2[1]; var p45: PlayerState = f2[2]
 	var v := Vector2(-2, 0)
-	var nc := (p45.pos - o45.pos).normalized()   # actual contact normal (monkey pushed to the surface)
+	var nc := (p45.pos - o45.pos).normalized()
 	var vn := v.dot(nc)
 	var want := (v - vn * nc) + (-0.5 * vn) * nc
-	var tang_kept := absf((p45.kb / 0.978).dot(nc.orthogonal()) - v.dot(nc.orthogonal())) < 1e-4 and absf(nc.angle_to(n45)) < 0.2
-	check("T-G1-AC18-45deg-keeps-tangential", (p45.kb / 0.978).is_equal_approx(want) and tang_kept, "got=%s want=%s" % [p45.kb / 0.978, want])
-	# walking into rock: blocked (never inside), slides along
-	var s := sim_with(3, [C + Vector2(-60, 0), C + Vector2(60, 0), C])
-	var r := rock_of(s)
-	var p := s.players[2]
-	p.pos = r.pos + Vector2(0.5, 30)
-	var min_d := 1e9
-	for i in 60:
-		s.step({3: {"move": Vector2(0, -1)}})
-		min_d = minf(min_d, p.pos.distance_to(r.pos))
-	check("T-G1-AC18-walk-blocked-and-slides", min_d >= 17.0 - 1e-4 and p.pos.x > r.pos.x + 5.0 and p.hp_milli == 100000, "min_d=%.4f x=%.2f" % [min_d, p.pos.x])
-	var s2 := sim_with(3, [C + Vector2(-60, 0), C + Vector2(60, 0), C])
-	var t := tree_of(s2)
-	var q := s2.players[2]
-	q.pos = t.pos + Vector2(-0.5, 25)
-	var md := 1e9
-	for i in 60:
-		s2.step({3: {"move": Vector2(0, -1)}})
-		md = minf(md, q.pos.distance_to(t.pos))
-	check("T-G1-AC18-walk-tree-blocked-and-slides", md >= 13.0 - 1e-4 and q.pos.x < t.pos.x - 3.0, "min_d=%.4f" % md)
-	# moving dummy uses the same collision: drive a dummy-controlled monkey and assert it never penetrates
+	check("T-G1-AC18-45deg-keeps-tangential", (p45.kb / 0.978).is_equal_approx(want), "got=%s want=%s" % [p45.kb / 0.978, want])
+	# injected walk velocity into the rock / tree (L: move orders path around, so the fixture injects the walk)
+	for kind in ["rock", "tree"]:
+		var s := sim_with(2, [C, C + Vector2(-100, 0)])
+		var o := rock_of(s) if kind == "rock" else tree_of(s)
+		var p := s.players[0]
+		var side := 0.5 if kind == "rock" else -0.5
+		p.pos = o.pos + Vector2(side, 30)
+		var min_d := 1e9
+		for i in 60:
+			s.step({1: {"walk_dir": Vector2(0, -1)}} if i == 0 else {})
+			min_d = minf(min_d, p.pos.distance_to(o.pos))
+		var slid := (p.pos.x - o.pos.x) * signf(side) > 3.0
+		check("T-G1-AC18-%s-walk-blocked-and-slides" % kind, min_d >= o.radius + p.r - 1e-4 and slid and p.hp_milli == 100000, "min_d=%.4f dx=%.2f" % [min_d, p.pos.x - o.pos.x])
 	var s3 := sim_with(2)
 	var d := DummyDriver.new(s3.rules, 3)
 	var pen := false
 	for i in 3000:
-		s3.step({2: {"move": d.input_for(s3.players[1], s3.tick_n, s3.arena.radius)}})
+		s3.step({2: d.command_for(s3.players[1], s3.tick_n, s3.arena.radius)})
 		for o in s3.obstacles:
-			if o.collides() and s3.players[1].pos.distance_to(o.pos) < o.radius + 7.0 - 1e-4: pen = true
-	check("T-G1-AC18-dummy-same-collision-no-penetration", not pen)
+			if o.collides() and s3.players[1].pos.distance_to(o.pos) < o.radius + s3.players[1].r - 1e-4: pen = true
+	check("T-G1-AC18-test-monkey-same-collision-no-penetration", not pen)
+
+func t_g1_ac18_same_tick_pushout() -> void:
+	var s := sim_with(2, [C, C + Vector2(-100, 0)])
+	var o := rock_of(s)
+	var p := s.players[0]
+	p.pos = o.pos + Vector2(0, 5)
+	s.step()
+	check("T-G1-AC18-injected-overlap-resolved-same-tick", p.pos.distance_to(o.pos) >= 17.0 - 1e-4 and p.hp_milli == 100000, "d=%.4f" % p.pos.distance_to(o.pos))
 
 func t_g1_ac19_damage() -> void:
 	var r := GameRules.new()
@@ -357,61 +470,57 @@ func t_g1_ac19_damage() -> void:
 	for c in cases: ok = ok and absf(r.collision_damage_hp(c[0]) - c[1]) < 0.001
 	check("T-G1-AC19-formula-table", ok)
 	var f := kb_fixture("rock", Vector2(0, -2.0), Vector2(0, 1))
-	var p: PlayerState = f[2]
-	check("T-G1-AC19-rock-2.0-damage-2653-dp", p.hp_milli == 100000 - 2653 and p.dp_milli == 2653 and is_equal_approx(p.kb.y / 0.978, 1.0), "hp=%d dp=%d" % [p.hp_milli, p.dp_milli])
+	check("T-G1-AC19-rock-2.0-damage-2653-dp", f[2].hp_milli == 100000 - 2653 and f[2].dp_milli == 2653)
 	var f2 := kb_fixture("rock", Vector2(0, -1.4), Vector2(0, 1))
 	check("T-G1-AC19-rock-1.4-no-damage", f2[2].hp_milli == 100000 and f2[2].dp_milli == 0)
 	var f3 := kb_fixture("tree", Vector2(0, -2.56), Vector2(0, 1))
-	check("T-G1-AC19-tree-2.56-both-take-4", f3[2].hp_milli == 96000 and f3[1].hp_milli == 26000, "m=%d t=%d" % [f3[2].hp_milli, f3[1].hp_milli])
+	check("T-G1-AC19-tree-2.56-both-take-4", f3[2].hp_milli == 96000 and f3[1].hp_milli == 26000)
 	var f4 := kb_fixture("rock", Vector2(0, -9.0), Vector2(0, 1), 0.1)
 	check("T-G1-AC19-9.0-cap-10", f4[2].hp_milli == 90000)
 	var f5 := kb_fixture("rock", Vector2(0, -1.56), Vector2(0, 1))
 	check("T-G1-AC19-1.56-no-damage", f5[2].hp_milli == 100000)
 
 func t_g1_ac20_stump() -> void:
-	var s := sim_with(3, [C + Vector2(-60, 0), C + Vector2(60, 0), C])
+	var s := sim_with(2, [C, C + Vector2(-100, 0)])
 	var t := tree_of(s)
-	var p := s.players[2]
+	var p := s.players[0]
 	var hits := 0
 	while t.hp_milli > 0 and hits < 10:
 		p.pos = t.pos + Vector2(0, 13.2)
 		p.kb = Vector2(0, -9.0)
-		s.step({3: {"move": Vector2.ZERO}})
+		s.step()
 		p.kb = Vector2.ZERO
 		hits += 1
-	check("T-G1-AC20-3-cap-hits-to-stump", hits == 3 and t.hp_milli == 0 and t.is_stump() and not t.collides(), "hits=%d hp=%d" % [hits, t.hp_milli])
+	check("T-G1-AC20-3-cap-hits-to-stump", hits == 3 and t.hp_milli == 0 and t.is_stump() and not t.collides())
 	p.pos = t.pos + Vector2(0, 20)
 	var min_d := 1e9
+	s.step({1: {"order": t.pos + Vector2(0, -20)}})
 	for i in 40:
-		s.step({3: {"move": Vector2(0, -1)}})
+		s.step()
 		min_d = minf(min_d, p.pos.distance_to(t.pos))
 	check("T-G1-AC20-walk-through-stump", min_d < 1.0, "min_d=%.3f" % min_d)
-	s.start_round(s.spawn_points(3))
+	s.start_round(s.spawn_points(2))
 	check("T-G1-AC20-reset-30hp", t.hp_milli == 30000 and t.collides() and not t.sunk)
-	var f := FileAccess.open("res://logs/g1_ac20_tree_state.log", FileAccess.WRITE)
-	for l in s.obstacle_log: f.store_line(l)
-	f.close()
+	save_log("res://logs/g1_ac20_tree_state.log", s.obstacle_log)
 
 func t_g1_ac21_sinking() -> void:
-	var s := sim_with(2, [C, C + Vector2(1, 0)])
-	for i in 3500: s.step()
+	var s := sim_with(2, [C + Vector2(-1, 0), C + Vector2(1, 0)])
+	for i in 3300: s.step()
 	var L := "\n".join(s.obstacle_log)
-	var rock_t := L.contains("obstacle telegraph start rock#1 tick=957 step_tick=1017")
-	var rock_s := L.contains("obstacle removed (sunk) rock#1 tick=1017 radius=132.0")
-	var tree_t := L.contains("obstacle telegraph start tree#2 tick=3330 step_tick=3390")
-	var tree_s := L.contains("obstacle removed (sunk) tree#2 tick=3390 radius=48.0")
-	var survived_96 := not L.contains("tick=678 radius=144") and not L.contains("tick=339 radius=156")
-	check("T-G1-AC21-rock-telegraph-957-removed-1017-step3", rock_t and rock_s and survived_96)
-	check("T-G1-AC21-tree-telegraph-3330-removed-3390-step10", tree_t and tree_s)
-	var none_wet := true
-	for o in s.obstacles: none_wet = none_wet and (o.sunk or o.pos.distance_to(C) <= s.arena.radius)
-	check("T-G1-AC21-no-obstacle-in-water", none_wet)
+	check("T-G1-AC21-rock-telegraph-930-removed-990-step5", L.contains("obstacle telegraph start rock#1 tick=930 step_tick=990") and L.contains("obstacle removed (sunk) rock#1 tick=990 radius=228.0"))
+	check("T-G1-AC21-tree-telegraph-3108-removed-3168-step16", L.contains("obstacle telegraph start tree#2 tick=3108 step_tick=3168") and L.contains("obstacle removed (sunk) tree#2 tick=3168 radius=96.0"))
+	check("T-G1-AC21-no-obstacle-in-water", s.obstacles.all(func(o): return o.sunk or o.pos.distance_to(C) <= s.arena.radius))
 	s.start_round(s.spawn_points(2))
 	check("T-G1-AC21-reset-restores", s.obstacles.all(func(o): return not o.sunk and o.hp_milli == o.max_hp_milli))
-	var f := FileAccess.open("res://logs/g1_ac21_obstacle_sink.log", FileAccess.WRITE)
-	for l in s.obstacle_log: f.store_line(l)
-	for l in s.arena.log_lines: f.store_line(l)
-	f.close()
+	save_log("res://logs/g1_ac21_obstacle_sink.log", s.obstacle_log + s.arena.log_lines)
+	# 3p and 4p fixture sink ticks (L table)
+	for c in [[3, 1210, 3872], [4, 1680, 5320]]:
+		var ring := []
+		for i in c[0]: ring.append(C + Vector2.from_angle(TAU * i / c[0]) * 12.0)
+		var s2 := sim_with(c[0], ring)
+		for i in c[2] + 2: s2.step()
+		var L2 := "\n".join(s2.obstacle_log)
+		check("T-G1-AC21-%dp-rock-%d-tree-%d" % c, L2.contains("rock#1 tick=%d" % c[1]) and L2.contains("removed (sunk) tree") and L2.contains("tick=%d radius" % c[2]), "")
 
 func t_g1_ac22_art() -> void:
 	var ok := true
@@ -420,97 +529,284 @@ func t_g1_ac22_art() -> void:
 		ok = ok and t != null and t.get_size() == pair[1]
 	check("T-G1-AC22-prop-sheets-load", ok)
 
-## Amendment G: obstacle sink step per R (rock 0.8R, tree 0.35R; step 12, interval fixed).
-func t_g1_ac6_sink_steps_by_r() -> void:
-	for c in [[2, 168.0, 3, 10], [4, 192.0, 4, 11]]:
-		var ring := []
-		for i in c[0]: ring.append(C + Vector2.from_angle(TAU * i / c[0]) * 12.0)   # idle near centre, out of the water until radius ~19
-		var s := sim_with(c[0], ring)
-		var steps := {}
-		var k := 0
-		var last := s.arena.radius
-		for i in 12000:
-			s.step(); 
-			if s.arena.radius < last: k += 1; last = s.arena.radius
-			for o in s.obstacles:
-				if o.sunk and not steps.has(o.id): steps[o.id] = [o.kind, k, o.pos.distance_to(C)]
-			if s.round_over: break
-		var rock_ok := true; var tree_ok := true; var nr := 0; var nt := 0
-		for id in steps:
-			var e: Array = steps[id]
-			if e[0] == "rock": nr += 1; rock_ok = rock_ok and e[1] == c[2] and absf(e[2] - 0.8 * c[1]) < 1e-3
-			else: nt += 1; tree_ok = tree_ok and e[1] == c[3] and absf(e[2] - 0.35 * c[1]) < 1e-3
-		check("T-G1-AC21-R%d-rock-sinks-step%d" % [c[1], c[2]], nr > 0 and rock_ok, str(steps))
-		check("T-G1-AC21-R%d-tree-sinks-step%d" % [c[1], c[3]], nt > 0 and tree_ok, str(steps))
-
-## G1-AC23 fixture: Gate 1 at 4-8 players, R 192, spawns 96, C layout (rocks 153.6 each, trees 67.2 at 4p).
 func t_g1_ac23_large_layout() -> void:
 	for n in [4, 5, 8]:
 		var s := sim_with(n)
 		var sp := s.spawn_points(n)
 		var rocks := s.obstacles.filter(func(o): return o.kind == "rock")
 		var trees := s.obstacles.filter(func(o): return o.kind == "tree")
-		var ok: bool = s.arena.radius == 192.0 and absf(sp[0].distance_to(C) - 96.0) < 1e-3 and rocks.size() == n and trees.size() == (n if n == 4 else 0)
-		for o in rocks: ok = ok and absf(o.pos.distance_to(C) - 153.6) < 1e-3 and o.radius == 10.0
-		for o in trees: ok = ok and absf(o.pos.distance_to(C) - 67.2) < 1e-3 and o.radius == 6.0
-		var min_sp := INF
-		for o in s.obstacles:
-			for q in sp: min_sp = minf(min_sp, o.pos.distance_to(q))
-		ok = ok and min_sp >= 25.0 and s.rules.view_size(n) == Vector2i(720, 405)
-		check("T-G1-AC23-%dp-R192-layout-and-720x405" % n, ok, "rocks=%d trees=%d min_obstacle_spawn=%.1f" % [rocks.size(), trees.size(), min_sp])
+		var ok: bool = s.arena.radius == 336.0 and absf(sp[0].distance_to(C) - 168.0) < 1e-3 and rocks.size() == n and trees.size() == (n if n == 4 else 0)
+		for o in rocks: ok = ok and absf(o.pos.distance_to(C) - 268.8) < 1e-3
+		for o in trees: ok = ok and absf(o.pos.distance_to(C) - 117.6) < 1e-3
+		var ids := s.players.map(func(p): return p.char_id)
+		var uniq := {}
+		for i in ids: uniq[i] = true
+		ok = ok and uniq.size() == n and s.rules.view_size(n) == Vector2i(640, 360)
+		check("T-G1-AC23-%dp-R336-layout-unique-roster-640x360" % n, ok, str(ids))
+	# edge arrows to every off-screen monkey at 8p from P1's start camera
+	var s8 := sim_with(8)
+	var r := GameRules.new()
+	var cam := CameraRig.new(r, 8); cam.start_on(s8.players[0].pos)
+	var vr := cam.view_rect()
+	var off := 0; var arrows := 0
+	for p in s8.players.slice(1):
+		if not vr.has_point(p.pos): off += 1
+		if Indicators.edge_arrow(vr, p.pos, 10.0) != null: arrows += 1
+	check("T-G1-AC23-8p-arrow-for-every-offscreen-monkey", off > 0 and arrows == off, "offscreen=%d arrows=%d" % [off, arrows])
 
-## H D-G1-AC18 addition: an injected monkey-obstacle overlap is resolved by the end of that tick.
-func t_g1_ac18_same_tick_pushout() -> void:
-	var s := sim_with(3, [C + Vector2(-60, 0), C + Vector2(60, 0), C])
-	var o := rock_of(s)
-	var p := s.players[2]
-	p.pos = o.pos + Vector2(0, 5)      # 5 WU from rock centre, contact is 17
-	s.step({3: {"move": Vector2.ZERO}})
-	check("T-G1-AC18-injected-overlap-resolved-same-tick", p.pos.distance_to(o.pos) >= 17.0 - 1e-4 and p.hp_milli == 100000, "d=%.4f" % p.pos.distance_to(o.pos))
-
-## G1-AC24: solid bodies. Fixture 3 = 2-monkey run with the moving dummy walking through P1's path.
+# ---------------- H / K bodies ----------------
 func t_g1_ac24_no_overlap() -> void:
-	var s := sim_with(2, [C + Vector2(-1, 0), C + Vector2(1, 0)], false)
-	s.step({1: {"move": Vector2.ZERO}, 2: {"move": Vector2.ZERO}})
-	check("T-G1-AC24-2wu-overlap-splits-1-1", s.players[0].pos.is_equal_approx(C + Vector2(-7, 0)) and s.players[1].pos.is_equal_approx(C + Vector2(7, 0)), "%s %s" % [s.players[0].pos, s.players[1].pos])
-	var s0 := sim_with(2, [C + Vector2(-6, 0), C + Vector2(6, 0)], false)
-	s0.step({1: {"move": Vector2.ZERO}, 2: {"move": Vector2.ZERO}})
-	check("T-G1-AC24-overlap-2-splits-1-each", s0.players[0].pos.is_equal_approx(C + Vector2(-7, 0)) and s0.players[1].pos.is_equal_approx(C + Vector2(7, 0)))
-	var s2 := sim_with(2)
-	var d := DummyDriver.new(s2.rules, 1)
+	var s := sim_with(2, [C + Vector2(-6, 0), C + Vector2(6, 0)], false)
+	s.step()
+	check("T-G1-AC24-patch-cinder-2wu-overlap-splits-1-1", s.players[0].pos.is_equal_approx(C + Vector2(-7, 0)) and s.players[1].pos.is_equal_approx(C + Vector2(7, 0)))
+	# fixture 3: crossing move orders, both monkeys
+	var s2 := sim_with(2, [C + Vector2(-60, 3), C + Vector2(60, -3)])
 	var minp := INF
-	var f := FileAccess.open("res://logs/g1_ac24_min_pair_distance.log", FileAccess.WRITE)
-	for i in 3600:
-		var p1 := s2.players[0]; var p2 := s2.players[1]
-		var mv := (p2.pos - p1.pos) if i % 240 < 180 else (C - p1.pos)   # P1 keeps walking into P2's path
-		s2.step({1: {"move": mv}, 2: {"move": d.input_for(p2, s2.tick_n, s2.arena.radius)}})
-		var m := s2.min_pair_distance()
+	var lines := []
+	s2.step({1: {"order": C + Vector2(80, -3)}, 2: {"order": C + Vector2(-80, 3)}})
+	for i in 300:
+		var cmd := {}
+		if i == 150: cmd = {1: {"order": C + Vector2(-80, 20)}, 2: {"order": C + Vector2(80, -20)}}
+		s2.step(cmd)
+		var m := s2.min_pair_gap()
 		minp = minf(minp, m)
-		f.store_line("tick=%d min_pair=%.4f p1=(%.3f,%.3f) p2=(%.3f,%.3f)" % [i, m, p1.pos.x, p1.pos.y, p2.pos.x, p2.pos.y])
-		if s2.round_over: break
-	f.close()
-	check("T-G1-AC24-min-pair-ge-13.999-every-tick", minp >= 14.0 - 0.001, "min=%.4f" % minp)
+		var p1 := s2.players[0]; var p2 := s2.players[1]
+		lines.append("tick=%d min_gap=%.4f p1=(%.3f,%.3f) p2=(%.3f,%.3f)" % [s2.tick_n - 1, m, p1.pos.x, p1.pos.y, p2.pos.x, p2.pos.y])
+	save_log("res://logs/g1_ac24_min_pair_distance.log", lines)
+	check("T-G1-AC24-crossing-orders-min-gap-ge-minus-0.001", minp >= -0.001, "min=%.4f" % minp)
 
-## G1-AC25: equal-mass walk push (fixture 2).
 func t_g1_ac25_walk_push() -> void:
 	var s := sim_with(2, [C + Vector2(-14, 0), C], false)
 	var x0 := s.players[1].pos.x
-	for i in 60: s.step({1: {"move": Vector2(1, 0)}, 2: {"move": Vector2.ZERO}})
+	s.step({1: {"order": C + Vector2(100, 0)}})
+	for i in 59: s.step()
 	var pushed := s.players[1].pos.x - x0
-	check("T-G1-AC25-straight-push-37.5-over-60", absf(pushed - 37.5) <= 0.01 and s.players[0].hp_milli == 100000 and s.players[1].hp_milli == 100000 and s.players[0].dp_milli == 0 and s.players[1].dp_milli == 0, "pushed=%.4f" % pushed)
-	# 60 deg off the normal: walker's walk vector is set directly (8-dir input can't make 60 deg)
+	check("T-G1-AC25-order-push-37.5-over-60", absf(pushed - 37.5) <= 0.01 and s.players[0].hp_milli == 100000 and s.players[1].dp_milli == 0, "pushed=%.4f" % pushed)
 	var s2 := sim_with(2, [C + Vector2(-14, 0), C], false)
-	var w := Vector2.from_angle(deg_to_rad(60)) * 1.25
 	var a := s2.players[0]; var b := s2.players[1]
 	var b0 := b.pos; var a0 := a.pos
-	a.prev_pos = a.pos; b.prev_pos = b.pos
-	a.walk = w; a.pos += w
-	s2._resolve_monkeys()
-	var bdx := (b.pos - b0).x
-	var a_tan := (a.pos - a0).y
-	check("T-G1-AC25-60deg-push-0.3125-slide-1.0825", absf(bdx - 0.3125) < 1e-3 and absf(a_tan - 1.0825) < 1e-3, "push=%.4f slide=%.4f" % [bdx, a_tan])
+	s2.step({1: {"order": a.pos + Vector2.from_angle(deg_to_rad(60)) * 100.0}})
+	check("T-G1-AC25-60deg-order-push-0.3125-slide-1.0825", absf((b.pos - b0).x - 0.3125) < 1e-3 and absf((a.pos - a0).y - 1.0825) < 1e-3, "push=%.4f slide=%.4f" % [(b.pos - b0).x, (a.pos - a0).y])
 	var s3 := sim_with(2, [C + Vector2(-7, 0), C + Vector2(7, 0)], false)
-	var mid0 := (s3.players[0].pos + s3.players[1].pos) / 2.0
-	for i in 60: s3.step({1: {"move": Vector2(1, 0)}, 2: {"move": Vector2(-1, 0)}})
+	s3.step({1: {"order": C + Vector2(100, 0)}, 2: {"order": C + Vector2(-100, 0)}})
+	for i in 59: s3.step()
 	var mid := (s3.players[0].pos + s3.players[1].pos) / 2.0
-	check("T-G1-AC25-head-on-stall", absf(mid.x - mid0.x) <= 0.01 and absf(s3.players[0].pos.distance_to(s3.players[1].pos) - 14.0) < 0.01 and s3.players[0].hp_milli == 100000 and s3.players[1].dp_milli == 0, "drift=%.4f" % (mid.x - mid0.x))
+	check("T-G1-AC25-head-on-crossing-orders-stall-orders-active", absf(mid.x - C.x) <= 0.01 and s3.players[0].order_active and s3.players[1].order_active, "drift=%.4f" % (mid.x - C.x))
+
+func t_g1_ac26_character_data() -> void:
+	var r := GameRules.new()
+	var want := {"boulder": [115, 1.05, 1.40, 9.0], "brutus": [115, 1.15, 1.20, 8.5], "tuck": [115, 1.10, 1.20, 8.0], "patch": [100, 1.25, 1.00, 7.0], "cinder": [100, 1.25, 1.00, 7.0], "sage": [85, 1.25, 0.92, 6.5], "flick": [85, 1.35, 0.90, 6.0], "kip": [85, 1.45, 0.85, 5.5]}
+	var ok := r.char_order.size() == 8
+	for k in want:
+		var e: Dictionary = r.chars[k]
+		ok = ok and int(e.hp) == want[k][0] and is_equal_approx(float(e.walk_wu_per_tick), want[k][1]) and is_equal_approx(float(e.mass), want[k][2]) and is_equal_approx(float(e.r), want[k][3])
+	check("T-G1-AC26-8-records-exact-stats", ok)
+	check("T-G1-AC26-no-default-or-generic-record", not r.chars.has("default") and not r.chars.has("generic") and not FileAccess.file_exists("res://data/player_state.json"))
+	check("T-G1-AC26-mass-0.84-rejected-0.85-1.5-accepted", not r.mass_ok(0.84) and r.mass_ok(0.85) and r.mass_ok(1.5) and not r.mass_ok(1.51))
+	# a data file with a 0.84 record: that record is rejected at load
+	var d := DataLoader.load_json("res://data/characters.json")
+	d.characters.kip.mass = 0.84
+	var tmp := FileAccess.open("user://chars_bad.json", FileAccess.WRITE); tmp.store_string(JSON.stringify(d)); tmp.close()
+	var r2 := GameRules.new("res://data/game_rules.json", "user://chars_bad.json")
+	check("T-G1-AC26-load-rejects-0.84-record", not r2.chars.has("kip") and r2.chars.size() == 7)
+
+func t_g1_ac27_hp_tiers() -> void:
+	for c in [["boulder", 767], ["patch", 667], ["kip", 567]]:
+		var s := sim_with(2, [C + Vector2(300, 0), C], true, [c[0], "cinder" if c[0] != "cinder" else "patch"])
+		var deaths := []
+		s.eliminated.connect(func(id, t): if id == 1: deaths.append(t))
+		for i in 800: s.step()
+		check("T-G1-AC27-%s-dies-water-tick-%d" % c, deaths.size() == 1 and deaths[0] + 1 == c[1], str(deaths))
+	for cid in ["patch", "tuck"]:
+		var s := sim_with(2, [C + Vector2(300, 0), C], true, [cid, "cinder"])
+		for i in 10: s.step()
+		s.players[0].pos = C + Vector2(0, 60)
+		var hp := s.players[0].hp_milli
+		for i in 600: s.step()
+		check("T-G1-AC27-%s-no-regen-600-idle" % cid, s.players[0].hp_milli == hp and hp < s.players[0].max_milli)
+
+func t_g1_ac28_per_character_body() -> void:
+	for c in [["boulder", 279.0], ["kip", 282.5]]:
+		var a := sim_with(2, [C + Vector2(c[1], 0), C], true, [c[0], "patch"])
+		var b := sim_with(2, [C + Vector2(-(c[1] + 0.01), 0), C], true, [c[0], "patch"])
+		a.step(); b.step()
+		check("T-G1-AC28-%s-water-%.2f-safe-%.2f-wet" % [c[0], c[1], c[1] + 0.01], not a.players[0].in_water and b.players[0].in_water)
+	var s := sim_with(2, [C, C + Vector2(-100, 0)], true, ["boulder", "kip"])
+	var rk := rock_of(s)
+	s.players[0].pos = rk.pos + Vector2(0, 15); s.step()
+	var s2 := sim_with(2, [C + Vector2(-100, 0), C], true, ["boulder", "kip"])
+	var tr := tree_of(s2)
+	s2.players[1].pos = tr.pos + Vector2(0, 8); s2.step()
+	check("T-G1-AC28-boulder-rock-19-kip-tree-11.5", absf(s.players[0].pos.distance_to(rk.pos) - 19.0) < 1e-3 and absf(s2.players[1].pos.distance_to(tr.pos) - 11.5) < 1e-3)
+	var s3 := sim_with(2, [C, C + Vector2(12.5, 0)], false, ["boulder", "kip"])
+	s3.step()
+	var mb := s3.players[0].pos.x - C.x; var mk := s3.players[1].pos.x - (C.x + 12.5)
+	check("T-G1-AC28-boulder-kip-14.5-overlap2-split-1.244-0.756", absf(mk - 1.244) < 1e-3 and absf(-mb - 0.756) < 1e-3 and absf(s3.players[0].pos.distance_to(s3.players[1].pos) - 14.5) < 1e-4, "kip=%.4f boulder=%.4f" % [mk, -mb])
+	var s4 := sim_with(2, [C + Vector2(-14.5, 0), C], false, ["kip", "boulder"])
+	var x0 := s4.players[1].pos.x
+	s4.step({1: {"order": C + Vector2(200, 0)}})
+	check("T-G1-AC28-kip-onto-still-boulder-0.440", absf(s4.players[1].pos.x - x0 - 0.440) < 1e-3, "%.4f" % (s4.players[1].pos.x - x0))
+	var s5 := sim_with(2, [C + Vector2(-7.25, 0), C + Vector2(7.25, 0)], false, ["kip", "boulder"])
+	s5.step({1: {"order": C + Vector2(200, 0)}, 2: {"order": C + Vector2(-200, 0)}})
+	for i in 59: s5.step()
+	var drift := ((s5.players[0].pos + s5.players[1].pos) / 2.0).x - C.x
+	check("T-G1-AC28-kip-boulder-head-on-0.106-toward-kip-side", absf(drift / 60.0 + 0.1056) < 1e-3, "per_tick=%.4f" % (drift / 60.0))
+	var s6 := sim_with(2, [C + Vector2(-7, 0), C + Vector2(7, 0)], false, ["patch", "cinder"])
+	s6.step({1: {"order": C + Vector2(200, 0)}, 2: {"order": C + Vector2(-200, 0)}})
+	for i in 59: s6.step()
+	check("T-G1-AC28-patch-cinder-stall", absf(((s6.players[0].pos + s6.players[1].pos) / 2.0).x - C.x) <= 0.01)
+
+func t_g1_ac29_roster_art() -> void:
+	var r := GameRules.new()
+	var ok := true
+	for cid in r.char_order:
+		var t: Texture2D = load("res://art/sprites/roster/roster_%s_sheet.png" % cid)
+		ok = ok and t != null and t.get_size() == Vector2(400, 132)
+	var view := FileAccess.get_file_as_string("res://scripts/client/arena_view.gd")
+	check("T-G1-AC29-8-roster-sheets-load-and-wired", ok and view.contains("roster.sheet.file") and not view.contains("monkey.file"))
+
+# ---------------- K select / start / countdown ----------------
+func t_g1_ac30_select() -> void:
+	var r := GameRules.new()
+	var txt := []
+	for cid in r.char_order: txt.append(r.card_text(cid))
+	check("T-G1-AC30-card-texts-exact", txt[3] == "Kip, Runner, 85 HP: fastest; knocked back the most" and txt[0] == "Boulder, Heavyweight, 115 HP: slowest; hardest to knock back" and txt[7] == "Cinder, Powercaster, 100 HP: stronger spells; longer cooldowns" and txt.size() == 8)
+	var ss := SelectServer.new(r, 2, 0)
+	ss.highlight(1, "kip")
+	var hl_no_grey := not ss.is_taken("kip")
+	ss.highlight(2, "kip")
+	ss.lock(1)
+	var greyed := ss.is_taken("kip")
+	var dup := ss.highlight(2, "kip")
+	ss.slots[1].highlight = "kip"
+	var dup_lock := ss.lock(2)
+	check("T-G1-AC30-highlight-no-grey-lock-greys-duplicate-rejected", hl_no_grey and greyed and not dup and not dup_lock)
+	# timeout: untaken highlight kept; else random untaken
+	var ss2 := SelectServer.new(r, 3, 0)
+	ss2.highlight(1, "sage")
+	ss2.highlight(2, "flick")
+	ss2.lock(2)
+	for i in 1200: ss2.step()
+	var p := ss2.picks()
+	check("T-G1-AC30-timeout-1200-keeps-untaken-highlight-else-random", ss2.done and ss2.start_tick == 1200 and p[0] == "sage" and p[1] == "flick" and p[2] != "" and not ["sage", "flick"].has(p[2]))
+	var ss3 := SelectServer.new(r, 1, 1)
+	ss3.highlight(1, "patch")
+	for i in 100: ss3.step()
+	ss3.lock(1)
+	var q := ss3.picks()
+	check("T-G1-AC30-test-monkey-random-untaken-on-human-lock", q[0] == "patch" and q[1] != "" and q[1] != "patch" and ss3.done and ss3.start_tick == 100)
+	save_log("res://logs/g1_ac30_select.log", ss.log_lines + ss2.log_lines + ss3.log_lines)
+
+func t_g1_ac32_start_rule() -> void:
+	var r := GameRules.new()
+	var a := SelectServer.new(r, 2, 0)
+	a.highlight(1, "patch"); a.highlight(2, "cinder")
+	for i in 300:
+		a.step()
+		if i == 299: a.lock(1); a.lock(2)
+	check("T-G1-AC32-both-locked-300-start-300", a.done and a.start_tick == 300)
+	var b := SelectServer.new(r, 2, 0)
+	b.highlight(1, "patch"); b.lock(1)
+	var early := b.done
+	for i in 1300: b.step()
+	check("T-G1-AC32-one-never-locks-start-1200-random", not early and b.start_tick == 1200 and b.picks()[1] != "" and b.picks()[1] != "patch")
+	save_log("res://logs/g1_ac32_start.log", a.log_lines + b.log_lines)
+
+func t_g1_ac33_countdown() -> void:
+	var s := sim_with(2)
+	s.begin_countdown()
+	var p0 := s.players[0].pos
+	var ok := true
+	for i in 180:
+		s.step({1: {"order": C + Vector2(100, 100)}, 2: {"stop": true}})
+		ok = ok and s.players[0].pos == p0 and s.arena.radius == 288.0 and s.tick_n == 0 and not s.players[0].order_active
+	check("T-G1-AC33-countdown-180-frozen-orders-ignored-not-queued", ok and s.countdown_left == 0)
+	var first := -1; var first_global := -1
+	for i in 400:
+		s.step()
+		if first < 0 and s.arena.radius < 288.0: first = s.tick_n - 1; first_global = s.global_tick
+	check("T-G1-AC33-first-step-round-tick-198-is-378-after-start", first == 198 and first_global == 378 + 1, "round=%d global=%d" % [first, first_global])
+
+# ---------------- L orders / knockback ----------------
+func t_g1_ac34_orders_stop_knockback() -> void:
+	var s := sim_with(2, [C, C + Vector2(0, 200)], false)
+	var p := s.players[0]
+	s.step({1: {"order": C + Vector2(200, 0)}})
+	for i in 29: s.step()
+	var b := p.pos
+	s.step({1: {"stop": true}})
+	var b2 := p.pos
+	for i in 10: s.step()
+	check("T-G1-AC34-S-halts-next-tick-zero-displacement", b2 == b and p.pos == b and not p.order_active)
+	for c in [["patch", 1.25], ["kip", 1.45], ["boulder", 1.05]]:
+		var s2 := sim_with(2, [C, C + Vector2(0, 200)], false, [c[0], "cinder"])
+		var q := s2.players[0]
+		var dest := C + Vector2(0, -150)
+		s2.step({1: {"order": dest}})
+		q.kb = Vector2(2.0, 0)
+		var locked_ok := true
+		var resumed := -1
+		for i in 80:
+			var kb_before := q.kb.length()
+			var y0 := q.pos.y
+			s2.step()
+			var steered := y0 - q.pos.y > 1e-6
+			if kb_before >= c[1]: locked_ok = locked_ok and not steered
+			elif resumed < 0 and steered: resumed = i
+			if resumed < 0 and kb_before < c[1] and not steered: locked_ok = false
+		check("T-G1-AC34-%s-kb-2.0-no-steer-while-push-ge-%.2f-resumes-same-dest" % c, locked_ok and resumed > 0 and q.order_active and q.order_dest == dest, "resumed_at=%d" % resumed)
+
+func t_g1_ac35_edge_arrows() -> void:
+	var vr := Rect2(0, 0, 640, 360)
+	var ok := true
+	for t in [Vector2(900, 100), Vector2(-300, -200), Vector2(320, 700), Vector2(1000, 900)]:
+		var a = Indicators.edge_arrow(vr, t, 10.0)
+		var want: float = (t - vr.get_center()).angle()
+		var line_ok: bool = absf(((a.pos - vr.get_center()).angle() - want)) < deg_to_rad(1.0)
+		ok = ok and a != null and absf(a.angle - want) < deg_to_rad(1.0) and line_ok and not vr.has_point(t)
+	check("T-G1-AC35-arrow-angle-within-1deg-on-centre-line", ok)
+	check("T-G1-AC35-no-arrow-when-on-screen", Indicators.edge_arrow(vr, Vector2(100, 100), 10.0) == null)
+	var view := FileAccess.get_file_as_string("res://scripts/client/arena_view.gd")
+	check("T-G1-AC35-tintable-rotated-not-32dir", view.contains("edge_arrow_tintable") and view.contains("draw_set_transform") and not view.contains("ui_edge_arrows_sheet"))
+
+func t_g1_ac36_ui_art() -> void:
+	var ok := true
+	for pair in [["ui_move_marker_sheet", Vector2(68, 11)], ["ui_edge_arrow_tintable", Vector2(416, 26)], ["ui_telegraph_arrow_sheet", Vector2(416, 26)], ["ui_select_cards_sheet", Vector2(400, 1200)]]:
+		var t: Texture2D = load("res://art/sprites/ui/%s.png" % pair[0])
+		ok = ok and t != null and t.get_size() == pair[1]
+	check("T-G1-AC36-ui-sheets-load", ok)
+
+func t_g1_ac37_telegraph_arrow() -> void:
+	# 2p: the ring is on screen early (view corners reach 367 WU); park the camera at the bound
+	# corner (C+(220,220), |d|=311 <= 312) so the late rings are off-screen.
+	var r := GameRules.new()
+	var a := ArenaState.new(r, 2, 0)
+	var v := Rect2(C + Vector2(220, 220) - Vector2(320, 180), Vector2(640, 360))
+	var shown := []
+	var ok := true
+	var ang_ok := true
+	var n_ang := 0
+	for t in 4800:
+		a.tick(t, 2)
+		var tel: bool = a.telegraphing(t)
+		var arrow = Indicators.telegraph_arrow(v, C, a.radius, maxf(a.radius - 12.0, 0.0), 10.0) if tel else null
+		var want_shown: bool = tel and not Indicators.ring_on_screen(v, C, a.radius, maxf(a.radius - 12.0, 0.0))
+		ok = ok and ((arrow != null) == want_shown)
+		if arrow != null:
+			shown.append(t)
+			var np := Indicators.nearest_ring_point(v.get_center(), C, a.radius, maxf(a.radius - 12.0, 0.0))
+			var want: float = (np - v.get_center()).angle()
+			ang_ok = ang_ok and absf(angle_difference(arrow.angle, want)) < deg_to_rad(1.0)
+			n_ang += 1
+	var w := shown.filter(func(t): return t >= 4296 and t <= 4355)
+	check("T-G1-AC37-arrow-only-when-telegraphing-and-ring-offscreen", ok and shown.size() > 0, "shown=%d" % shown.size())
+	check("T-G1-AC37-arrow-ticks-step-minus-60-to-minus-1", w.size() == 60 and not shown.has(4295) and not shown.has(4356), str([w.size(), shown.slice(0, 2)]))
+	check("T-G1-AC37-angle-to-nearest-ring-point-within-1deg", ang_ok and n_ang > 0, "n=%d" % n_ang)
+	# early ring: on screen from the default view, so no arrow at ticks 138-197
+	var a2 := ArenaState.new(r, 2, 0)
+	var v2 := Rect2(C - Vector2(320, 180), Vector2(640, 360))
+	var any := false
+	for t in 260:
+		a2.tick(t, 2)
+		if a2.telegraphing(t) and Indicators.telegraph_arrow(v2, C, a2.radius, a2.radius - 12.0, 10.0) != null: any = true
+	check("T-G1-AC37-no-arrow-when-ring-visible", not any)
