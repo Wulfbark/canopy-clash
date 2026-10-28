@@ -1,0 +1,20 @@
+{
+ "assets": [
+  {
+   "budget": 400,
+   "collision_radius_wu": 10,
+   "id": "obs_rock",
+   "kind": "obstacle",
+   "tris_blender": 174
+  },
+  {
+   "budget": 600,
+   "collision_radius_wu": 16,
+   "id": "obs_boulder",
+   "kind": "obstacle",
+   "tris_blender": 288
+  }
+ ],
+ "batch": "rocks",
+ "blender": "4.5.3 LTS"
+}

@@ -265,6 +265,201 @@
     "version": "2.0.0-dev.3.10",
     "warnings": 1
    }
+  },
+  "obs_boulder": {
+   "budget": 600,
+   "colours_used": 4,
+   "footprint": {
+    "extent_max": 17.45,
+    "ground_max": 17.45,
+    "r": 16,
+    "rule": "ground ring (y<1.5) within r +/-10%"
+   },
+   "tris_blender": 288,
+   "tris_gltf": 288,
+   "validator": {
+    "errors": 0,
+    "version": "2.0.0-dev.3.10",
+    "warnings": 0
+   }
+  },
+  "obs_canopy": {
+   "budget": 500,
+   "colours_used": 3,
+   "tris_blender": 360,
+   "tris_gltf": 360,
+   "validator": {
+    "errors": 0,
+    "version": "2.0.0-dev.3.10",
+    "warnings": 0
+   }
+  },
+  "obs_palm": {
+   "budget": 1200,
+   "colours_used": 4,
+   "footprint": {
+    "extent_max": 28.93,
+    "ground_max": 5.0,
+    "r": 5,
+    "rule": "ground ring (y<1.5) within r +/-10%"
+   },
+   "tris_blender": 452,
+   "tris_gltf": 452,
+   "validator": {
+    "errors": 0,
+    "version": "2.0.0-dev.3.10",
+    "warnings": 0
+   }
+  },
+  "obs_rock": {
+   "budget": 400,
+   "colours_used": 3,
+   "footprint": {
+    "extent_max": 10.18,
+    "ground_max": 10.0,
+    "r": 10,
+    "rule": "ground ring (y<1.5) within r +/-10%"
+   },
+   "tris_blender": 174,
+   "tris_gltf": 174,
+   "validator": {
+    "errors": 0,
+    "version": "2.0.0-dev.3.10",
+    "warnings": 0
+   }
+  },
+  "obs_stump": {
+   "budget": 200,
+   "colours_used": 3,
+   "footprint": {
+    "extent_max": 6.0,
+    "ground_max": 6.0,
+    "r": 6,
+    "rule": "ground ring (y<1.5) within r +/-10%"
+   },
+   "tris_blender": 56,
+   "tris_gltf": 56,
+   "validator": {
+    "errors": 0,
+    "version": "2.0.0-dev.3.10",
+    "warnings": 0
+   }
+  },
+  "obs_trunk": {
+   "budget": 300,
+   "colours_used": 2,
+   "footprint": {
+    "extent_max": 6.51,
+    "ground_max": 6.51,
+    "r": 6,
+    "rule": "ground ring (y<1.5) within r +/-10%"
+   },
+   "tris_blender": 120,
+   "tris_gltf": 120,
+   "validator": {
+    "errors": 0,
+    "version": "2.0.0-dev.3.10",
+    "warnings": 0
+   }
+  },
+  "ter_grass_tuft_1": {
+   "budget": 24,
+   "colours_used": 1,
+   "tris_blender": 8,
+   "tris_gltf": 8,
+   "validator": {
+    "errors": 0,
+    "version": "2.0.0-dev.3.10",
+    "warnings": 0
+   }
+  },
+  "ter_grass_tuft_2": {
+   "budget": 24,
+   "colours_used": 1,
+   "tris_blender": 8,
+   "tris_gltf": 8,
+   "validator": {
+    "errors": 0,
+    "version": "2.0.0-dev.3.10",
+    "warnings": 0
+   }
+  },
+  "ter_mud_blob_k3": {
+   "budget": 300,
+   "colours_used": 2,
+   "tris_blender": 60,
+   "tris_gltf": 60,
+   "validator": {
+    "errors": 0,
+    "version": "2.0.0-dev.3.10",
+    "warnings": 0
+   }
+  },
+  "ter_mud_blob_k4": {
+   "budget": 300,
+   "colours_used": 2,
+   "tris_blender": 84,
+   "tris_gltf": 84,
+   "validator": {
+    "errors": 0,
+    "version": "2.0.0-dev.3.10",
+    "warnings": 0
+   }
+  },
+  "ter_mud_blob_k5": {
+   "budget": 300,
+   "colours_used": 2,
+   "tris_blender": 102,
+   "tris_gltf": 102,
+   "validator": {
+    "errors": 0,
+    "version": "2.0.0-dev.3.10",
+    "warnings": 0
+   }
+  },
+  "ter_mud_disc": {
+   "budget": 64,
+   "colours_used": 1,
+   "tris_blender": 22,
+   "tris_gltf": 22,
+   "validator": {
+    "errors": 0,
+    "version": "2.0.0-dev.3.10",
+    "warnings": 0
+   }
+  },
+  "ter_platform": {
+   "budget": 2000,
+   "colours_used": 4,
+   "tris_blender": 1664,
+   "tris_gltf": 1664,
+   "validator": {
+    "errors": 0,
+    "version": "2.0.0-dev.3.10",
+    "warnings": 0
+   }
+  },
+  "ter_rim": {
+   "budget": 512,
+   "colours_used": 2,
+   "tris_blender": 512,
+   "tris_gltf": 512,
+   "validator": {
+    "errors": 0,
+    "version": "2.0.0-dev.3.10",
+    "warnings": 0
+   }
+  },
+  "ter_water": {
+   "budget": 2,
+   "colours_used": 1,
+   "tris_blender": 2,
+   "tris_gltf": 2,
+   "validator": {
+    "errors": 0,
+    "version": "2.0.0-dev.3.10",
+    "warnings": 0
+   }
   }
  },
  "fails": []

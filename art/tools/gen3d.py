@@ -488,7 +488,7 @@ def batch_rocks():
     reset_scene(); rng = random.Random(1001); m = Model()
     m.add(dome((0, 0, 0), 10.0, 8.0, 12, 4, rng, 0.10), None, face_colour=band(["rock_dark", "rock", "rock_light"], 0, 8))
     m.add(dome((3.0, -3.5, 5.5), 4.0, 3.5, 7, 3, rng, 0.12), None, face_colour=band(["rock", "rock_light"], 5.5, 9))
-    m.add(dome((-6.5, 5.0, 0), 3.4, 3.0, 7, 3, rng, 0.12), None, face_colour=band(["rock_dark", "rock"], 0, 3))
+    m.add(dome((-5.0, 3.5, 0), 3.0, 3.0, 7, 3, rng, 0.12), None, face_colour=band(["rock_dark", "rock"], 0, 3))
     res.append(static_asset("obs_rock", "obstacle", m, 400, {"collision_radius_wu": 10}))
     reset_scene(); rng = random.Random(1002); m = Model()
     m.add(dome((0, 0, 0), 16.0, 13.0, 16, 6, rng, 0.08), None, face_colour=band(["rock_dark", "rock", "rock", "rock_light"], 0, 13))
@@ -535,9 +535,10 @@ def batch_trees():
             vs = [p0 + side * w0 + Vector((0, 0, -0.6)), p0, p0 - side * w0 + Vector((0, 0, -0.6)), p1 + side * w1 + Vector((0, 0, -0.6)), p1, p1 - side * w1 + Vector((0, 0, -0.6))]
             tr = [(0, 1, 4), (0, 4, 3), (1, 2, 5), (1, 5, 4)]
             col = "leaf" if f % 2 == 0 else "leaf_dark"
-            base = len(m.vs); m.vs += [tuple(v) for v in vs]
-            for t in tr:
-                for tt in (t, (t[0], t[2], t[1])):
+            for back in (0, 1):
+                base = len(m.vs); m.vs += [tuple(v) for v in vs]
+                for t in tr:
+                    tt = t if back == 0 else (t[0], t[2], t[1])
                     m.tris.append(tuple(base + k for k in tt)); m.col.append(col); m.bone.append(None); m.slot.append(col)
     for q in range(3):
         th = q * 2.1
@@ -589,8 +590,8 @@ def batch_terrain():
         for bl in range(4):
             th = bl * math.pi / 2 + rng.uniform(-0.4, 0.4); d = Vector((math.cos(th), math.sin(th), 0)); s = Vector((-d.y, d.x, 0))
             b0 = d * 0.6; vs = [b0 - s * 0.7, b0 + s * 0.7, b0 + d * 1.6 + Vector((0, 0, 3.0 + rng.uniform(0, 1.2)))]
-            base = len(m.vs); m.vs += [tuple(v) for v in vs]
             for tt in ((0, 1, 2), (0, 2, 1)):
+                base = len(m.vs); m.vs += [tuple(v) for v in vs]
                 m.tris.append(tuple(base + k for k in tt)); m.col.append(col); m.bone.append(None); m.slot.append(col)
         res.append(static_asset("ter_grass_tuft_%d" % (vi + 1), "terrain", m, 24))
     return res
@@ -598,7 +599,8 @@ def batch_terrain():
 def batch_mud():
     res = []
     reset_scene(); m = Model()
-    m.add(tube((0, 0, 0.02), (0, 0, 0.03), 1.0, 1.0, 24, caps=True), None, face_colour=lambda t: "mud" if min(v.z for v in t) < 0.025 else "mud")
+    m.vs = [(math.cos(2 * math.pi * j / 24), math.sin(2 * math.pi * j / 24), 0.02) for j in range(24)]
+    for j in range(1, 23): m.tris.append((0, j, j + 1)); m.col.append("mud"); m.bone.append(None); m.slot.append("mud")
     res.append(static_asset("ter_mud_disc", "terrain", m, 64, {"note": "unit-radius disc; builder places one per circle, scaled to r"}))
     lay = json.load(open(os.path.join(REPO, "proposals", "O-reference-fallback-layouts.json")))["layouts"]
     picked = {}
@@ -609,9 +611,11 @@ def batch_mud():
         key, e = picked[k]; reset_scene(); m = Model()
         for ci, c in enumerate(e["circles"]):
             cx, cy = c["x"] - e["x"], -(c["y"] - e["y"])     # WU y (south) -> Blender -y
-            n = 20 if c["r"] > 12 else 14
-            m.add(tube((cx, cy, 0.02 + 0.002 * ci), (cx, cy, 0.03 + 0.002 * ci), c["r"], c["r"], n), None, face_colour=lambda t: "mud")
-            m.add(tube((cx + c["r"] * 0.15, cy, 0.035 + 0.002 * ci), (cx + c["r"] * 0.15, cy, 0.04 + 0.002 * ci), c["r"] * 0.55, c["r"] * 0.55, 10), "mud_dark")
+            n = 20 if c["r"] > 12 else 14          # top-only fans (decal on the ground)
+            for rr, nn, col, dz, ox in ((c["r"], n, "mud", 0.02, 0.0), (c["r"] * 0.55, 8, "mud_dark", 0.035, c["r"] * 0.15)):
+                base = len(m.vs)
+                m.vs += [(cx + ox + rr * math.cos(2 * math.pi * j / nn), cy + rr * math.sin(2 * math.pi * j / nn), dz + 0.002 * ci) for j in range(nn)]
+                for j in range(1, nn - 1): m.tris.append((base, base + j, base + j + 1)); m.col.append(col); m.bone.append(None); m.slot.append(col)
         res.append(static_asset("ter_mud_blob_k%d" % k, "terrain", m, 300, {"layout": key, "anchor_wu": [e["x"], e["y"]], "length_wu": e["length_wu"], "circles": e["circles"]}))
     return res
 
