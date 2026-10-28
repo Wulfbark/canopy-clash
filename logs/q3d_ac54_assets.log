@@ -1,10 +1,55 @@
-[ac54] art/src3d/ph/mon_ph.glb tris=114 budget=1500 mats=[('fur', '#8a5a32'), ('fur_dark', '#5a3a22')] sha=2efd5154579b blend=ok budget=ok palette=ok register=ok register_blend=ok PASS
-[ac54] art/src3d/ph/obs_canopy_ph.glb tris=224 budget=800 mats=[('leaf', '#4f8a3a')] sha=dfb66a71c6f1 blend=ok budget=ok palette=ok register=ok register_blend=ok PASS
-[ac54] art/src3d/ph/obs_rock_ph.glb tris=224 budget=800 mats=[('rock', '#7a7a88')] sha=a203937a570f blend=ok budget=ok palette=ok register=ok register_blend=ok PASS
-[ac54] art/src3d/ph/obs_trunk_ph.glb tris=60 budget=800 mats=[('wood', '#7d6233')] sha=9731a8948090 blend=ok budget=ok palette=ok register=ok register_blend=ok PASS
-[ac54] rerun art/tools/gen3d_ph.py: art/src3d/ph/mon_ph.glb identical PASS
-[ac54] rerun art/tools/gen3d_ph.py: art/src3d/ph/obs_canopy_ph.glb identical PASS
-[ac54] rerun art/tools/gen3d_ph.py: art/src3d/ph/obs_rock_ph.glb identical PASS
-[ac54] rerun art/tools/gen3d_ph.py: art/src3d/ph/obs_trunk_ph.glb identical PASS
-[ac54] files=4 art_assets=0 placeholders=4 generators=['art/tools/gen3d_ph.py'] PASS
-[ac54] NOTE: no Art .glb committed yet (art/tools/gen3d.py absent); these are builder placeholders (_ph); the AC54 sign-off needs Art's assets
+[ac54] art/src3d/monkey/mon_boulder.glb tris=1352 budget=1500 mats=['boulder_fur', 'outline', 'skin', 'boulder_dom', 'identity', 'eyes', 'boulder_fur_shade'] sha=eb9f405cee2d blend=ok budget=ok palette=ok register=ok register_blend=ok PASS
+[ac54] art/src3d/monkey/mon_brutus.glb tris=1392 budget=1500 mats=['brutus_dom', 'outline', 'brutus_fur', 'brutus_acc', 'identity', 'skin', 'eyes', 'brutus_fur_shade'] sha=0b92fcabfcb6 blend=ok budget=ok palette=ok register=ok register_blend=ok PASS
+[ac54] art/src3d/monkey/mon_cinder.glb tris=1072 budget=1500 mats=['cinder_dom', 'outline', 'cinder_acc', 'identity', 'cinder_fur', 'skin', 'eyes', 'cinder_fur_shade'] sha=edb85d507a5d blend=ok budget=ok palette=ok register=ok register_blend=ok PASS
+[ac54] art/src3d/monkey/mon_flick.glb tris=1112 budget=1500 mats=['flick_dom', 'outline', 'flick_acc', 'identity', 'flick_fur', 'skin', 'eyes', 'flick_fur_shade'] sha=3a5c7770b332 blend=ok budget=ok palette=ok register=ok register_blend=ok PASS
+[ac54] art/src3d/monkey/mon_kip.glb tris=1288 budget=1500 mats=['kip_fur', 'outline', 'skin', 'kip_dom', 'identity', 'eyes', 'kip_fur_shade'] sha=2c6489aa4c00 blend=ok budget=ok palette=ok register=ok register_blend=ok PASS
+[ac54] art/src3d/monkey/mon_patch.glb tris=1092 budget=1500 mats=['patch_dom', 'outline', 'patch_acc', 'identity', 'patch_fur', 'skin', 'eyes', 'patch_fur_shade'] sha=f211b8dccbb9 blend=ok budget=ok palette=ok register=ok register_blend=ok PASS
+[ac54] art/src3d/monkey/mon_sage.glb tris=1296 budget=1500 mats=['sage_fur', 'outline', 'sage_acc', 'sage_dom', 'identity', 'skin', 'eyes', 'sage_fur_shade'] sha=896d39c3f62a blend=ok budget=ok palette=ok register=ok register_blend=ok PASS
+[ac54] art/src3d/monkey/mon_tuck.glb tris=1048 budget=1500 mats=['tuck_dom', 'outline', 'tuck_acc', 'tuck_fur', 'identity', 'skin', 'eyes', 'tuck_fur_shade'] sha=20d33980ee3b blend=ok budget=ok palette=ok register=ok register_blend=ok PASS
+[ac54] art/src3d/obstacle/obs_boulder.glb tris=288 budget=800 mats=['rock_dark', 'rock', 'rock_light', 'moss'] sha=87648323de6d blend=ok budget=ok palette=ok register=ok register_blend=ok PASS
+[ac54] art/src3d/obstacle/obs_canopy.glb tris=360 budget=800 mats=['leaf', 'leaf_light', 'leaf_dark'] sha=8762b3a40552 blend=ok budget=ok palette=ok register=ok register_blend=ok PASS
+[ac54] art/src3d/obstacle/obs_palm.glb tris=452 budget=1200 mats=['wood', 'wood_dark', 'leaf', 'leaf_dark'] sha=4552e37e3c55 blend=ok budget=ok palette=ok register=ok register_blend=ok PASS
+[ac54] art/src3d/obstacle/obs_rock.glb tris=174 budget=800 mats=['rock_dark', 'rock', 'rock_light'] sha=d0b754cebe08 blend=ok budget=ok palette=ok register=ok register_blend=ok PASS
+[ac54] art/src3d/obstacle/obs_stump.glb tris=56 budget=800 mats=['wood', 'edge_light', 'wood_dark'] sha=2f0364cbe046 blend=ok budget=ok palette=ok register=ok register_blend=ok PASS
+[ac54] art/src3d/obstacle/obs_trunk.glb tris=120 budget=800 mats=['wood', 'wood_dark'] sha=027856051afd blend=ok budget=ok palette=ok register=ok register_blend=ok PASS
+[ac54] art/src3d/ph/mon_ph.glb tris=114 budget=1500 mats=['fur', 'fur_dark'] sha=2efd5154579b blend=ok budget=ok palette=ok register=ok register_blend=ok PASS
+[ac54] art/src3d/ph/obs_canopy_ph.glb tris=224 budget=800 mats=['leaf'] sha=dfb66a71c6f1 blend=ok budget=ok palette=ok register=ok register_blend=ok PASS
+[ac54] art/src3d/ph/obs_rock_ph.glb tris=224 budget=800 mats=['rock'] sha=a203937a570f blend=ok budget=ok palette=ok register=ok register_blend=ok PASS
+[ac54] art/src3d/ph/obs_trunk_ph.glb tris=60 budget=800 mats=['wood'] sha=9731a8948090 blend=ok budget=ok palette=ok register=ok register_blend=ok PASS
+[ac54] art/src3d/terrain/ter_grass_tuft_1.glb tris=8 budget=24 mats=['grass_shade'] sha=082929e063df blend=ok budget=ok palette=ok register=ok register_blend=ok PASS
+[ac54] art/src3d/terrain/ter_grass_tuft_2.glb tris=8 budget=24 mats=['grass_light'] sha=4295836914a1 blend=ok budget=ok palette=ok register=ok register_blend=ok PASS
+[ac54] art/src3d/terrain/ter_mud_blob_k3.glb tris=60 budget=300 mats=['mud', 'mud_dark'] sha=3b0a82a99eae blend=ok budget=ok palette=ok register=ok register_blend=ok PASS
+[ac54] art/src3d/terrain/ter_mud_blob_k4.glb tris=84 budget=300 mats=['mud', 'mud_dark'] sha=226692060181 blend=ok budget=ok palette=ok register=ok register_blend=ok PASS
+[ac54] art/src3d/terrain/ter_mud_blob_k5.glb tris=102 budget=300 mats=['mud', 'mud_dark'] sha=74869a80c4ed blend=ok budget=ok palette=ok register=ok register_blend=ok PASS
+[ac54] art/src3d/terrain/ter_mud_disc.glb tris=22 budget=64 mats=['mud'] sha=85505b086160 blend=ok budget=ok palette=ok register=ok register_blend=ok PASS
+[ac54] art/src3d/terrain/ter_platform.glb tris=1664 budget=2000 mats=['grass_light', 'grass', 'grass_dry', 'grass_shade'] sha=e9946aaaf66b blend=ok budget=ok palette=ok register=ok register_blend=ok PASS
+[ac54] art/src3d/terrain/ter_rim.glb tris=512 budget=512 mats=['sand', 'wet_sand'] sha=db135dbce200 blend=ok budget=ok palette=ok register=ok register_blend=ok PASS
+[ac54] art/src3d/terrain/ter_water.glb tris=2 budget=2 mats=['water'] sha=b169647392c1 blend=ok budget=ok palette=ok register=ok register_blend=ok PASS
+[ac54] rerun art/tools/gen3d.py: art/src3d/monkey/mon_boulder.glb identical PASS
+[ac54] rerun art/tools/gen3d.py: art/src3d/monkey/mon_brutus.glb identical PASS
+[ac54] rerun art/tools/gen3d.py: art/src3d/monkey/mon_cinder.glb identical PASS
+[ac54] rerun art/tools/gen3d.py: art/src3d/monkey/mon_flick.glb identical PASS
+[ac54] rerun art/tools/gen3d.py: art/src3d/monkey/mon_kip.glb identical PASS
+[ac54] rerun art/tools/gen3d.py: art/src3d/monkey/mon_patch.glb identical PASS
+[ac54] rerun art/tools/gen3d.py: art/src3d/monkey/mon_sage.glb identical PASS
+[ac54] rerun art/tools/gen3d.py: art/src3d/monkey/mon_tuck.glb identical PASS
+[ac54] rerun art/tools/gen3d.py: art/src3d/obstacle/obs_boulder.glb identical PASS
+[ac54] rerun art/tools/gen3d.py: art/src3d/obstacle/obs_canopy.glb identical PASS
+[ac54] rerun art/tools/gen3d.py: art/src3d/obstacle/obs_palm.glb identical PASS
+[ac54] rerun art/tools/gen3d.py: art/src3d/obstacle/obs_rock.glb identical PASS
+[ac54] rerun art/tools/gen3d.py: art/src3d/obstacle/obs_stump.glb identical PASS
+[ac54] rerun art/tools/gen3d.py: art/src3d/obstacle/obs_trunk.glb identical PASS
+[ac54] rerun art/tools/gen3d.py: art/src3d/ph/mon_ph.glb identical PASS
+[ac54] rerun art/tools/gen3d.py: art/src3d/ph/obs_canopy_ph.glb identical PASS
+[ac54] rerun art/tools/gen3d.py: art/src3d/ph/obs_rock_ph.glb identical PASS
+[ac54] rerun art/tools/gen3d.py: art/src3d/ph/obs_trunk_ph.glb identical PASS
+[ac54] rerun art/tools/gen3d.py: art/src3d/terrain/ter_grass_tuft_1.glb identical PASS
+[ac54] rerun art/tools/gen3d.py: art/src3d/terrain/ter_grass_tuft_2.glb identical PASS
+[ac54] rerun art/tools/gen3d.py: art/src3d/terrain/ter_mud_blob_k3.glb identical PASS
+[ac54] rerun art/tools/gen3d.py: art/src3d/terrain/ter_mud_blob_k4.glb identical PASS
+[ac54] rerun art/tools/gen3d.py: art/src3d/terrain/ter_mud_blob_k5.glb identical PASS
+[ac54] rerun art/tools/gen3d.py: art/src3d/terrain/ter_mud_disc.glb identical PASS
+[ac54] rerun art/tools/gen3d.py: art/src3d/terrain/ter_platform.glb identical PASS
+[ac54] rerun art/tools/gen3d.py: art/src3d/terrain/ter_rim.glb identical PASS
+[ac54] rerun art/tools/gen3d.py: art/src3d/terrain/ter_water.glb identical PASS
+[ac54] files=27 art_assets=23 placeholders=4 generators=['art/tools/gen3d.py'] PASS
