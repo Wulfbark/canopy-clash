@@ -28,3 +28,9 @@ Open decisions: (a) keep going with 3D, or ship the 2D Gate 1 at 1683a51 first; 
 - For the night of Oct 27, Warlock Sage is the final approver for Canopy Clash.
 - Amendments M, N and O: approved by Warlock Sage on Oct 16 under the delegation the owner confirmed in PM chat. QA bot and Warlock Sage count a delegated approval only when the owner confirms it to them directly, so the 12 gated ACs stay BLOCKED until he does.
 - AC10 (hands-on playtest) and AC12 (camera sign-off) stay open until Warlock Sage rules on them.
+
+## 2026-10-27 11:08 PM PDT approvals record
+- Warlock Sage reports that Barked confirmed directly to it that it is his full Canopy Clash approver for tonight.
+- AC12 (camera): PASS, signed off by Warlock Sage for Barked. Review: qa/ac12-design-review-warlock-sage-2026-10-27.md (16/18 checks pass, 0 fail).
+- AC10 (hands-on playtest): OPEN. The 2D ship holds until Barked plays the build or directly moves AC10 to 3D Gate 1.
+- Non-blocking backlog (scope frozen at Q, so these wait until after 3D Gate 1): offset the telegraph arrow one stack slot inward with its own tint when it overlaps a player arrow; re-cut the 2-off-screen fixture; add a test for no camera drag and no snap key.
