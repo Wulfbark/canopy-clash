@@ -292,6 +292,7 @@ func _make_obstacle(o: Obstacle) -> void:
 		var cn := _model("canopy")
 		root.add_child(cn)
 		e.canopy = cn
+		e.canopy_mats = _canopy_fade_mats(cn)
 	else:
 		var mi := _model(o.kind if MODELS.has(o.kind) else "rock")
 		root.add_child(mi)
@@ -468,8 +469,31 @@ func sync() -> void:
 			if not stump:
 				var faded := _canopy_should_fade(o)
 				canopy_faded[o.id] = faded
-				e.canopy.transparency = 1.0 - CANOPY_FADE_ALPHA if faded else 0.0
+				_set_canopy_fade(e, faded)
 	for tf in tufts: tf[0].visible = (tf[1] as Vector2).distance_to(sim.rules.center) < sim.arena.radius - 3.0
+
+## G1-AC22 (QA 0b18956): GeometryInstance3D.transparency does nothing under Compatibility, so the fade is done in the
+## material: per-instance copies of the canopy's surface materials; faded = alpha blend at CANOPY_FADE_ALPHA, no depth
+## write (the monkey below/behind stays visible), unfaded = Art's opaque material. Shadow casting unchanged.
+func _canopy_fade_mats(cn: MeshInstance3D) -> Array:
+	var out := []
+	for si in cn.mesh.get_surface_count():
+		var src := cn.mesh.surface_get_material(si) as BaseMaterial3D
+		var f: BaseMaterial3D = (src.duplicate() if src != null else StandardMaterial3D.new()) as BaseMaterial3D
+		f.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		f.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+		f.albedo_color.a = CANOPY_FADE_ALPHA
+		out.append(f)
+	return out
+
+func _set_canopy_fade(e: Dictionary, faded: bool) -> void:
+	var cn: MeshInstance3D = e.canopy
+	for si in e.canopy_mats.size(): cn.set_surface_override_material(si, e.canopy_mats[si] if faded else null)
+
+## Canopy disc on screen in logical px (centre, radius), for the AC22 pixel-diff proof log.
+func canopy_screen(o: Obstacle) -> Array:
+	var cs := wm.project(o.pos, CANOPY_Y)
+	return [cs, cs.distance_to(wm.project(o.pos + Vector2(CANOPY_R, 0), CANOPY_Y))]
 
 ## G1-AC22 (Q): fade when a monkey is under the canopy (ground distance) or behind it from the camera
 ## (its projected body overlaps the canopy's projected disc).

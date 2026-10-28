@@ -272,7 +272,12 @@ func _round_tick() -> void:
 		await RenderingServer.frame_post_draw
 		print("[proj] tick=%d look=(%.3f,%.3f) camera3d_vs_worldmap_max_px=%.6f footprint=%s" % [sim.tick_n, wm.look.x, wm.look.y, cam3d.max_projection_diff(), str(wm.footprint())])
 	if args.has("log-canopy") and sim.tick_n % 30 == 0:
-		print("[canopy] tick=%d faded=%s" % [sim.tick_n, str(arena3d.canopy_faded)])
+		var scr := []
+		for o in sim.obstacles:
+			if o.kind == "tree" and not o.is_stump():
+				var cd: Array = arena3d.canopy_screen(o)
+				scr.append("%d:%.1f:%.1f:%.1f" % [o.id, cd[0].x, cd[0].y, cd[1]])
+		print("[canopy] tick=%d faded=%s screen_px=%s" % [sim.tick_n, str(arena3d.canopy_faded), ",".join(scr)])
 	if args.has("proof-topdown") and sim.tick_n >= int(args.get("proof-from", 0)) and sim.tick_n <= int(args.get("proof-to", args.get("proof-from", 0))):
 		busy = true
 		await _proof_topdown(String(args["proof-topdown"]))
