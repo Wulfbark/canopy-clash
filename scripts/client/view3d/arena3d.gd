@@ -8,7 +8,6 @@ const LAYER_PROOF := 4          # bit value of layer 3
 const LAYER_SHORE := 8          # bit value of layer 4: water/foam proof copy (G1-AC39 shoreline frame only)
 const MONKEY_H := 14.0          # cosmetic body height
 const BAR_H := 24.0             # cosmetic height of the HP-bar anchor above the ground (G1-AC16)
-const TRUNK_H := 26.0
 const CANOPY_R := 30.0          # canopy art was 64 px wide
 const CANOPY_Y := 34.0
 const CANOPY_FADE_ALPHA := 0.45 # Q G1-AC22: <= 50% when a monkey is under or behind it
@@ -25,7 +24,7 @@ var platform: MeshInstance3D
 var platform_proof: MeshInstance3D
 var water: MeshInstance3D
 var water_proof: MeshInstance3D
-var monkeys := {}      # id -> {root, body, nose, ring}
+var monkeys := {}      # id -> {root, body (Art scene), ring}
 var obstacles := {}    # obstacle id -> {root, top, canopy}
 var sun: DirectionalLight3D
 var canopy_faded := {} # obstacle id -> bool (logs)
@@ -45,10 +44,12 @@ func setup(s: Simulation, world_map: WorldMap) -> void:
 	var pal: Dictionary = DataLoader.load_json("res://art/palette.json")
 	for c in pal.colors:
 		if String(c.id).ends_with("_fur"): fur[String(c.id).trim_suffix("_fur")] = Color(String(c.hex))
+		if String(c.id).length() == 2 and String(c.id).begins_with("p"): pcol[String(c.id)] = Color(String(c.hex))
 	_make_env()
 	_make_platform()
 	for p in sim.players: _make_monkey(p)
 	for o in sim.obstacles: _make_obstacle(o)
+	_make_tufts()
 
 static func sun_direction() -> Vector3:
 	## unit vector from the ground TOWARD the sun; north = -z, east = +x
@@ -95,9 +96,7 @@ func _platform_material(shader_path: String) -> ShaderMaterial:
 	return m
 
 func _make_platform() -> void:
-	var half := sim.rules.map_bound(sim.players.size()) + 400.0
-	var pm := PlaneMesh.new()
-	pm.size = Vector2(half * 2.0, half * 2.0)
+	var pm: Mesh = mesh_of(MODELS.platform)    # Art ter_platform (r 336); the shader cuts it at the server radius
 	platform = MeshInstance3D.new()
 	platform.name = "Platform"
 	platform.mesh = pm
@@ -113,12 +112,11 @@ func _make_platform() -> void:
 	platform_proof.layers = LAYER_PROOF
 	platform_proof.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(platform_proof)
-	var wmesh := PlaneMesh.new()
-	wmesh.size = pm.size * 2.0
+	var wmesh: Mesh = mesh_of(MODELS.water)    # Art ter_water (2 tris, y -0.5); foam/colour from water3d shader
 	water = MeshInstance3D.new()
 	water.name = "Water"
 	water.mesh = wmesh
-	water.position = WorldMap.to3(sim.rules.center, -1.5)
+	water.position = WorldMap.to3(sim.rules.center, -1.0)
 	var wmat := ShaderMaterial.new()
 	wmat.shader = load("res://scripts/client/view3d/water3d.gdshader")
 	water.material_override = wmat
@@ -150,75 +148,178 @@ func _mat(c: Color) -> StandardMaterial3D:
 	m.roughness = 1.0
 	return m
 
-## Model scene paths (Q art plan section 3: milestone 6 swaps Art's models in by path). Builder placeholders
-## (_ph, art/tools/gen3d_ph.py) until then; every footprint equals the collision radius (G1-AC22).
-const MODELS := {
-	"monkey": "res://art/src3d/ph/mon_ph.glb",       # body footprint r 1, scaled x/z by the character's r
-	"rock": "res://art/src3d/ph/obs_rock_ph.glb",     # footprint r 10
-	"trunk": "res://art/src3d/ph/obs_trunk_ph.glb",   # footprint r 6
-	"canopy": "res://art/src3d/ph/obs_canopy_ph.glb", # visual only, r 30
-}
-const ROCK_HEX := "7a7a88"   # palette rock
-const WOOD_HEX := "7d6233"   # palette wood
-const LEAF_HEX := "4f8a3a"   # palette leaf
+## Model scene paths: Art's AMEND-Q models (art/tools/gen3d.py, batches e7225e2 / 75e6a51 / fbf154f / 7383cb2),
+## swapped in by path. Monkeys face -Z (glTF/Godot), modelled at their collision radius (no runtime scale); the
+## identity (team tint) surface is tinted per player in the engine (palette p1..p8), everything else keeps Art's
+## atlas materials. Rigged monkeys (Rig Lab, art/rig/out; Patch only so far) play their clips by tick (clip_pose);
+## the others keep the procedural bob until their rigs land.
+const MON_DIR := "res://art/src3d/monkey/mon_%s.glb"
+const RIG_DIR := "res://art/rig/out/mon_%s.glb"
+const RIGGED := ["patch"]
+const LOOP_CLIPS := ["idle", "run"]    # Rig Lab: idle 60 / run 25 loop; crouch 12, splash 36, eliminate 36 once
 
-## Instance a model scene and return its named mesh (palette-coloured override so flashes/fades stay per-instance).
-func _model(kind: String, part: String, c: Color) -> MeshInstance3D:
-	var root: Node3D = (load(MODELS[kind]) as PackedScene).instantiate()
-	var mi: MeshInstance3D = root.find_child(part, true, false)
-	mi.get_parent().remove_child(mi)
-	root.free()
-	mi.transform = Transform3D.IDENTITY
-	mi.material_override = _mat(c)
+## Rig clips loop flags (glTF carries none) and no free-running playback: the view seeks by tick.
+static func prepare_rig(ap: AnimationPlayer) -> void:
+	for c in ap.get_animation_list():
+		ap.get_animation(c).loop_mode = Animation.LOOP_LINEAR if String(c) in LOOP_CLIPS else Animation.LOOP_NONE
+	ap.speed_scale = 0.0
+
+static func clip_ticks(ap: AnimationPlayer, clip: String) -> int:
+	return roundi(ap.get_animation(clip).length * 60.0)
+
+## Pose clip at tick k since the clip started (60 fps clips, 1 frame = 1 tick): loops wrap, one-shots hold the end.
+static func clip_pose(ap: AnimationPlayer, clip: String, k: int) -> void:
+	var n := clip_ticks(ap, clip)
+	var f := posmod(k, n) if clip in LOOP_CLIPS else clampi(k, 0, n)
+	if ap.current_animation != clip: ap.play(clip)
+	ap.seek(f / 60.0, true)
+const MODELS := {
+	"rock": "res://art/src3d/obstacle/obs_rock.glb",          # footprint r 10
+	"big_boulder": "res://art/src3d/obstacle/obs_boulder.glb", # r 16 (Gate 2 pool)
+	"trunk": "res://art/src3d/obstacle/obs_trunk.glb",        # footprint r 6
+	"stump": "res://art/src3d/obstacle/obs_stump.glb",        # r 6
+	"canopy": "res://art/src3d/obstacle/obs_canopy.glb",      # visual only, r 30, origin on the ground
+	"palm": "res://art/src3d/obstacle/obs_palm.glb",          # r 5 (Gate 2 pool)
+	"platform": "res://art/src3d/terrain/ter_platform.glb",   # r 336 disc, shader-cut at the server radius
+	"water": "res://art/src3d/terrain/ter_water.glb",
+	"tuft1": "res://art/src3d/terrain/ter_grass_tuft_1.glb",
+	"tuft2": "res://art/src3d/terrain/ter_grass_tuft_2.glb",
+}
+const ROCK_HEX := "7a7a88"   # palette rock (sink-flash reference only)
+const WOOD_HEX := "7d6233"   # palette wood
+var pcol := {}               # "p1".."p8" -> Color (identity tint)
+
+static func mesh_of(path: String) -> Mesh:
+	var st: SceneState = (load(path) as PackedScene).get_state()
+	for i in st.get_node_count():
+		for j in st.get_node_property_count(i):
+			if String(st.get_node_property_name(i, j)) == "mesh": return st.get_node_property_value(i, j)
+	return null
+
+## A static model as a single MeshInstance3D (imported materials kept).
+func _model(kind: String) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh_of(MODELS[kind])
+	mi.layers = LAYER_WORLD
 	return mi
+
+func _flash_overlay() -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.albedo_color = Color(0, 0, 0, 0.35)
+	return m
+
+## Art request (42cca41): the inverted-hull "outline" surface must not cast shadows (it darkened the body). Shadow
+## casting is per instance, so the outline surface moves to a sibling MeshInstance3D (same skeleton/skin) with
+## cast_shadow OFF; the body keeps every other surface. Surface overrides are carried over by surface name.
+static func split_outline(mi: MeshInstance3D) -> MeshInstance3D:
+	var m: Mesh = mi.mesh
+	var body := ArrayMesh.new()
+	var ol := ArrayMesh.new()
+	var ovr := []
+	for si in m.get_surface_count():
+		var sm := m.surface_get_material(si)
+		var is_ol: bool = sm != null and sm.resource_name == "outline"
+		var dst: ArrayMesh = ol if is_ol else body
+		var fmt: int = m.surface_get_format(si) & (Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS | Mesh.ARRAY_FLAG_USE_DYNAMIC_UPDATE)
+		dst.add_surface_from_arrays(m.surface_get_primitive_type(si), m.surface_get_arrays(si), m.surface_get_blend_shape_arrays(si), {}, fmt)
+		dst.surface_set_material(dst.get_surface_count() - 1, sm)
+		if not is_ol: ovr.append(mi.get_surface_override_material(si))
+	if ol.get_surface_count() == 0: return null
+	mi.mesh = body
+	for i in ovr.size(): mi.set_surface_override_material(i, ovr[i])
+	var o := MeshInstance3D.new()
+	o.name = String(mi.name) + "_outline"
+	o.mesh = ol
+	o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	o.layers = mi.layers
+	o.transform = mi.transform
+	mi.get_parent().add_child(o)
+	o.skin = mi.skin
+	o.skeleton = o.get_path_to(mi.get_node(mi.skeleton)) if mi.skeleton != NodePath() and mi.has_node(mi.skeleton) else NodePath()
+	return o
+
+## Monkey yaw for a -Z-forward model: -Z maps onto the WU facing (fx, 0, fy).
+static func monkey_yaw(facing: Vector2) -> float:
+	return atan2(-facing.x, -facing.y)
 
 func _make_monkey(p: PlayerState) -> void:
 	var root := Node3D.new()
 	root.name = "Monkey%d" % p.id
-	var col: Color = fur.get(p.char_id, Color.WHITE)
-	var body := _model("monkey", "body", col)
-	body.scale = Vector3(p.r, 1.0, p.r)      # footprint = collision radius
+	var idc: Color = pcol.get("p%d" % p.id, Color.WHITE)
+	var rigged: bool = p.char_id in RIGGED
+	var body: Node3D = (load((RIG_DIR if rigged else MON_DIR) % p.char_id) as PackedScene).instantiate()
+	var ap: AnimationPlayer = body.find_child("AnimationPlayer", true, false) if rigged else null
+	if ap != null: prepare_rig(ap)
+	for mi in body.find_children("*", "MeshInstance3D", true, false):
+		var m: Mesh = (mi as MeshInstance3D).mesh
+		for si in m.get_surface_count():
+			var sm := m.surface_get_material(si)
+			if sm != null and sm.resource_name == "identity":
+				var t := (sm as BaseMaterial3D).duplicate() as BaseMaterial3D
+				t.albedo_texture = null
+				t.albedo_color = idc
+				(mi as MeshInstance3D).set_surface_override_material(si, t)
+	for mi in body.find_children("*", "MeshInstance3D", true, false): split_outline(mi as MeshInstance3D)
 	root.add_child(body)
-	var nose := _model("monkey", "nose", col.darkened(0.45))  # facing cue along +x of root
-	nose.position = Vector3(p.r + 2.0, MONKEY_H * 0.7, 0)
-	nose.rotation.z = -PI / 2.0
-	root.add_child(nose)
 	var ring := MeshInstance3D.new()   # identity ring on the ground (player colour), like the 2D ring sprite
 	var tm := TorusMesh.new()
 	tm.inner_radius = p.r + 1.0; tm.outer_radius = p.r + 2.5; tm.rings = 32
 	ring.mesh = tm
 	ring.scale.y = 0.15
 	ring.position.y = 0.3
-	ring.material_override = _mat(col.lightened(0.35))
+	ring.material_override = _mat(idc)
 	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(ring)
 	add_child(root)
-	monkeys[p.id] = {"root": root, "body": body, "nose": nose, "ring": ring}
+	monkeys[p.id] = {"root": root, "body": body, "ring": ring, "ap": ap, "clip": "", "since": 0}
 
 func _make_obstacle(o: Obstacle) -> void:
 	var root := Node3D.new()
 	root.name = "%s%d" % [o.kind.capitalize(), o.id]
 	var e := {"root": root}
-	if o.kind == "rock":
-		var mi := _model("rock", "body", Color(ROCK_HEX))
-		root.add_child(mi)
-		e.top = mi
-	else:
-		var tr := _model("trunk", "body", Color(WOOD_HEX))
+	if o.kind == "tree":
+		var tr := _model("trunk")
 		root.add_child(tr)
 		e.top = tr
-		var cn := _model("canopy", "canopy", Color(LEAF_HEX))
-		cn.position.y = CANOPY_Y
-		(cn.material_override as StandardMaterial3D).transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS
+		var st := _model("stump")
+		st.visible = false
+		root.add_child(st)
+		e.stump = st
+		var cn := _model("canopy")
 		root.add_child(cn)
 		e.canopy = cn
+	else:
+		var mi := _model(o.kind if MODELS.has(o.kind) else "rock")
+		root.add_child(mi)
+		e.top = mi
+	e.flash = _flash_overlay()
 	root.position = WorldMap.to3(o.pos)
 	add_child(root)
 	obstacles[o.id] = e
 
-func _process(_d: float) -> void:
-	if sim == null: return
-	sync()
+## Grass tufts (Art terrain batch): deterministic scatter (hash of a 24 WU grid, same idea as the floor variant hash),
+## hidden once outside the current server radius minus 3 WU. Cosmetic only.
+var tufts := []
+func _make_tufts() -> void:
+	var c := sim.rules.center
+	var R := sim.rules.start_radius(sim.players.size())
+	var meshes := [mesh_of(MODELS.tuft1), mesh_of(MODELS.tuft2)]
+	var g := 24
+	for gy in range(-int(R / g) - 1, int(R / g) + 2):
+		for gx in range(-int(R / g) - 1, int(R / g) + 2):
+			var h := absi((gx * 73856093) ^ (gy * 19349663))
+			if h % 5 != 0: continue
+			var w := c + Vector2(gx * g + (h / 5) % 17 - 8, gy * g + (h / 85) % 17 - 8)
+			if w.distance_to(c) > R - 6.0: continue
+			var mi := MeshInstance3D.new()
+			mi.mesh = meshes[(h / 7) % 2]
+			mi.position = WorldMap.to3(w)
+			mi.rotation.y = float(h % 360) * PI / 180.0
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_child(mi)
+			tufts.append([mi, w])
 
 ## AMEND-Q FX (art plan section 3: splash <= 128 tris, debris chunk <= 40 tris). CPU particles, fixed seed and
 ## fixed 60 fps simulation so a capture at a given tick is the same on every run. Display only.
@@ -287,6 +388,10 @@ func _fx_events() -> void:
 		_prev_sunk[o.id] = o.sunk
 
 ## One display update from the current sim state (also called directly by proof fixtures).
+func _process(_d: float) -> void:
+	if sim == null: return
+	sync()
+
 func sync() -> void:
 	var t := sim.tick_n
 	_fx_events()
@@ -301,14 +406,30 @@ func sync() -> void:
 		var m: Dictionary = monkeys[p.id]
 		var root: Node3D = m.root
 		root.position = WorldMap.to3(p.pos)
-		root.rotation.y = -p.facing.angle()   # WU angle (x right, y south) -> yaw about +Y
-		var body: MeshInstance3D = m.body
+		root.rotation.y = monkey_yaw(p.facing)   # model forward -Z -> WU facing
+		var body: Node3D = m.body
+		var ap: AnimationPlayer = m.ap
 		if not p.alive:
-			var k := clampf((sim.tick_n - p.eliminated_tick) / 40.0, 0.0, 1.0)   # splash/eliminate: sink
+			# Gate 1 deaths are water deaths: rigged -> splash clip (36 ticks), then sink over the same clip length;
+			# eliminate (36) for a non-water death. Unrigged: 40-tick sink (bob era value, visual only).
+			var dt := sim.tick_n - p.eliminated_tick
+			var sink_n := 40.0
+			if ap != null:
+				var c := "splash" if p.in_water else "eliminate"
+				clip_pose(ap, c, dt)
+				sink_n = clip_ticks(ap, c)
+				dt -= int(sink_n)    # sink after the clip
+			var k := clampf(dt / sink_n, 0.0, 1.0)
 			root.position.y = -MONKEY_H * k
 			root.visible = k < 1.0
 			continue
 		root.visible = true
+		if ap != null:
+			var clip := "run" if p.walk.length() > 1e-6 else "idle"
+			if clip != m.clip: m.clip = clip; m.since = sim.global_tick
+			clip_pose(ap, clip, sim.global_tick - m.since)
+			root.position.y = (-4.0 if p.in_water else 0.0)
+			continue
 		var bob := 0.0
 		if p.walk.length() > 1e-6: bob = absf(sin(secs * TAU * 2.0)) * 2.0    # run
 		else: bob = sin(secs * TAU * 0.5) * 0.5                                 # idle
@@ -325,19 +446,19 @@ func sync() -> void:
 			continue
 		root.position.y = 0.0
 		var top: MeshInstance3D = e.top
-		var mat: StandardMaterial3D = top.material_override
-		var base := Color(ROCK_HEX) if o.kind == "rock" else Color(WOOD_HEX)
-		mat.albedo_color = base.darkened(0.35) if tele and (t / 10) % 2 == 0 else base
+		var fl: bool = tele and (t / 10) % 2 == 0
+		top.material_overlay = e.flash if fl else null
 		if o.kind == "tree":
-			if o.is_stump():
-				top.scale.y = 0.25
-				e.canopy.visible = false
-			else:
-				top.scale.y = 1.0
-				e.canopy.visible = true
+			var stump: bool = o.is_stump()
+			top.visible = not stump
+			e.stump.visible = stump
+			e.stump.material_overlay = e.flash if fl else null
+			e.canopy.visible = not stump
+			if not stump:
 				var faded := _canopy_should_fade(o)
 				canopy_faded[o.id] = faded
-				(e.canopy.material_override as StandardMaterial3D).albedo_color.a = CANOPY_FADE_ALPHA if faded else 1.0
+				e.canopy.transparency = 1.0 - CANOPY_FADE_ALPHA if faded else 0.0
+	for tf in tufts: tf[0].visible = (tf[1] as Vector2).distance_to(sim.rules.center) < sim.arena.radius - 3.0
 
 ## G1-AC22 (Q): fade when a monkey is under the canopy (ground distance) or behind it from the camera
 ## (its projected body overlaps the canopy's projected disc).

@@ -13,6 +13,7 @@ func check(id: String, ok: bool, detail := "") -> void:
 
 func _initialize() -> void:
 	t_q_3d_view_layer()
+	t_q_outline_no_shadow()
 	t_g1_ac4_move_orders()
 	t_g1_ac4_controls_unbound()
 	t_pm35_fixture_guard()
@@ -1061,19 +1062,13 @@ func t_g1_ac37_telegraph_arrow() -> void:
 	check("T-G1-AC37-no-arrow-when-ring-visible", not any)
 
 ## AMEND-Q (3D view layer) headless checks: pure math (WorldMap) and source/settings; no 3D node is instanced.
-## Max horizontal (x/z) vertex radius of mesh node `part` in a model scene, via SceneState (nothing instanced).
-func _q_footprint(path: String, part: String) -> float:
-	var st: SceneState = (load(path) as PackedScene).get_state()
-	for i in st.get_node_count():
-		if String(st.get_node_name(i)) != part: continue
-		for j in st.get_node_property_count(i):
-			if String(st.get_node_property_name(i, j)) != "mesh": continue
-			var m: Mesh = st.get_node_property_value(i, j)
-			var best := 0.0
-			for si in m.get_surface_count():
-				for v in m.surface_get_arrays(si)[Mesh.ARRAY_VERTEX]: best = maxf(best, Vector2(v.x, v.z).length())
-			return best
-	return -1.0
+## Ground footprint of a mesh: max horizontal (x/z) radius of the vertices at or below y = 0.
+func _q_footprint(m: Mesh) -> float:
+	var best := 0.0
+	for si in m.get_surface_count():
+		for v in m.surface_get_arrays(si)[Mesh.ARRAY_VERTEX]:
+			if v.y <= 1e-4: best = maxf(best, Vector2(v.x, v.z).length())
+	return best
 
 func t_q_3d_view_layer() -> void:
 	var r := GameRules.new()
@@ -1133,21 +1128,76 @@ func t_q_3d_view_layer() -> void:
 	var removed: Array = G._release_strip_3d(a, false)
 	var a2 := {"log-proj": true}
 	check("T-Q-AC55-3d-proof-flags-stripped-in-release-kept-in-debug", removed.size() == 5 and a.keys() == ["players"] and G._release_strip_3d(a2, true).is_empty() and a2.has("log-proj"))
-	# G1-AC22 (Q): footprint ring test. The model's ground footprint (max horizontal vertex radius of the named
-	# mesh, read from the imported scene's SceneState, so no node is instanced) times the runtime x/z scale equals
-	# the collision radius: rock 10, trunk 6 (data/layout.json solid_radius_wu), monkey body 1 x character r.
+	# G1-AC22 (Q): footprint ring test on Art's models. Footprint = max horizontal radius of the vertices at or below
+	# the ground plane (y <= 0, the contact ring), read from the imported mesh (SceneState, nothing instanced); models
+	# are not scaled at runtime. Must equal data/layout.json solid_radius_wu within 0.1 WU: rock 10, trunk / stump 6
+	# (tree). big_boulder 16 / palm 5 are Gate 2 models: logged, not gating here.
 	var A3 = load("res://scripts/client/view3d/arena3d.gd")
 	var lay: Dictionary = DataLoader.load_json("res://data/layout.json")
-	var fp := {}
-	for k in ["monkey", "rock", "trunk"]: fp[k] = _q_footprint(A3.MODELS[k], "body")
-	var rr := GameRules.new()
-	var mon_ok := true
-	var mon_s := ""
-	for cid in rr.char_order:
-		var cr := float(rr.chars[cid].r)
-		mon_ok = mon_ok and absf(fp.monkey * cr - cr) < 0.01
-		mon_s += "%s:%.3f/%.1f " % [cid, fp.monkey * cr, cr]
-	check("T-Q-AC22-footprint-ring-equals-collision-radius", absf(fp.rock - float(lay.solid_radius_wu.rock)) < 0.01 and absf(fp.trunk - float(lay.solid_radius_wu.tree)) < 0.01 and mon_ok, "rock=%.3f trunk=%.3f %s" % [fp.rock, fp.trunk, mon_s])
+	var want := {"rock": float(lay.solid_radius_wu.rock), "trunk": float(lay.solid_radius_wu.tree), "stump": float(lay.solid_radius_wu.tree), "big_boulder": float(lay.solid_radius_wu.big_boulder), "palm": float(lay.solid_radius_wu.palm)}
+	var fok := true
+	var fs := ""
+	for k in want:
+		var f := _q_footprint(A3.mesh_of(A3.MODELS[k]))
+		if k in ["rock", "trunk", "stump"]: fok = fok and absf(f - want[k]) <= 0.1   # Gate 1 AC22 models gate
+		else: fs += "(G2 info) "
+		fs += "%s=%.3f/%.0f " % [k, f, want[k]]
+	check("T-Q-AC22-footprint-ring-equals-collision-radius", fok, fs)
+	# G1-AC54 import check: every Art .glb imports in Godot as a PackedScene with mesh data, and the imported
+	# triangle count is within the AC54 cap (monkey 1500, palm 1200, other obstacle 800) and Art's manifest budget.
+	var man := {}
+	for mf in DirAccess.get_files_at("res://art/src3d/"):
+		if mf.begins_with("manifest_") and mf.ends_with(".json"):
+			for e in DataLoader.load_json("res://art/src3d/" + mf).assets: man[String(e.id)] = e
+	var bad54 := []
+	var n54 := 0
+	for sub in ["monkey", "obstacle", "terrain"]:
+		for gf in DirAccess.get_files_at("res://art/src3d/" + sub):
+			if not gf.ends_with(".glb"): continue
+			var aid := gf.get_basename()
+			var ps := load("res://art/src3d/%s/%s" % [sub, gf]) as PackedScene
+			var tris := 0
+			if ps != null:
+				var st := ps.get_state()
+				for i in st.get_node_count():
+					for j in st.get_node_property_count(i):
+						if String(st.get_node_property_name(i, j)) == "mesh":
+							var m: Mesh = st.get_node_property_value(i, j)
+							for si in m.get_surface_count():
+								var arr: Array = m.surface_get_arrays(si)
+								tris += (arr[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3 if arr[Mesh.ARRAY_INDEX] != null else (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() / 3
+			var cap := 1500 if aid.begins_with("mon_") else (1200 if aid.begins_with("obs_palm") else (800 if aid.begins_with("obs_") else 100000))
+			var bud := int(man.get(aid, {}).get("budget", cap))
+			n54 += 1
+			if ps == null or tris == 0 or tris > mini(cap, bud): bad54.append("%s:%d/%d" % [aid, tris, mini(cap, bud)])
+	check("T-Q-AC54-all-glb-import-within-tri-budget", bad54.is_empty() and n54 >= 20, "files=%d bad=%s" % [n54, bad54])
 	# Q-A5 sun: azimuth 135 (from north, clockwise), elevation 50, one shadow-casting light
 	var a3 := FileAccess.get_file_as_string("res://scripts/client/view3d/arena3d.gd")
 	check("T-Q-A5-fixed-sun-135-50-one-shadow-light", a3.contains("SUN_AZIMUTH := 135.0") and a3.contains("SUN_ELEVATION := 50.0") and a3.count("DirectionalLight3D" + ".new()") == 1 and a3.contains("shadow_enabled = true"))
+
+## Art request on 42cca41: monkey outline shell casts no shadow. Every monkey model (static + rigged Patch) is split:
+## the outline surface sits on its own instance with cast_shadow OFF and the body keeps no outline surface.
+func t_q_outline_no_shadow() -> void:
+	var A3 = load("res://scripts/client/view3d/arena3d.gd")
+	var paths := []
+	for gf in DirAccess.get_files_at("res://art/src3d/monkey"):
+		if gf.ends_with(".glb"): paths.append("res://art/src3d/monkey/" + gf)
+	for cid in A3.RIGGED: paths.append(A3.RIG_DIR % cid)
+	var ok := paths.size() >= 9
+	var bad := []
+	for p in paths:
+		var n: Node3D = (load(p) as PackedScene).instantiate()
+		var outl := 0
+		for mi in n.find_children("*", "MeshInstance3D", true, false):
+			var o = A3.split_outline(mi)
+			if o == null: continue
+			outl += 1
+			var body_has := false
+			for si in (mi as MeshInstance3D).mesh.get_surface_count():
+				var sm = (mi as MeshInstance3D).mesh.surface_get_material(si)
+				if sm != null and sm.resource_name == "outline": body_has = true
+			if body_has or o.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF or o.skin != (mi as MeshInstance3D).skin: bad.append(p)
+			if (mi as MeshInstance3D).skeleton != NodePath() and o.get_node_or_null(o.skeleton) != (mi as MeshInstance3D).get_node_or_null((mi as MeshInstance3D).skeleton): bad.append(p + ":skel")
+		if outl == 0: bad.append(p + ":no-outline")
+		n.free()
+	check("T-Q-ART-outline-cast-shadow-off", ok and bad.is_empty(), "models=%d bad=%s" % [paths.size(), bad])

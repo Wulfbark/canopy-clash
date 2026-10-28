@@ -1,6 +1,6 @@
 extends SceneTree
 ## AMEND-Q G1-AC30/31 portrait bake: each character's 3D model in its idle_0 pose (placeholder: rest pose of
-## art/src3d/ph/mon_ph.glb, fur colour from the locked palette, footprint = collision r) rendered once at 84x45
+## Art's art/src3d/monkey/mon_<cid>.glb, rest pose, identity slot tinted p1, footprint = collision r) rendered once at 84x45
 ## (the card portrait box) under the fixed sun (az 135, el 50), transparent background.
 ## Writes art/sprites/ui/portraits3d/<char>.png. Needs a display (Xvfb) + opengl3:
 ##   godot --path . --rendering-driver opengl3 -s tools/bake_portraits.gd
@@ -39,27 +39,27 @@ func _run() -> void:
 	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	cam.environment = env
 	vp.add_child(cam)
-	# front 3/4 view: the model faces +x; camera in front-right, slightly above, looking at mid-body
-	cam.look_at_from_position(Vector3(40, 16, 24), Vector3(0, 7, 0), Vector3.UP)
+	# front 3/4 view: Art's monkeys face -Z; camera in front-right, slightly above, looking at mid-body
+	cam.size = 26.0
+	cam.look_at_from_position(Vector3(24, 18, -40), Vector3(0, 9, 0), Vector3.UP)
 	cam.current = true
-	var scene: PackedScene = load(A3.MODELS.monkey)
+	var p1 := Color.WHITE
+	for c in DataLoader.load_json("res://art/palette.json").colors:
+		if String(c.id) == "p1": p1 = Color(String(c.hex))
 	for cid in rules.char_order:
-		var r := float(rules.chars[cid].r)
-		var m: Node3D = scene.instantiate()
-		var col: Color = fur.get(cid, Color.WHITE)
-		var body: MeshInstance3D = m.find_child("body", true, false)
-		var nose: MeshInstance3D = m.find_child("nose", true, false)
-		body.scale = Vector3(r, 1, r)
-		nose.position = Vector3(r + 2.0, A3.MONKEY_H * 0.7, 0); nose.rotation = Vector3(0, 0, -PI / 2.0)
-		for mi in [body, nose]:
-			var sm := StandardMaterial3D.new()
-			sm.albedo_color = col if mi == body else col.darkened(0.45)
-			sm.roughness = 1.0
-			mi.material_override = sm
+		var m: Node3D = (load(A3.MON_DIR % cid) as PackedScene).instantiate()
+		# identity (team-tint) slot in the neutral p1 colour; rest pose (Rig Lab clips not delivered yet)
+		for mi in m.find_children("*", "MeshInstance3D", true, false):
+			for si in mi.mesh.get_surface_count():
+				if String(mi.mesh.surface_get_name(si)) == "identity":
+					var sm := StandardMaterial3D.new()
+					sm.albedo_color = p1
+					sm.roughness = 1.0
+					mi.set_surface_override_material(si, sm)
 		vp.add_child(m)
 		for i in 4: await RenderingServer.frame_post_draw
 		var img := vp.get_texture().get_image()
 		img.save_png(OUT + cid + ".png")
-		print("[portrait3d] %s r=%.1f -> %s%s.png %dx%d" % [cid, r, OUT, cid, img.get_width(), img.get_height()])
+		print("[portrait3d] %s -> %s%s.png %dx%d" % [cid, OUT, cid, img.get_width(), img.get_height()])
 		m.free()
 	quit(0)
