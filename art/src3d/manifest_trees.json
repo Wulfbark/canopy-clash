@@ -1,0 +1,36 @@
+{
+ "assets": [
+  {
+   "budget": 300,
+   "collision_radius_wu": 6,
+   "height": 26.0,
+   "id": "obs_trunk",
+   "kind": "obstacle",
+   "tris_blender": 120
+  },
+  {
+   "budget": 200,
+   "collision_radius_wu": 6,
+   "id": "obs_stump",
+   "kind": "obstacle",
+   "tris_blender": 56
+  },
+  {
+   "budget": 500,
+   "canopy_radius_wu": 30.0,
+   "canopy_y": 34.0,
+   "id": "obs_canopy",
+   "kind": "obstacle",
+   "tris_blender": 360
+  },
+  {
+   "budget": 1200,
+   "collision_radius_wu": 5,
+   "id": "obs_palm",
+   "kind": "obstacle",
+   "tris_blender": 452
+  }
+ ],
+ "batch": "trees",
+ "blender": "4.5.3 LTS"
+}
