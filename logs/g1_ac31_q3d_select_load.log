@@ -1,0 +1,13 @@
+[client] select screen open global_tick=0 players=2 (1 human, 1 test monkeys)
+[client] arena loaded behind select screen at global_tick=0 (rules, art, platform shader)
+[client3d] 3d resources preloaded behind select screen global_tick=0 select_tick=0 scenes=18 arena3d_instanced=false
+[select] tick=2 id=1 highlight patch
+[select] tick=2 id=1 LOCK patch
+[select] tick=3 id=2 assigned cinder (test monkey, tick after human lock)
+[select] start tick=4 picks=["patch", "cinder"]
+[client3d] arena3d instanced select_tick=4 sel_visible=true
+[client3d] renderer= method=gl_compatibility camera=perspective fov=70.0(horizontal) fov_v=43.00 keep=0 pitch=56.0 yaw=0 roll=0 dist=457.007 sun_az=135 sun_el=50 shadows=true window=(64, 64) logical=(640.0, 360.0)
+[client] select screen closed select_tick=4 global_tick=0 picks=["patch", "cinder"] countdown_ticks=180
+[client] players=2 start_radius=288.0 spawn_ring=144.0 camera=pan start_on_own_monkey=(176.0,180.0) logical_view=640x360 integer_scale
+[client] countdown over global_tick=180 round tick 0 next
+[ac31-3d] preload_line=2 instanced_line=7 closed_line=9 instanced_while_select_visible=True PASS

@@ -43,6 +43,8 @@ jobs:
       - run: ./godot --headless --import || true
       - name: G1-AC50 / G1-AC51 replay hashes + diff vs 1683a51
         run: tools/ac50_replay_compare.sh ./godot
+      - name: G1-AC31 select screen is the load screen (3D preload before close)
+        run: tools/ac31_select_load_check.sh ./godot
       - name: G1-AC54 asset check (budget, palette, .blend, register; rerun hash runs on the art box with Blender)
         run: python3 tools/ac54_check.py
       - name: G1-AC53 3D proof job

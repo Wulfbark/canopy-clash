@@ -72,6 +72,19 @@ func _ready() -> void:
 	$Camera2D.position = Vector2(rules.view_default) / 2.0
 	print("[client] select screen open global_tick=0 players=%d (1 human, %d test monkeys)" % [n, n - 1])
 	print("[client] arena loaded behind select screen at global_tick=0 (rules, art, platform shader)")
+	_preload_3d()
+
+## AMEND-Q G1-AC31: the 3D arena's heavy resources (every model scene, the rigged monkeys, the view scripts) load
+## behind the select screen, so the arena only has to be instanced when the screen closes. Refs kept for the round.
+var _preloaded := []
+func _preload_3d() -> void:
+	var A3 = load("res://scripts/client/view3d/arena3d.gd")
+	_preloaded.append(A3)
+	_preloaded.append(load("res://scripts/client/view3d/camera3d_rig.gd"))
+	var paths: Array = A3.MODELS.values()
+	for cid in rules.char_order: paths.append((A3.RIG_DIR if cid in A3.RIGGED else A3.MON_DIR) % cid)
+	for pth in paths: _preloaded.append(load(pth))
+	print("[client3d] 3d resources preloaded behind select screen global_tick=0 select_tick=%d scenes=%d arena3d_instanced=false" % [ss.tick, paths.size()])
 
 func _on_select_done(t: int) -> void:
 	var picks := ss.picks()
@@ -134,6 +147,7 @@ func _make_3d() -> void:
 	add_child(arena3d)
 	move_child(arena3d, 0)
 	arena3d.setup(sim, wm)
+	print("[client3d] arena3d instanced select_tick=%d sel_visible=%s" % [ss.tick, sel.visible])
 	cam3d = load("res://scripts/client/view3d/camera3d_rig.gd").new()
 	cam3d.name = "Camera3D"
 	add_child(cam3d)
