@@ -1,0 +1,10 @@
+[ac39-3d] render: top-down orthographic proof render tick 130, 592x592, 1 WU = 1 px, unshaded, R=288.0
+[ac39-3d] variant=g0 pixels=46093 mean_grey=175.04 base=175.04 dev=+0.00% PASS
+[ac39-3d] variant=g1 pixels=34488 mean_grey=174.05 base=175.04 dev=-0.57% PASS
+[ac39-3d] variant=g2 pixels=35318 mean_grey=175.29 base=175.04 dev=+0.14% PASS
+[ac39-3d] variant=g3 pixels=46724 mean_grey=174.22 base=175.04 dev=-0.47% PASS
+[ac39-3d] variant=g4 pixels=40879 mean_grey=174.61 base=175.04 dev=-0.25% PASS
+[ac39-3d] variant=g5 pixels=41078 mean_grey=173.92 base=175.04 dev=-0.64% PASS
+[ac39-3d] no ring lines/seams: 0 of 244580 interior platform pixels are not a floor-sheet texel PASS
+[ac39-3d] shoreline grey: rim=185.5 (n=10736) foam=239.0 (n=2812) water=92.0 (n=31864) |rim-water|=93.5 |foam-water|=147.0 (>= 40) PASS
+[ac39-3d] RESULT PASS

@@ -13,6 +13,8 @@ var cards: Dictionary
 var countdown_left := 0
 var tx: Texture2D
 var pf: PixFont
+var portraits3d := {}   # AMEND-Q G1-AC30/31: baked 3D idle_0 portraits (tools/bake_portraits.gd), 84x45
+var sheet_img: Image
 
 func _ready() -> void:
 	spec = DataLoader.load_json("res://art/spec.json")
@@ -20,6 +22,10 @@ func _ready() -> void:
 	cards = spec.ui.cards
 	tx = load("res://art/" + String(cards.file))
 	pf = PixFont.new(spec, true)
+	sheet_img = tx.get_image()
+	for cid in cards.rows:
+		var pp := "res://art/sprites/ui/portraits3d/%s.png" % cid
+		if ResourceLoader.exists(pp): portraits3d[cid] = load(pp)
 
 func card_rect(i: int) -> Rect2:
 	var s: Dictionary = ui.select
@@ -63,11 +69,22 @@ func _draw() -> void:
 		var row: int = cards.rows.find(cid)
 		var r := card_rect(i)
 		draw_texture_rect_region(tx, r, Rect2(col * fw, row * fh, fw, fh))
+		if portraits3d.has(cid): draw_portrait3d(r.position, cid, col * fw, row * fh, state)
 		draw_card_text(r.position, cid)
 	var lr := lock_rect()
 	var can: bool = mine.locked == "" and mine.highlight != "" and not ss.done
 	draw_rect(lr, Color(String(s.button_hex if can else s.button_disabled_hex)))
 	pf.draw(self, lr.position + Vector2(6, int(lr.size.y - 9) / 2), ("LOCKED: " + String(rules.chars[mine.locked].name)) if mine.locked != "" else "LOCK", txt)
+
+## AMEND-Q: the 2D portrait in the card's portrait box is replaced by the baked 3D idle_0 portrait. The box is
+## first cleared to the card's own box background (sheet pixel at the box corner, per state), so the card frame,
+## text and the AC30 lock/grey states are unchanged; a taken card greys its portrait like the 2D taken column.
+func draw_portrait3d(o: Vector2, cid: String, sx: int, sy: int, state: String) -> void:
+	var b: Array = cards.layout.portrait_box
+	var box := Rect2(o + Vector2(b[0], b[1]), Vector2(b[2], b[3]))
+	draw_rect(box, sheet_img.get_pixel(sx + int(b[0]), sy + int(b[1])))
+	var tint := Color(0.5, 0.5, 0.5) if state == "taken" else Color.WHITE
+	draw_texture(portraits3d[cid], box.position, tint)
 
 ## Fix C: name + K card text in the 5x7 bitmap font, all positions from art/spec.json ui.cards.layout.
 func draw_card_text(o: Vector2, cid: String) -> void:

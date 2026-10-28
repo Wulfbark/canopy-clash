@@ -58,8 +58,13 @@ python3 tools/floor_value_log.py  # G1-AC39 floor variant values vs base (logs/g
 ## AMEND-Q 3D client (branch q-3d)
 - Client: Compatibility renderer (OpenGL 3.3), 3D world at native resolution, 2D UI at 640x360 logical (integer).
   View layer: `scripts/client/view3d/` (world_map.gd = WU <-> 3D + camera maths, arena3d.gd, camera3d_rig.gd).
-  Server, `scripts/shared/` and `data/` are unchanged from the 2D baseline 1683a51.
+  Server, `scripts/shared/` and `data/` are unchanged from the 2D baseline 1683a51, except the display-only
+  `camera3d` FOV block in `data/ui_layout.json` (70 deg horizontal, PM ruling 2026-10-27).
 - Headless tests (unchanged command): `~/bin/godot --headless -s tests/run_tests.gd`
 - G1-AC50/51 replay hashes vs 1683a51: `tools/ac50_replay_compare.sh`
-- G1-AC53 3D proof job (Xvfb + opengl3; consecutive captures, AC8 a+b, AC38 top-down ramp): `tools/proof3d_ci.sh`
+- G1-AC53 3D proof job (Xvfb + opengl3; consecutive captures, AC8 a+b, AC38 ramp, AC39 floor/shoreline): `tools/proof3d_ci.sh`
+- G1-AC54 asset check (glb tris budget, palette, .blend, register sha, rerun hash): `tools/ac54_check.py --rerun`
+  Placeholder models: `blender -b --factory-startup --python art/tools/gen3d_ph.py` (Art's gen3d.py replaces them).
+- G1-AC30/31 portrait bake: `godot --path . --rendering-driver opengl3 -s tools/bake_portraits.gd` (needs a display)
+- 3D screenshots: `tools/capture_q3d.sh`; 2D-era shot list re-taken in 3D: `tools/capture_shots.sh`
 - G1-AC55 release flag refusal (incl. 3D proof flags): `tools/test_release_flags.sh`

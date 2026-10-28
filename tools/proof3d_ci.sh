@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # AMEND-Q G1-AC53: 3D client proof job under Xvfb + opengl3 (Mesa llvmpipe). Two consecutive runs of the same
 # fixture capture must match within the tolerance (tools/img_tol.py); the G1-AC8 (a)+(b) edge checks and the
-# G1-AC38 top-down proof ramp must pass. Writes logs/q3d_proof_ci.log. Usage: tools/proof3d_ci.sh [godot]
+# G1-AC38 top-down proof ramp and the G1-AC39 floor/shoreline checks must pass. Writes logs/q3d_proof_ci.log. Usage: tools/proof3d_ci.sh [godot]
 set -u; cd "$(dirname "$0")/.."; G="${1:-$HOME/bin/godot}"; OUT=logs/q3d_proof_ci.log; T=$(mktemp -d); fail=0
 mkdir -p logs; : > $OUT
 Xvfb :91 -screen 0 1920x1080x24 >/dev/null 2>&1 & XP=$!; sleep 1; export DISPLAY=:91
@@ -22,5 +22,6 @@ print(f"[ac8-3d] topdown_worst={max(a or [99]):.3f} gameplay_worst={max(b or [99
 PY
 run $FX --no-dummy --proof-topdown=$T/pt --proof-from=130 --proof-to=200 --quit-after-ticks=201 >/dev/null
 python3 tools/ac38_proof3d_log.py $T/pt > logs/g1_ac38_q3d_proof_ramp.log || fail=1; grep -E "texel|RESULT" logs/g1_ac38_q3d_proof_ramp.log >> $OUT
+mkdir -p proof/q3d; python3 tools/ac39_proof3d_log.py $T/pt 130 288 proof/q3d/g1_q3d_ac39_shoreline_topdown > logs/g1_ac39_q3d_shoreline.log || fail=1; grep -E "seams|shoreline|RESULT" logs/g1_ac39_q3d_shoreline.log >> $OUT
 kill $XP; rm -rf $T
 echo "[q3d-proof] RESULT $([ $fail -eq 0 ] && echo PASS || echo FAIL)" >> $OUT; cat $OUT; exit $fail

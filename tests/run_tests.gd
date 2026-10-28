@@ -1061,13 +1061,27 @@ func t_g1_ac37_telegraph_arrow() -> void:
 	check("T-G1-AC37-no-arrow-when-ring-visible", not any)
 
 ## AMEND-Q (3D view layer) headless checks: pure math (WorldMap) and source/settings; no 3D node is instanced.
+## Max horizontal (x/z) vertex radius of mesh node `part` in a model scene, via SceneState (nothing instanced).
+func _q_footprint(path: String, part: String) -> float:
+	var st: SceneState = (load(path) as PackedScene).get_state()
+	for i in st.get_node_count():
+		if String(st.get_node_name(i)) != part: continue
+		for j in st.get_node_property_count(i):
+			if String(st.get_node_property_name(i, j)) != "mesh": continue
+			var m: Mesh = st.get_node_property_value(i, j)
+			var best := 0.0
+			for si in m.get_surface_count():
+				for v in m.surface_get_arrays(si)[Mesh.ARRAY_VERTEX]: best = maxf(best, Vector2(v.x, v.z).length())
+			return best
+	return -1.0
+
 func t_q_3d_view_layer() -> void:
 	var r := GameRules.new()
 	var wm := WorldMap.new()
 	check("T-Q-AC3-compatibility-renderer-ui-640x360-integer", ProjectSettings.get_setting("rendering/renderer/rendering_method") == "gl_compatibility" and ProjectSettings.get_setting("display/window/stretch/mode") == "canvas_items" and ProjectSettings.get_setting("display/window/stretch/scale_mode") == "integer" and int(ProjectSettings.get_setting("display/window/size/viewport_width")) == 640 and int(ProjectSettings.get_setting("display/window/size/viewport_height")) == 360)
 	wm.set_look(C)
 	var d1 := wm.project(C + Vector2(1, 0)) - wm.project(C)
-	check("T-Q-AC14-perspective-fov70-pitch56-yaw0-1wu-1px-at-centre", WorldMap.FOV_DEG == 70.0 and WorldMap.PITCH_DEG == 56.0 and absf(d1.x - 1.0) < 1e-6 and absf(d1.y) < 1e-9 and wm.project(C).distance_to(Vector2(320, 180)) < 1e-6 and absf(wm.project(C + Vector2(0, -50)).x - 320.0) < 1e-6 and wm.project(C + Vector2(0, -50)).y < 180.0, "dist=%.3f" % wm.dist)
+	check("T-Q-AC14-perspective-fov70h-43v-pitch56-yaw0-1wu-1px-at-centre", wm.fov_deg == 70.0 and wm.fov_axis == "horizontal" and absf(wm.fov_v_deg - 43.0) < 0.05 and wm.pitch_deg == 56.0 and absf(d1.x - 1.0) < 1e-6 and absf(d1.y) < 1e-9 and wm.project(C).distance_to(Vector2(320, 180)) < 1e-6 and absf(wm.project(C + Vector2(0, -50)).x - 320.0) < 1e-6 and wm.project(C + Vector2(0, -50)).y < 180.0, "dist=%.3f fov_v=%.3f" % [wm.dist, wm.fov_v_deg])
 	var cam := CameraRig.new(r, 2); cam.start_on(C)
 	cam.step(Vector2(1, 0)); wm.set_look(cam.centre)
 	check("T-Q-AC14-pan-4wu-per-tick-moves-3d-look", absf(wm.look.x - C.x - 4.0) < 1e-9 and wm.camera_transform().origin.distance_to(WorldMap.to3(C + Vector2(4, 0)) - wm.fwd * wm.dist) < 1e-6)
@@ -1119,6 +1133,21 @@ func t_q_3d_view_layer() -> void:
 	var removed: Array = G._release_strip_3d(a, false)
 	var a2 := {"log-proj": true}
 	check("T-Q-AC55-3d-proof-flags-stripped-in-release-kept-in-debug", removed.size() == 5 and a.keys() == ["players"] and G._release_strip_3d(a2, true).is_empty() and a2.has("log-proj"))
+	# G1-AC22 (Q): footprint ring test. The model's ground footprint (max horizontal vertex radius of the named
+	# mesh, read from the imported scene's SceneState, so no node is instanced) times the runtime x/z scale equals
+	# the collision radius: rock 10, trunk 6 (data/layout.json solid_radius_wu), monkey body 1 x character r.
+	var A3 = load("res://scripts/client/view3d/arena3d.gd")
+	var lay: Dictionary = DataLoader.load_json("res://data/layout.json")
+	var fp := {}
+	for k in ["monkey", "rock", "trunk"]: fp[k] = _q_footprint(A3.MODELS[k], "body")
+	var rr := GameRules.new()
+	var mon_ok := true
+	var mon_s := ""
+	for cid in rr.char_order:
+		var cr := float(rr.chars[cid].r)
+		mon_ok = mon_ok and absf(fp.monkey * cr - cr) < 0.01
+		mon_s += "%s:%.3f/%.1f " % [cid, fp.monkey * cr, cr]
+	check("T-Q-AC22-footprint-ring-equals-collision-radius", absf(fp.rock - float(lay.solid_radius_wu.rock)) < 0.01 and absf(fp.trunk - float(lay.solid_radius_wu.tree)) < 0.01 and mon_ok, "rock=%.3f trunk=%.3f %s" % [fp.rock, fp.trunk, mon_s])
 	# Q-A5 sun: azimuth 135 (from north, clockwise), elevation 50, one shadow-casting light
 	var a3 := FileAccess.get_file_as_string("res://scripts/client/view3d/arena3d.gd")
 	check("T-Q-A5-fixed-sun-135-50-one-shadow-light", a3.contains("SUN_AZIMUTH := 135.0") and a3.contains("SUN_ELEVATION := 50.0") and a3.count("DirectionalLight3D" + ".new()") == 1 and a3.contains("shadow_enabled = true"))

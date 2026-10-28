@@ -4,14 +4,17 @@ extends RefCounted
 ## WU (x, y) -> 3D (x, 0, y), 1 WU = 1 unit, ground plane y = 0, height cosmetic only.
 ## Pure math (no nodes), so headless tests can check it; Camera3D in camera3d_rig.gd is configured from the
 ## same numbers and the proof job logs the max difference between the two (G1-AC52).
-## Camera: perspective, vertical FOV 70 deg (Godot keep_height), pitch 56 deg below horizontal, yaw 0 (north up,
-## north = -WU y = -z), roll 0, no zoom/rotate. Distance chosen so the ground at the look point spans 640 WU across
-## the 640 px logical width (Q spec "screen horizontal = 640 WU"), i.e. 1 WU = 1 logical px at screen centre.
+## Camera (PM ruling 2026-10-27, data/ui_layout.json camera3d): perspective, FOV 70 deg HORIZONTAL (~43 deg vertical
+## at 16:9, Godot keep_width), pitch 56 deg below horizontal, yaw 0 (north up, north = -WU y = -z), roll 0, no
+## zoom/rotate. Distance chosen so the ground at the look point spans 640 WU across the 640 px logical width
+## (Q spec "screen horizontal = 640 WU"), i.e. 1 WU = 1 logical px at screen centre.
 
-const FOV_DEG := 70.0
-const PITCH_DEG := 56.0
 const VIEW := Vector2(640, 360)
 
+var fov_deg := 70.0
+var fov_axis := "horizontal"
+var pitch_deg := 56.0
+var fov_v_deg: float           # derived vertical FOV
 var dist: float
 var tan_half: float
 var px_per_unit_ndc: float     # logical px per (x/z) unit = (VIEW.y/2) / tan_half
@@ -22,8 +25,13 @@ var by: Vector3                # camera up
 var fwd: Vector3               # camera forward (-Z)
 
 func _init() -> void:
-	var p := deg_to_rad(PITCH_DEG)
-	tan_half = tan(deg_to_rad(FOV_DEG) / 2.0)
+	var c: Dictionary = DataLoader.load_json("res://data/ui_layout.json").get("camera3d", {})
+	fov_deg = float(c.get("fov_deg", fov_deg)); fov_axis = String(c.get("fov_axis", fov_axis)); pitch_deg = float(c.get("pitch_deg", pitch_deg))
+	var p := deg_to_rad(pitch_deg)
+	# tan_half = vertical half-angle tangent
+	if fov_axis == "horizontal": tan_half = tan(deg_to_rad(fov_deg) / 2.0) * VIEW.y / VIEW.x
+	else: tan_half = tan(deg_to_rad(fov_deg) / 2.0)
+	fov_v_deg = rad_to_deg(2.0 * atan(tan_half))
 	px_per_unit_ndc = (VIEW.y / 2.0) / tan_half
 	# half width at depth dist = dist * tan_half * aspect = VIEW.x / 2  ->  1 WU = 1 px at the look point
 	dist = (VIEW.x / 2.0) / (tan_half * VIEW.x / VIEW.y)

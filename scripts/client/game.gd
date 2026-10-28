@@ -138,7 +138,7 @@ func _make_3d() -> void:
 	cam3d.name = "Camera3D"
 	add_child(cam3d)
 	cam3d.setup(wm)
-	print("[client3d] renderer=%s method=%s camera=perspective fov=%.1f(vertical) pitch=%.1f yaw=0 roll=0 dist=%.3f sun_az=%.0f sun_el=%.0f shadows=%s window=%s logical=%s" % [RenderingServer.get_video_adapter_name(), ProjectSettings.get_setting("rendering/renderer/rendering_method"), cam3d.fov, WorldMap.PITCH_DEG, wm.dist, arena3d.SUN_AZIMUTH, arena3d.SUN_ELEVATION, arena3d.sun.shadow_enabled, get_window().size, get_viewport().get_visible_rect().size])
+	print("[client3d] renderer=%s method=%s camera=perspective fov=%.1f(%s) fov_v=%.2f keep=%d pitch=%.1f yaw=0 roll=0 dist=%.3f sun_az=%.0f sun_el=%.0f shadows=%s window=%s logical=%s" % [RenderingServer.get_video_adapter_name(), ProjectSettings.get_setting("rendering/renderer/rendering_method"), cam3d.fov, wm.fov_axis, wm.fov_v_deg, cam3d.keep_aspect, wm.pitch_deg, wm.dist, arena3d.SUN_AZIMUTH, arena3d.SUN_ELEVATION, arena3d.sun.shadow_enabled, get_window().size, get_viewport().get_visible_rect().size])
 
 func _logical_mouse() -> Vector2:
 	return get_viewport().get_mouse_position()
@@ -345,7 +345,8 @@ func _measure_edge_gameplay(r: float) -> Array:
 			var sp := wm.project(w) * sc
 			if sp.x < 0 or sp.y < 0 or sp.x >= img.get_width() or sp.y >= img.get_height(): break
 			var cpx := img.get_pixelv(Vector2i(sp))
-			if Vector3(cpx.r - water.r, cpx.g - water.g, cpx.b - water.b).length() > 0.12: edge = d
+			var foam := minf(cpx.r, minf(cpx.g, cpx.b)) > 0.78 and cpx.b >= cpx.r   # shoreline foam = water side
+			if not foam and Vector3(cpx.r - water.r, cpx.g - water.g, cpx.b - water.b).length() > 0.12: edge = d
 			d += 0.25
 		if edge < 0.0: continue
 		vis += 1
@@ -372,6 +373,13 @@ func _proof_topdown(dir: String) -> void:
 	await RenderingServer.frame_post_draw
 	_pt_vp.get_texture().get_image().save_png("%s/id_t%04d.png" % [dir, sim.tick_n])
 	m.set_shader_parameter("out_mode", 0)
+	# G1-AC39 shoreline frame: same camera, platform proof copy + water/foam proof copy (layer 4)
+	var pc: Camera3D = _pt_vp.get_child(0)
+	pc.cull_mask = 4 | 8
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	_pt_vp.get_texture().get_image().save_png("%s/s_t%04d.png" % [dir, sim.tick_n])
+	pc.cull_mask = 4
 
 ## G1-AC8 self-check (QA method) on the offscreen platform layer: 360 rays (1 deg) from the centre, outermost
 ## platform pixel centre per ray, judged on the WORST ray; plus platform pixels beyond r and "water" inside r-3.

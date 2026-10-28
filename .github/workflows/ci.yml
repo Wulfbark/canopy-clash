@@ -26,7 +26,8 @@ jobs:
       - run: ./godot --headless -s res://tests/run_tests.gd
   q3d:
     # AMEND-Q: G1-AC50/51 (replay hashes vs the 2D baseline 1683a51, sim/server/data diff) and G1-AC53 (3D client
-    # proof job under Xvfb + opengl3 on Mesa llvmpipe: consecutive captures, AC8 a+b, AC38 top-down ramp).
+    # proof job under Xvfb + opengl3 on Mesa llvmpipe: consecutive captures, AC8 a+b, AC38 top-down ramp, AC39
+    # floor/shoreline), G1-AC54 asset check.
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -42,6 +43,8 @@ jobs:
       - run: ./godot --headless --import || true
       - name: G1-AC50 / G1-AC51 replay hashes + diff vs 1683a51
         run: tools/ac50_replay_compare.sh ./godot
+      - name: G1-AC54 asset check (budget, palette, .blend, register; rerun hash runs on the art box with Blender)
+        run: python3 tools/ac54_check.py
       - name: G1-AC53 3D proof job
         env:
           LIBGL_ALWAYS_SOFTWARE: "1"
@@ -50,4 +53,6 @@ jobs:
         if: always()
         with:
           name: q3d-proof-logs
-          path: logs/
+          path: |
+            logs/
+            proof/q3d/g1_q3d_ac39_shoreline_topdown*.png

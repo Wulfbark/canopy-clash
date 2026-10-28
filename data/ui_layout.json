@@ -66,5 +66,11 @@
     "water_tiles_fps": 3,
     "telegraph_arrow_fps": 8,
     "move_marker_fps": 15
+  },
+  "camera3d": {
+    "_source": "AMEND-Q PM ruling (2026-10-27): display-only 3D camera; not a gameplay value (G1-AC51 allows only this key to differ from 1683a51)",
+    "fov_deg": 70.0,
+    "fov_axis": "horizontal",
+    "pitch_deg": 56.0
   }
 }

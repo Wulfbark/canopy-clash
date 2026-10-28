@@ -1,0 +1,10 @@
+[ac54] art/src3d/ph/mon_ph.glb tris=114 budget=1500 mats=[('fur', '#8a5a32'), ('fur_dark', '#5a3a22')] sha=2efd5154579b blend=ok budget=ok palette=ok register=ok register_blend=ok PASS
+[ac54] art/src3d/ph/obs_canopy_ph.glb tris=224 budget=800 mats=[('leaf', '#4f8a3a')] sha=dfb66a71c6f1 blend=ok budget=ok palette=ok register=ok register_blend=ok PASS
+[ac54] art/src3d/ph/obs_rock_ph.glb tris=224 budget=800 mats=[('rock', '#7a7a88')] sha=a203937a570f blend=ok budget=ok palette=ok register=ok register_blend=ok PASS
+[ac54] art/src3d/ph/obs_trunk_ph.glb tris=60 budget=800 mats=[('wood', '#7d6233')] sha=9731a8948090 blend=ok budget=ok palette=ok register=ok register_blend=ok PASS
+[ac54] rerun art/tools/gen3d_ph.py: art/src3d/ph/mon_ph.glb identical PASS
+[ac54] rerun art/tools/gen3d_ph.py: art/src3d/ph/obs_canopy_ph.glb identical PASS
+[ac54] rerun art/tools/gen3d_ph.py: art/src3d/ph/obs_rock_ph.glb identical PASS
+[ac54] rerun art/tools/gen3d_ph.py: art/src3d/ph/obs_trunk_ph.glb identical PASS
+[ac54] files=4 art_assets=0 placeholders=4 generators=['art/tools/gen3d_ph.py'] PASS
+[ac54] NOTE: no Art .glb committed yet (art/tools/gen3d.py absent); these are builder placeholders (_ph); the AC54 sign-off needs Art's assets
