@@ -1,0 +1,271 @@
+{
+ "assets": {
+  "_silhouette_iou": {
+   "camera": "perspective, 70 deg horizontal FOV, 56 deg pitch, yaw 0, 1920x1080 (logical 640x360 x3)",
+   "max": 0.743,
+   "mean_of_pair_worst": 0.567,
+   "pairs": 28,
+   "views": 80,
+   "worst_by_screen_position": {
+    "bottom_left": 0.713,
+    "bottom_right": 0.71,
+    "centre": 0.694,
+    "top_left": 0.743,
+    "top_right": 0.743
+   },
+   "worst_pairs": [
+    [
+     "cinder-flick",
+     0.743,
+     "idle|1|top_right|45"
+    ],
+    [
+     "boulder-tuck",
+     0.693,
+     "run|7|top_left|225"
+    ],
+    [
+     "boulder-brutus",
+     0.68,
+     "idle|1|top_left|315"
+    ],
+    [
+     "boulder-patch",
+     0.68,
+     "run|7|top_left|180"
+    ],
+    [
+     "flick-patch",
+     0.68,
+     "run|7|centre|0"
+    ],
+    [
+     "patch-tuck",
+     0.667,
+     "run|7|centre|180"
+    ],
+    [
+     "boulder-cinder",
+     0.643,
+     "idle|1|top_left|135"
+    ],
+    [
+     "boulder-kip",
+     0.642,
+     "run|7|top_left|270"
+    ],
+    [
+     "boulder-flick",
+     0.634,
+     "idle|1|centre|0"
+    ],
+    [
+     "flick-kip",
+     0.608,
+     "idle|1|bottom_right|135"
+    ]
+   ]
+  },
+  "mon_boulder": {
+   "budget": 1400,
+   "clips": [
+    "crouch",
+    "eliminate",
+    "idle",
+    "run",
+    "splash"
+   ],
+   "colours_used": 6,
+   "footprint": {
+    "extent_max": 8.7,
+    "ground_max": 7.12,
+    "r": 9.0,
+    "rule": "ground contact (y<1.5) <= r (arms/tail extent reported, not gated)"
+   },
+   "joints": 29,
+   "tris_blender": 1288,
+   "tris_gltf": 1288,
+   "validator": {
+    "errors": 0,
+    "version": "2.0.0-dev.3.10",
+    "warnings": 1
+   }
+  },
+  "mon_brutus": {
+   "budget": 1440,
+   "clips": [
+    "crouch",
+    "eliminate",
+    "idle",
+    "run",
+    "splash"
+   ],
+   "colours_used": 7,
+   "footprint": {
+    "extent_max": 17.45,
+    "ground_max": 4.78,
+    "r": 8.5,
+    "rule": "ground contact (y<1.5) <= r (arms/tail extent reported, not gated)"
+   },
+   "joints": 29,
+   "tris_blender": 1328,
+   "tris_gltf": 1328,
+   "validator": {
+    "errors": 0,
+    "version": "2.0.0-dev.3.10",
+    "warnings": 1
+   }
+  },
+  "mon_cinder": {
+   "budget": 1440,
+   "clips": [
+    "crouch",
+    "eliminate",
+    "idle",
+    "run",
+    "splash"
+   ],
+   "colours_used": 7,
+   "footprint": {
+    "extent_max": 11.73,
+    "ground_max": 4.26,
+    "r": 7.0,
+    "rule": "ground contact (y<1.5) <= r (arms/tail extent reported, not gated)"
+   },
+   "joints": 29,
+   "tris_blender": 1072,
+   "tris_gltf": 1072,
+   "validator": {
+    "errors": 0,
+    "version": "2.0.0-dev.3.10",
+    "warnings": 1
+   }
+  },
+  "mon_flick": {
+   "budget": 1440,
+   "clips": [
+    "crouch",
+    "eliminate",
+    "idle",
+    "run",
+    "splash"
+   ],
+   "colours_used": 7,
+   "footprint": {
+    "extent_max": 8.2,
+    "ground_max": 3.79,
+    "r": 6.0,
+    "rule": "ground contact (y<1.5) <= r (arms/tail extent reported, not gated)"
+   },
+   "joints": 29,
+   "tris_blender": 1112,
+   "tris_gltf": 1112,
+   "validator": {
+    "errors": 0,
+    "version": "2.0.0-dev.3.10",
+    "warnings": 1
+   }
+  },
+  "mon_kip": {
+   "budget": 1320,
+   "clips": [
+    "crouch",
+    "eliminate",
+    "idle",
+    "run",
+    "splash"
+   ],
+   "colours_used": 6,
+   "footprint": {
+    "extent_max": 10.44,
+    "ground_max": 4.43,
+    "r": 5.5,
+    "rule": "ground contact (y<1.5) <= r (arms/tail extent reported, not gated)"
+   },
+   "joints": 29,
+   "tris_blender": 1288,
+   "tris_gltf": 1288,
+   "validator": {
+    "errors": 0,
+    "version": "2.0.0-dev.3.10",
+    "warnings": 1
+   }
+  },
+  "mon_patch": {
+   "budget": 1440,
+   "clips": [
+    "crouch",
+    "eliminate",
+    "idle",
+    "run",
+    "splash"
+   ],
+   "colours_used": 7,
+   "footprint": {
+    "extent_max": 7.94,
+    "ground_max": 4.26,
+    "r": 7.0,
+    "rule": "ground contact (y<1.5) <= r (arms/tail extent reported, not gated)"
+   },
+   "joints": 29,
+   "tris_blender": 996,
+   "tris_gltf": 996,
+   "validator": {
+    "errors": 0,
+    "version": "2.0.0-dev.3.10",
+    "warnings": 1
+   }
+  },
+  "mon_sage": {
+   "budget": 1320,
+   "clips": [
+    "crouch",
+    "eliminate",
+    "idle",
+    "run",
+    "splash"
+   ],
+   "colours_used": 7,
+   "footprint": {
+    "extent_max": 9.14,
+    "ground_max": 4.03,
+    "r": 6.5,
+    "rule": "ground contact (y<1.5) <= r (arms/tail extent reported, not gated)"
+   },
+   "joints": 29,
+   "tris_blender": 1280,
+   "tris_gltf": 1280,
+   "validator": {
+    "errors": 0,
+    "version": "2.0.0-dev.3.10",
+    "warnings": 1
+   }
+  },
+  "mon_tuck": {
+   "budget": 1400,
+   "clips": [
+    "crouch",
+    "eliminate",
+    "idle",
+    "run",
+    "splash"
+   ],
+   "colours_used": 7,
+   "footprint": {
+    "extent_max": 10.75,
+    "ground_max": 7.74,
+    "r": 8.0,
+    "rule": "ground contact (y<1.5) <= r (arms/tail extent reported, not gated)"
+   },
+   "joints": 29,
+   "tris_blender": 1048,
+   "tris_gltf": 1048,
+   "validator": {
+    "errors": 0,
+    "version": "2.0.0-dev.3.10",
+    "warnings": 1
+   }
+  }
+ },
+ "fails": []
+}

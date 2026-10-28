@@ -1,0 +1,166 @@
+{
+ "assets": [
+  {
+   "bones": 28,
+   "budget": 1400,
+   "clips": {
+    "crouch": 12,
+    "eliminate": 36,
+    "idle": 60,
+    "run": 24,
+    "splash": 36
+   },
+   "collision_radius_wu": 9.0,
+   "deform_bones": 25,
+   "forward": "-Z (glTF/Godot)",
+   "id": "mon_boulder",
+   "kind": "monkey",
+   "outline_tris": 632,
+   "socket_marker_z": 23.37,
+   "top_z": 19.51,
+   "tris_blender": 1288
+  },
+  {
+   "bones": 29,
+   "budget": 1440,
+   "clips": {
+    "crouch": 12,
+    "eliminate": 36,
+    "idle": 60,
+    "run": 24,
+    "splash": 36
+   },
+   "collision_radius_wu": 8.5,
+   "deform_bones": 26,
+   "forward": "-Z (glTF/Godot)",
+   "id": "mon_brutus",
+   "kind": "monkey",
+   "outline_tris": 652,
+   "socket_marker_z": 23.73,
+   "top_z": 19.89,
+   "tris_blender": 1328
+  },
+  {
+   "bones": 29,
+   "budget": 1400,
+   "clips": {
+    "crouch": 12,
+    "eliminate": 36,
+    "idle": 60,
+    "run": 24,
+    "splash": 36
+   },
+   "collision_radius_wu": 8.0,
+   "deform_bones": 26,
+   "forward": "-Z (glTF/Godot)",
+   "id": "mon_tuck",
+   "kind": "monkey",
+   "outline_tris": 512,
+   "socket_marker_z": 21.46,
+   "top_z": 17.63,
+   "tris_blender": 1048
+  },
+  {
+   "bones": 29,
+   "budget": 1440,
+   "clips": {
+    "crouch": 12,
+    "eliminate": 36,
+    "idle": 60,
+    "run": 24,
+    "splash": 36
+   },
+   "collision_radius_wu": 7.0,
+   "deform_bones": 26,
+   "forward": "-Z (glTF/Godot)",
+   "id": "mon_patch",
+   "kind": "monkey",
+   "outline_tris": 486,
+   "socket_marker_z": 27.36,
+   "top_z": 23.53,
+   "tris_blender": 996
+  },
+  {
+   "bones": 29,
+   "budget": 1440,
+   "clips": {
+    "crouch": 12,
+    "eliminate": 36,
+    "idle": 60,
+    "run": 24,
+    "splash": 36
+   },
+   "collision_radius_wu": 7.0,
+   "deform_bones": 26,
+   "forward": "-Z (glTF/Godot)",
+   "id": "mon_cinder",
+   "kind": "monkey",
+   "outline_tris": 524,
+   "socket_marker_z": 27.12,
+   "top_z": 23.31,
+   "tris_blender": 1072
+  },
+  {
+   "bones": 29,
+   "budget": 1320,
+   "clips": {
+    "crouch": 12,
+    "eliminate": 36,
+    "idle": 60,
+    "run": 24,
+    "splash": 36
+   },
+   "collision_radius_wu": 6.5,
+   "deform_bones": 26,
+   "forward": "-Z (glTF/Godot)",
+   "id": "mon_sage",
+   "kind": "monkey",
+   "outline_tris": 628,
+   "socket_marker_z": 28.115,
+   "top_z": 25.745,
+   "tris_blender": 1280
+  },
+  {
+   "bones": 29,
+   "budget": 1440,
+   "clips": {
+    "crouch": 12,
+    "eliminate": 36,
+    "idle": 60,
+    "run": 24,
+    "splash": 36
+   },
+   "collision_radius_wu": 6.0,
+   "deform_bones": 26,
+   "forward": "-Z (glTF/Godot)",
+   "id": "mon_flick",
+   "kind": "monkey",
+   "outline_tris": 544,
+   "socket_marker_z": 29.72,
+   "top_z": 25.68,
+   "tris_blender": 1112
+  },
+  {
+   "bones": 29,
+   "budget": 1320,
+   "clips": {
+    "crouch": 12,
+    "eliminate": 36,
+    "idle": 60,
+    "run": 24,
+    "splash": 36
+   },
+   "collision_radius_wu": 5.5,
+   "deform_bones": 26,
+   "forward": "-Z (glTF/Godot)",
+   "id": "mon_kip",
+   "kind": "monkey",
+   "outline_tris": 632,
+   "socket_marker_z": 19.83,
+   "top_z": 18.112,
+   "tris_blender": 1288
+  }
+ ],
+ "batch": "monkeys",
+ "blender": "4.5.3 LTS"
+}
