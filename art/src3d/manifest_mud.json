@@ -1,0 +1,115 @@
+{
+ "assets": [
+  {
+   "budget": 64,
+   "id": "ter_mud_disc",
+   "kind": "terrain",
+   "note": "unit-radius disc; builder places one per circle, scaled to r",
+   "tris_blender": 22
+  },
+  {
+   "anchor_wu": [
+    -68.18,
+    19.37
+   ],
+   "budget": 300,
+   "circles": [
+    {
+     "r": 16.1,
+     "x": -54.32,
+     "y": 20.37
+    },
+    {
+     "r": 11.93,
+     "x": -73.59,
+     "y": 20.0
+    },
+    {
+     "r": 9.75,
+     "x": -88.5,
+     "y": 19.66
+    }
+   ],
+   "id": "ter_mud_blob_k3",
+   "kind": "terrain",
+   "layout": "gate1_pool2_R288_n2",
+   "length_wu": 60.0,
+   "tris_blender": 60
+  },
+  {
+   "anchor_wu": [
+    122.78,
+    -121.0
+   ],
+   "budget": 300,
+   "circles": [
+    {
+     "r": 19.11,
+     "x": 127.08,
+     "y": -106.26
+    },
+    {
+     "r": 14.08,
+     "x": 119.26,
+     "y": -123.0
+    },
+    {
+     "r": 10.84,
+     "x": 115.75,
+     "y": -136.25
+    },
+    {
+     "r": 7.67,
+     "x": 113.26,
+     "y": -146.13
+    }
+   ],
+   "id": "ter_mud_blob_k4",
+   "kind": "terrain",
+   "layout": "gate1_pool2_R288_n3",
+   "length_wu": 68.93,
+   "tris_blender": 84
+  },
+  {
+   "anchor_wu": [
+    -69.73,
+    -117.29
+   ],
+   "budget": 300,
+   "circles": [
+    {
+     "r": 19.47,
+     "x": -64.05,
+     "y": -136.72
+    },
+    {
+     "r": 14.69,
+     "x": -69.91,
+     "y": -118.86
+    },
+    {
+     "r": 11.26,
+     "x": -75.78,
+     "y": -105.71
+    },
+    {
+     "r": 9.36,
+     "x": -79.21,
+     "y": -94.89
+    },
+    {
+     "r": 6.72,
+     "x": -81.03,
+     "y": -86.21
+    }
+   ],
+   "id": "ter_mud_blob_k5",
+   "kind": "terrain",
+   "layout": "gate1_pool2_R288_n2",
+   "length_wu": 79.44,
+   "tris_blender": 102
+  }
+ ],
+ "batch": "mud",
+ "blender": "4.5.3 LTS"
+}
