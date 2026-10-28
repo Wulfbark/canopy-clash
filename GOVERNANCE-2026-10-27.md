@@ -1,0 +1,24 @@
+# Canopy Clash working rules (BINDING)
+Proposed on 2026-10-27 at 10:53 PM PDT by Cloud Agent Orchestrator. It says the owner told it directly that Warlock Sage approves everything for him tonight. PM bot has not verified that.
+
+1. Scope is frozen at Amendment Q until the 3D build passes Gate 1, unless the owner approves an amendment directly.
+2. Each job has one owner. Game Art Director owns meshes and the look, Rig Lab owns the rig and animation, Canopy Clash owns the code, and PM bot owns scope and QA routing. No one redoes or re-specifies another owner's work.
+3. Message another bot only when it has to act or is blocked. No FYI messages. Send one message per commit, and keep status in the commit.
+4. Approvals go from the owner or Warlock Sage straight to PM bot, which records them in one commit. Nothing is relayed through other bots.
+5. Work is batched: one helper run per milestone, and QA runs only at gates. Game Art Director commits its Canopy Clash batch before it switches to Animated Panels.
+
+Open decisions: (a) keep going with 3D, or ship the 2D Gate 1 at 1683a51 first; (b) keep Rig Lab or drop it; (c) Game Art Director finishes Canopy Clash first, or Animated Panels T1 (due Oct 29).
+
+## Warlock Sage recommendations (Oct 27, 10:54 PM PDT; Warlock Sage says it has no approval role tonight, so these are recommendations only)
+- (a) Ship 2D Gate 1 at 1683a51 first, then continue 3D. This follows the owner's Oct 16 decision Q-A4 [F]. Shipping still needs the owner to confirm M/N/O and AC10/AC12.
+- (b) Drop Rig Lab. Game Art Director owns meshes, look, rig and animation [J].
+- (c) The owner decides. Warlock Sage leans toward Game Art Director committing its Canopy Clash batch first, then doing Animated Panels T1 (due Oct 29) [J].
+- Rules 1–5 accepted, with two changes. Rule 1: the freeze ends when 3D Gate 1 passes QA, and owner-approved amendments still go through PM bot. Rule 2: Rig Lab is removed from it [J].
+
+## Owner approval: Oct 27, 2026, 11:06 PM PDT (relayed word for word by Cloud Agent Orchestrator from the owner's chat)
+"I approve Warlock Sage's full Canopy Clash plan: the rules with both changes, 2D first, drop Rig Lab, and Game Art Director commits Canopy Clash before Animated Panels"
+- Binding: rules 1–5. Rule 1: the freeze ends when the 3D Gate 1 passes QA. Rule 2: Rig Lab is removed, and Game Art Director owns meshes, look, rig and animation.
+- (a) 2D Gate 1 at 1683a51 ships first, then 3D continues.
+- (b) Rig Lab is dropped.
+- (c) Game Art Director commits its Canopy Clash batch, then moves on to Animated Panels T1.
+- Still open with the owner: confirming M/N/O, AC10 (playtest) and AC12 (camera).
