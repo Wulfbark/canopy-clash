@@ -72,5 +72,13 @@
     "fov_deg": 70.0,
     "fov_axis": "horizontal",
     "pitch_deg": 56.0
+  },
+  "elimination_view": {
+    "_source": "PM approval (2026-10-28): display-only monkey death timing moved from arena3d.gd; values unchanged; read by client view code only (G1-AC51 allows this key and camera3d)",
+    "unrigged_sink_ticks": 40,
+    "rigged_water_clip": "splash",
+    "rigged_other_clip": "eliminate",
+    "rigged_sink_after_clip": true,
+    "rigged_sink_ticks": "clip_length"
   }
 }

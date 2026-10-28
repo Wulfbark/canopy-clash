@@ -48,6 +48,7 @@ func _initialize() -> void:
 	t_harness_counts_script_errors()
 	t_q_3d_view_layer()
 	t_q_outline_no_shadow()
+	t_q_elimination_view_data()
 	t_g1_ac4_move_orders()
 	t_g1_ac4_controls_unbound()
 	t_pm35_fixture_guard()
@@ -1237,3 +1238,16 @@ func t_q_outline_no_shadow() -> void:
 		if outl == 0: bad.append(p + ":no-outline")
 		n.free()
 	check("T-Q-ART-outline-cast-shadow-off", ok and bad.is_empty(), "models=%d bad=%s" % [paths.size(), bad])
+
+## PM approval 2026-10-28: monkey death timing lives in data/ui_layout.json elimination_view, same values as before
+## (unrigged sink 40 ticks; rigged: splash/eliminate clip then sink over the clip length), read only by client view code.
+func t_q_elimination_view_data() -> void:
+	var ev: Dictionary = DataLoader.load_json("res://data/ui_layout.json").elimination_view
+	var vals_ok: bool = int(ev.unrigged_sink_ticks) == 40 and ev.rigged_water_clip == "splash" and ev.rigged_other_clip == "eliminate" and ev.rigged_sink_after_clip == true and ev.rigged_sink_ticks == "clip_length"
+	var files := []
+	for d in ["res://scripts/server", "res://scripts/shared"]: _all_gd(d, files)
+	var readers := []
+	for f in files:
+		if FileAccess.get_file_as_string(f).contains("elimination_view"): readers.append(f)
+	var A3 = load("res://scripts/client/view3d/arena3d.gd")
+	check("T-Q-elimination-view-data-values-unchanged-client-only", vals_ok and readers.is_empty() and A3.elim_view() == ev, "sim_readers=%s" % [readers])

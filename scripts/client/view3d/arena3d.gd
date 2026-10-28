@@ -390,6 +390,12 @@ func _fx_events() -> void:
 		_prev_sunk[o.id] = o.sunk
 
 ## One display update from the current sim state (also called directly by proof fixtures).
+## Display-only death timing (data/ui_layout.json elimination_view); never read by the sim.
+static var _ev := {}
+static func elim_view() -> Dictionary:
+	if _ev.is_empty(): _ev = DataLoader.load_json("res://data/ui_layout.json").elimination_view
+	return _ev
+
 var frozen := false   # proof capture hold (game.gd --shot-tick)
 func _process(_d: float) -> void:
 	if sim == null or frozen: return
@@ -416,12 +422,14 @@ func sync() -> void:
 			# Gate 1 deaths are water deaths: rigged -> splash clip (36 ticks), then sink over the same clip length;
 			# eliminate (36) for a non-water death. Unrigged: 40-tick sink (bob era value, visual only).
 			var dt := sim.tick_n - p.eliminated_tick
-			var sink_n := 40.0
+			var ev := elim_view()
+			var sink_n := float(ev.unrigged_sink_ticks)
 			if ap != null:
-				var c := "splash" if p.in_water else "eliminate"
+				var c := String(ev.rigged_water_clip) if p.in_water else String(ev.rigged_other_clip)
 				clip_pose(ap, c, dt)
-				sink_n = clip_ticks(ap, c)
-				dt -= int(sink_n)    # sink after the clip
+				var cn := clip_ticks(ap, c)
+				if String(ev.rigged_sink_ticks) == "clip_length": sink_n = cn
+				if ev.rigged_sink_after_clip: dt -= cn    # sink after the clip
 			var k := clampf(dt / sink_n, 0.0, 1.0)
 			root.position.y = -MONKEY_H * k
 			root.visible = k < 1.0
