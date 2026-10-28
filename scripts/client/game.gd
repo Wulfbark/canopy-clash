@@ -291,10 +291,10 @@ func _round_tick() -> void:
 		arena3d.sync()
 		await RenderingServer.frame_post_draw
 		await RenderingServer.frame_post_draw
-		busy = false
 		var m := _measure_edge(r)
-		var g := _measure_edge_gameplay(r)
-		print("[edge3d] tick=%d server_radius=%.3f gameplay_camera_rays=%d visible=%d worst_gap=%.3f method=unproject_y0" % [t, r, 36, g[1], g[0]])
+		var g: Array = await _measure_edge_gameplay(r)
+		busy = false
+		print("[edge3d] tick=%d server_radius=%.3f gameplay_camera_rays=%d visible=%d worst_gap=%.3f method=unproject_y0 camera=panned_per_ray" % [t, r, 36, g[1], g[0]])
 		print("[edge] tick=%d server_radius=%.3f rays=360 worst_ray_gap=%.3f median_edge=%.3f min_ray=%.3f max_ray=%.3f platform_pixels=%d max_outside_gap=%.3f nonwater_beyond_r=%d water_inside_r-3=%d layer=platform_offscreen_%dx%d" % [t, r, m[0], m[1], m[2], m[3], m[4], m[7], m[5], m[6], edge_vp.size.x, edge_vp.size.y])
 	if args.has("screenshot") and not args.has("shot-select-tick") and not args.has("shot-global-tick") and sim.tick_n == int(args.get("shot-tick", 30)):
 		busy = true
@@ -352,15 +352,24 @@ func _topdown_viewport(sz: Vector2i, o: Vector2) -> SubViewport:
 ## the screen, and find the last ground point whose fragment is platform in the live 3D frame (alpha mask from the
 ## proof copy is not used here: the gameplay frame is classified by colour distance to the water colour); the
 ## unprojected edge distance vs the server radius. Only bearings whose edge is on screen are counted.
+## G1-AC8 (b) (QA 0b18956: only 18-19 of 36 rays were on screen). Proof fixture only (--log-edge, sim held by busy):
+## for each of the 36 rays the gameplay camera is panned with the normal CameraRig (same fixed perspective, FOV, pitch
+## and clamp; nothing in data changes) so the ray's edge point is in view, one frame is rendered, and the edge seen
+## through the gameplay camera is found along the ray in world space on y = 0 (Q-A1). The camera is restored after.
 func _measure_edge_gameplay(r: float) -> Array:
-	var img := get_viewport().get_texture().get_image()
-	var sc := Vector2(img.get_size()) / Vector2(rules.view_default)
-	var water: Color = arena3d.water_color_on_screen(img, sc)
+	var keep := cam.centre
 	var worst := 0.0; var vis := 0
 	for k in 36:
 		var dir := Vector2.from_angle(deg_to_rad(k * 10))
 		var e := rules.center + dir * r
+		cam.start_on(e)
+		_apply_camera()
+		await RenderingServer.frame_post_draw
+		await RenderingServer.frame_post_draw
 		if not wm.on_screen(e): continue
+		var img := get_viewport().get_texture().get_image()
+		var sc := Vector2(img.get_size()) / Vector2(rules.view_default)
+		var water: Color = arena3d.water_color_on_screen(img, sc)
 		var edge := -1.0
 		var d := maxf(r - 15.0, 0.0)
 		while d <= r + 15.0:
@@ -374,6 +383,8 @@ func _measure_edge_gameplay(r: float) -> Array:
 		if edge < 0.0: continue
 		vis += 1
 		if absf(edge - r) > absf(worst): worst = edge - r
+	cam.centre = keep
+	_apply_camera()
 	return [worst, vis]
 
 ## AMEND-Q proof render (G1-AC38/39): top-down orthographic colour + ID pass of the platform proof copy around the

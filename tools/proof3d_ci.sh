@@ -17,8 +17,9 @@ L=open(sys.argv[1]).read().splitlines()
 a=[abs(float(re.search(r"worst_ray_gap=(-?[\d.]+)",l).group(1))) for l in L if l.startswith("[edge] ")]
 o=[int(re.search(r"nonwater_beyond_r=(\d+)",l).group(1)) for l in L if l.startswith("[edge] ")]
 b=[abs(float(re.search(r"worst_gap=(-?[\d.]+)",l).group(1))) for l in L if l.startswith("[edge3d]")]
-ok=bool(a) and bool(b) and max(a)<=5.0 and max(b)<=5.0 and max(o)==0
-print(f"[ac8-3d] topdown_worst={max(a or [99]):.3f} gameplay_worst={max(b or [99]):.3f} beyond_r={max(o or [1])} limit 5.0 {'PASS' if ok else 'FAIL'}"); sys.exit(0 if ok else 1)
+v=[int(re.search(r" visible=(\d+)",l).group(1)) for l in L if l.startswith("[edge3d]")]
+ok=bool(a) and bool(b) and max(a)<=5.0 and max(b)<=5.0 and max(o)==0 and min(v or [0])==36   # QA 0b18956: all 36 rays evaluated
+print(f"[ac8-3d] topdown_worst={max(a or [99]):.3f} gameplay_worst={max(b or [99]):.3f} beyond_r={max(o or [1])} rays_evaluated_min={min(v or [0])}/36 limit 5.0 {'PASS' if ok else 'FAIL'}"); sys.exit(0 if ok else 1)
 PY
 run $FX --no-dummy --proof-topdown=$T/pt --proof-from=130 --proof-to=200 --quit-after-ticks=201 >/dev/null
 python3 tools/ac38_proof3d_log.py $T/pt > logs/g1_ac38_q3d_proof_ramp.log || fail=1; grep -E "texel|RESULT" logs/g1_ac38_q3d_proof_ramp.log >> $OUT
