@@ -1,0 +1,40 @@
+{
+ "assets": [
+  {
+   "budget": 2000,
+   "id": "ter_platform",
+   "kind": "terrain",
+   "note": "builder shader-cuts at the server radius",
+   "radius_wu": 336.0,
+   "tris_blender": 1664
+  },
+  {
+   "budget": 512,
+   "id": "ter_rim",
+   "kind": "terrain",
+   "radius_wu": 336.0,
+   "tris_blender": 512,
+   "width_wu": 11
+  },
+  {
+   "budget": 2,
+   "id": "ter_water",
+   "kind": "terrain",
+   "tris_blender": 2
+  },
+  {
+   "budget": 24,
+   "id": "ter_grass_tuft_1",
+   "kind": "terrain",
+   "tris_blender": 8
+  },
+  {
+   "budget": 24,
+   "id": "ter_grass_tuft_2",
+   "kind": "terrain",
+   "tris_blender": 8
+  }
+ ],
+ "batch": "terrain",
+ "blender": "4.5.3 LTS"
+}
