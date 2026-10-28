@@ -278,9 +278,13 @@ func _round_tick() -> void:
 		print("[edge3d] tick=%d server_radius=%.3f gameplay_camera_rays=%d visible=%d worst_gap=%.3f method=unproject_y0" % [t, r, 36, g[1], g[0]])
 		print("[edge] tick=%d server_radius=%.3f rays=360 worst_ray_gap=%.3f median_edge=%.3f min_ray=%.3f max_ray=%.3f platform_pixels=%d max_outside_gap=%.3f nonwater_beyond_r=%d water_inside_r-3=%d layer=platform_offscreen_%dx%d" % [t, r, m[0], m[1], m[2], m[3], m[4], m[7], m[5], m[6], edge_vp.size.x, edge_vp.size.y])
 	if args.has("screenshot") and not args.has("shot-select-tick") and not args.has("shot-global-tick") and sim.tick_n == int(args.get("shot-tick", 30)):
+		busy = true
+		if arena3d != null: arena3d.sync(); arena3d.frozen = true   # AC53: the frame shows exactly shot-tick, even if more physics ticks run before the draw
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png(String(args["screenshot"]))
 		print("[shot] saved %s" % args["screenshot"])
+		busy = false
+		if arena3d != null: arena3d.frozen = false
 	if args.has("shot-range"):   # fixture: --shot-range=A:B:DIR saves one frame per round tick A..B (N-QC1 per-frame log)
 		var q := String(args["shot-range"]).split(":")
 		if sim.tick_n >= int(q[0]) and sim.tick_n <= int(q[1]):

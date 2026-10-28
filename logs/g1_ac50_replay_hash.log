@@ -1,4 +1,4 @@
-[ac50] baseline=1683a51 head=f7478d4 per_tick_lines=18531
+[ac50] baseline=1683a51 head=5f24456 per_tick_lines=18531
 [ac50] base shrink_water FINAL ticks=3043 eee790ff91e532ff38ea8482e2ea23524704e606fb0b4d8099918fb3a27fc7ab
 [ac50] base select_ac30 FINAL ticks=32 picks=["kip", "sage", "brutus", "patch", "tuck", "boulder", "cinder", "flick"] f69f46d0d592ff34cee9c72acb5960797eb4a5d699c1d572747cb06c037d4107
 [ac50] base large_seeded FINAL ticks=4000 34e462b077dbcbec9e52c64e1dd1bb8fc13131276d23ad5cee1ac66bfdd0a4f3
@@ -8,4 +8,5 @@
 [ac50] head large_seeded FINAL ticks=4000 34e462b077dbcbec9e52c64e1dd1bb8fc13131276d23ad5cee1ac66bfdd0a4f3
 [ac50] head bot8 FINAL ticks=11452 e96364aceec913d80739d5d6e1dace85209134d5a33b6f702cffdf328cf815d2
 [ac50] every per-tick hash identical PASS
-[ac51] git diff 1683a51..HEAD -- scripts/server scripts/shared data: 'empty' PASS
+[ac51] git diff 1683a51..HEAD -- scripts/server scripts/shared data (excl. ui_layout.json): 'empty' PASS
+[ac51] data/ui_layout.json vs base: added=['camera3d'] changed=[] camera3d={'_source': 'AMEND-Q PM ruling (2026-10-27): display-only 3D camera; not a gameplay value (G1-AC51 allows only this key to differ from 1683a51)', 'fov_deg': 70.0, 'fov_axis': 'horizontal', 'pitch_deg': 56.0} PASS (only the allowed FOV key)

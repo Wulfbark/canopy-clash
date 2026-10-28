@@ -11,7 +11,7 @@ const BAR_H := 24.0             # cosmetic height of the HP-bar anchor above the
 const CANOPY_R := 30.0          # canopy art was 64 px wide
 const CANOPY_Y := 34.0
 const CANOPY_FADE_ALPHA := 0.45 # Q G1-AC22: <= 50% when a monkey is under or behind it
-const SINK_TICKS := 20          # 2D sink animation was 2 frames x 10 ticks
+const SINK_TICKS := 20          # OBSTACLE sink display (2D: 2 frames x 10 ticks); collision ends on the server step tick (G1-AC21). Independent of the monkey splash clip (36 ticks), which plays after a monkey is eliminated; no shared rule.
 const SUN_AZIMUTH := 135.0      # Q (owner 11:11): fixed sun, azimuth from north clockwise
 const SUN_ELEVATION := 50.0
 
@@ -173,6 +173,8 @@ static func clip_pose(ap: AnimationPlayer, clip: String, k: int) -> void:
 	var f := posmod(k, n) if clip in LOOP_CLIPS else clampi(k, 0, n)
 	if ap.current_animation != clip: ap.play(clip)
 	ap.seek(f / 60.0, true)
+	for skn in ap.get_node(ap.root_node).find_children("*", "Skeleton3D", true, false):
+		(skn as Skeleton3D).force_update_all_bone_transforms()   # pose applied this frame, not deferred (AC53)
 const MODELS := {
 	"rock": "res://art/src3d/obstacle/obs_rock.glb",          # footprint r 10
 	"big_boulder": "res://art/src3d/obstacle/obs_boulder.glb", # r 16 (Gate 2 pool)
@@ -388,8 +390,9 @@ func _fx_events() -> void:
 		_prev_sunk[o.id] = o.sunk
 
 ## One display update from the current sim state (also called directly by proof fixtures).
+var frozen := false   # proof capture hold (game.gd --shot-tick)
 func _process(_d: float) -> void:
-	if sim == null: return
+	if sim == null or frozen: return
 	sync()
 
 func sync() -> void:
@@ -426,8 +429,8 @@ func sync() -> void:
 		root.visible = true
 		if ap != null:
 			var clip := "run" if p.walk.length() > 1e-6 else "idle"
-			if clip != m.clip: m.clip = clip; m.since = sim.global_tick
-			clip_pose(ap, clip, sim.global_tick - m.since)
+			m.clip = clip
+			clip_pose(ap, clip, sim.global_tick)   # loop phase from the sim tick only: same pose on every run (AC53)
 			root.position.y = (-4.0 if p.in_water else 0.0)
 			continue
 		var bob := 0.0
