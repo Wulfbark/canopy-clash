@@ -1,0 +1,4 @@
+extends Node
+## DELIBERATELY BROKEN (harness self-test, tests/run_tests.gd t_harness_counts_script_errors). Not a .gd file, never loaded by the game.
+func broken(:
+	return 1

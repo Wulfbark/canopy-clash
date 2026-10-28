@@ -11,7 +11,41 @@ func check(id: String, ok: bool, detail := "") -> void:
 	else: fails += 1
 	print("%s %s %s" % ["PASS" if ok else "FAIL", id, detail])
 
+## Harness: every SCRIPT ERROR (parse/load/runtime) printed during the run is counted; unexpected ones are failures.
+class ScriptErrLog extends Logger:
+	var n := 0
+	func _log_error(_f: String, _file: String, _line: int, _code: String, _why: String, _ed: bool, error_type: int, _bt: Array[ScriptBacktrace]) -> void:
+		if error_type == ERROR_TYPE_SCRIPT: n += 1
+	func _log_message(_m: String, _e: bool) -> void: pass
+var _errlog := ScriptErrLog.new()
+var _expected_script_errors := 0
+
+func _all_gd(dir: String, out: Array) -> void:
+	for f in DirAccess.get_files_at(dir):
+		if f.ends_with(".gd"): out.append(dir.path_join(f))
+	for d in DirAccess.get_directories_at(dir): _all_gd(dir.path_join(d), out)
+
+## Self-test: a checked-in broken fixture (tests/fixtures/broken_parse.gd.txt) must be caught, then every project
+## script under scripts/, tests/ and tools/ must load and compile.
+func t_harness_counts_script_errors() -> void:
+	var before := _errlog.n
+	var s := GDScript.new()
+	s.source_code = FileAccess.get_file_as_string("res://tests/fixtures/broken_parse.gd.txt")
+	var e := s.reload()
+	var caught := _errlog.n - before
+	_expected_script_errors += caught
+	check("T-HARNESS-broken-fixture-counted-as-script-error", e != OK and caught >= 1 and not s.can_instantiate(), "reload=%d logged=%d" % [e, caught])
+	var files := []
+	for d in ["res://scripts", "res://tests", "res://tools"]: _all_gd(d, files)
+	var bad := []
+	for f in files:
+		var g := load(f) as GDScript
+		if g == null or not g.can_instantiate(): bad.append(f)
+	check("T-HARNESS-all-project-scripts-compile", bad.is_empty() and files.size() > 10, "n=%d bad=%s" % [files.size(), bad])
+
 func _initialize() -> void:
+	OS.add_logger(_errlog)
+	t_harness_counts_script_errors()
 	t_q_3d_view_layer()
 	t_q_outline_no_shadow()
 	t_g1_ac4_move_orders()
@@ -59,6 +93,8 @@ func _initialize() -> void:
 	t_release_strips_fixture_flags()
 	t_g1_ac36_ui_art()
 	t_g1_ac37_telegraph_arrow()
+	var unexpected := _errlog.n - _expected_script_errors
+	check("T-HARNESS-no-unexpected-script-errors", unexpected == 0, "script_errors=%d expected=%d" % [_errlog.n, _expected_script_errors])
 	print("RESULT passes=%d fails=%d" % [passes, fails])
 	quit(1 if fails else 0)
 
