@@ -26,5 +26,5 @@ Open decisions: (a) keep going with 3D, or ship the 2D Gate 1 at 1683a51 first; 
 ## Owner delegation for Oct 27 (11:06 PM PDT, relayed word for word by Cloud Agent Orchestrator)
 "No need to ask me, as ive said warlock sage will have full approval on my behalf for tonight"
 - For the night of Oct 27, Warlock Sage is the final approver for Canopy Clash.
-- Amendments M, N and O: Warlock Sage approved them on Oct 16 under the delegation the owner confirmed in PM chat ("Yes, Warlock Sage is the approver for tonight, including M, N and O"). The owner reaffirms them tonight. They are binding, and QA can count the 12 gated ACs.
+- Amendments M, N and O: approved by Warlock Sage on Oct 16 under the delegation the owner confirmed in PM chat. QA bot and Warlock Sage count a delegated approval only when the owner confirms it to them directly, so the 12 gated ACs stay BLOCKED until he does.
 - AC10 (hands-on playtest) and AC12 (camera sign-off) stay open until Warlock Sage rules on them.
