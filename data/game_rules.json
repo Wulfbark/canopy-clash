@@ -23,18 +23,22 @@
     },
     "ring_width_wu": 12,
     "camera": {
-      "mode": "client_pan",
+      "mode": "client_follow",
+      "_owner_change": "Owner 2026-10-28 (approved by Warlock Sage): arrow-key pan and edge-scroll removed; camera follows the own monkey. Amends G1-AC14.",
+      "follow": {
+        "deadzone_wu": 8,
+        "ease_fraction_per_tick": 0.15,
+        "bounds_wu_beyond_current_radius": 20,
+        "death_hold_ticks": 60,
+        "no_ally_fallback": "arena_centre"
+      },
       "logical_view": [
         640,
         360
       ],
       "integer_scale_only": true,
-      "pan_speed_wu_per_tick": 4,
       "bounds_wu_beyond_start_radius": 24,
       "start": "centred_on_own_monkey_each_round",
-      "edge_scroll_margin_px": 8,
-      "edge_scroll_margin_note": "logical px from the view edge (= 24 screen px at 1080p); builder's choice, DEVIATIONS #33",
-      "edge_scroll_when_unfocused": false,
       "offscreen_monkeys": "edge_arrow_fur_colour",
       "offscreen_telegraph_arrow": true,
       "arrow_inset_px": 10
@@ -92,6 +96,13 @@
     "_source": "AMEND-L (Warlock 1.02 standard WC3 input)",
     "move": "RMB_ground",
     "stop": "S",
+    "move_keys": {
+      "_owner_change": "Owner 2026-10-28 (approved by Warlock Sage): arrow keys walk, 8 directions, normalized diagonals, at the monkey walk speed (same as right-click moves); a new key press cancels the move order. Amends G1-AC4.",
+      "left": "Left",
+      "right": "Right",
+      "up": "Up",
+      "down": "Down"
+    },
     "hotkeys": {
       "coconut": "G",
       "bananarang": "D",

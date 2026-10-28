@@ -2,7 +2,7 @@ extends Node2D
 ## Client entry (Gate 1 test build, Amendments K + L).
 ## Flow: select load screen (arena loads behind it) -> 180-tick frozen countdown -> round (tick 0 after the countdown).
 ## P1 = human: LMB card + LOCK to pick; in the round RMB = move order (A*), S = stop, G/D/E/R/F = hotkeys with no
-## effect in Gate 1, arrows / edge-scroll = camera pan. P2 = G1-AC13 test monkey (move orders, seeded); P3+ idle.
+## effect in Gate 1, arrows = walk, camera follows (owner 2026-10-28). P2 = G1-AC13 test monkey (move orders, seeded); P3+ idle.
 ## Fixture flags (after --): --players=N --dummy-seed=S --no-dummy --select-seed=S
 ##   --pick=CID [--pick-tick=N]        human highlights + locks CID on select tick N (default 30)
 ##   --fixture-layout (inject D/C fixed layout)  --match-seed=S (fixed layout seed)
@@ -122,6 +122,7 @@ func _on_select_done(t: int) -> void:
 	view.layout_platform()
 	cam = CameraRig.new(rules, n)
 	cam.start_on(p1.pos)
+	cam.follow_id = p1.id
 	if args.has("cam"):
 		var q := String(args["cam"]).split(":"); cam.start_on(Vector2(float(q[0]), float(q[1])))   # clamped to R+24
 	_apply_camera()
@@ -129,7 +130,7 @@ func _on_select_done(t: int) -> void:
 	sel.visible = false
 	phase = "countdown"
 	print("[client] select screen closed select_tick=%d global_tick=%d picks=%s countdown_ticks=%d" % [t, sim.global_tick, str(picks), rules.countdown_ticks])
-	print("[client] players=%d start_radius=%.1f spawn_ring=%.1f camera=pan start_on_own_monkey=(%.1f,%.1f) logical_view=%dx%d integer_scale" % [n, sim.arena.radius, rules.spawn_ring_radius(n), cam.centre.x, cam.centre.y, rules.view_default.x, rules.view_default.y])
+	print("[client] players=%d start_radius=%.1f spawn_ring=%.1f camera=follow start_on_own_monkey=(%.1f,%.1f) logical_view=%dx%d integer_scale" % [n, sim.arena.radius, rules.spawn_ring_radius(n), cam.centre.x, cam.centre.y, rules.view_default.x, rules.view_default.y])
 	if args.has("grayscale"): $Gray.visible = true
 	if args.has("log-edge"): _make_edge_viewport()
 
@@ -231,6 +232,8 @@ func _round_tick() -> void:
 			cmd["order"] = pending["order"]
 			view.show_move_marker(pending["order"])
 		if Input.is_action_just_pressed("stop"): cmd["stop"] = true
+		var kw := Controls.key_walk()
+		if kw != Vector2.ZERO: cmd["key_walk"] = kw
 		if args.has("autoplay"): cmd.merge(_autoplay_p1(sim.tick_n), true)
 		if args.has("autoplay-obstacles"): cmd.merge(_autoplay_obstacles(sim.tick_n), true)
 		if cmd.has("order") and not pending.has("order"): view.show_move_marker(cmd["order"])
@@ -241,13 +244,8 @@ func _round_tick() -> void:
 		var p2: PlayerState = sim.players[1]
 		var dc := dummy.command_for(p2, sim.tick_n, sim.arena.radius)
 		if not dc.is_empty(): inputs[2] = dc
-	# camera (client only): arrows + edge-scroll, never while unfocused
-	var arrows := Vector2(Input.get_axis("cam_left", "cam_right"), Input.get_axis("cam_up", "cam_down"))
-	if args.has("autoplay") or args.has("autoplay-obstacles"):
-		# recording fixture: presses the arrow keys (same CameraRig.step path) to keep P1 in the middle of the view
-		var dd := p1.pos - cam.centre
-		arrows = Vector2(signf(dd.x) if absf(dd.x) > 80.0 else 0.0, signf(dd.y) if absf(dd.y) > 45.0 else 0.0)
-	if not args.has("cam"): cam.step(arrows, null if args.has("autoplay") or args.has("autoplay-obstacles") else _logical_mouse(), get_window().has_focus())
+	# camera (client only, owner 2026-10-28): follows P1 (deadzone/ease/clamp/death hold from data)
+	if not args.has("cam"): cam.follow_tick(sim.players, sim.arena.radius)
 	_apply_camera()
 	var t := sim.tick_n
 	var was_wet := p1.in_water

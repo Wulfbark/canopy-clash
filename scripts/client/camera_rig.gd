@@ -1,41 +1,76 @@
 class_name CameraRig
 extends RefCounted
-## Amendment L G1-AC14: client-only pan camera. Fixed 640x360 logical view, integer scale, no zoom/drag/snap.
-## Arrow keys and edge-scroll pan at pan_speed WU/tick; centre clamped to start radius + 24 WU from the arena centre;
-## edge-scroll off while the window is unfocused; starts each round centred on the own monkey. Never touches the sim.
+## Client-only follow camera. Owner change 2026-10-28 (approved by Warlock Sage), amends G1-AC14 (was arrow/edge pan).
+## Fixed 640x360 logical view, integer scale, no zoom. Starts each round centred on the own monkey. Each tick it follows
+## the followed monkey: inside the deadzone no move; outside, it moves ease x (distance - deadzone) toward it. The centre is
+## clamped to the CURRENT arena radius + bounds WU (recomputed every tick as the arena shrinks). When the followed monkey
+## dies the camera holds on the death spot for death_hold_ticks, then follows a living ally (same non-zero team), else
+## eases to the arena centre. All numbers in data/game_rules.json arena.camera.follow. Never touches the sim.
 
 var rules: GameRules
 var centre := Vector2.ZERO
 var bound := 0.0
-var speed := 4.0
-var margin := 8.0
 var view := Vector2(640, 360)
+var deadzone := 8.0
+var ease := 0.15
+var beyond := 20.0
+var hold_ticks := 60
+var follow_id := -1
+var hold_left := -1          # -1 = not holding
+var hold_pos := Vector2.ZERO
+var target := Vector2.ZERO   # last follow target (for logs/tests)
 
 func _init(r: GameRules, players: int) -> void:
 	rules = r
 	bound = r.map_bound(players)
-	speed = float(r.cam.pan_speed_wu_per_tick)
-	margin = float(r.cam.edge_scroll_margin_px)
 	view = Vector2(r.view_default)
+	var f: Dictionary = r.cam.follow
+	deadzone = float(f.deadzone_wu)
+	ease = float(f.ease_fraction_per_tick)
+	beyond = float(f.bounds_wu_beyond_current_radius)
+	hold_ticks = int(f.death_hold_ticks)
 
 func start_on(p: Vector2) -> void:
 	centre = _clamp(p)
 
-func _clamp(c: Vector2) -> Vector2:
+func _clamp(c: Vector2, lim := -1.0) -> Vector2:
+	var b := bound if lim < 0.0 else lim
 	var off := c - rules.center
-	return rules.center + off.normalized() * bound if off.length() > bound else c
+	return rules.center + off.normalized() * b if off.length() > b else c
 
-## arrows: Vector2 of -1/0/1 per axis; mouse: logical view px (or null); focused: window focus.
-func step(arrows: Vector2, mouse = null, focused := true) -> void:
-	var d := Vector2(signf(arrows.x), signf(arrows.y))
-	if focused and mouse != null:
-		var m: Vector2 = mouse
-		if m.x <= margin: d.x = -1
-		elif m.x >= view.x - 1 - margin: d.x = 1
-		if m.y <= margin: d.y = -1
-		elif m.y >= view.y - 1 - margin: d.y = 1
-	# per-axis pan (diagonal = both axes at full speed, like WC3)
-	centre = _clamp(centre + d * speed)
+func _player(players: Array, id: int) -> PlayerState:
+	for p in players:
+		if p.id == id: return p
+	return null
+
+## One client tick. players: Array[PlayerState]; arena_radius: current server radius.
+func follow_tick(players: Array, arena_radius: float) -> void:
+	var p := _player(players, follow_id)
+	if p != null and p.alive:
+		target = p.pos
+		hold_left = -1
+	else:
+		if hold_left < 0 and p != null:
+			hold_left = hold_ticks
+			hold_pos = p.pos
+		if hold_left > 0:
+			hold_left -= 1
+			target = hold_pos
+		else:
+			var ally: PlayerState = null
+			if p != null and p.team != 0:
+				for q in players:
+					if q.alive and q.id != p.id and q.team == p.team: ally = q; break
+			if ally != null:
+				follow_id = ally.id
+				hold_left = -1
+				target = ally.pos
+			else:
+				target = rules.center
+	var gap := target - centre
+	var d := gap.length()
+	if d > deadzone: centre += gap / d * (d - deadzone) * ease
+	centre = _clamp(centre, arena_radius + beyond)
 
 func view_rect() -> Rect2:
 	var tl := (centre - view / 2.0).round()     # whole-WU top-left keeps logical pixels on the world grid

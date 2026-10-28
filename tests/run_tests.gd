@@ -61,6 +61,7 @@ func _initialize() -> void:
 	t_g1_ac12_telegraph()
 	t_g1_ac13_test_monkey()
 	t_g1_ac14_camera()
+	t_owner_arrow_walk()
 	t_g1_ac15_hp()
 	t_g1_ac15_float_death_ticks()
 	t_g1_ac16_bar_bands()
@@ -197,7 +198,7 @@ func t_g1_ac4_controls_unbound() -> void:
 	for k in [KEY_W, KEY_A, KEY_Q, KEY_Z, KEY_X, KEY_V, KEY_B, KEY_SPACE]: ok = ok and Controls.actions_for_key(k).is_empty()
 	check("T-G1-AC4-W-A-Q-Z-X-V-B-Space-unbound", ok)
 	# PM #46: no game action is a ui_* action and the client never reads ui_* actions
-	var game_acts := InputMap.get_actions().filter(func(a): return ["stop", "cam_left", "cam_right", "cam_up", "cam_down"].has(String(a)) or String(a).begins_with("hotkey_"))
+	var game_acts := InputMap.get_actions().filter(func(a): return ["stop", "move_left", "move_right", "move_up", "move_down"].has(String(a)) or String(a).begins_with("hotkey_"))
 	var src := ""
 	for f in ["game.gd", "select_view.gd", "arena_view.gd", "camera_rig.gd", "controls.gd"]: src += FileAccess.get_file_as_string("res://scripts/client/" + f)
 	check("T-PM46-no-ui-action-bound-to-game-action", game_acts.size() == 10 and game_acts.all(func(a): return not String(a).begins_with("ui_")) and not (src.contains("pressed(\"ui_") or src.contains("get_axis(\"ui_") or src.contains("get_vector(\"ui_") or src.contains("released(\"ui_")))
@@ -380,38 +381,126 @@ func sim_hash(s: Simulation) -> String:
 	return h + str(s.arena.radius)
 
 func t_g1_ac14_camera() -> void:
+	# G1-AC14 as amended by the owner 2026-10-28 (Warlock Sage): follow camera, no pan.
 	var r := GameRules.new()
+	var f: Dictionary = r.cam.follow
+	check("T-G1-AC14o-data-deadzone8-ease0.15-beyond20-hold60", float(f.deadzone_wu) == 8.0 and float(f.ease_fraction_per_tick) == 0.15 and float(f.bounds_wu_beyond_current_radius) == 20.0 and int(f.death_hold_ticks) == 60 and not r.cam.has("pan_speed_wu_per_tick") and not r.cam.has("edge_scroll_margin_px"))
 	var s := sim_with(2)
 	var cam := CameraRig.new(r, 2)
-	cam.start_on(s.players[0].pos)
+	cam.start_on(s.players[0].pos); cam.follow_id = 1
 	check("T-G1-AC14-round-start-centre-own-monkey", cam.centre == s.players[0].pos)
-	var ok := true
-	for d in [Vector2(1,0), Vector2(-1,0), Vector2(0,1), Vector2(0,-1)]:
-		var c2 := CameraRig.new(r, 2); c2.start_on(C)
-		for i in 60: c2.step(d)
-		ok = ok and absf(c2.centre.distance_to(C) - 240.0) <= 0.01
-	check("T-G1-AC14-arrows-60-ticks-240", ok)
-	ok = true
-	for m in [Vector2(0, 180), Vector2(639, 180), Vector2(320, 0), Vector2(320, 359)]:
-		var c3 := CameraRig.new(r, 2); c3.start_on(C)
-		for i in 60: c3.step(Vector2.ZERO, m, true)
-		ok = ok and absf(c3.centre.distance_to(C) - 240.0) <= 0.01
-	check("T-G1-AC14-edge-scroll-60-ticks-240", ok)
-	var c4 := CameraRig.new(r, 2); c4.start_on(C)
-	for i in 200: c4.step(Vector2(1, 0))
-	check("T-G1-AC14-stops-at-312", absf(c4.centre.distance_to(C) - 312.0) < 1e-3)
-	var c5 := CameraRig.new(r, 2); c5.start_on(C)
-	for i in 60: c5.step(Vector2.ZERO, Vector2(0, 180), false)
-	check("T-G1-AC14-unfocused-no-edge-scroll", c5.centre == C)
+	# deadzone: target 8 WU away -> no move; 8.01 -> moves 0.15 x 0.01
+	var c1 := CameraRig.new(r, 2); c1.start_on(C); c1.follow_id = 1
+	var s1 := sim_with(2, [C + Vector2(8, 0), C + Vector2(0, 100)], false)
+	c1.follow_tick(s1.players, s1.arena.radius)
+	var in_dz := c1.centre == C
+	s1.players[0].pos = C + Vector2(8.01, 0)
+	c1.follow_tick(s1.players, s1.arena.radius)
+	check("T-G1-AC14o-deadzone-8", in_dz and absf(c1.centre.x - (C.x + 0.0015)) < 1e-4, "%s in_dz=%s p=%s" % [c1.centre, in_dz, s1.players[0].pos])
+	# ease: 0.15 of the remaining gap beyond the deadzone per tick
+	var c2 := CameraRig.new(r, 2); c2.start_on(C); c2.follow_id = 1
+	s1.players[0].pos = C + Vector2(108, 0)
+	c2.follow_tick(s1.players, s1.arena.radius)
+	var e1 := absf(c2.centre.x - (C.x + 15.0)) < 1e-9
+	c2.follow_tick(s1.players, s1.arena.radius)
+	check("T-G1-AC14o-ease-0.15-of-gap", e1 and absf(c2.centre.x - (C.x + 15.0 + 0.15 * 85.0)) < 1e-9, str(c2.centre))
+	# converges to within the deadzone of a walking monkey
+	var s3 := sim_with(2, [C, C + Vector2(0, 150)], false)
+	var c3 := CameraRig.new(r, 2); c3.start_on(C); c3.follow_id = 1
+	for i in 120:
+		s3.step({1: {"key_walk": Vector2(1, 0)}}); c3.follow_tick(s3.players, s3.arena.radius)
+	for i in 120:
+		s3.step({}); c3.follow_tick(s3.players, s3.arena.radius)
+	check("T-G1-AC14o-follows-walking-monkey", c3.centre.distance_to(s3.players[0].pos) <= 8.01 and c3.centre.x > C.x + 100.0, "cam=%s p=%s" % [c3.centre, s3.players[0].pos])
+	# clamp to the CURRENT radius + 20, recomputed as the arena shrinks
+	var s4 := sim_with(2, [C + Vector2(400, 0), C + Vector2(0, 100)], false)
+	var c4 := CameraRig.new(r, 2); c4.start_on(C); c4.follow_id = 1
+	for i in 300: c4.follow_tick(s4.players, 288.0)
+	var at288 := absf(c4.centre.distance_to(C) - 308.0) < 1e-6
+	c4.follow_tick(s4.players, 100.0)
+	check("T-G1-AC14o-clamp-current-radius-plus-20", at288 and absf(c4.centre.distance_to(C) - 120.0) < 1e-6, str(c4.centre))
+	# death: hold 60 ticks on the death spot, then (no ally in FFA) arena centre
+	var s5 := sim_with(2, [C + Vector2(50, 0), C + Vector2(-50, 0)], false)
+	var c5 := CameraRig.new(r, 2); c5.start_on(C + Vector2(50, 0)); c5.follow_id = 1
+	var p1: PlayerState = s5.players[0]
+	p1.alive = false
+	var spot := p1.pos
+	var held := true
+	for i in 60:
+		c5.follow_tick(s5.players, 288.0)
+		held = held and c5.target == spot
+		p1.pos = C + Vector2(200, 0)   # body moved after death must not matter
+	c5.follow_tick(s5.players, 288.0)
+	check("T-G1-AC14o-death-hold-60-then-centre-no-ally", held and c5.target == C, str(c5.target))
+	# ally: same non-zero team -> follow it after the hold
+	var s6 := sim_with(3, [C + Vector2(50, 0), C + Vector2(-50, 0), C + Vector2(0, 60)], false)
+	s6.players[0].team = 1; s6.players[2].team = 1
+	var c6 := CameraRig.new(r, 3); c6.start_on(C); c6.follow_id = 1
+	s6.players[0].alive = false
+	for i in 61: c6.follow_tick(s6.players, 288.0)
+	check("T-G1-AC14o-death-then-living-ally", c6.follow_id == 3 and c6.target == s6.players[2].pos)
 	check("T-G1-AC14-640x360-integer-no-zoom", r.view_size(2) == Vector2i(640, 360) and r.view_size(8) == Vector2i(640, 360) and not FileAccess.get_file_as_string("res://scenes/main.tscn").contains("zoom"))
+	check("T-G1-AC14o-no-arrow-pan-actions", not InputMap.has_action("cam_left") and not FileAccess.get_file_as_string("res://scripts/client/game.gd").contains("cam.step("))
 	var sa := sim_with(2); var sb := sim_with(2)
 	var da := DummyDriver.new(sa.rules, 3); var db := DummyDriver.new(sb.rules, 3)
-	var cb := CameraRig.new(r, 2); cb.start_on(sb.players[0].pos)
+	var cb := CameraRig.new(r, 2); cb.start_on(sb.players[0].pos); cb.follow_id = 1
 	for i in 600:
 		sa.step({2: da.command_for(sa.players[1], sa.tick_n, sa.arena.radius)})
-		cb.step(Vector2(1 if i % 120 < 60 else -1, 1), Vector2(0, 0), true)
+		cb.follow_tick(sb.players, sb.arena.radius)
 		sb.step({2: db.command_for(sb.players[1], sb.tick_n, sb.arena.radius)})
-	check("T-G1-AC14-sim-hash-identical-with-600-ticks-pan", sim_hash(sa) == sim_hash(sb))
+	check("T-G1-AC14-sim-hash-identical-with-600-ticks-follow", sim_hash(sa) == sim_hash(sb))
+
+# Owner change 2026-10-28 (Warlock Sage), amends G1-AC4: arrow keys walk.
+func t_owner_arrow_walk() -> void:
+	var r := GameRules.new()
+	Controls.bind(r)
+	check("T-G1-AC4o-arrows-bound-to-move", Controls.actions_for_key(KEY_LEFT) == [&"move_left"] and Controls.actions_for_key(KEY_RIGHT) == [&"move_right"] and Controls.actions_for_key(KEY_UP) == [&"move_up"] and Controls.actions_for_key(KEY_DOWN) == [&"move_down"])
+	var ok := true
+	var detail := ""
+	for d in [Vector2(1,0), Vector2(-1,0), Vector2(0,1), Vector2(0,-1), Vector2(1,1), Vector2(-1,1), Vector2(1,-1), Vector2(-1,-1)]:
+		for ci in FIX.size():
+			var s := sim_with(2, [C, C + Vector2(0, 250)], false, [FIX[ci], "cinder"])
+			for i in 60: s.step({1: {"key_walk": d}})
+			var p: PlayerState = s.players[0]
+			var want: Vector2 = C + d.normalized() * p.walk_speed * 60.0
+			if p.pos.distance_to(want) > 0.01: ok = false; detail = "%s %s %s" % [FIX[ci], d, p.pos]
+	check("T-G1-AC4o-8dir-normalized-60-ticks-eq-60xwalk-all-8-monkeys", ok, detail)
+	# same speed as a right-click move
+	var sk := sim_with(2, [C, C + Vector2(0, 250)], false); var so := sim_with(2, [C, C + Vector2(0, 250)], false)
+	so.step({1: {"order": C + Vector2(200, 0)}}); sk.step({1: {"key_walk": Vector2(1, 0)}})
+	for i in 29: so.step({}); sk.step({1: {"key_walk": Vector2(1, 0)}})
+	check("T-G1-AC4o-key-speed-equals-order-speed", sk.players[0].pos.distance_to(so.players[0].pos) < 1e-9)
+	# key press cancels the order; releasing does not resume it
+	var sc := sim_with(2, [C, C + Vector2(0, 250)], false)
+	sc.step({1: {"order": C + Vector2(200, 0)}})
+	for i in 5: sc.step({})
+	sc.step({1: {"key_walk": Vector2(0, -1)}})
+	var cancelled := not sc.players[0].order_active
+	var y0 := sc.players[0].pos
+	for i in 10: sc.step({})
+	check("T-G1-AC4o-key-press-cancels-move-order", cancelled and sc.players[0].pos == y0)
+	# release -> stop (zero velocity next tick)
+	var sr := sim_with(2, [C, C + Vector2(0, 250)], false)
+	for i in 10: sr.step({1: {"key_walk": Vector2(1, 0)}})
+	var q := sr.players[0].pos
+	sr.step({})
+	check("T-G1-AC4o-release-stops", sr.players[0].pos == q and sr.players[0].walk == Vector2.ZERO)
+	# right-click still works (and is not cancelled by keys that stay held)
+	var sh := sim_with(2, [C, C + Vector2(0, 250)], false)
+	sh.step({1: {"key_walk": Vector2(1, 0)}})
+	sh.step({1: {"key_walk": Vector2(1, 0), "order": C + Vector2(0, -100)}})
+	var kept := sh.players[0].order_active
+	for i in 200: sh.step({})
+	check("T-G1-AC4o-rmb-still-works-held-key-does-not-cancel", kept and sh.players[0].pos.distance_to(C + Vector2(0, -100)) < 50.0 + 0.01 and not sh.players[0].order_active)
+	# countdown: arrow keys ignored like every command
+	var sd := sim_with(2, [C, C + Vector2(0, 250)], false)
+	sd.begin_countdown()
+	for i in 30: sd.step({1: {"key_walk": Vector2(1, 0)}})
+	check("T-G1-AC4o-countdown-ignores-keys", sd.players[0].pos == C)
+	# W/A/D still produce nothing
+	var sw := sim_with(2, [C, C + Vector2(0, 200)], false)
+	for i in 60: sw.step({})
+	check("T-G1-AC4-WAD-60-ticks-zero-displacement-still", sw.players[0].pos == C and Controls.actions_for_key(KEY_W).is_empty() and Controls.actions_for_key(KEY_A).is_empty())
 
 # ---------------- HP ----------------
 func t_g1_ac15_hp() -> void:
@@ -1115,8 +1204,8 @@ func t_q_3d_view_layer() -> void:
 	var d1 := wm.project(C + Vector2(1, 0)) - wm.project(C)
 	check("T-Q-AC14-perspective-fov70h-43v-pitch56-yaw0-1wu-1px-at-centre", wm.fov_deg == 70.0 and wm.fov_axis == "horizontal" and absf(wm.fov_v_deg - 43.0) < 0.05 and wm.pitch_deg == 56.0 and absf(d1.x - 1.0) < 1e-6 and absf(d1.y) < 1e-9 and wm.project(C).distance_to(Vector2(320, 180)) < 1e-6 and absf(wm.project(C + Vector2(0, -50)).x - 320.0) < 1e-6 and wm.project(C + Vector2(0, -50)).y < 180.0, "dist=%.3f fov_v=%.3f" % [wm.dist, wm.fov_v_deg])
 	var cam := CameraRig.new(r, 2); cam.start_on(C)
-	cam.step(Vector2(1, 0)); wm.set_look(cam.centre)
-	check("T-Q-AC14-pan-4wu-per-tick-moves-3d-look", absf(wm.look.x - C.x - 4.0) < 1e-9 and wm.camera_transform().origin.distance_to(WorldMap.to3(C + Vector2(4, 0)) - wm.fwd * wm.dist) < 1e-6)
+	cam.centre = C + Vector2(4, 0); wm.set_look(cam.centre)
+	check("T-Q-AC14-camera-centre-moves-3d-look", absf(wm.look.x - C.x - 4.0) < 1e-9 and wm.camera_transform().origin.distance_to(WorldMap.to3(C + Vector2(4, 0)) - wm.fwd * wm.dist) < 1e-6)
 	# G1-AC52: WU <-> (x, 0, y) and screen -> ray -> y=0 -> WU round trips over the whole screen
 	var worst_wu := 0.0; var worst_px := 0.0; var n := 0
 	for sy in range(0, 361, 12):

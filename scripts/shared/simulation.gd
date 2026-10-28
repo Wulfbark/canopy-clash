@@ -55,6 +55,7 @@ func start_round(spawns: Array = []) -> void:
 		p.path.clear()
 		p.steer_locked = false
 		p.fixture_walk_dir = Vector2.ZERO
+		p.key_dir = Vector2.ZERO
 		p.alive = true
 		p.eliminated_tick = -1
 		p.in_water = false
@@ -90,7 +91,9 @@ func stop_order(p: PlayerState) -> void:
 ## Walk displacement for this tick toward the next waypoint at the monkey's walk speed, no overshoot.
 func _walk_step(p: PlayerState) -> Vector2:
 	if p.fixture_walk_dir != Vector2.ZERO: return p.fixture_walk_dir.normalized() * p.walk_speed
-	if not p.order_active or p.steer_locked: return Vector2.ZERO
+	if p.steer_locked: return Vector2.ZERO
+	if p.key_dir != Vector2.ZERO: return p.key_dir.normalized() * p.walk_speed   # arrow walk, same speed as orders
+	if not p.order_active: return Vector2.ZERO
 	var budget := p.walk_speed
 	var at := p.pos
 	while not p.path.is_empty():
@@ -197,6 +200,14 @@ func step(inputs := {}) -> void:
 			o.sunk_tick = tick_n
 			_olog("[server] obstacle removed (sunk) %s#%d tick=%d radius=%.1f" % [o.kind, o.id, tick_n, arena.radius])
 	# 2 commands (L): move order (RMB), stop (S); fixture-only direct walk
+	for p in players:
+		if not p.alive: continue
+		# owner 2026-10-28 (amends G1-AC4): held arrow keys walk; a NEW key press cancels any move order
+		var kw: Vector2 = inputs.get(p.id, {}).get("key_walk", Vector2.ZERO)
+		kw = Vector2(signf(kw.x), signf(kw.y))
+		var pressed := (kw.x != 0.0 and kw.x != p.key_dir.x) or (kw.y != 0.0 and kw.y != p.key_dir.y)
+		if pressed and p.order_active: stop_order(p)
+		p.key_dir = kw
 	for p in players:
 		if p.alive and inputs.has(p.id):
 			var c: Dictionary = inputs[p.id]
