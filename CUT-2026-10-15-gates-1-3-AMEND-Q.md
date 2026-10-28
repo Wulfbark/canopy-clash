@@ -138,7 +138,7 @@ All Gate 1 ACs may pass on primitives (milestone 5); AC11, AC22 and AC29 are re-
 - Golden-image tolerance and the G1-AC52 0.5 WU round-trip bound are new numbers proposed here [GUESS]; they need the owner's OK under rule 5.
 - G1-AC50 assumes float64 determinism across the two client builds; it holds because the simulation code is byte-identical (G1-AC51).
 
-## Owner answers to the section 6 questions (relayed 2026-10-16 11:01 AM PT via Warlock Sage and Canopy Clash; these replace the defaults above; the owner still has to confirm here)
+## Owner answers to the section 6 questions (relayed 2026-10-16 11:01 AM PT via Warlock Sage and Canopy Clash; these replace the defaults above; confirmed by the owner in PM bot chat 2026-10-16 11:03 AM PT with "Approve Q")
 - Q-A1: The camera is perspective, about 70° FOV, replacing orthographic. AC8, AC35 and AC37 are measured in world space on the y=0 plane, using unproject.
 - Q-A2: The 3D world renders at native resolution. The UI renders at a logical 640x360 and is integer-scaled. G1-AC3 is reworded to match.
 - Q-A3: Pitch is 56°, and the camera doesn't rotate.
