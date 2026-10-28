@@ -34,3 +34,9 @@ Open decisions: (a) keep going with 3D, or ship the 2D Gate 1 at 1683a51 first; 
 - AC12 (camera): PASS, signed off by Warlock Sage for Barked. Review: qa/ac12-design-review-warlock-sage-2026-10-27.md (16/18 checks pass, 0 fail).
 - AC10 (hands-on playtest): OPEN. The 2D ship holds until Barked plays the build or directly moves AC10 to 3D Gate 1.
 - Non-blocking backlog (scope frozen at Q, so these wait until after 3D Gate 1): offset the telegraph arrow one stack slot inward with its own tint when it overlaps a player arrow; re-cut the 2-off-screen fixture; add a test for no camera drag and no snap key.
+
+## 2026-10-27 11:09 PM PDT ruling (Warlock Sage for Barked, who replied "Whatever you suggest." in Warlock's chat)
+- 2D Gate 1 at 1683a51 ships as an internal checkpoint now and stays the AC50 replay baseline.
+- AC10 (owner hands-on playtest) is NOT waived. It carries to 3D Gate 1, and Barked plays the 3D Gate 1 build before it ships.
+- The 3D port starts now under Amendment Q. 3D Gate 1 = 47 ACs + carried AC10.
+- QA's M/N/O block still stands until Barked confirms directly in QA bot's chat. The 3D Gate 1 QA run needs that confirmation.

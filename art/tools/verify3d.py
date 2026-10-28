@@ -71,6 +71,26 @@ def main():
             else: ok = 0.9 * rad <= g <= 1.1 * rad; rule = "ground ring (y<1.5) within r +/-10%"
             r["footprint"] = {"r": rad, "ground_max": round(g, 2), "extent_max": round(allr, 2), "rule": rule}
             check(ok, f"{aid} footprint r={rad}: ground {g:.2f}, extent {allr:.2f} ({rule})")
+        hull, body = [], []
+        for mesh in js["meshes"]:
+            for pr in mesh["primitives"]:
+                P = np.array(acc(pr["attributes"]["POSITION"])); I = np.array(acc(pr["indices"])).reshape(-1, 3)
+                (hull if js["materials"][pr["material"]]["name"] == "outline" else body).append(P[I])
+        if hull:   # inverted hull: every closed outline shell (faces joined by shared positions) must enclose negative volume
+            T = np.concatenate(hull); key = {}; par = list(range(len(T)))
+            def f(x):
+                while par[x] != x: par[x] = par[par[x]]; x = par[x]
+                return x
+            for ti, t in enumerate(T):
+                for v in map(tuple, np.round(t, 4)):
+                    if v in key: par[f(ti)] = f(key[v])
+                    else: key[v] = ti
+            vol = {}
+            for ti, t in enumerate(T): k = f(ti); vol[k] = vol.get(k, 0.0) + float(np.dot(t[0], np.cross(t[1], t[2]))) / 6
+            neg = sum(1 for v in vol.values() if v < 0)
+            r["hull_faces"] = len(T); r["hull_shells"] = len(vol); r["hull_shells_inward"] = neg; r["hull_faces_inward_gen3d"] = m.get("hull_faces_inward")
+            check(neg == len(vol) and m.get("hull_faces_inward") == len(T) == m.get("outline_tris"),
+                  f"{aid} outline hull winding: {neg}/{len(vol)} shells inward (glTF signed volume), {m.get('hull_faces_inward')}/{len(T)} faces opposite their body face (gen3d)")
         if m.get("kind") == "monkey":
             names = [js["nodes"][j]["name"] for j in js["skins"][0]["joints"]]
             clips = sorted(a["name"] for a in js.get("animations", []))

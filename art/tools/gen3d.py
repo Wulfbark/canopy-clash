@@ -53,6 +53,9 @@ def _orient(vs, tris, centre, outward=True):
         out.append(t if good == outward else (t[0], t[2], t[1]))
     return out
 
+def _tn(vs, t):
+    a, b, c = (Vector(vs[k]) for k in t); return (b - a).cross(c - a)
+
 def ellipsoid(c, r, u=8, v=5, M=None):
     c = Vector(c); M = M or Matrix.Identity(3); vs = []
     vs.append(c + M @ Vector((0, 0, r[2])))
@@ -134,8 +137,15 @@ class Model:
             self.tris.append(tuple(base + k for k in t)); self.col.append("outline"); self.bone.append(bone); self.slot.append("outline")
         return self
     def part(self, fn, colour, bone=None, slot=None, hull=True):
-        self.add(fn(0.0), colour, bone, slot)
-        if hull: self.add_hull(fn, bone)
+        n0 = len(self.tris); self.add(fn(0.0), colour, bone, slot)
+        if hull:
+            n1 = len(self.tris); self.add_hull(fn, bone)
+            # hull face k is the body face k pushed out by HULL: its winding must be the reverse (normal points inward)
+            assert len(self.tris) - n1 == n1 - n0
+            for k in range(n1 - n0):
+                nb = _tn(self.vs, self.tris[n0 + k]); nh = _tn(self.vs, self.tris[n1 + k])
+                assert nb.dot(nh) < 0, ("hull face not inward", k)
+                self.hull_ok = getattr(self, "hull_ok", 0) + 1
 
 _IMG = None
 def atlas_image():
@@ -288,13 +298,13 @@ def monkey_model(name, P, J):
         m.part(lambda h: box((tx / 2, 0, hz + tz * 0.5), (0.8 + 2 * h, ty * 0.5 + 2 * h, tz * 0.6 + 2 * h)), fur, "spine")
     elif kind == "bell":
         hn = math.radians(P.get("hunch", 0))
-        m.part(lambda h: tube((0.6, 0, hz - 1.0), (1.4, 0, hz + tz), tx + h, 1.6 + h, 9), dom, "spine")
-        m.part(lambda h: tube((0.6, 0, hz - 1.0), (0.6, 0, hz + 0.6), tx + 0.4 + h, tx + 0.2 + h, 9, caps=False), acc, "hips")
+        m.part(lambda h: tube((0.6, 0, hz + 0.6), (1.4, 0, hz + tz), tx + 0.8 + h, 1.6 + h, 9), dom, "spine")
+        m.part(lambda h: tube((0.6, 0, hz + 0.6), (0.6, 0, hz + 1.8), tx + 1.2 + h, tx + 0.9 + h, 9, caps=False), acc, "hips")
     elif kind == "coat":
         m.part(lambda h: tube((0, 0, hz - 2.6), (0, 0, hz + tz), tx + h, tx * 0.8 + h, 7), dom, "spine")
         m.part(lambda h: tube((0, 0, hz + tz - 1.0), (0, 0, hz + tz + 1.4), tx * 1.1 + h, tx * 0.7 + h, 7), acc, "chest")
     elif kind == "slim":
-        m.part(lambda h: ellipsoid((0, 0, hz + tz * 0.5), (tx / 2 + 0.6 + h, ty / 2 + h, tz * 0.55 + h), 8, 5), fur, "spine")
+        m.part(lambda h: ellipsoid((0, 0, hz + tz * 0.5), (tx / 2 + 0.6 + h, ty / 2 + h, tz * 0.55 + h), 8, 4), fur, "spine")
         m.part(lambda h: tube((0, 0, hz + tz * 0.2), (0, 0, hz + tz * 0.38), ty / 2 + 0.5 + h, ty / 2 + 0.5 + h, 8, caps=False), acc, "spine")
         m.part(lambda h: tube((0, 0, hz + tz * 0.38), (0, 0, hz + tz * 1.0), ty / 2 + 0.3 + h, ty / 2 - 0.2 + h, 8, caps=False), dom, "chest")
     elif kind == "flare":
@@ -331,6 +341,16 @@ def monkey_model(name, P, J):
             m.part(lambda h, s=s: tube(J["forearm." + s][0], J["forearm." + s][1], 0.9 + h, 0.8 + h, 4), fur, "forearm." + s)
         f = P.get("fist", 1.3)
         m.part(lambda h, s=s, f=f: ellipsoid(J["hand." + s][0] + (J["hand." + s][1] - J["hand." + s][0]) * 0.3, (f + h, f + h, f + h), 6, 4), skin, "hand." + s)
+    # ---- shoulder region (weighted to shoulder.L/R). Arms start at the shoulder tip by design; where the torso is
+    # narrower than the shoulder span (boulder, brutus, sage) a short tube bridges the gap, and Patch's poncho gets
+    # shoulder pads so the poncho can follow the shoulders. Tuck, cinder, flick, kip: torso already covers the bone.
+    for s in ("L", "R"):
+        sb, so = J["shoulder." + s]
+        if name in ("boulder", "brutus", "sage"):
+            m.part(lambda h, sb=sb, so=so: tube(sb, so, 1.3 + h, 1.2 + h, 5 if name != "sage" else 4), fur, "shoulder." + s)
+        elif kind == "bell":
+            c = (sb + so) / 2 + Vector((0.8, 0, -0.3))
+            m.part(lambda h, c=c: ellipsoid(c, (1.9 + h, 1.6 + h, 1.3 + h), 6, 3), dom, "shoulder." + s)
     # ---- legs
     for s in ("L", "R"):
         if kind not in ("bell", "coat") or True:
@@ -423,10 +443,11 @@ def build_monkey(name):
     ob.parent = arm; mod = ob.modifiers.new("Armature", "ARMATURE"); mod.object = arm
     add_clips(arm)
     tris = tri_count(ob); hull = sum(1 for c in mdl.slot if c == "outline")
+    assert mdl.hull_ok == hull, (name, mdl.hull_ok, hull)   # every outline face checked (eyes use the outline colour but slot "eyes")
     assert tris <= BUDGET[name] <= 1500, (name, tris, BUDGET[name])
     path = os.path.join(SRC, "monkey", "mon_" + name)
     save_and_export(path, export_anim=True)
-    return {"id": "mon_" + name, "kind": "monkey", "tris_blender": tris, "outline_tris": hull, "budget": BUDGET[name],
+    return {"id": "mon_" + name, "kind": "monkey", "tris_blender": tris, "outline_tris": hull, "hull_faces_inward": mdl.hull_ok, "budget": BUDGET[name],
             "collision_radius_wu": P["r"], "forward": "-Z (glTF/Godot)", "bones": len(arm.data.bones), "deform_bones": sum(1 for b in arm.data.bones if b.use_deform),
             "clips": {c: CLIPS[c][0] for c in CLIPS}, "top_z": round(max(v[2] for v in mdl.vs), 3),
             "socket_marker_z": round(J["socket_marker"][0].z, 3)}, (arm, ob)

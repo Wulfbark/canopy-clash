@@ -2,47 +2,52 @@
  "assets": {
   "_silhouette_iou": {
    "camera": "perspective, 70 deg horizontal FOV, 56 deg pitch, yaw 0, 1920x1080 (logical 640x360 x3)",
-   "max": 0.743,
-   "mean_of_pair_worst": 0.567,
+   "max": 0.746,
+   "mean_of_pair_worst": 0.58,
    "pairs": 28,
    "views": 80,
    "worst_by_screen_position": {
-    "bottom_left": 0.713,
-    "bottom_right": 0.71,
-    "centre": 0.694,
+    "bottom_left": 0.714,
+    "bottom_right": 0.718,
+    "centre": 0.746,
     "top_left": 0.743,
     "top_right": 0.743
    },
    "worst_pairs": [
+    [
+     "patch-tuck",
+     0.746,
+     "run|7|centre|180"
+    ],
     [
      "cinder-flick",
      0.743,
      "idle|1|top_right|45"
     ],
     [
+     "boulder-patch",
+     0.722,
+     "idle|1|top_left|180"
+    ],
+    [
+     "flick-patch",
+     0.716,
+     "run|7|centre|0"
+    ],
+    [
      "boulder-tuck",
-     0.693,
+     0.715,
      "run|7|top_left|225"
     ],
     [
      "boulder-brutus",
-     0.68,
+     0.686,
      "idle|1|top_left|315"
     ],
     [
-     "boulder-patch",
-     0.68,
-     "run|7|top_left|180"
-    ],
-    [
-     "flick-patch",
-     0.68,
-     "run|7|centre|0"
-    ],
-    [
-     "patch-tuck",
-     0.667,
-     "run|7|centre|180"
+     "boulder-flick",
+     0.662,
+     "run|7|bottom_right|315"
     ],
     [
      "boulder-cinder",
@@ -55,14 +60,9 @@
      "run|7|top_left|270"
     ],
     [
-     "boulder-flick",
-     0.634,
-     "idle|1|centre|0"
-    ],
-    [
-     "flick-kip",
-     0.608,
-     "idle|1|bottom_right|135"
+     "kip-patch",
+     0.611,
+     "run|7|top_right|135"
     ]
    ]
   },
@@ -82,9 +82,13 @@
     "r": 9.0,
     "rule": "ground contact (y<1.5) <= r (arms/tail extent reported, not gated)"
    },
+   "hull_faces": 664,
+   "hull_faces_inward_gen3d": 664,
+   "hull_shells": 24,
+   "hull_shells_inward": 24,
    "joints": 29,
-   "tris_blender": 1288,
-   "tris_gltf": 1288,
+   "tris_blender": 1352,
+   "tris_gltf": 1352,
    "validator": {
     "errors": 0,
     "version": "2.0.0-dev.3.10",
@@ -107,9 +111,13 @@
     "r": 8.5,
     "rule": "ground contact (y<1.5) <= r (arms/tail extent reported, not gated)"
    },
+   "hull_faces": 684,
+   "hull_faces_inward_gen3d": 684,
+   "hull_shells": 25,
+   "hull_shells_inward": 25,
    "joints": 29,
-   "tris_blender": 1328,
-   "tris_gltf": 1328,
+   "tris_blender": 1392,
+   "tris_gltf": 1392,
    "validator": {
     "errors": 0,
     "version": "2.0.0-dev.3.10",
@@ -132,6 +140,10 @@
     "r": 7.0,
     "rule": "ground contact (y<1.5) <= r (arms/tail extent reported, not gated)"
    },
+   "hull_faces": 524,
+   "hull_faces_inward_gen3d": 524,
+   "hull_shells": 21,
+   "hull_shells_inward": 21,
    "joints": 29,
    "tris_blender": 1072,
    "tris_gltf": 1072,
@@ -157,6 +169,10 @@
     "r": 6.0,
     "rule": "ground contact (y<1.5) <= r (arms/tail extent reported, not gated)"
    },
+   "hull_faces": 544,
+   "hull_faces_inward_gen3d": 544,
+   "hull_shells": 24,
+   "hull_shells_inward": 24,
    "joints": 29,
    "tris_blender": 1112,
    "tris_gltf": 1112,
@@ -182,6 +198,10 @@
     "r": 5.5,
     "rule": "ground contact (y<1.5) <= r (arms/tail extent reported, not gated)"
    },
+   "hull_faces": 632,
+   "hull_faces_inward_gen3d": 632,
+   "hull_shells": 22,
+   "hull_shells_inward": 22,
    "joints": 29,
    "tris_blender": 1288,
    "tris_gltf": 1288,
@@ -202,14 +222,18 @@
    ],
    "colours_used": 7,
    "footprint": {
-    "extent_max": 7.94,
+    "extent_max": 8.74,
     "ground_max": 4.26,
     "r": 7.0,
     "rule": "ground contact (y<1.5) <= r (arms/tail extent reported, not gated)"
    },
+   "hull_faces": 534,
+   "hull_faces_inward_gen3d": 534,
+   "hull_shells": 21,
+   "hull_shells_inward": 21,
    "joints": 29,
-   "tris_blender": 996,
-   "tris_gltf": 996,
+   "tris_blender": 1092,
+   "tris_gltf": 1092,
    "validator": {
     "errors": 0,
     "version": "2.0.0-dev.3.10",
@@ -232,9 +256,13 @@
     "r": 6.5,
     "rule": "ground contact (y<1.5) <= r (arms/tail extent reported, not gated)"
    },
+   "hull_faces": 636,
+   "hull_faces_inward_gen3d": 636,
+   "hull_shells": 26,
+   "hull_shells_inward": 26,
    "joints": 29,
-   "tris_blender": 1280,
-   "tris_gltf": 1280,
+   "tris_blender": 1296,
+   "tris_gltf": 1296,
    "validator": {
     "errors": 0,
     "version": "2.0.0-dev.3.10",
@@ -257,6 +285,10 @@
     "r": 8.0,
     "rule": "ground contact (y<1.5) <= r (arms/tail extent reported, not gated)"
    },
+   "hull_faces": 512,
+   "hull_faces_inward_gen3d": 512,
+   "hull_shells": 24,
+   "hull_shells_inward": 24,
    "joints": 29,
    "tris_blender": 1048,
    "tris_gltf": 1048,

@@ -13,12 +13,13 @@
    "collision_radius_wu": 9.0,
    "deform_bones": 25,
    "forward": "-Z (glTF/Godot)",
+   "hull_faces_inward": 664,
    "id": "mon_boulder",
    "kind": "monkey",
-   "outline_tris": 632,
+   "outline_tris": 664,
    "socket_marker_z": 23.37,
    "top_z": 19.51,
-   "tris_blender": 1288
+   "tris_blender": 1352
   },
   {
    "bones": 29,
@@ -33,12 +34,13 @@
    "collision_radius_wu": 8.5,
    "deform_bones": 26,
    "forward": "-Z (glTF/Godot)",
+   "hull_faces_inward": 684,
    "id": "mon_brutus",
    "kind": "monkey",
-   "outline_tris": 652,
+   "outline_tris": 684,
    "socket_marker_z": 23.73,
    "top_z": 19.89,
-   "tris_blender": 1328
+   "tris_blender": 1392
   },
   {
    "bones": 29,
@@ -53,6 +55,7 @@
    "collision_radius_wu": 8.0,
    "deform_bones": 26,
    "forward": "-Z (glTF/Godot)",
+   "hull_faces_inward": 512,
    "id": "mon_tuck",
    "kind": "monkey",
    "outline_tris": 512,
@@ -73,12 +76,13 @@
    "collision_radius_wu": 7.0,
    "deform_bones": 26,
    "forward": "-Z (glTF/Godot)",
+   "hull_faces_inward": 534,
    "id": "mon_patch",
    "kind": "monkey",
-   "outline_tris": 486,
+   "outline_tris": 534,
    "socket_marker_z": 27.36,
    "top_z": 23.53,
-   "tris_blender": 996
+   "tris_blender": 1092
   },
   {
    "bones": 29,
@@ -93,6 +97,7 @@
    "collision_radius_wu": 7.0,
    "deform_bones": 26,
    "forward": "-Z (glTF/Godot)",
+   "hull_faces_inward": 524,
    "id": "mon_cinder",
    "kind": "monkey",
    "outline_tris": 524,
@@ -113,12 +118,13 @@
    "collision_radius_wu": 6.5,
    "deform_bones": 26,
    "forward": "-Z (glTF/Godot)",
+   "hull_faces_inward": 636,
    "id": "mon_sage",
    "kind": "monkey",
-   "outline_tris": 628,
+   "outline_tris": 636,
    "socket_marker_z": 28.115,
    "top_z": 25.745,
-   "tris_blender": 1280
+   "tris_blender": 1296
   },
   {
    "bones": 29,
@@ -133,6 +139,7 @@
    "collision_radius_wu": 6.0,
    "deform_bones": 26,
    "forward": "-Z (glTF/Godot)",
+   "hull_faces_inward": 544,
    "id": "mon_flick",
    "kind": "monkey",
    "outline_tris": 544,
@@ -153,6 +160,7 @@
    "collision_radius_wu": 5.5,
    "deform_bones": 26,
    "forward": "-Z (glTF/Godot)",
+   "hull_faces_inward": 632,
    "id": "mon_kip",
    "kind": "monkey",
    "outline_tris": 632,
