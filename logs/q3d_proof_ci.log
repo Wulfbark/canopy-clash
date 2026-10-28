@@ -2,28 +2,29 @@
 [client3d] arena3d instanced select_tick=4 sel_visible=true
 [client3d] renderer=llvmpipe (LLVM 19.1.7, 256 bits) method=gl_compatibility camera=perspective fov=70.0(horizontal) fov_v=43.00 keep=0 pitch=56.0 yaw=0 roll=0 dist=457.007 sun_az=135 sun_el=50 shadows=true window=(1920, 1080) logical=(640.0, 360.0)
 [proj] tick=1 look=(176.000,180.000) camera3d_vs_worldmap_max_px=0.000088 footprint=[(-259.7693, -115.6685), (611.7693, -115.6685), (428.8312, 351.5453), (-76.83121, 351.5453)]
-[shot] saved /tmp/tmp.48nH3dr4an/run1.png
+[shot] saved /tmp/tmp.5ayEQprDw8/run1.png
 [client3d] 3d resources preloaded behind select screen global_tick=0 select_tick=0 scenes=18 arena3d_instanced=false
 [client3d] arena3d instanced select_tick=4 sel_visible=true
 [client3d] renderer=llvmpipe (LLVM 19.1.7, 256 bits) method=gl_compatibility camera=perspective fov=70.0(horizontal) fov_v=43.00 keep=0 pitch=56.0 yaw=0 roll=0 dist=457.007 sun_az=135 sun_el=50 shadows=true window=(1920, 1080) logical=(640.0, 360.0)
 [proj] tick=2 look=(176.000,180.000) camera3d_vs_worldmap_max_px=0.000088 footprint=[(-259.7693, -115.6685), (611.7693, -115.6685), (428.8312, 351.5453), (-76.83121, 351.5453)]
-[shot] saved /tmp/tmp.48nH3dr4an/run2.png
+[shot] saved /tmp/tmp.5ayEQprDw8/run2.png
 [img-tol] consecutive_runs pixels=2073600 over8=0 (0.000%) max_diff=0 tol=99.5%@8,max64 PASS
-[img-tol] golden_vs_ci_info pixels=2073600 over8=0 (0.000%) max_diff=0 tol=99.5%@8,max64 PASS
+[img-tol] golden_vs_ci_info pixels=2073600 over8=315 (0.015%) max_diff=255 tol=99.5%@8,max64 FAIL
+[img-tol] golden differs on this GL stack (informational, not gating)
 [edge3d] tick=0 server_radius=288.000 gameplay_camera_rays=36 visible=18 worst_gap=-0.250 method=unproject_y0
-[edge] tick=0 server_radius=288.000 rays=360 worst_ray_gap=-1.029 median_edge=287.662 min_ray=286.971 max_ray=287.963 platform_pixels=260461 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=139 layer=platform_offscreen_624x624
+[edge] tick=0 server_radius=288.000 rays=360 worst_ray_gap=-1.029 median_edge=287.662 min_ray=286.971 max_ray=287.963 platform_pixels=260600 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=0 layer=platform_offscreen_624x624
 [edge3d] tick=198 server_radius=276.000 gameplay_camera_rays=36 visible=18 worst_gap=-1.000 method=unproject_y0
-[edge] tick=198 server_radius=276.000 rays=360 worst_ray_gap=-4.334 median_edge=274.566 min_ray=271.666 max_ray=275.976 platform_pixels=236933 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=237 layer=platform_offscreen_624x624
+[edge] tick=198 server_radius=276.000 rays=360 worst_ray_gap=-4.334 median_edge=274.566 min_ray=271.666 max_ray=275.976 platform_pixels=237070 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=102 layer=platform_offscreen_624x624
 [edge3d] tick=396 server_radius=264.000 gameplay_camera_rays=36 visible=19 worst_gap=-2.000 method=unproject_y0
-[edge] tick=396 server_radius=264.000 rays=360 worst_ray_gap=-4.326 median_edge=262.668 min_ray=259.674 max_ray=263.993 platform_pixels=216675 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=227 layer=platform_offscreen_624x624
+[edge] tick=396 server_radius=264.000 rays=360 worst_ray_gap=-4.326 median_edge=262.668 min_ray=259.674 max_ray=263.993 platform_pixels=216809 max_outside_gap=0.000 nonwater_beyond_r=0 water_inside_r-3=94 layer=platform_offscreen_624x624
 [ac8-3d] topdown_worst=4.334 gameplay_worst=2.000 beyond_r=0 limit 5.0 PASS
 [n-qc1-3d] sample pixels=5280 (fixed set) base_mean_grey=174.428; crack texels masked per frame by the ID pass (R channel)
 [n-qc1-3d] base frame texel check: 5280/5280 sample pixels equal a floor-sheet grass texel exactly (display values, no lighting)
 [n-qc1-3d] RESULT PASS
-[ac39-3d] no ring lines/seams: 0 of 244406 interior platform pixels are not a floor-sheet texel PASS
+[ac39-3d] no ring lines/seams/holes: 0 non-texel + 0 transparent (hole) of 244580 interior platform pixels PASS
 [ac39-3d] shoreline grey: rim=185.5 (n=10736) foam=239.0 (n=2812) water=92.0 (n=31864) |rim-water|=93.5 |foam-water|=147.0 (>= 40) PASS
 [ac39-3d] RESULT PASS
-[ac22-fade] c_under.png disc_px=27889 differ=19065 (68.4%) min 50% PASS
-[ac22-fade] c_behind.png disc_px=27889 differ=18258 (65.5%) min 50% PASS
+[ac22-fade] c_under.png disc_px=27889 differ=19066 (68.4%) min 50% PASS
+[ac22-fade] c_behind.png disc_px=27889 differ=18259 (65.5%) min 50% PASS
 [ac22-fade] RESULT PASS
 [q3d-proof] RESULT PASS

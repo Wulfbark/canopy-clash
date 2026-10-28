@@ -112,6 +112,22 @@ func _make_platform() -> void:
 	platform_proof.layers = LAYER_PROOF
 	platform_proof.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(platform_proof)
+	# G1-AC39 (QA 0b18956): Art's ter_platform is split into 4 material surfaces whose shared edges are not welded,
+	# so the rasteriser leaves pixel cracks (174 holes in the top-down proof, a ~150 px diagonal). A flat crack-filler
+	# quad under each copy, same shader + material (texture is world-position based, so it is identical texel-for-
+	# texel), shows through any crack. 0.05 units below y = 0: cosmetic only; Art's mesh stays the visible surface.
+	for src in [platform, platform_proof]:
+		var under := MeshInstance3D.new()
+		var qm := PlaneMesh.new()
+		var half := 336.0 + 8.0   # Art platform disc r 336 (+ margin); the shader cuts at the server radius
+		qm.size = Vector2(half * 2.0, half * 2.0)
+		under.name = String(src.name) + "Filler"
+		under.mesh = qm
+		under.position = src.position + Vector3(0, -0.05, 0)
+		under.material_override = src.material_override
+		under.layers = src.layers
+		under.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(under)
 	var wmesh: Mesh = mesh_of(MODELS.water)    # Art ter_water (2 tris, y -0.5); foam/colour from water3d shader
 	water = MeshInstance3D.new()
 	water.name = "Water"
