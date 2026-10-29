@@ -229,14 +229,19 @@
       [
         "fx_arc_light",
         4.0,
-        0.85
+        0.55
+      ],
+      [
+        "fx_white",
+        1.8,
+        0.45
       ]
     ],
     "strip_col": "fx_arc_dark",
     "strip_alpha": 0.25,
     "strip_r": 3.0,
     "strip_step_wu": 8.0,
-    "crater_r": 3.0,
+    "crater_r": 3.5,
     "crater_col": "earth_dark",
     "crater_alpha": 0.9,
     "crater_cracks": 6,
@@ -245,13 +250,13 @@
     "trench_alpha": 0.4,
     "trench_step_wu": 6.0,
     "smoke": 7,
-    "smoke_life_ticks": 90,
-    "smoke_alpha": 0.5,
+    "smoke_life_ticks": 150,
+    "smoke_alpha": 0.8,
     "smoke_r": [
-      2.0,
-      5.0
+      2.5,
+      5.5
     ],
-    "smoke_rise": 0.16,
+    "smoke_rise": 0.1,
     "sparks": 6,
     "spark_life_ticks": 18,
     "spark_col": "fx_arc_light",
@@ -276,7 +281,10 @@
     "_addendum_h": "Owner 2026-10-28 (Addendum H notes): one jagged main bolt, 2-4 short forks hugging the stroke, no sub-branches/web; applies to Fireball Bomb lightning too",
     "_addendum_i": "I1 one coherent stroke: no braid strand (it read as a second parallel line); sheath edge/inner/core passes share one centreline. Impact frame shows the 3 WU crater, 4 WU fx_arc_light ground glow, smoke wisps.",
     "glow_hold_ticks": 24,
-    "glow_falloff": 0.3
+    "glow_falloff": 0.4,
+    "glow_y": 0.03,
+    "crater_y": 0.025,
+    "_addendum_j": "J1 crater_r is a radius (3.5 WU, ragged ~6 WU across). J2 glow full 4 WU radius blue-white 0.5 at crater + white hot centre, fade to 0 (falloff 0.4), drawn above crater+grass (glow_y). J3 smoke 150 ticks (2.5 s life, still ~0.3 alpha at 1.5 s) at 0.8, slower rise so wisps stay near the crater for 1.5 s. Crater drawn at every strike point (hit or end of range)."
   },
   "bananarang": {
     "height_wu": 7.0,

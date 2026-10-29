@@ -31,12 +31,13 @@
       ],
       "range": [
         40,
-        80
+        132
       ],
       "frames": {
         "telegraph": 41,
         "flight": 42,
-        "impact": 54
+        "impact": 44,
+        "smoke": 130
       }
     },
     "bananarang": {
@@ -176,6 +177,21 @@
         "impact": 58
       },
       "_note": "Addendum I6: slam centred on the largest mud circle (seed 15, centre (246,213) r 19.5 WU) so cracks and dust sit on dirt; the gameplay ring radius exceeds the patch"
+    },
+    "lightning_ground": {
+      "args": [
+        "--fixture-layout",
+        "--spell-demo=lightning_ground"
+      ],
+      "range": [
+        40,
+        132
+      ],
+      "frames": {
+        "impact": 43,
+        "brighten": 45,
+        "smoke": 130
+      }
     }
   },
   "zoom": {

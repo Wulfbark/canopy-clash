@@ -693,7 +693,7 @@ func _lightning(f: Dictionary) -> void:
 	_puff(t, int(L.caster_flash_ticks), WorldMap.to3(f.a + dir * 3.0, h), Vector3.ZERO, [float(L.caster_flash_r), float(L.caster_flash_r)], [col("fx_arc_light")], 0.9, "halo", 1.0)
 	# ground glow under the impact and a faint strip along the line
 	for gl in L.glow:
-		_decal(t, int(L.glow_ticks), f.b, Vector2.ONE * float(gl[1]), 0.0, col(String(gl[0])), float(gl[2]), 0, 0.0, float(L.glow_falloff), "glow", 0.012, int(L.glow_hold_ticks))   # I1 glow under the crater (ring of blue-white round it), holds, then fades to 0
+		_decal(t, int(L.glow_ticks), f.b, Vector2.ONE * float(gl[1]), 0.0, col(String(gl[0])), float(gl[2]), 0, 0.0, float(L.glow_falloff), "glow", float(L.glow_y), int(L.glow_hold_ticks))   # I1 glow under the crater (ring of blue-white round it), holds, then fades to 0
 	var ns := int(ceil(dist / float(L.strip_step_wu)))
 	for i in ns + 1:
 		_decal(t, int(L.glow_ticks), f.a + line * float(i) / maxf(1.0, ns), Vector2.ONE * float(L.strip_r), 0.0, col(String(L.strip_col)), float(L.strip_alpha), 0, 0.0, 1.0, "glow", 0.02)
@@ -701,8 +701,8 @@ func _lightning(f: Dictionary) -> void:
 	var nt := int(ceil(dist / float(L.trench_step_wu)))
 	for i in range(1, nt + 1):
 		_decal(t, int(L.crater_life_ticks), f.a + line * float(i) / maxf(1.0, nt), Vector2(float(L.trench_r) * 1.6, float(L.trench_r)), -atan2(dir.y, dir.x), col(String(L.crater_col)), float(L.trench_alpha), 2, rng.randf() * 10.0, 0.0, "trench")
-	if hit:
-		_decal(t, int(L.crater_life_ticks), f.b, Vector2.ONE * float(L.crater_r), rng.randf() * TAU, col(String(L.crater_col)), float(L.crater_alpha), 2, rng.randf() * 10.0, float(L.crater_cracks), "crater", 0.025)
+	if true:   # J1 crater at every strike point (hit or end of range), display only
+		_decal(t, int(L.crater_life_ticks), f.b, Vector2.ONE * float(L.crater_r), rng.randf() * TAU, col(String(L.crater_col)), float(L.crater_alpha), 2, rng.randf() * 10.0, float(L.crater_cracks), "crater", float(L.crater_y))
 	var at3 := WorldMap.to3(f.b, h)
 	for k in (int(L.smoke) if hit else int(L.smoke) / 2):
 		_puff(t, int(L.smoke_life_ticks), WorldMap.to3(f.b + Vector2(rng.randf_range(-3, 3), rng.randf_range(-3, 3)), 1.5), Vector3(rng.randf_range(-0.02, 0.02), float(L.smoke_rise), rng.randf_range(-0.02, 0.02)), L.smoke_r, [col("fx_smoke")], float(L.smoke_alpha), "smoke", 1.2)

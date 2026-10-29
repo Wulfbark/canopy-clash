@@ -1634,6 +1634,7 @@ func t_spell_vfx() -> void:
 	check("T-VFX-I-slam-readable", float(V.canopy_slam.cracks.min_px) >= 2.0 and float(V.canopy_slam.dust.min_px) > 0.0 and is_equal_approx(float(V.canopy_slam.cracks.alpha), 0.6) and is_equal_approx(float(V.canopy_slam.dust.alpha), 0.4))
 	check("T-VFX-I-banana-tips-dots", float(V.bananarang.tip_wu) >= 2.0 and int(V.bananarang.trail_dots) >= 4 and float(V.bananarang.trail_dot_px) >= 4.0 and not V.bananarang.has("spike_col"))
 	check("T-VFX-I-teleport-trim", int(V.teleport.out.particles) <= 5)
+	check("T-VFX-J-lightning-impact", float(V.lightning.crater_r) * 2.0 * 0.86 >= 3.0 and is_equal_approx(float(V.lightning.glow[0][1]), 4.0) and absf(float(V.lightning.glow[0][2]) - 0.5) <= 0.1 and float(V.lightning.glow_y) > float(V.lightning.crater_y) and float(V.lightning.smoke_life_ticks) / 60.0 >= 1.5)
 	check("T-VFX-E-banana-revert", String(V.bananarang.col) == "fx_bolt" and String(V.bananarang.tip_col) == "earth_dark" and String(V.bananarang.hull_col) == "outline" and not V.bananarang.has("size_k") and not V.bananarang.has("spike_col") and not V.bananarang.has("blob_col") and int(V.bananarang.spin_steps) == 8 and fx.banana_scale(16.0) <= 2.5 and fx.banana_scale(16.0) >= 1.6)
 	var SR: Dictionary = V.canopy_slam.ring
 	var sl_sh := FileAccess.get_file_as_string("res://scripts/client/view3d/fx_slam_ring.gdshader")

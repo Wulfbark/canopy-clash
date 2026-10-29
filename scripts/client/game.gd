@@ -226,6 +226,8 @@ func _spell_demo(kind: String, t: int) -> Dictionary:
 	match kind:
 		"fireball", "lightning", "bananarang":
 			if t == 40: return {"cast": {"ability": kind, "target": p2.pos}}
+		"lightning_ground":   # Addendum J4: strike open ground beside P2 so the crater/glow are not under a sprite
+			if t == 40: return {"cast": {"ability": "lightning", "target": p2.pos + Vector2(-20, 28)}}
 		"slam":
 			if t == 40: return {"cast": {"ability": "canopy_slam", "target": p2.pos}}
 		"teleport":

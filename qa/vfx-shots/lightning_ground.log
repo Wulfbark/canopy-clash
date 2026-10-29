@@ -1,0 +1,3 @@
+[vfx] mud patches=0 first=- circles=[]
+[cast] tick=40 id=1 lightning target=(370.000,328.000) cd_ready=1030
+[vfx] tick=40 lightning at=(300.00,300.00)

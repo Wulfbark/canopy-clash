@@ -583,3 +583,19 @@ All performance, palette, and outline rules from prior addenda still apply: use 
 
 ### I3. Budget
 The 40-draw / 366-particle budget is accepted.
+
+## Addendum J — Lightning impact (post I audit, 2026-10-29)
+
+### J0. Rulings
+1. **slam_dirt not fully on dirt:** ACCEPTED. The mud area is smaller than the ring; cracks and dust on mud are OK. Hit box unchanged.
+2. **Lightning ground glow:** do NOT accept the ~1.4 WU glow. Use the full 4 WU radius, about 0.5 alpha at the crater fading to 0, rendered above grass.
+3. **Bomb ring at 0.35 alpha:** keep it faint like Slam; 0.45 is optional if playtest finds it unclear.
+
+### J1–J5. Fixes (Lightning impact only, plus optional Fireball)
+- **J1:** Crater at least 3 WU across.
+- **J2:** Blue-white ground glow at the full 4 WU radius, about 0.5 alpha at the crater fading to 0, above grass.
+- **J3:** Smoke wisps visible for about 1.5 s.
+- **J4:** Re-shoot `lightning_impact` with the bolt/flash AND crater both in frame (during the 6-tick brighten window), plus a later smoke frame. It must read as electric, painterly and glowing, not a dirt dot.
+- **J5 (optional):** Re-shoot `fireball_flight` with no occlusion to confirm the swirl bands.
+
+I1–I6 otherwise stand. Slam, Bananarang, Bomb and Fireball (except optional J5) passed at 5e2f3f2.
