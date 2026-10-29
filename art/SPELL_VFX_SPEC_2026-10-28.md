@@ -454,3 +454,35 @@ Implementer to re-measure with the in-game counter at 8 players and report exact
 - Fireball reads as one glowing sphere with trailing tongues, never a caterpillar of discs; scorch + smoke trail visible behind it.
 - Lightning is blue-white, irregular and branched, with craters, smoke and ground glow; no yellow.
 - Min-size rule, hit boxes, gameplay numbers and budget limits all pass at 1280x720 and the Addendum C portrait setting.
+
+### E7. Owner direction, Bananarang + Canopy Slam (2026-10-28, 22:34 PDT)
+Barked, verbatim: "Banana rang needs to look like it looked before instead of the pointy sharp bits, slam needs to not have a circle just a subtle outline of the area while its happening."
+This closes the "pending" note in E0 for both spells.
+
+**E7.1 Bananarang: revert to the pre-blade look (Addendum A/B state, before fc52e04)**
+- Shape: smooth, rounded crescent banana. Body fx_bolt `#ffd23f`, tips earth_dark `#4a2e1a` (brown), rim outline `#140c1c`.
+- Spin: 8-step stepped spin (unchanged from A/B).
+- Trail: dotted fx_bolt trail on the outbound flight; white (fx_white `#ffffff`) chevrons on the return; catch ring at the caster as in A/B.
+- REMOVE: the angular blade silhouette, the 3 filled spikes, the white cutting edge, the ragged edge past the tips, and the off-palette shadow blob `#61732f`. No ground shadow is drawn.
+- KEEP: the 2.5x cap and the min-size rule (16 px projectile). Hit box unchanged at 3.6 WU, catch radius 7.
+
+**E7.2 Canopy Slam: outline only, no circle fill**
+- No filled disc or filled shockwave at any stage (telegraph, crouch, impact, fade).
+- The area is shown only by a subtle **paired ring**, drawn during the crouch telegraph and the shockwave, then faded out over 0.25 s:
+  - dark under-stroke: outline `#140c1c` at **alpha 0.40**, 0.25 WU wide;
+  - gold line on top: fx_slam `#e0b860` at **alpha 0.55**, 0.12 WU wide, dashed (24 dashes, 60% duty), slow rotation 20 deg/s.
+  - The shockwave moment is the same ring briefly brightened to gold alpha 0.75 / dark 0.50 for 6 ticks; no expanding filled disc.
+- Readability check (WCAG contrast of the blended stroke vs ground): gold alone at 0.55 is only 1.04:1 on grass `#a8c060` and 1.11:1 on dirt_light `#c8a878` (fails); dark at 0.40-0.45 gives 2.0-2.7:1 on grass, grass_dry, dirt_light and mud; gold gives 1.7-2.2:1 on the darker mud/earth. So the pair reads on all ground. If playtest finds it too loud, lower the dark stroke to 0.30 minimum; do not go lower.
+- Crouch telegraph: ring only (the same paired ring), no fill.
+- Cracks (outline-coloured decal, 0.6 alpha max), dust (fx_smoke if approved, else dirt_light, alpha 0.3) and leaf flecks (grass/grass_dry, 8 max) stay, kept small and subtle.
+- Radius follows gameplay: 2 x (2r + 4), 44 WU max. Hit area unchanged. Note: the x2 radius is the AMEND-S S6 gameplay change and is separate from this look change.
+
+**E7.3 Budget recompute (8 players; limits 40 draws / 400 particles)**
+| item | E4 | after E7 |
+|---|---|---|
+| Fireball + Lightning (E4) | ~37-38 draws | unchanged |
+| Bananarang blade/spikes/edge layers + shadow blob | in base | -2 draws (spikes/edge layer and shadow-blob MM removed; body + rim + trail MM remain) |
+| Slam filled telegraph disc + shockwave disc | in base | -2 draws; ring replaces them in one line MultiMesh (+1) = net -1 |
+| **Draws** | ~37-38 | **~34-35 of 40** |
+| Particles | ~398 | slam dust 24 -> 16, leaf 12 -> 8 (-12); banana unchanged -> **~386 of 400** |
+Telegraph rings are never dropped by the limiter (A4.9). Implementer re-measures and reports exact counts.
