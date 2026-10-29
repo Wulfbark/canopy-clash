@@ -19,6 +19,8 @@ Ruled by Warlock Sage (owner's approver) 2026-10-28 ~5:09 PM PT. Branch g4-spell
 
 Not rescaled (builder's reading: body-, owner- or terrain-based, not "Warlock-unit" ranges) — **flag for Warlock Sage**: Coconut hit radius 4.6 (owner 2× size), Lightning strip r−2.3, own-coconut hit 4.6, Bananarang hit 3.6 / catch 7, Canopy Slam reach r_caster + r_target + 4 and tree reach r + 10, mud shape (60–80 WU), all knockback values, cooldowns.
 
+**Ruling (Warlock Sage, 2026-10-28 ~6:09 PM PT):** body-relative values, knockback, damage, cooldowns and mud sizes stay **unscaled** (the list above is confirmed; no code change). Lightning strip half-width = monkey r − 2.3 WU per data/characters.json: Boulder 6.7, Brutus 6.2, Tuck 5.7, Patch 4.7, Cinder 4.7, Sage 4.2, Flick 3.7, Kip 3.2 (±4.7 holds only for r = 7).
+
 ## S2 — D pick
 D is a pick between Lightning and Bananarang, **Lightning by default** (AMEND-O G2-AC61). Toggle on the select screen (button "D: …" or the D key) before locking; locks with the monkey. Data: ability_data.json kit.d_pick_options / d_pick_default; hotkey game_rules.json controls.hotkeys.d_pick = D. E is reserved.
 
@@ -27,7 +29,8 @@ A cast clears any right-click order. Held arrow keys are not cancelled. Instant 
 
 ## S4 — Kit per milestone (Warlock Sage design call; AMEND-P stays on hold)
 - **M2 (Gate 2):** Coconut (G) and Canopy Slam (F) are starter spells owned from round 1, plus the D pick; Gate 2 ACs D pick, Coconut Bomb combo (Lightning on your own coconut), mud (Q-O11), reticle casting (hotkey → left-click; RMB/Esc/S back out; Slam casts instantly).
-- **M3 (Gate 3):** adds Teleport (R) only. Data: ability_data.json spells_gate / kit.
+- **M3 (Gate 3):** adds Teleport (R) only.
+- **Supersedes** the Gate 3 placement of Canopy Slam in the older amendments (AMEND-O and its "Slam in Gate 3 if P is not approved" rule) and in ROADMAP-2026-10-16-warlock-parity.md: Slam is a Gate 2 starter spell. Data: ability_data.json spells_gate / kit.
 
 ## Not built yet (open)
 A* mud cost ×1.25 (no pathfinding in the build), stored mud fallback layouts (logs FAILED after 256 re-rolls), Bananarang after thrower elimination (despawns), kill credit beyond last hitter, Gate 2 regen perks (Patch, Tuck), server authority for casts, final spell art/FX (placeholder 2D overlay). Mud changes the AC50 large_seeded replay hash (verified: with 0 mud patches it matches baseline).
