@@ -192,7 +192,7 @@
     "subdiv": 6,
     "jitter_k": 0.15,
     "braid": false,
-    "braid_w_k": 0.7,
+    "braid_w_k": 0.6,
     "branches": [
       2,
       4
@@ -246,10 +246,10 @@
     ],
     "smoke_rise": 0.1,
     "sparks": 6,
-    "spark_life_ticks": 18,
+    "spark_life_ticks": 14,
     "spark_col": "fx_arc_light",
     "spark_wu": 0.8,
-    "spark_vel": 0.9,
+    "spark_vel": 0.06,
     "caster_flash_ticks": 4,
     "caster_flash_r": 4.0,
     "_addendum_f": "F2.5-7: core 0.35 WU (2 px floor, capped by the sheath), sheath <= 1.2 WU total, 6-level midpoint path, 5-8 tapered branches with 1-3 sub-branches, fork + halo drawn without depth test above grass; crater >= 3 WU, fx_arc_light radial glow 4 WU, 6+ smoke wisps for 1.5 s",
@@ -281,7 +281,20 @@
     "white_ticks": 12,
     "white_hold_ticks": 6,
     "white_falloff": 0.8,
-    "_addendum_k": "K1 crater_r 2.0 (ragged edge ~0.86 r -> ~3.4 WU across, opaque earth_dark). K2 glow mode-5 ring: clear over the crater (inner = crater_r*glow_inner_k), 0.95 at the rim fading to 0 at glow_r 5 WU (falloff 0.06 keeps it blue-white past 4.5 WU), above crater+grass; white-hot centre r 1.8 alpha 0.7 held ticks 0-6 then fades by 12."
+    "_addendum_k": "K1 crater_r 2.0 (ragged edge ~0.86 r -> ~3.4 WU across, opaque earth_dark). K2 glow mode-5 ring: clear over the crater (inner = crater_r*glow_inner_k), 0.95 at the rim fading to 0 at glow_r 5 WU (falloff 0.06 keeps it blue-white past 4.5 WU), above crater+grass; white-hot centre r 1.8 alpha 0.7 held ticks 0-6 then fades by 12.",
+    "braid_strands": 2,
+    "braid_amp_wu": 0.3,
+    "braid_twist": 1.3,
+    "braid_col": "fx_white",
+    "taper_near_k": 0.6,
+    "flare_r": 2.5,
+    "flare_alpha": 0.9,
+    "flare_ticks": 8,
+    "stroke_sparks": 4,
+    "stroke_spark_ticks": 6,
+    "spark_near_wu": 1.0,
+    "_addendum_m": "Bolt restyle (GAD lock after K): 2 braided strands of the SAME jagged main path weaving +-0.30 WU inside the 1.2 WU sheath (core pass only, thumbnail = one stroke); forks unchanged 2-4 at 0.08-0.18, no sub-branches; near end tapers to 0.6, impact end full width + white flare r2.5 for 8 ticks; 4 stroke sparks within 1 WU of the bolt, impact sparks slowed (0.06 WU/tick x 14 ticks <= ~1 WU). Blue-white only.",
+    "flare_y": 1.0
   },
   "bananarang": {
     "height_wu": 7.0,

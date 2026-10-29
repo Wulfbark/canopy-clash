@@ -615,6 +615,16 @@ func bolt_strands(a: Vector2, b: Vector2, seed_: int) -> Array:
 	var main := _mpd(a, b, int(L.subdiv), float(L.jitter_k), rng)
 	var out := [{"pts": main, "w": 1.0, "tip": false}]
 	if bool(L.braid): out.append({"pts": _mpd(a, b, int(L.subdiv), float(L.jitter_k), rng), "w": float(L.braid_w_k), "tip": false})
+	# M1 braid: braid_strands extra thin strands of the SAME jagged path, weaving across it inside the sheath
+	# (offset <= braid_amp_wu, so strand + core stay within sheath_max_wu); drawn in the core pass only
+	for k in int(L.get("braid_strands", 0)):
+		var ph := rng.randf() * TAU
+		var bs := []
+		for i in main.size():
+			var nrm := Vector2.ZERO
+			if i > 0 and i < main.size() - 1: nrm = ((main[i + 1] as Vector2) - (main[i - 1] as Vector2)).normalized().orthogonal()
+			bs.append((main[i] as Vector2) + nrm * float(L.braid_amp_wu) * sin(ph + float(i) * float(L.braid_twist) + float(k) * PI))
+		out.append({"pts": bs, "w": float(L.braid_w_k), "tip": false, "braid": true})
 	var nb := rng.randi_range(int(L.branches[0]), int(L.branches[1]))
 	var total := a.distance_to(b)
 	for k in nb:
@@ -668,11 +678,15 @@ func _sync_bolts(t: int) -> void:
 			for s in strands:
 				var p3 := (s.pts as Array).map(func(p): return WorldMap.to3(p, h))
 				var w := float(s.w)
+				if s.get("braid", false):   # M1 braided strand: thin bright line inside the sheath, core pass only
+					if pass_ == 2: _strip(st, p3, core_w * w, core_w * w, col(String(L.braid_col)), col(String(L.braid_col)), fwd)
+					continue
+				var tn := float(L.taper_near_k) if not s.tip else 1.0   # M2 near end tapers, impact end full width (brighter/thicker)
 				match pass_:
-					0: _strip(st, p3, sheath_w * w, sheath_w * w * (0.2 if s.tip else 1.0), se, tipc if s.tip else se, fwd)
-					1: _strip(st, p3, sheath_w * inner_k * w, sheath_w * inner_k * w * (0.2 if s.tip else 1.0), sc, tipc if s.tip else sc, fwd)
+					0: _strip(st, p3, sheath_w * w * tn, sheath_w * w * (0.2 if s.tip else 1.0), se, tipc if s.tip else se, fwd)
+					1: _strip(st, p3, sheath_w * inner_k * w * tn, sheath_w * inner_k * w * (0.2 if s.tip else 1.0), sc, tipc if s.tip else sc, fwd)
 					2:
-						if not s.tip or w >= 0.6: _strip(st, p3, core_w * w, core_w * w * (0.3 if s.tip else 1.0), col(String(L.core_col)), col(String(L.core_col)) if not s.tip else tipc, fwd)
+						if not s.tip or w >= 0.6: _strip(st, p3, core_w * w * tn, core_w * w * (0.3 if s.tip else 1.0), col(String(L.core_col)), col(String(L.core_col)) if not s.tip else tipc, fwd)
 	bolt_mi.mesh = st.commit(); bolt_mi.visible = true
 
 func _lightning(f: Dictionary) -> void:
@@ -708,6 +722,12 @@ func _lightning(f: Dictionary) -> void:
 	var at3 := WorldMap.to3(f.b, h)
 	for k in (int(L.smoke) if hit else int(L.smoke) / 2):
 		_puff(t, int(L.smoke_life_ticks), WorldMap.to3(f.b + Vector2(rng.randf_range(-3, 3), rng.randf_range(-3, 3)), 1.5), Vector3(rng.randf_range(-0.02, 0.02), float(L.smoke_rise), rng.randf_range(-0.02, 0.02)), L.smoke_r, [col("fx_smoke")], float(L.smoke_alpha), "smoke", 1.2)
+	# M2 impact-end flare (brighter end) + M3 sparks along the stroke, within spark_near_wu of the bolt
+	_puff(t, int(L.flare_ticks), WorldMap.to3(f.b, float(L.flare_y)), Vector3.ZERO, [float(L.flare_r), float(L.flare_r)], [col("fx_white")], float(L.flare_alpha), "halo", 1.2)
+	for k in int(L.stroke_sparks):
+		var u := rng.randf_range(0.3, 1.0)
+		var off := Vector2(rng.randf_range(-1, 1), rng.randf_range(-1, 1)).limit_length(float(L.spark_near_wu))
+		_puff(t, int(L.stroke_spark_ticks), WorldMap.to3(f.a + line * u + off, h + rng.randf_range(-0.5, 0.5)), Vector3.ZERO, [float(L.spark_wu), float(L.spark_wu) * 0.5], [col(String(L.spark_col))], 1.0, "spark", 0.6)
 	for k in int(L.sparks):
 		var dv := Vector3(rng.randf_range(-1, 1), rng.randf_range(0.3, 1.0), rng.randf_range(-1, 1)).normalized() * float(L.spark_vel)
 		_puff(t, int(L.spark_life_ticks), at3, dv, [float(L.spark_wu), float(L.spark_wu) * 0.5], [col(String(L.spark_col))], 1.0, "spark", 0.6, 0.01)
