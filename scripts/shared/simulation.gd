@@ -31,10 +31,13 @@ var round_end_tick := -1
 var winner_id := -1
 var trace := false
 var trace_lines: Array[String] = []
+var spells: SpellSystem
+var mud_enabled := true    # g4-spells: mud placed only with the random (live) layout
 
 func _init(r: GameRules = null) -> void:
 	rules = r if r else GameRules.new()
 	arena = ArenaState.new(rules, 2, 0)
+	spells = SpellSystem.new(self)
 
 ## Amendment K: every monkey is one of the 8 roster characters (no default). Picks are unique (SelectServer).
 func add_player(p: Vector2, char_id: String) -> PlayerState:
@@ -66,6 +69,9 @@ func start_round(spawns: Array = []) -> void:
 		if i < spawns.size(): p.pos = spawns[i]
 	arena.reset(players.size(), tick_n, players.size())
 	_place_obstacles()
+	spells.reset_round()
+	if mud_enabled and layout_mode == "random": spells.place_mud(arena.radius, spawn_points(players.size()), match_seed + round_index)
+	else: spells.mud.clear()
 	round_index += 1
 
 ## K G1-AC33: 180-tick countdown on the arena before round tick 0; nothing moves, commands are ignored (L Q-L17).
@@ -214,11 +220,13 @@ func step(inputs := {}) -> void:
 			if c.get("stop", false): stop_order(p)
 			if c.has("order"): issue_order(p, c["order"])
 			if c.has("walk_dir"): p.fixture_walk_dir = c["walk_dir"]
+			if c.has("cast"): spells.try_cast(p, c["cast"])
+	spells.inputs_phase()
 	# 3 move (same speed in and out of water) + knockback + obstacle block/slide/bounce/damage
 	for p in players:
 		if not p.alive: continue
 		p.steer_locked = p.kb.length() >= p.walk_speed and p.kb.length() > 0.0   # L Q-L3
-		p.walk = _walk_step(p)
+		p.walk = Vector2.ZERO if spells.walk_blocked(p) else _walk_step(p) * spells.mud_mult(p)
 		if p.walk.length() > 1e-6: p.facing = p.walk.normalized()
 		p.prev_pos = p.pos
 		p.pos += p.walk + p.kb
@@ -226,6 +234,11 @@ func step(inputs := {}) -> void:
 		p.kb *= rules.kb_friction
 	# 3b Push (Amendment H): monkey-monkey walk push + overlap separation, then same-tick obstacle push-out
 	_resolve_monkeys()
+	# 3c g4-spells: Lightning ray after movement (Q-O8), then projectiles + hits, then Slam resolves
+	spells.lightning_phase()
+	spells.projectile_phase()
+	spells.slam_phase()
+	spells.prune_fx()
 	# 4 water drain (entry tick included)
 	for p in players:
 		if not p.alive: continue

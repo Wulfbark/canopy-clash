@@ -21,7 +21,7 @@ func _init(r: GameRules, humans: int, test_monkeys: int, seed_value := -1) -> vo
 	rules = r
 	rng.seed = int(r.sel.seed_default) if seed_value < 0 else seed_value
 	for i in humans + test_monkeys:
-		slots.append({"id": i + 1, "human": i < humans, "highlight": "", "locked": ""})
+		slots.append({"id": i + 1, "human": i < humans, "highlight": "", "locked": "", "d_pick": String(DataLoader.load_json("res://data/ability_data.json").kit.d_pick_default)})
 
 func _log(l: String) -> void:
 	log_lines.append(l)
@@ -55,6 +55,19 @@ func lock(pid: int) -> bool:
 	if s.human and slots.any(func(t): return not t.human and t.locked == ""): bots_pending = true
 	_check_start()
 	return true
+
+## AMEND-O G2-AC61: Lightning / Bananarang toggle, default Lightning, locks with the monkey.
+func toggle_d_pick(pid: int) -> bool:
+	var s := slots[pid - 1]
+	if done or s.locked != "":
+		_log("[select] tick=%d id=%d d_pick toggle REJECTED (locked)" % [tick, pid]); return false
+	var opts: Array = DataLoader.load_json("res://data/ability_data.json").kit.d_pick_options
+	s.d_pick = opts[(opts.find(s.d_pick) + 1) % opts.size()]
+	_log("[select] tick=%d id=%d d_pick %s" % [tick, pid, s.d_pick])
+	return true
+
+func d_picks() -> Array:
+	return slots.map(func(s): return s.d_pick)
 
 func _assign_random(s: Dictionary, why: String) -> void:
 	var u := untaken()

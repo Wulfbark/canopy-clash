@@ -6,13 +6,14 @@ extends RefCounted
 
 const KEYS := {"S": KEY_S, "G": KEY_G, "D": KEY_D, "E": KEY_E, "R": KEY_R, "F": KEY_F,
 	"W": KEY_W, "A": KEY_A, "Q": KEY_Q, "Z": KEY_Z, "X": KEY_X, "V": KEY_V, "B": KEY_B, "Space": KEY_SPACE,
-	"Left": KEY_LEFT, "Right": KEY_RIGHT, "Up": KEY_UP, "Down": KEY_DOWN}
+	"Escape": KEY_ESCAPE, "Left": KEY_LEFT, "Right": KEY_RIGHT, "Up": KEY_UP, "Down": KEY_DOWN}
 
 static func bind(rules: GameRules) -> void:
 	var c: Dictionary = DataLoader.load_json("res://data/game_rules.json").controls
 	var acts := {"stop": [KEYS[c.stop]], }
 	for d in ["left", "right", "up", "down"]: acts["move_" + d] = [KEYS[c.move_keys[d]]]
-	for ab in c.hotkeys: acts["hotkey_" + ab] = [KEYS[c.hotkeys[ab]]]
+	for ab in c.hotkeys:
+		if not String(ab).begins_with("_"): acts["hotkey_" + ab] = [KEYS[c.hotkeys[ab]]]
 	for a in acts:
 		if InputMap.has_action(a): InputMap.erase_action(a)
 		InputMap.add_action(a)

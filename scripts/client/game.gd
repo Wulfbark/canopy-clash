@@ -95,6 +95,8 @@ func _on_select_done(t: int) -> void:
 		print("[fixture] picks forced to %s (proof fixture, DEVIATIONS)" % str(picks))
 	var sp := sim.spawn_points(n)
 	for i in n: sim.add_player(sp[i], picks[i])
+	var dp := ss.d_picks()
+	for i in n: sim.players[i].d_pick = dp[i]
 	sim.start_round(sp)
 	sim.begin_countdown()
 	p1 = sim.players[0]
@@ -164,13 +166,42 @@ func _unhandled_input(e: InputEvent) -> void:
 			var h: Array = sel.hit(_logical_mouse())
 			if h.size() and h[0] == "card": pending["sel_highlight"] = h[1]
 			elif h.size() and h[0] == "lock": pending["sel_lock"] = true
+			elif h.size() and h[0] == "d_pick": pending["sel_d_pick"] = true
+		elif phase == "round" and e.button_index == MOUSE_BUTTON_LEFT:
+			# G2-AC48: LMB casts only while targeting; LMB alone does nothing
+			if targeting != "":
+				var w = wm.unproject(_logical_mouse())
+				if w != null: pending["cast"] = {"ability": targeting, "target": w}
+				targeting = ""
 		elif phase == "round" and e.button_index == MOUSE_BUTTON_RIGHT:
-			var w = wm.unproject(_logical_mouse())   # G1-AC52: screen ray -> y = 0 -> WU
-			if w != null: pending["order"] = w
+			if targeting != "":   # RMB backs out of targeting: no cast, no move, no cooldown
+				print("[client] targeting %s cancelled (RMB)" % targeting); targeting = ""
+			else:
+				var w = wm.unproject(_logical_mouse())   # G1-AC52: screen ray -> y = 0 -> WU
+				if w != null: pending["order"] = w
+	elif e is InputEventKey and e.pressed and not e.echo and phase == "select":
+		if Controls.actions_for_key(e.physical_keycode).has(&"hotkey_d_pick"): pending["sel_d_pick"] = true
 	elif e is InputEventKey and e.pressed and not e.echo and phase != "select":
+		if e.physical_keycode == KEY_ESCAPE or Controls.actions_for_key(e.physical_keycode).has(&"stop"):
+			if targeting != "": print("[client] targeting %s cancelled" % targeting)
+			targeting = ""
 		for a in Controls.actions_for_key(e.physical_keycode):
-			if String(a).begins_with("hotkey_"):
-				print("[client] hotkey %s pressed: no effect in Gate 1 (abilities are Gate 2/3)" % String(a).trim_prefix("hotkey_"))
+			if String(a).begins_with("hotkey_"): hotkey(String(a).trim_prefix("hotkey_"))
+
+## G2-AC48 reticle casting: a reticle spell's hotkey enters targeting (another hotkey switches); Canopy Slam casts
+## instantly. Not owned / on cooldown: nothing happens.
+var targeting := ""
+func hotkey(slot: String) -> void:
+	if p1 == null or phase != "round": return
+	var ab := p1.d_pick if slot == "d_pick" else slot
+	if not sim.spells.owns(p1, ab) or not sim.spells.ready(p1, ab):
+		print("[client] hotkey %s (%s): not owned or on cooldown" % [slot, ab]); return
+	if (sim.spells.A.casting.instant_key_spells as Array).has(ab):
+		targeting = ""
+		pending["cast"] = {"ability": ab, "target": p1.pos + p1.facing}
+	else:
+		targeting = ab
+		print("[client] targeting %s" % ab)
 
 var busy := false   # proof captures in flight: the sim waits (proof fixtures only)
 func _physics_process(_d: float) -> void:
@@ -185,6 +216,8 @@ func _select_tick() -> void:
 	if pk != null and ss.tick == int(args.get("pick-tick", 30)):
 		pending["sel_highlight"] = String(pk); pending["sel_lock"] = true
 	if pending.has("sel_highlight"): ss.highlight(1, pending["sel_highlight"])
+	if args.has("d-pick") and ss.tick == int(args.get("pick-tick", 30)) - 1 and ss.slots[0].d_pick != String(args["d-pick"]): pending["sel_d_pick"] = true
+	if pending.has("sel_d_pick"): ss.toggle_d_pick(1)
 	if pending.has("sel_lock"): ss.lock(1)
 	pending = {}
 	if args.has("screenshot") and args.has("shot-select-tick") and ss.tick == int(args["shot-select-tick"]):
@@ -193,6 +226,15 @@ func _select_tick() -> void:
 		print("[shot] saved %s" % args["screenshot"])
 		if args.has("quit-after-shot"): get_tree().quit()
 	if not ss.done: ss.step()
+
+## Proof fixture (--autocast): P1 casts every spell it owns at P2 through the normal command path.
+func _autocast(t: int) -> Dictionary:
+	var p2: PlayerState = sim.players[1]
+	var seq := ["coconut", p1.d_pick, "canopy_slam", "teleport"]
+	if t % 90 != 45: return {}
+	var ab: String = seq[(t / 90) % seq.size()]
+	if not sim.spells.owns(p1, ab) or not sim.spells.ready(p1, ab): return {}
+	return {"cast": {"ability": ab, "target": p2.pos}}
 
 func _autoplay_p1(t: int) -> Dictionary:
 	# RMB-equivalent orders through the same command path: walk into the water, back out, home.
@@ -232,6 +274,8 @@ func _round_tick() -> void:
 			cmd["order"] = pending["order"]
 			view.show_move_marker(pending["order"])
 		if Input.is_action_just_pressed("stop"): cmd["stop"] = true
+		if pending.has("cast"): cmd["cast"] = pending["cast"]
+		if args.has("autocast"): cmd.merge(_autocast(sim.tick_n), true)
 		var kw := Controls.key_walk()
 		if kw != Vector2.ZERO: cmd["key_walk"] = kw
 		if args.has("autoplay"): cmd.merge(_autoplay_p1(sim.tick_n), true)
@@ -245,7 +289,12 @@ func _round_tick() -> void:
 		var dc := dummy.command_for(p2, sim.tick_n, sim.arena.radius)
 		if not dc.is_empty(): inputs[2] = dc
 	# camera (client only, owner 2026-10-28): follows P1 (deadzone/ease/clamp/death hold from data)
+	for l in sim.spells.log_lines: print(l)   # g4-spells: cast/hit/bomb/slam lines to the client log
+	sim.spells.log_lines.clear()
 	if not args.has("cam"): cam.follow_tick(sim.players, sim.arena.radius)
+	if view and "reticle_at" in view:
+		view.reticle_spell = targeting
+		view.reticle_at = wm.unproject(_logical_mouse()) if targeting != "" and wm else null
 	_apply_camera()
 	var t := sim.tick_n
 	var was_wet := p1.in_water

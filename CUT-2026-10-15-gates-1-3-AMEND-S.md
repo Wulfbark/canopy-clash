@@ -1,0 +1,33 @@
+# Amendment S (requested as "AMEND-Q"; the letter Q is already used by the binding 3D-port amendment) — spell scale ×2.5, D pick, cast/walk, M2/M3 kit
+
+Ruled by Warlock Sage (owner's approver) 2026-10-28 ~5:09 PM PT. Branch g4-spells only.
+
+**Relay note:** Warlock Sage states the owner approved, on 2026-10-16 in Warlock's chat, scaling every spell range and radius by body size: **7/30 ≈ 0.233 WU per Warlock unit** (old conversion was 7/75, so ×2.5). This approval was **relayed by Warlock Sage; the builder did not see the owner's message directly.**
+
+## S1 — Scale (supersedes the spell numbers in AMEND-B, AMEND-L and AMEND-O)
+| Value | Old | New (data/ability_data.json) |
+|---|---|---|
+| Lightning range | 51 WU | **127 WU** (Sage ×1.2 = 152.4) |
+| Teleport range | 72 WU | **180 WU** (Sage 216) |
+| Coconut Bomb radius | 21 WU | **52 WU**; damage 9.33 centre → 5.6 edge, push 1.10 → 0.66 (exact 1.0990 / 0.6594), linear in edge distance |
+| Coconut range | 93.2 WU | **233 WU**; speed **3.89 WU/tick** |
+| Bananarang forward speed | 2.34 | **5.85 WU/tick** |
+| Bananarang sideways speed | 0.47 | **1.175 WU/tick** |
+| Bananarang homing speed | 1.556 | **3.89 WU/tick** |
+| Bananarang bounce speed | 0.78 | **1.95 WU/tick** |
+| Bananarang turn clamp | 28–75 | **70–187.5 WU** (Sage, data/characters.json: 34–90 → **84–225**) |
+
+Not rescaled (builder's reading: body-, owner- or terrain-based, not "Warlock-unit" ranges) — **flag for Warlock Sage**: Coconut hit radius 4.6 (owner 2× size), Lightning strip r−2.3, own-coconut hit 4.6, Bananarang hit 3.6 / catch 7, Canopy Slam reach r_caster + r_target + 4 and tree reach r + 10, mud shape (60–80 WU), all knockback values, cooldowns.
+
+## S2 — D pick
+D is a pick between Lightning and Bananarang, **Lightning by default** (AMEND-O G2-AC61). Toggle on the select screen (button "D: …" or the D key) before locking; locks with the monkey. Data: ability_data.json kit.d_pick_options / d_pick_default; hotkey game_rules.json controls.hotkeys.d_pick = D. E is reserved.
+
+## S3 — Cast vs walk (amends AMEND-L G2-AC48 with AMEND-R)
+A cast clears any right-click order. Held arrow keys are not cancelled. Instant cast (Lightning, Teleport, Slam key-press): walking continues the next tick. Missile cast (Coconut, Bananarang, 18 ticks): walking pauses during the cast and resumes if the key is still held. (Slam's 12-tick crouch also pauses walking.) Data: ability_data.json casting.
+
+## S4 — Kit per milestone (Warlock Sage design call; AMEND-P stays on hold)
+- **M2 (Gate 2):** Coconut (G) and Canopy Slam (F) are starter spells owned from round 1, plus the D pick; Gate 2 ACs D pick, Coconut Bomb combo (Lightning on your own coconut), mud (Q-O11), reticle casting (hotkey → left-click; RMB/Esc/S back out; Slam casts instantly).
+- **M3 (Gate 3):** adds Teleport (R) only. Data: ability_data.json spells_gate / kit.
+
+## Not built yet (open)
+A* mud cost ×1.25 (no pathfinding in the build), stored mud fallback layouts (logs FAILED after 256 re-rolls), Bananarang after thrower elimination (despawns), kill credit beyond last hitter, Gate 2 regen perks (Patch, Tuck), server authority for casts, final spell art/FX (placeholder 2D overlay). Mud changes the AC50 large_seeded replay hash (verified: with 0 mud patches it matches baseline).

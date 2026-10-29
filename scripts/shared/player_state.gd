@@ -27,7 +27,14 @@ var path: Array[Vector2] = []    # remaining waypoints, last = order_dest
 var order_seq := 0
 var steer_locked := false
 var key_dir := Vector2.ZERO   # owner 2026-10-28: held arrow keys (-1/0/1 per axis), walk 8-dir normalized
-var team := 0                 # 0 = free-for-all (no allies)
+var team := 0
+# g4-spells
+var d_pick := "lightning"
+var cd_ready := {}       # ability -> first tick it can be cast again
+var cast := {}           # pending missile cast {ability, target, end}
+var crouch_end := -1     # Slam resolve tick while crouching
+var last_hitter := -1
+var last_hit_tick := -1                 # 0 = free-for-all (no allies)
 var fixture_walk_dir := Vector2.ZERO   # test fixtures only (D AC18-20 "injected walk velocity"); never bound to input
 
 func _init(pid: int, p: Vector2) -> void:

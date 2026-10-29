@@ -104,13 +104,15 @@
       "down": "Down"
     },
     "hotkeys": {
+      "_source": "AMEND-O G2-AC21: D = the owned D spell (Lightning default, or Bananarang); AMEND-S: Coconut G + Canopy Slam F from round 1; Teleport R from Gate 3",
       "coconut": "G",
-      "bananarang": "D",
-      "lightning": "E",
+      "d_pick": "D",
       "teleport": "R",
       "canopy_slam": "F"
     },
+    "cancel_targeting": ["Escape", "S"],
     "reserved": [
+      "E",
       "T",
       "Y",
       "C"

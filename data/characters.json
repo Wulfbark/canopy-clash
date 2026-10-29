@@ -99,10 +99,7 @@
       "trait": "longer spell range; weak knockback resistance",
       "perks_gate2": {
         "range_mult": 1.2,
-        "bananarang_turn_clamp": [
-          34,
-          90
-        ]
+        "bananarang_turn_clamp": [84, 225]
       }
     },
     "patch": {

@@ -37,11 +37,16 @@ func lock_rect() -> Rect2:
 	var b: Array = ui.select.lock_button_rect_px
 	return Rect2(b[0], b[1], b[2], b[3])
 
+func d_rect() -> Rect2:
+	var b: Array = ui.select.d_pick_button_rect_px
+	return Rect2(b[0], b[1], b[2], b[3])
+
 ## Returns ["card", char_id] / ["lock"] / [] for a logical-pixel click.
 func hit(p: Vector2) -> Array:
 	for i in rules.char_order.size():
 		if card_rect(i).has_point(p): return ["card", rules.char_order[i]]
 	if lock_rect().has_point(p): return ["lock"]
+	if d_rect().has_point(p): return ["d_pick"]
 	return []
 
 func _process(_d: float) -> void:
@@ -74,6 +79,9 @@ func _draw() -> void:
 	var lr := lock_rect()
 	var can: bool = mine.locked == "" and mine.highlight != "" and not ss.done
 	draw_rect(lr, Color(String(s.button_hex if can else s.button_disabled_hex)))
+	var dr := d_rect()
+	draw_rect(dr, Color(String(s.button_hex if mine.locked == "" and not ss.done else s.button_disabled_hex)))
+	pf.draw(self, dr.position + Vector2(6, int(dr.size.y - 9) / 2), "D: " + String(mine.d_pick).to_upper(), txt)
 	pf.draw(self, lr.position + Vector2(6, int(lr.size.y - 9) / 2), ("LOCKED: " + String(rules.chars[mine.locked].name)) if mine.locked != "" else "LOCK", txt)
 
 ## AMEND-Q: the 2D portrait in the card's portrait box is replaced by the baked 3D idle_0 portrait. The box is

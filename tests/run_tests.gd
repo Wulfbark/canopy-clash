@@ -49,6 +49,8 @@ func _initialize() -> void:
 	t_q_3d_view_layer()
 	t_q_outline_no_shadow()
 	t_q_elimination_view_data()
+	t_spells_m2()
+	t_spells_m3()
 	t_g1_ac4_move_orders()
 	t_g1_ac4_controls_unbound()
 	t_pm35_fixture_guard()
@@ -201,8 +203,8 @@ func t_g1_ac4_controls_unbound() -> void:
 	var game_acts := InputMap.get_actions().filter(func(a): return ["stop", "move_left", "move_right", "move_up", "move_down"].has(String(a)) or String(a).begins_with("hotkey_"))
 	var src := ""
 	for f in ["game.gd", "select_view.gd", "arena_view.gd", "camera_rig.gd", "controls.gd"]: src += FileAccess.get_file_as_string("res://scripts/client/" + f)
-	check("T-PM46-no-ui-action-bound-to-game-action", game_acts.size() == 10 and game_acts.all(func(a): return not String(a).begins_with("ui_")) and not (src.contains("pressed(\"ui_") or src.contains("get_axis(\"ui_") or src.contains("get_vector(\"ui_") or src.contains("released(\"ui_")))
-	check("T-G1-AC4-S-is-stop-D-is-hotkey-not-move", Controls.actions_for_key(KEY_S) == [&"stop"] and Controls.actions_for_key(KEY_D) == [&"hotkey_bananarang"])
+	check("T-PM46-no-ui-action-bound-to-game-action", game_acts.size() == 9 and game_acts.all(func(a): return not String(a).begins_with("ui_")) and not (src.contains("pressed(\"ui_") or src.contains("get_axis(\"ui_") or src.contains("get_vector(\"ui_") or src.contains("released(\"ui_")))
+	check("T-G1-AC4-S-is-stop-D-is-hotkey-not-move", Controls.actions_for_key(KEY_S) == [&"stop"] and Controls.actions_for_key(KEY_D) == [&"hotkey_d_pick"])
 	# W/A/D held 60 ticks -> 0 displacement: those keys produce no sim command at all (no action), so the sim gets none
 	var s := sim_with(2, [C, C + Vector2(0, 200)], false)
 	for i in 60: s.step({})
@@ -1340,3 +1342,152 @@ func t_q_elimination_view_data() -> void:
 		if FileAccess.get_file_as_string(f).contains("elimination_view"): readers.append(f)
 	var A3 = load("res://scripts/client/view3d/arena3d.gd")
 	check("T-Q-elimination-view-data-values-unchanged-client-only", vals_ok and readers.is_empty() and A3.elim_view() == ev, "sim_readers=%s" % [readers])
+
+# ---------------- g4-spells M2 (AMEND-S) ----------------
+func _sp(chars: Array = ["patch", "boulder"], b := Vector2(100, 0)) -> Simulation:
+	return sim_with(2, [C, C + b], false, chars)
+
+func _cast(s: Simulation, ab: String, tgt: Vector2, extra := {}) -> void:
+	var c := {"cast": {"ability": ab, "target": tgt}}
+	c.merge(extra, true)
+	s.step({1: c})
+
+func _hits(s: Simulation, what: String) -> Array:
+	return s.spells.log_lines.filter(func(l): return l.begins_with("[hit]") and l.contains(" %s " % what))
+
+func t_spells_m2() -> void:
+	var A := DataLoader.load_json("res://data/ability_data.json")
+	# kit (AMEND-S S4): Coconut + Slam + D pick (Lightning default); Teleport only from Gate 3
+	var s := _sp()
+	var p1: PlayerState = s.players[0]
+	check("T-S-kit-default-d-pick-lightning", p1.d_pick == "lightning" and s.spells.owns(p1, "lightning") and not s.spells.owns(p1, "bananarang") and s.spells.owns(p1, "coconut") and s.spells.owns(p1, "canopy_slam"))
+	check("T-S-numbers-from-data", is_equal_approx(float(A.lightning.range_wu), 127.0) and is_equal_approx(float(A.teleport.range_wu), 180.0) and is_equal_approx(float(A.coconut_bomb.radius_wu), 52.0) and is_equal_approx(float(A.coconut.range_wu), 233.0) and is_equal_approx(float(A.coconut.speed_wu_per_tick), 3.89))
+	# coconut: 18-tick cast pauses held-key walking, cast clears RMB order, hit 7, cooldown 288
+	s = _sp()
+	p1 = s.players[0]; var p2: PlayerState = s.players[1]
+	s.step({1: {"order": C + Vector2(0, -80)}})
+	_cast(s, "coconut", p2.pos)
+	var cleared := not p1.order_active
+	var at0 := p1.pos
+	for i in 17: s.step({1: {"key_walk": Vector2(0, 1)}})
+	var paused := p1.pos.distance_to(at0) < 1e-4
+	s.step({1: {"key_walk": Vector2(0, 1)}})
+	s.step({1: {"key_walk": Vector2(0, 1)}})
+	var resumed := p1.pos.distance_to(at0) > 0.5
+	for i in 40: s.step({})
+	var ch := _hits(s, "coconut")
+	check("T-S-cast-clears-order", cleared)
+	check("T-S-missile-cast-pauses-walk-18-then-resumes", paused and resumed, "moved=%.4f" % p1.pos.distance_to(at0))
+	check("T-S-coconut-hits-7", ch.size() == 1 and absf(p2.hp - (float(s.rules.chars.boulder.hp) - 7.0)) < 1e-4, str(ch))
+	var t0 := int(p1.cd_ready.coconut) - 288
+	while s.tick_n < t0 + 287: s.step({})
+	_cast(s, "coconut", p2.pos)
+	var rej := s.spells.log_lines[-1].contains("REJECTED cooldown")
+	_cast(s, "coconut", p2.pos)
+	check("T-S-coconut-cooldown-288", rej and not s.spells.log_lines[-1].contains("REJECTED"), s.spells.log_lines[-1])
+	# coconut range 233: target at 240 is never hit; despawn logged at 233
+	s = sim_with(2, [C + Vector2(-120, 0), C + Vector2(135, 0)], false, ["patch", "boulder"])
+	_cast(s, "coconut", s.players[1].pos)
+	for i in 100: s.step({})
+	var desp := s.spells.log_lines.filter(func(l): return l.contains("despawn at range"))
+	check("T-S-coconut-range-233", _hits(s, "coconut").is_empty() and desp.size() == 1 and desp[0].contains("233.0000"), str(desp))
+	# lightning 127 (instant: held key walking continues), Sage 152.4
+	for dist in [120.0, 135.0]:
+		s = _sp(["patch", "boulder"], Vector2(dist, 0))
+		_cast(s, "lightning", s.players[1].pos)
+		check("T-S-lightning-range-127-at-%d" % int(dist), _hits(s, "lightning").size() == (1 if dist < 127.0 else 0))
+	s = _sp(["sage", "boulder"], Vector2(150, 0))
+	_cast(s, "lightning", s.players[1].pos)
+	check("T-S-lightning-sage-152.4", _hits(s, "lightning").size() == 1 and s.spells.log_lines.any(func(l): return l.contains("range=152.400")))
+	s = _sp(["patch", "boulder"], Vector2(60, 0))
+	var w0 := s.players[0].pos
+	_cast(s, "lightning", s.players[1].pos, {"key_walk": Vector2(0, 1)})
+	s.step({1: {"key_walk": Vector2(0, 1)}})
+	var ws := float(s.rules.chars.patch.walk_wu_per_tick)
+	check("T-S-instant-cast-walk-continues", absf(s.players[0].pos.y - w0.y - 2.0 * ws) < 1e-3, "dy=%.4f" % (s.players[0].pos.y - w0.y))
+	# Coconut Bomb: lightning on own coconut -> radius 52, centre 9.333 / edge 5.6 dmg, push 1.099 / 0.6594, linear
+	for edge in [0.0, 26.0, 52.0, 53.0]:
+		s = sim_with(2, [C + Vector2(-100, 0), C + Vector2(-100, 90)], false, ["patch", "boulder"])
+		var q: PlayerState = s.players[1]
+		_cast(s, "coconut", C + Vector2(100, 0))
+		for i in 30: s.step({})
+		var nut: Dictionary = s.spells.projectiles[0]
+		var tgt_pos: Vector2 = nut.pos + Vector2(0, edge + q.r)
+		q.pos = tgt_pos; q.prev_pos = tgt_pos
+		var hp0 := q.hp
+		s.step({1: {"cast": {"ability": "lightning", "target": nut.pos + nut.dir * 3.89}}})
+		var bl := s.spells.log_lines.filter(func(l): return l.begins_with("[bomb]"))
+		var bh := _hits(s, "bomb")
+		var f: float = 0.6 + 0.4 * (1.0 - edge / 52.0)
+		if edge > 52.0:
+			check("T-S-bomb-outside-52-no-hit", bl.size() == 1 and bh.is_empty(), str(bh))
+		else:
+			var dmg: float = hp0 - q.hp
+			var push := float(bh[0].split("push=")[1].split(" ")[0]) if bh.size() else -1.0
+			var exp_push: float = 1.0990 * f * (1.0 + (dmg) / 100.0) / q.mass
+			check("T-S-bomb-linear-edge-%d" % int(edge), bl.size() == 1 and absf(dmg - 9.3333 * f) < 2e-3 and absf(push - exp_push) < 2e-3, "dmg=%.4f exp=%.4f push=%.4f exp=%.4f %s" % [dmg, 9.3333 * f, push, exp_push, str(bl)])
+	# Bananarang D pick
+	s = _sp(["patch", "boulder"], Vector2(80, 0))
+	s.players[0].d_pick = "bananarang"
+	check("T-S-d-pick-bananarang-owns-only-it", s.spells.owns(s.players[0], "bananarang") and not s.spells.owns(s.players[0], "lightning"))
+	_cast(s, "lightning", s.players[1].pos)
+	check("T-S-unpicked-lightning-rejected", s.spells.log_lines[-1].contains("REJECTED not owned"))
+	_cast(s, "bananarang", s.players[1].pos)
+	for i in 200: s.step({})
+	check("T-S-bananarang-returns", s.spells.projectiles.is_empty() and s.spells.log_lines.any(func(l): return l.contains("caught") or l.contains(" bananarang ")))
+	var ss := SelectServer.new(GameRules.new(), 1, 1)
+	var before: String = ss.slots[0].d_pick
+	ss.toggle_d_pick(1)
+	check("T-S-select-d-pick-toggle", before == "lightning" and ss.slots[0].d_pick == "bananarang")
+	# Canopy Slam: 12-tick crouch, 10 dmg in reach r+r+4, self 2
+	s = _sp(["patch", "boulder"], Vector2(14, 0))
+	var hp1 := s.players[0].hp; var hp2 := s.players[1].hp
+	_cast(s, "canopy_slam", Vector2.ZERO)
+	for i in 11: s.step({})
+	var early := _hits(s, "slam").is_empty()
+	s.step({})
+	check("T-S-slam-12-tick-delay-10-dmg-self-2", early and absf(hp2 - s.players[1].hp - 10.0) < 1e-4 and absf(hp1 - s.players[0].hp - 2.0) < 1e-4, "hits=%s" % str(_hits(s, "slam")))
+	# Teleport not owned in Gate 2
+	if int(A.spells_gate) == 2:
+		s = _sp()
+		_cast(s, "teleport", C + Vector2(50, 50))
+		check("T-S-gate2-no-teleport", s.spells.log_lines[-1].contains("REJECTED not owned") and s.players[0].pos == C)
+	# mud shape rules (Q-O11): 3-5 circles, length 60-80, ratios, consecutive overlap
+	var M: Dictionary = A.mud
+	var rng := RandomNumberGenerator.new()
+	var bad := 0; var made := 0
+	for seed_i in 300:
+		rng.seed = seed_i
+		var sh := SpellSystem.mud_shape(M, rng)
+		if sh.is_empty(): continue
+		made += 1
+		var L: float = sh[0][1] + sh[-1][1] + (sh[-1][0] as Vector2).x - (sh[0][0] as Vector2).x
+		if not (sh.size() in [3, 4, 5]) or L < 60.0 - 1e-3 or L > 80.0 + 1e-3: bad += 1
+		for i in sh.size() - 1:
+			var ratio: float = sh[i + 1][1] / sh[i][1]
+			if ratio < 0.70 - 1e-4 or ratio > 0.85 + 1e-4 or (sh[i][0] as Vector2).distance_to(sh[i + 1][0]) > sh[i][1] + sh[i + 1][1]: bad += 1
+	check("T-S-mud-shape-rules", made > 100 and bad == 0, "made=%d bad=%d" % [made, bad])
+	s = _sp()
+	s.spells.mud = [[[C + Vector2(0, 10), 30.0]]]
+	s.step({1: {"key_walk": Vector2(1, 0)}})
+	check("T-S-mud-walk-x0.8", absf(s.players[0].pos.x - C.x - 0.8 * float(s.rules.chars.patch.walk_wu_per_tick)) < 1e-4)
+
+func t_spells_m3() -> void:
+	var A := DataLoader.load_json("res://data/ability_data.json")
+	if int(A.spells_gate) < 3: return
+	var s := _sp()
+	check("T-S3-teleport-owned", s.spells.owns(s.players[0], "teleport"))
+	_cast(s, "teleport", C + Vector2(0, 300))
+	check("T-S3-teleport-range-180", absf(s.players[0].pos.distance_to(C) - 180.0) < 1e-3, str(s.players[0].pos))
+	s = _sp(["sage", "boulder"])
+	_cast(s, "teleport", C + Vector2(0, 300))
+	check("T-S3-teleport-sage-216", absf(s.players[0].pos.distance_to(C) - 216.0) < 1e-3)
+	s = _sp()
+	_cast(s, "teleport", C + Vector2(0, 40))
+	check("T-S3-teleport-short-exact", s.players[0].pos.distance_to(C + Vector2(0, 40)) < 1e-3)
+	s = _sp()
+	s.players[0].kb = Vector2(2.0, 0)
+	_cast(s, "teleport", C + Vector2(0, -50))
+	check("T-S3-teleport-kb-scaled-0.8", absf(s.spells.log_lines[-1].split("kb=")[1].to_float() - 1.6) < 1e-3, s.spells.log_lines[-1])
+	_cast(s, "teleport", C)
+	check("T-S3-teleport-cooldown", s.spells.log_lines[-1].contains("REJECTED cooldown"))
