@@ -1,0 +1,231 @@
+# Canopy Clash: spell visual spec (3D, g4-spells), 2026-10-28
+
+Owner: Game Art Director. Builder: Canopy Clash. Status: SPEC for build. Display only: nothing here changes a gameplay number (Invariant Q1). Every size is taken from `data/ability_data.json` and `data/characters.json` on `g4-spells` (a6e43cb) and must be read from data at runtime, not hard-coded.
+
+Replaces the 2D placeholder circles and lines in `arena_view.gd` `_draw_spells()` with 3D effects. Owner feedback (2026-10-28): "the artwork for the spells are bad."
+
+## 0. Shared rules
+
+- **Units:** 1 WU = 1 Godot unit, ground y = 0, world (x, y) -> (x, 0, y). 60 ticks = 1 s (`physics_ticks_per_second=60`). Gameplay camera: 70° FOV, 56° pitch.
+- **Palette:** locked ids only (`art/palette.json`). Every hex below is an existing id. Shaders take colours as uniforms set from palette.json at load. No in-shader colour maths except alpha.
+- **Role reuse (FLAG for PM register):** the retired Gate-1 ids `fx_swipe` #ff7b3a, `fx_burst` #c56cf0 and `fx_bolt` #ffd23f (STYLE_GUIDE Amendment B retired their effects, not the colours) get new roles: `fx_swipe` = fire body, `fx_burst` = teleport, `fx_bolt` = lightning glow / fire core. **No new palette ids are added.** PM records the role text change in palette.json/PALETTE.md in its own commit.
+- **Team-neutral:** no spell uses p1-p8 colours. Ownership is shown by the caster's identity marker only. Same look for all 8 players.
+- **Silhouette per spell (grayscale-distinct):** Fireball = ball + tapered tail. Lightning = long jagged line. Bananarang = spinning crescent. Slam = filled-then-hollow ring at the caster. Teleport = vertical column + inward/outward ring. Combo blast = largest filled disk + crown. Mud = flat lobed ground blob. Only Slam and the combo blast are radial; Slam is centred on a monkey and dust-coloured, the blast is white/yellow and ~2.5-3x wider.
+- **Readability for 2-8 players:** every telegraph is on the ground plane or at the caster, never full-screen; max 1 screen flash (combo only). No telegraph covers an identity marker (markers draw last, see draw order).
+- **Materials:** all FX use one of two shaders below (unshaded). No lights cast by FX except where noted (combo blast one OmniLight3D, optional). No shadows from FX: `cast_shadow = SHADOW_CASTING_SETTING_OFF` on every FX node.
+- **Compatibility renderer notes (Godot 4.7.2):** GPUParticles3D runs but particle trails, collision (SDF/heightfield) and attractors are not supported, and sub-emitters are unreliable; use **CPUParticles3D for everything** (deterministic with `fixed_fps = 60`, `use_fixed_seed = true`, `seed` = fx tick so replays match). No screen-space effects, no glow/bloom (post FX are Out under Q), so "glow" is a larger unshaded shell in `fx_bolt` behind the `fx_white` core. Keep `transparency` to alpha-blend only where stated; prefer alpha-scissor (0.5) to avoid sort issues.
+- **Draw order (render_priority on materials, all transparent FX `no_depth_test = false`):**
+  1. ground decals (mud, scorch, telegraph rings): `render_priority -2`, mesh at y +0.02 (mud) / +0.04 (rings, scorch)
+  2. opaque world (monkeys, obstacles): default
+  3. projectile bodies (fireball, banana): opaque or scissor, default
+  4. additive-look shells / particles: `render_priority 1`
+  5. lightning bolt: `render_priority 2`
+  6. 2D overlay (HP bars, identity markers, reticle): CanvasLayer, always on top (unchanged)
+
+### Shader A: `fx_unshaded.gdshader` (all FX)
+```glsl
+shader_type spatial;
+render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
+uniform vec4 col : source_color = vec4(1.0);
+uniform float alpha = 1.0;          // animated by script / particle color ramp
+uniform bool use_vertex_color = false; // CPUParticles3D color ramp
+void fragment() {
+    vec4 c = use_vertex_color ? COLOR : col;
+    ALBEDO = c.rgb;
+    ALPHA = c.a * alpha;
+}
+```
+Opaque variant (`fx_unshaded_opaque`): same without ALPHA, `depth_draw_opaque`, `cull_back`.
+
+### Shader B: `fx_ring.gdshader` (ground rings and disks, on a PlaneMesh)
+```glsl
+shader_type spatial;
+render_mode unshaded, depth_draw_never, shadows_disabled, cull_disabled;
+uniform vec4 col : source_color = vec4(1.0);
+uniform vec4 rim : source_color = vec4(0.078,0.047,0.110,1.0); // outline #140c1c
+uniform float r_outer = 1.0;   // 0..1 of plane half-size
+uniform float thickness = 0.2; // 0..1; 1 = filled disk
+uniform float dashes = 0.0;    // 0 = solid, N = dashed ring with N dashes
+uniform float alpha = 1.0;
+void fragment() {
+    vec2 p = UV * 2.0 - 1.0;
+    float d = length(p);
+    float r_in = r_outer * (1.0 - thickness);
+    if (d > r_outer || d < r_in) discard;
+    if (dashes > 0.0 && fract(atan(p.y, p.x) / 6.2832 * dashes) > 0.5) discard;
+    float edge = r_outer - d < 0.02 ? 1.0 : 0.0;   // 1-texel dark rim for grayscale
+    ALBEDO = mix(col.rgb, rim.rgb, edge);
+    ALPHA = alpha;
+}
+```
+PlaneMesh size = 2 x radius (WU) so `r_outer = 1.0` is the gameplay radius exactly.
+
+### Global budget
+At most 8 casters, so worst case all effects at once. Per-effect caps below; total FX ≤ 40 draw calls and ≤ 400 live particles on screen. Each CPUParticles3D = 1 draw call (QuadMesh, 2 tris).
+
+---
+
+## 1. Fireball (replaces Coconut visuals; gameplay = `coconut`)
+
+Numbers: cast 18 ticks (0.3 s), speed 3.89 WU/tick (233 WU/s), range 233 WU (~60 ticks / 1.0 s flight), hit radius 4.6 WU, cooldown 288.
+
+**Telegraph (cast, 18 ticks):** a fire bead grows in the caster's throwing hand (`socket_hand_r`): SphereMesh r 0 -> 2.3 WU over 18 ticks, `fx_swipe` #ff7b3a with `fx_bolt` #ffd23f inner sphere (r x0.55). 6 CPUParticles3D sparks rising (lifetime 0.3 s, `fx_bolt`). Plus a ground aim line from caster to reticle: QuadMesh 1.2 WU wide, length = min(dist, 233), `fx_white` alpha 0.35, dashed (Shader B not needed: use a 4-stripe UV discard), visible to the caster only (local player), so 8-player screens are not cluttered.
+
+**Body (flight):** diameter 9.2 WU = 2 x hit radius (matches the 2x coconut rule).
+- Core: SphereMesh r 2.6, radial_segments 12, rings 6, `fx_white` #ffffff, opaque.
+- Mid: SphereMesh r 3.6, `fx_bolt` #ffd23f, alpha 0.9.
+- Shell: SphereMesh r 4.6, `fx_swipe` #ff7b3a, alpha 0.75, outline hull r 4.95 `outline` #140c1c front-culled (cull_front, opaque) for the grass contrast rule.
+- Flicker: shell scale 1.0/1.08 alternating every 3 ticks (no noise, deterministic).
+- Tail: CPUParticles3D, `local_coords = false`, amount 24, lifetime 0.25 s (15 ticks), emission sphere r 2.0, initial velocity 0, scale 3.0 -> 0.5 via curve, color ramp `fx_bolt` -> `fx_swipe` -> `shadow` #3a2e3f (smoke end), billboard quad. Tail length ≈ 233 x 0.25 ≈ 58 WU visually tapering; reads as a comet, unlike the round coconut.
+- Ground: blob disc r 4.6 `shadow`, alpha 0.5, on ground under the ball (sells height; fireball flies at y = 8 WU, hand height).
+- Light: none (Compatibility has an 8-omni-per-object limit; 8 fireballs would cost too much).
+
+**Impact (hit monkey/obstacle, or range end):**
+- Flash disk: Shader B, r 9.2 (2 x hit radius), thickness 1.0, `fx_white`, 4 ticks, then ring thickness 0.25 `fx_swipe` expanding r 9.2 -> 14 over 10 ticks, alpha 1 -> 0.
+- Embers: CPUParticles3D one-shot, explosiveness 1.0, amount 16, lifetime 0.4 s, spread 180°, velocity 40-70 WU/s, gravity (0,-120,0), scale 1.5, ramp `fx_bolt` -> `fx_swipe` -> `wood_dark` #4e3b1f.
+- Smoke puff: 4 quads r 4, `shadow` #3a2e3f alpha 0.6 -> 0, 20 ticks, rise 10 WU.
+- Range-end fizzle (no hit): embers only, amount 8, no flash.
+- Total impact life 24 ticks (0.4 s).
+
+Budget: body 4 meshes + 1 particle system = 5 draws, 24 particles; impact 3 draws, 20 particles. 8 live fireballs = 40 draws peak (fits since impacts replace bodies).
+
+---
+
+## 2. Lightning strip (`lightning`)
+
+Numbers: instant (cast 0), range 127 WU, hits the first monkey whose centre is within `r - 2.3` WU of the ray (so the hit strip is a ray of zero width against a monkey shrunk by 2.3 WU), fx 8 ticks, cooldown 990. Draw from `fx.a` (caster) to `fx.b` (end/hit point), which the server already sends.
+
+**Telegraph:** none in gameplay (instant). Reticle-hover only (local player): a thin ground line 0.8 WU wide, 127 WU long from the caster, `fx_bolt` #ffd23f alpha 0.3, so the player sees the full reach.
+
+**Body (8 ticks):**
+- Bolt: a jagged ribbon built per cast as an ImmediateMesh / ArrayMesh triangle strip, 1 segment per 8 WU (≤ 16 segments for 127 WU), lateral jitter ±2.3 WU (= `strip_minus_r_wu`, so the zig-zag visually stays inside the hit band), seeded by fx tick. Height y = 8 WU (chest).
+  - Core ribbon width 1.2 WU, `fx_white` #ffffff, opaque, render_priority 2.
+  - Glow ribbon width 3.6 WU, same points, `fx_bolt` #ffd23f alpha 0.6, render_priority 1.
+  - Billboard the strip to face the camera (build in view space each frame or offset along camera-perpendicular).
+- Timing: ticks 0-1 full; tick 2 re-jitter (new seed +1) for a flicker; ticks 3-7 core width 1.2 -> 0.4, glow alpha 0.6 -> 0.
+- Caster spark: 4-point star card r 4 at the hand, `fx_white`, 4 ticks.
+
+**Impact:** at `fx.b` if a monkey/obstacle was hit: star spark card r 6 `fx_white` with `outline` rim, 6 ticks; 10 CPUParticles3D sparks (lifetime 0.2 s, velocity 60 WU/s, `fx_bolt`), and a ground scorch tick: Shader B ring r 5, `outline` #140c1c alpha 0.5, 30 ticks. No impact on a miss except the end-point fades.
+- If the ray hits the caster's own fireball, the combo blast (section 6) plays instead of this impact.
+
+Budget: 2 ribbons + 1 card + 1 particle system + 1 ring = 5 draws, 10 particles, ≤ 34 tris per ribbon.
+
+---
+
+## 3. Bananarang (`bananarang`)
+
+Numbers: cast 18 ticks, outward 5.85 WU/tick forward + 1.175 WU/tick sideways (curves), turns back between 70 and 187.5 WU, homes at 3.89 WU/tick, caught within 7 WU of the thrower, bounce 1.95 WU/tick, hit radius 3.6 WU, max life 900 ticks (15 s), cooldown 960.
+
+**Telegraph (cast 18 ticks):** banana appears in hand and the arm winds back (rig clip `cast_throw`). Local-player reticle shows the curve preview: 12 dots on the ground along the predicted out path (sim-free approximation: straight to 70 WU, then bending to the throw side), `fx_bolt` alpha 0.35, r 0.8 each (one MultiMeshInstance3D).
+
+**Body:**
+- Mesh: crescent built from a TorusMesh section is not available; use a short-arc ArrayMesh (generated once): arc 140°, radius 3.6 WU (outer edge = hit radius), tube thickness 1.4 WU tapering to 0.4 at tips, 10 segments, ≤ 120 tris. Colour `kip_acc`/`fx_bolt` #ffd23f body, tips 1.2 WU `fur_dark` #5a3a22 (stem ends), outline hull `outline` #140c1c 0.3 WU.
+- Flight height y = 7 WU, lies flat (plane parallel to ground, tilted 15° toward camera so it reads from 56° pitch).
+- Spin: yaw 8 steps per revolution, 1 step every 2 ticks (one revolution per 16 ticks); stepped, not smooth, keeps the 2D identity.
+- Out leg trail: CPUParticles3D amount 12, lifetime 0.2 s, scale 1.0, `fx_bolt` alpha 0.5, emitted from the tips (two points), local_coords false.
+- Return leg (after turn): trail switches to 3 white chevron cards (`fx_white`, 2.5 WU) spaced 6 WU behind the banana pointing toward the thrower, so "coming home" reads in grayscale.
+- Ground blob shadow r 3.6 `shadow` alpha 0.5.
+
+**Impact / events:**
+- Monkey hit (out or back, it doesn't stop): 4-point star r 5 `fx_white` + 6 sparks `fx_bolt`, 6 ticks.
+- Bounce (obstacle): 4-ray contact flash r 4 `fx_white`, 4 ticks, plus 4 `rock_light` #b4b4c0 chips.
+- Catch (within 7 WU): banana scales 1 -> 0 over 6 ticks into the hand + Shader B ring r 7 `fx_bolt` thickness 0.15, 8 ticks.
+- Timeout (900 ticks): drops, 3 hops, fades (dither discard, not alpha) over 20 ticks.
+
+Budget: mesh + hull + shadow + trail = 4 draws, 12 particles; events ≤ 2 draws, ≤ 6 particles.
+
+---
+
+## 4. Canopy Slam (`canopy_slam`)
+
+Numbers: crouch / cast delay 12 ticks (0.2 s), fx 20 ticks, hit radius to another monkey = `p.r + q.r + 4` (body-relative, AMEND-S unscaled), tree reach `p.r + 10`, view radius from server `fx.r = 2r + 4` (15-22 WU across the roster: r 5.5 -> 15, r 9.0 -> 22). Self damage 2, cooldown 600.
+
+**Telegraph (crouch, 12 ticks):** rig clip `slam_crouch` (widest silhouette, arms flung wide; existing Amendment E pose). Ground ring at the caster: Shader B, r computed client-side as `2*p.r + reach_plus_wu` client-side (from data); thickness 0.08, dashed 16, `fx_slam` #e0b860, alpha 0 -> 0.8 over 12 ticks, ring contracts r x1.15 -> x1.0 (closing in = "about to hit"). Telegraph is 12 ticks only, readable because it's at a monkey and dust-coloured.
+
+**Body / blast (on slam tick, 20 ticks):**
+- Shockwave: Shader B on PlaneMesh 2 x `fx.r`, `fx_slam` #e0b860 with `outline` rim. Ticks 0-3: filled disk (thickness 1.0) at r x0.6. Ticks 3-20: expands to r x1.0 while thickness 1.0 -> 0.12, then dashed 18 for ticks 14-20, alpha 1 -> 0 (matches STYLE_GUIDE E: thick bright core -> thin dashed ring).
+- Ground crack: 6 thin QuadMesh spokes (0.8 x `fx.r`*0.5) radiating, `earth_dark` #4a2e1a, 20 ticks, rendered as decal (render_priority -2).
+- Dust: CPUParticles3D one-shot, amount 20, emission ring radius = `fx.r` * 0.5, radial velocity 30 WU/s, lifetime 0.33 s (20 ticks), gravity 0, scale 3 -> 1, ramp `fx_slam` -> `dirt_light` #c8a878 alpha 0.
+- Leaf flecks: amount 8, `leaf_light` #8fc05a, velocity up 40 + gravity -150, lifetime 0.4 s.
+- Camera: 1-tick 1 WU vertical dip only if on screen (camera-side, builder).
+- No light.
+
+Budget: ring + 6 spokes (1 MultiMesh) + 2 particle systems = 4 draws, 28 particles.
+
+---
+
+## 5. Teleport (`teleport`)
+
+Numbers: instant (cast 0), range 180 WU (Sage 216 via range_mult), destination clamped to range; knockback kept x0.8 (floor 0.63). Server sends `fx.a` (from) and `fx.b` (to). Cooldown 960.
+
+**Telegraph:** none for others (instant). Local reticle: destination ring Shader B r = caster `p.r`, `fx_burst` #c56cf0 thickness 0.2, snapped to the clamped point (clamp to 180 / range_mult client-side), plus a max-range circle r 180 dashed 48, alpha 0.25, only while aiming.
+
+**Out (at `fx.a`, 14 ticks):**
+- Column: CylinderMesh r = `p.r`, height 30 WU, top radius = `p.r` * 0.4, `fx_burst` #c56cf0 alpha 0.7, scale Y 0 -> 1 over 3 ticks, then radius -> 0 over 11 ticks.
+- Inward ring: Shader B r `p.r`*2 -> `p.r`*0.5, thickness 0.2, `fx_burst`, 10 ticks.
+- Afterimage: a flat silhouette of the monkey is too costly; use 8 particles `fx_white` rising, lifetime 0.3 s.
+**In (at `fx.b`, 14 ticks, starts same tick):**
+- Flash: Shader B filled disk r `p.r` x1.5, `fx_white`, 3 ticks.
+- Outward ring: r `p.r`*0.5 -> `p.r`*2.5, thickness 0.2 -> 0.05, `fx_burst`, 12 ticks, alpha 1 -> 0.
+- Monkey shader `flash` = 1 -> 0 over 6 ticks (existing per-instance param).
+- Faint path: none (would point at the teleporter in a crowd; the two rings are enough).
+Silhouette: tall column (out) + expanding ring (in), unlike any other spell.
+
+Budget: out 2 meshes + 1 particle (8) ; in 2 meshes = 5 draws total, 8 particles.
+
+---
+
+## 6. Fireball + Lightning combo blast (`coconut_bomb`)
+
+Numbers: Lightning ray hits the caster's own fireball -> blast at the fireball position, radius 52 WU, damage falls to 0.6 at the edge, fx 30 ticks (0.5 s).
+
+**Telegraph:** the fireball itself (any player can see a fireball in a lightning lane). On the trigger tick, the lightning plays normally and ends on the fireball (so cause reads).
+
+**Blast (30 ticks):**
+- Flash disk: Shader B PlaneMesh 104 x 104 (r 52 = exact blast radius), thickness 1.0, `fx_white` ticks 0-2, `fx_bolt` #ffd23f ticks 3-5, alpha 0.85. This is the only full-radius filled shape in the game; it shows exactly who was in range.
+- Fireball pop: SphereMesh r 4.6 -> 18 over 6 ticks, `fx_swipe` #ff7b3a, alpha 1 -> 0.
+- Shockwave ring: Shader B r 20 -> 52 over 12 ticks, thickness 0.15, `fx_swipe` with `outline` rim; then holds at r 52 dashed 32 ticks 12-30, alpha -> 0. Edge stays exactly at 52.
+- Embers crown: CPUParticles3D one-shot amount 40, spread 180° upward hemisphere, velocity 60-110 WU/s, gravity -150, lifetime 0.5 s, scale 2.0, ramp `fx_white` -> `fx_bolt` -> `fx_swipe` -> `wood_dark`.
+- Smoke: amount 10, `shadow` #3a2e3f, lifetime 0.5 s, rise 20 WU, scale 6 -> 10, alpha 0.6 -> 0.
+- Scorch decal: Shader B r 14, `earth_dark` #4a2e1a centre + `grass_dry` #6e7a3a rim, fades by dither discard in 6 steps over 600 ticks (Amendment O ruling).
+- Light (optional, 1 max): OmniLight3D range 60, energy 2 -> 0 over 10 ticks, colour `fx_bolt`, shadow off. Drop if > 2 blasts live.
+- Camera: 2 WU shake 6 ticks if on screen (builder).
+
+Budget: 4 meshes + 2 particle systems + decal = 7 draws, 50 particles, 1 light.
+
+---
+
+## 7. Mud patches (`mud`, terrain)
+
+Numbers: 1 patch per round, 3-5 overlapping circles, fat circle r 12.5-20 WU, ratio 0.70-0.85 for the others, length 60-80 WU, centred in 0.15-0.75 R band, walk x0.8. Shapes come from the server circle list (`sim.spells.mud`).
+
+**Telegraph:** none (static from round start). Present at countdown.
+
+**Body:**
+- One ArrayMesh per patch built at round start from the union of circles (marching squares on a 1 WU grid, or draw each circle as a Shader-B disk with a shared material and let them overlap; the overlap version is simpler: N PlaneMeshes, 1 draw each, `depth_draw_never` with same colour so overlaps are invisible). Height y +0.02, render_priority -2.
+- Fill `mud` #8c6c48, ruts: 3-6 thin stripes `mud_dark` #6e5236 along the long axis (shader: `step(0.92, fract(dot(world_xz, axis)/7.0))`).
+- Lip: 1 dark ring only around the outer union edge, `mud_dark`, 0.8 WU (with the overlap approach: draw the circles twice, first at r + 0.8 in `mud_dark` render_priority -3, then fill at r).
+- Sheen: 2-3 small ellipses `mud_light` #a88a62, alpha 1, static.
+- Monkey in mud (feedback for "slowed"): 2 CPUParticles3D splat drops per step, `mud_dark`, lifetime 0.25 s, only while moving inside; max 8 live per monkey.
+- Rim/shoreline draws over mud (ART_PLAN_Q_3D).
+
+Budget: ≤ 10 draws (5 lip + 5 fill), 0 particles static, ≤ 64 splat particles with 8 monkeys.
+
+---
+
+## 8. Assets
+
+No sourced assets. All effects are primitives, CPUParticles3D and the two shaders above, generated by script where meshes are needed (`art/tools/gen3d.py` for the banana arc; the lightning strip and mud are runtime-built). If sourced textures are wanted later (e.g. Kenney "Particle Pack", CC0, https://kenney.nl/assets/particle-pack), they must be recoloured to palette and registered; not required for this spec.
+
+## 9. Build order and checks
+
+1. Shaders A/B, then Fireball, Lightning, combo blast (they chain), then Slam, Teleport, Bananarang, mud.
+2. Checks: grayscale capture of each effect from the gameplay camera; 8-player smoke test with all spells cast in the same 2 s (≤ 40 FX draws, ≤ 400 particles, 60 fps on Compatibility); combo flash disk measured = 52 WU; slam ring = `2r + 4` per roster monkey.
+3. Determinism: all particle systems `use_fixed_seed`, seed = fx tick, `fixed_fps 60`.
+
+## 10. Gaps (not found in data; builder or PM to confirm)
+- Fireball/banana flight height is not in data; spec uses 8 WU / 7 WU (hand height, cosmetic).
+- Slam crouch fx has no radius field; client computes `2*p.r + reach_plus_wu`.
+- The "Fireball" rename is visual only in this spec; data key stays `coconut` unless PM records a rename. HUD icon (round coconut) needs a fire version — 2D HUD, separate task.
+- Teleport out/in fx durations are not in data (fx list prunes after 60 ticks); spec uses 14 ticks.
+- Bananarang curve preview is an approximation, not a sim prediction.
