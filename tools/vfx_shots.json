@@ -12,7 +12,9 @@
     "fireball": {
       "args": [
         "--fixture-layout",
-        "--spell-demo=fireball"
+        "--spell-demo=fireball",
+        "--place=1:300:345,2:390:345",
+        "--cam=345:345"
       ],
       "range": [
         40,

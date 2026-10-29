@@ -68,7 +68,7 @@
           1.6
         ]
       ],
-      "tongues": 7,
+      "tongues": 6,
       "tongue_life_ticks": 24,
       "tongue_alpha": 0.95,
       "ember_every_ticks": 3,
@@ -102,30 +102,31 @@
         4.0
       ],
       "_addendum_f": "F2.1-4: spiral 3-4 band swirl into an off-centre white core with a flame-licked edge; 6+ long wavy 2-3 lobe tongues (fx_bolt root -> fx_swipe -> alpha 0, fx_white only < 15% life) 2.5-3 sphere widths; embers >= 0.5 WU, 5+ per ball; continuous charred strip + flecks + smoke wisps",
-      "swirl_bands": 3.0,
+      "swirl_bands": 2.5,
       "core_off": [
-        0.22,
-        -0.16
+        0.28,
+        -0.12
       ],
-      "core_r": 0.3,
-      "edge_lick": 0.2,
+      "core_r": 0.34,
+      "edge_lick": 0.14,
       "tongue_len_diam": [
         2.5,
         3.0
       ],
       "tongue_width_k": 0.24,
       "tongue_spread_rad": 0.45,
-      "tongue_lobes": 2.5,
-      "tongue_wave": 0.22,
+      "tongue_lobes": 1.5,
+      "tongue_wave": 0.15,
       "tongue_white_k": 0.15,
       "ember_side": 0.12,
       "trail_len_wu": 12.0,
       "ember_min_px": 3.0,
       "rim_col": "fx_swipe",
-      "soft_edge": 0.22,
+      "soft_edge": 0.3,
       "tongue_curve": 0.35,
       "_addendum_i": "I2 painterly swirl: 3 curling flame arms around the off-centre white core, soft alpha edge (no hard cog edge, no outline rim: rim tinted fx_swipe at rim_alpha), curved tongues; strip decals every 2 ticks x 12 WU overlap (continuous), smoke rising from the strip",
-      "core_heat": 0.74
+      "core_heat": 0.74,
+      "_steer_n": "Owner-ref light steer (inspiration only): fewer, smoother swept tongues (6, the T-VFX-E/F minimum; lobes 1.5, wave 0.15) so they are not an even zig-zag; softer glowing edge (soft_edge 0.3, edge_lick 0.14); larger white-hot core pushed to the leading edge (core_off 0.28). No outline."
     },
     "impact": {
       "flash_ticks": 4,
