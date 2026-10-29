@@ -9,7 +9,7 @@
     "d_pick_options": ["lightning", "bananarang"],
     "d_pick_default": "lightning"
   },
-  "spells_gate": 2,
+  "spells_gate": 3,
   "casting": {
     "reticle_spells": ["coconut", "lightning", "bananarang", "teleport"],
     "instant_key_spells": ["canopy_slam"],
