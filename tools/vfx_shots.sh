@@ -1,0 +1,26 @@
+#!/bin/bash
+# Spell VFX proof captures (Game Art Director spec 2026-10-28): real frames from a running GL build.
+# One --spell-demo run per spell; --shot-range saves every round tick of the window, then the telegraph /
+# in-flight / impact frames listed in tools/vfx_shots.json are kept as qa/vfx-shots/<spell>_<state>.png.
+set -u; cd "$(dirname "$0")/.."; G="${1:-$HOME/bin/godot}"; OUT=qa/vfx-shots; mkdir -p $OUT; T=$(mktemp -d)
+Xvfb :93 -screen 0 1280x720x24 >/dev/null 2>&1 & XP=$!; sleep 1; export DISPLAY=:93
+python3 - "$G" "$T" "$OUT" <<'PY'
+import json,subprocess,sys,shutil,os
+G,T,OUT=sys.argv[1:4]; C=json.load(open("tools/vfx_shots.json"))
+from PIL import Image
+def zoom(src,dst):
+    im=Image.open(src); W,H=im.size; fw,fh=C["zoom"]["crop_frac"]; w,h=int(W*fw),int(H*fh)
+    box=((W-w)//2,(H-h)//2,(W-w)//2+w,(H-h)//2+h); k=C["zoom"]["scale"]
+    im.crop(box).resize((w*k,h*k),Image.NEAREST).save(dst)
+for name,c in C["spells"].items():
+    d=f"{T}/{name}"; os.makedirs(d,exist_ok=True)
+    a,b=c["range"]
+    cmd=["timeout","300",G,"--path",".","--rendering-driver","opengl3","--resolution","1280x720","--"]+C["common"]+c["args"]+[f"--shot-range={a}:{b}:{d}",f"--quit-after-ticks={b+1}"]
+    log=subprocess.run(cmd,capture_output=True,text=True).stdout
+    open(f"{OUT}/{name}.log","w").write("\n".join(l for l in log.splitlines() if l.startswith(("[vfx]","[spell","[cast","[hit","[bomb","[slam"))) + "\n")
+    for state,t in c["frames"].items():
+        src=f"{d}/t{t:04d}.png"
+        if os.path.exists(src): shutil.copy(src,f"{OUT}/{name}_{state}.png"); zoom(src,f"{OUT}/{name}_{state}_zoom.png"); print(f"[vfx-shot] {OUT}/{name}_{state}.png tick={t}")
+        else: print(f"[vfx-shot] MISSING {name} {state} tick={t}")
+PY
+kill $XP 2>/dev/null; rm -rf $T

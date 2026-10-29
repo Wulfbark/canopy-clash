@@ -1,0 +1,129 @@
+{
+  "_source": "tools/vfx_shots.sh capture plan; ticks are round ticks, casts at tick 40 (game.gd _spell_demo)",
+  "common": [
+    "--players=2",
+    "--no-dummy",
+    "--fixture-picks=patch,cinder",
+    "--pick-tick=2",
+    "--place=1:300:300,2:390:300",
+    "--cam=345:300"
+  ],
+  "spells": {
+    "fireball": {
+      "args": [
+        "--fixture-layout",
+        "--spell-demo=fireball"
+      ],
+      "range": [
+        40,
+        100
+      ],
+      "frames": {
+        "telegraph": 50,
+        "flight": 68,
+        "impact": 80
+      }
+    },
+    "lightning": {
+      "args": [
+        "--fixture-layout",
+        "--spell-demo=lightning"
+      ],
+      "range": [
+        40,
+        80
+      ],
+      "frames": {
+        "telegraph": 41,
+        "flight": 42,
+        "impact": 44
+      }
+    },
+    "bananarang": {
+      "args": [
+        "--fixture-layout",
+        "--spell-demo=bananarang",
+        "--d-pick=bananarang"
+      ],
+      "range": [
+        40,
+        230
+      ],
+      "frames": {
+        "telegraph": 52,
+        "flight": 64,
+        "return": 170,
+        "impact": 188
+      }
+    },
+    "slam": {
+      "args": [
+        "--fixture-layout",
+        "--spell-demo=slam",
+        "--place=1:300:300,2:315:300"
+      ],
+      "range": [
+        40,
+        80
+      ],
+      "frames": {
+        "telegraph": 48,
+        "flight": 53,
+        "impact": 58
+      }
+    },
+    "teleport": {
+      "args": [
+        "--fixture-layout",
+        "--spell-demo=teleport"
+      ],
+      "range": [
+        40,
+        80
+      ],
+      "frames": {
+        "telegraph": 40,
+        "flight": 42,
+        "impact": 46
+      }
+    },
+    "bomb": {
+      "args": [
+        "--fixture-layout",
+        "--spell-demo=bomb"
+      ],
+      "range": [
+        40,
+        120
+      ],
+      "frames": {
+        "telegraph": 50,
+        "flight": 66,
+        "impact": 74
+      }
+    },
+    "mud": {
+      "args": [
+        "--match-seed=7",
+        "--cam=226:60",
+        "--place=1:226:40,2:250:70"
+      ],
+      "range": [
+        40,
+        41
+      ],
+      "frames": {
+        "patch": 40
+      },
+      "_note": "mud is a persistent ground hazard: no telegraph/flight/impact states"
+    }
+  },
+  "zoom": {
+    "_note": "extra nearest-neighbour crop around the screen centre (the camera is held on the duel) for readability",
+    "crop_frac": [
+      0.42,
+      0.42
+    ],
+    "scale": 3
+  }
+}

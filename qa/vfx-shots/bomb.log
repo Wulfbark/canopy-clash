@@ -1,0 +1,7 @@
+[vfx] mud patches=0 first=-
+[cast] tick=40 id=1 fireball target=(300.000,390.000) cd_ready=328
+[cast] tick=58 id=1 fireball spawned at (300.000,300.000) dir=(0.0000,1.0000)
+[cast] tick=70 id=1 lightning target=(300.000,346.680) cd_ready=1060
+[bomb] tick=70 caster=1 at=(300.0000,346.6802) radius=52.000
+[vfx] tick=70 lightning at=(300.00,300.00)
+[vfx] tick=70 bomb at=(300.00,346.68)

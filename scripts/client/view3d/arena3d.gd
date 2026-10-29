@@ -50,6 +50,7 @@ func setup(s: Simulation, world_map: WorldMap) -> void:
 	for p in sim.players: _make_monkey(p)
 	for o in sim.obstacles: _make_obstacle(o)
 	_make_tufts()
+	spell_fx = SpellFx3D.new(); spell_fx.name = "SpellFx"; add_child(spell_fx); spell_fx.setup(sim)   # spec 2026-10-28
 
 static func sun_direction() -> Vector3:
 	## unit vector from the ground TOWARD the sun; north = -z, east = +x
@@ -413,6 +414,7 @@ static func elim_view() -> Dictionary:
 	if _ev.is_empty(): _ev = DataLoader.load_json("res://data/ui_layout.json").elimination_view
 	return _ev
 
+var spell_fx: SpellFx3D
 var frozen := false   # proof capture hold (game.gd --shot-tick)
 func _process(_d: float) -> void:
 	if sim == null or frozen: return
@@ -421,6 +423,7 @@ func _process(_d: float) -> void:
 func sync() -> void:
 	var t := sim.tick_n
 	_fx_events()
+	if spell_fx: spell_fx.sync()
 	update_platform(platform.material_override)
 	update_platform(platform_proof.material_override)
 	for wm_ in [water.material_override, water_proof.material_override]:

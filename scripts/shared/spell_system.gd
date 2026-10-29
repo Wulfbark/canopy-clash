@@ -115,7 +115,7 @@ func _teleport(p: PlayerState, tgt: Vector2) -> void:
 	while dest.distance_to(p.pos) > 1e-6 and not _teleport_valid(p, dest):
 		var dd := maxf(0.0, dest.distance_to(p.pos) - back)
 		dest = p.pos + udir * dd
-	fx.append({"kind": "teleport", "tick": sim.tick_n, "a": p.pos, "b": dest})
+	fx.append({"kind": "teleport", "tick": sim.tick_n, "a": p.pos, "b": dest, "r": p.r})
 	p.pos = dest
 	p.prev_pos = dest
 	var k := p.kb.length()
@@ -190,7 +190,7 @@ func _lightning(p: PlayerState, tgt: Vector2) -> void:
 		if along2 < 0.0 or along2 > rng: continue
 		if absf((c.pos - p.pos).cross(dir)) <= float(L.own_fireball_hit_wu) and along2 < best: best = along2; kind = "fireball"; obj = c
 	var end := p.pos + dir * best
-	fx.append({"kind": "lightning", "tick": sim.tick_n, "a": p.pos, "b": end})
+	fx.append({"kind": "lightning", "tick": sim.tick_n, "a": p.pos, "b": end, "hit": kind == "monkey" or kind == "obstacle"})
 	_log("[lightning] tick=%d id=%d dir=(%.4f,%.4f) range=%.3f hit=%s at=%.4f" % [sim.tick_n, p.id, dir.x, dir.y, rng, kind, best])
 	match kind:
 		"monkey":
@@ -271,6 +271,7 @@ func _fireball(c: Dictionary) -> void:
 	c.travelled = float(c.travelled) + step
 	if float(c.travelled) >= float(c.range) - 1e-9:
 		projectiles.erase(c)
+		fx.append({"kind": "fireball_end", "tick": sim.tick_n, "a": c.pos})
 		_log("[fireball] tick=%d id=%d despawn at range %.4f" % [sim.tick_n, p.id, c.travelled])
 
 func _bananarang(c: Dictionary) -> void:
@@ -308,14 +309,17 @@ func _bananarang(c: Dictionary) -> void:
 		var travel: Vector2 = (b - a).normalized() if b.distance_to(a) > 1e-6 else c.dir
 		hit(t2, p, float(Bd.damage) * dmg_mult(p), float(Bd.base_knockback) * push_mult(p), travel, "bananarang")
 		c.hit_ids[t2.id] = true
+		fx.append({"kind": "bananarang_hit", "tick": sim.tick_n, "a": b})
 		c.leg = "home"
 	elif fc[0] is Obstacle:
 		_tree_damage(fc[0], float(Bd.damage) * dmg_mult(p), "bananarang")
+		fx.append({"kind": "bananarang_bounce", "tick": sim.tick_n, "a": a})
 		b = a
 		c.leg = "home"
 	c.pos = b
 	if c.leg != "out" and b.distance_to(p.pos) <= float(Bd.catch_radius_wu):
 		projectiles.erase(c)
+		fx.append({"kind": "bananarang_catch", "tick": sim.tick_n, "a": p.pos, "r": float(Bd.catch_radius_wu)})
 		_log("[bananarang] tick=%d id=%d caught" % [sim.tick_n, p.id])
 
 func slam_phase() -> void:
@@ -343,7 +347,7 @@ func slam_phase() -> void:
 		_log("[slam] tick=%d id=%d self_damage=%.3f hp=%.6f" % [sim.tick_n, p.id, float(S.self_damage), p.hp])
 
 func prune_fx() -> void:
-	fx = fx.filter(func(e): return sim.tick_n - int(e.tick) <= 60)
+	fx = fx.filter(func(e): return sim.tick_n - int(e.tick) <= 60)   # display only; the 3D view keeps its own decals
 
 # ---------- mud (AMEND-O Q-O11 / G2-AC57) ----------
 static func mud_shape(M: Dictionary, rng: RandomNumberGenerator) -> Array:

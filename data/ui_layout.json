@@ -88,18 +88,7 @@
     "rigged_sink_ticks": "clip_length"
   },
   "spells_view": {
-    "_source": "g4-spells placeholder spell visuals (display only)",
-    "lightning_hex": "fff27a",
-    "lightning_width_px": 2,
-    "bomb_hex": "fff6c8",
-    "slam_hex": "c8a060",
-    "teleport_hex": "9ad8ff",
-    "fireball_hex": "ff7a1a",
-    "scorch_hex": "2a1a10",
-    "scorch_ticks": 600,
-    "scorch_radius_wu": 5,
-    "bananarang_hex": "f2d14b",
-    "mud_hex": "5a3d22",
+    "_source": "g4-spells cooldown HUD (display only); spell visuals are 3D, data/spell_vfx.json",
     "hud_cd_pos_px": [
       6,
       8

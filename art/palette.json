@@ -76,17 +76,17 @@
     {
       "id": "fx_bolt",
       "hex": "#ffd23f",
-      "role": "Seed Bolt body / trail"
+      "role": "Lightning glow / Fireball core, Bananarang body"
     },
     {
       "id": "fx_swipe",
       "hex": "#ff7b3a",
-      "role": "Swipe arc"
+      "role": "Fireball body / Fireball Bomb"
     },
     {
       "id": "fx_burst",
       "hex": "#c56cf0",
-      "role": "Wand Burst cone"
+      "role": "Teleport"
     },
     {
       "id": "fx_shield",

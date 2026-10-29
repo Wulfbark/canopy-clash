@@ -19,9 +19,9 @@ Pixels are either fully transparent or fully opaque, with no alpha blending in s
 | water | `#2a6a9a` | 95.9 | Water ripple mid-tone |
 | foam | `#e6f4f1` | 240.8 | Water foam, splash droplets, shoreline |
 | fx_white | `#ffffff` | 255.0 | Effect cores, hit sparks, shield rim (max luminance for grayscale) |
-| fx_bolt | `#ffd23f` | 209.0 | Seed Bolt body / trail |
-| fx_swipe | `#ff7b3a` | 146.4 | Swipe arc |
-| fx_burst | `#c56cf0` | 136.5 | Wand Burst cone |
+| fx_bolt | `#ffd23f` | 209.0 | Lightning glow / Fireball core, Bananarang body |
+| fx_swipe | `#ff7b3a` | 146.4 | Fireball body / Fireball Bomb |
+| fx_burst | `#c56cf0` | 136.5 | Teleport |
 | fx_shield | `#7fe0a0` | 198.8 | Leaf Shield ring fill / leaves |
 | p1 | `#fff3b0` | 240.7 | Player 1 identity (marker: circle) |
 | p2 | `#8ee6ff` | 213.1 | Player 2 identity (marker: square) |

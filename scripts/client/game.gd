@@ -219,6 +219,22 @@ func _autocast(t: int) -> Dictionary:
 	if not sim.spells.owns(p1, ab) or not sim.spells.ready(p1, ab): return {}
 	return {"cast": {"ability": ab, "target": p2.pos}}
 
+## Proof fixture (--spell-demo=fireball|lightning|bananarang|slam|teleport|bomb): one scripted quick-cast by P1 at
+## tick 40 through the normal command path, for the VFX screenshots (qa/vfx-shots, tools/vfx_shots.sh).
+func _spell_demo(kind: String, t: int) -> Dictionary:
+	var p2: PlayerState = sim.players[1]
+	match kind:
+		"fireball", "lightning", "bananarang":
+			if t == 40: return {"cast": {"ability": kind, "target": p2.pos}}
+		"slam":
+			if t == 40: return {"cast": {"ability": "canopy_slam", "target": p2.pos}}
+		"teleport":
+			if t == 40: return {"cast": {"ability": "teleport", "target": p1.pos + Vector2(0, -120)}}
+		"bomb":
+			if t == 40: return {"cast": {"ability": "fireball", "target": p1.pos + Vector2(0, 90)}}
+			if t == 70 and sim.spells.projectiles.size(): return {"cast": {"ability": "lightning", "target": sim.spells.projectiles[0].pos}}
+	return {}
+
 func _autoplay_p1(t: int) -> Dictionary:
 	# RMB-equivalent orders through the same command path: walk into the water, back out, home.
 	var c := rules.center
@@ -259,6 +275,7 @@ func _round_tick() -> void:
 		if Input.is_action_just_pressed("stop"): cmd["stop"] = true
 		if pending.has("cast"): cmd["cast"] = pending["cast"]
 		if args.has("autocast"): cmd.merge(_autocast(sim.tick_n), true)
+		if args.has("spell-demo"): cmd.merge(_spell_demo(String(args["spell-demo"]), sim.tick_n), true)
 		var kw := Controls.key_walk()
 		if kw != Vector2.ZERO: cmd["key_walk"] = kw
 		if args.has("autoplay"): cmd.merge(_autoplay_p1(sim.tick_n), true)
@@ -274,6 +291,9 @@ func _round_tick() -> void:
 	# camera (client only, owner 2026-10-28): follows P1 (deadzone/ease/clamp/death hold from data)
 	for l in sim.spells.log_lines: print(l)   # g4-spells: cast/hit/bomb/slam lines to the client log
 	sim.spells.log_lines.clear()
+	if arena3d != null and arena3d.spell_fx != null:
+		for l in arena3d.spell_fx.log_lines: print(l)
+		arena3d.spell_fx.log_lines.clear()
 	if not args.has("cam"): cam.follow_tick(sim.players, sim.arena.radius)
 	_apply_camera()
 	var t := sim.tick_n

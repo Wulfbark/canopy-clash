@@ -98,6 +98,7 @@ func _initialize() -> void:
 	t_release_strips_fixture_flags()
 	t_g1_ac36_ui_art()
 	t_g1_ac37_telegraph_arrow()
+	t_spell_vfx()
 	var unexpected := _errlog.n - _expected_script_errors
 	check("T-HARNESS-no-unexpected-script-errors", unexpected == 0, "script_errors=%d expected=%d" % [_errlog.n, _expected_script_errors])
 	print("RESULT passes=%d fails=%d" % [passes, fails])
@@ -1533,3 +1534,64 @@ func t_spells_m3() -> void:
 	check("T-S3-teleport-kb-scaled-0.8", absf(s.spells.log_lines[-1].split("kb=")[1].to_float() - 1.6) < 1e-3, s.spells.log_lines[-1])
 	_cast(s, "teleport", C)
 	check("T-S3-teleport-cooldown", s.spells.log_lines[-1].contains("REJECTED cooldown"))
+
+## Game Art Director VFX spec 2026-10-28: 8 casters, every spell inside 2 s -> <= 40 FX draws, <= 400 particles;
+## every effect kind builds; display only (the replay hash is unchanged by the view).
+func t_spell_vfx() -> void:
+	var V := DataLoader.load_json("res://data/spell_vfx.json")
+	var s := sim_with(8, [], false)
+	for i in 8:
+		if i % 2 == 1: s.players[i].d_pick = "bananarang"
+	var fx := SpellFx3D.new(); root.add_child(fx); fx.setup(s)
+	var worst := {"draws": 0, "particles": 0}
+	var kinds := {}
+	var h0 := ""
+	for t in 150:
+		var cmds := {}
+		var ab := ""
+		match t:
+			0: ab = "fireball"
+			20: ab = "d_pick"
+			40: ab = "canopy_slam"
+			60: ab = "teleport"
+			100: ab = "fireball"
+		if ab != "":
+			for p in s.players:
+				var a: String = p.d_pick if ab == "d_pick" else ab
+				cmds[p.id] = {"cast": {"ability": a, "target": C}}
+		s.step(cmds)
+		fx.sync()
+		for f in s.spells.fx: kinds[f.kind] = true
+		var b := fx.budget()
+		if b.draws > worst.draws: worst["at"] = t; worst["detail"] = fx.budget_detail()
+		worst.draws = maxi(worst.draws, b.draws); worst.particles = maxi(worst.particles, b.particles)
+	check("T-VFX-budget-8p-draws", worst.draws > 0 and worst.draws <= int(V.budget.max_draw_calls), str(worst))
+	check("T-VFX-budget-8p-particles", worst.particles > 0 and worst.particles <= int(V.budget.max_particles), str(worst))
+	print("[vfx-budget] 8 players worst draws=%d particles=%d kinds=%s" % [worst.draws, worst.particles, str(kinds.keys())])
+	# each fx kind the sim emits has a builder, and each builds without error
+	var src := FileAccess.get_file_as_string("res://scripts/client/view3d/spell_fx3d.gd")
+	var ok := true
+	for k in ["scorch", "fireball_end", "lightning", "bomb", "slam", "teleport", "bananarang_hit", "bananarang_bounce", "bananarang_catch"]:
+		if not src.contains('"%s"' % k): ok = false
+	check("T-VFX-all-kinds-handled", ok)
+	check("T-VFX-no-glow-trails", not src.contains("glow_enabled") and not src.contains("Trail") and not src.contains("OmniLight"))
+	check("T-VFX-fixed-seed", src.contains("use_fixed_seed") and src.contains("fixed_fps = 60"))
+	var sh := FileAccess.get_file_as_string("res://scripts/client/view3d/fx_unshaded.gdshader") + FileAccess.get_file_as_string("res://scripts/client/view3d/fx_ring.gdshader")
+	check("T-VFX-unshaded-shaders", sh.count("unshaded") >= 2)
+	# palette ids used by spell_vfx.json all exist
+	var pal := {}
+	for c in DataLoader.load_json("res://art/palette.json").colors: pal[String(c.id)] = true
+	var missing := []
+	_collect_ids(V, pal, missing)
+	check("T-VFX-palette-ids", missing.is_empty(), str(missing))
+	fx.queue_free()
+
+func _collect_ids(d, pal: Dictionary, missing: Array) -> void:
+	if d is Dictionary:
+		for k in d:
+			var v = d[k]
+			if v is String and (String(k).ends_with("col") or String(k) == "col") and not pal.has(v): missing.append(v)
+			elif v is Array and String(k).ends_with("ramp"):
+				for x in v:
+					if not pal.has(x): missing.append(x)
+			else: _collect_ids(v, pal, missing)

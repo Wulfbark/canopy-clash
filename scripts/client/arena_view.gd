@@ -383,7 +383,6 @@ func _offscreen_proxy(w: Vector2) -> Vector2:
 
 ## g4-spells placeholder spell visuals (display only; colours ui_layout.json spells_view). Mud patches, fireballs,
 ## bananarangs, lightning line, bomb/slam rings, placeholder Fireball scorch marks and the cooldown HUD.
-var scorches := {}          # placeholder Fireball scorch decals (display only), key -> [pos, tick]
 func _wcircle(c: Vector2, r: float, col: Color, filled: bool, h := 0.0) -> void:
 	var a := _s(c, h); var r_px: float = maxf(1.0, (_s(c + Vector2(r, 0), h) - a).length())
 	if filled: actors.draw_circle(a, r_px, col)
@@ -391,26 +390,7 @@ func _wcircle(c: Vector2, r: float, col: Color, filled: bool, h := 0.0) -> void:
 func _draw_spells() -> void:
 	if sim == null or sim.spells == null: return
 	var V: Dictionary = ui.spells_view
-	var mc := Color(String(V.mud_hex)); mc.a = 0.55
-	for patch in sim.spells.mud:
-		for c in patch: _wcircle(c[0], c[1], mc, true)
-	for pr in sim.spells.projectiles:
-		var col := Color(String(V.fireball_hex if pr.kind == "fireball" else V.bananarang_hex))
-		_wcircle(pr.pos, float(sim.spells.A.fireball.hit_radius_wu) if pr.kind == "fireball" else 3.0, col, true, 6.0)
-	for f in sim.spells.fx:
-		match String(f.kind):
-			"lightning": actors.draw_line(_s(f.a, 8.0), _s(f.b, 8.0), Color(String(V.lightning_hex)), float(V.lightning_width_px))
-			"bomb": _wcircle(f.a, f.r, Color(String(V.bomb_hex)), false)
-			"slam": _wcircle(f.a, f.r, Color(String(V.slam_hex)), false)
-			"teleport": actors.draw_line(_s(f.a), _s(f.b), Color(String(V.teleport_hex)), 1.0)
-	var now := sim.tick_n
-	for f in sim.spells.fx:
-		if f.kind == "scorch": scorches["%d_%s" % [f.tick, f.a]] = [f.a, f.tick]
-	var sc := Color(String(V.scorch_hex)); sc.a = 0.6
-	for k in scorches.keys():
-		var e: Array = scorches[k]
-		if now < int(e[1]) or now - int(e[1]) > int(V.scorch_ticks): scorches.erase(k); continue
-		_wcircle(e[0], float(V.scorch_radius_wu), sc, true)
+	# spell shapes are 3D now (view3d/spell_fx3d.gd, Game Art Director spec 2026-10-28); only the cooldown HUD stays 2D
 	if sim.players.size() < hud_player: return
 	var me: PlayerState = sim.players[hud_player - 1]
 	var o: Vector2 = view_rect.position + Vector2(V.hud_cd_pos_px[0], V.hud_cd_pos_px[1])
