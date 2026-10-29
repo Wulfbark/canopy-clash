@@ -69,18 +69,17 @@ void fragment() {
 	} else if (mode == 3) {
 		float s = sin(cust.w); float co = cos(cust.w);
 		vec2 q = vec2(co * p.x + s * p.y, -s * p.x + co * p.y);
-		float u = (q.x + 1.0) * 0.5;                       // 0 root -> 1 tip
-		// Steer: curling tongue (S-curl that sweeps back and licks to one side), soft alpha everywhere: no hard
-		// side edge, no quad-edge clip (radial fade before r = 1), white only as a soft tint near the root.
-		float side = sign(sin(cust.y * 3.7) + 0.01);
-		float yy = q.y - tongue_wave * sin(u * 9.0 + cust.y) * u - side * tongue_curve * (u * u + 0.35 * sin(u * 4.7 + cust.y * 0.5) * u);
-		float w = tongue_w * (1.0 - u * 0.85) * (0.75 + 0.25 * sin(u * 6.2832 * tongue_lobes + cust.y));
-		w *= smoothstep(0.0, 0.08, u);
+		// Steer P: quad centred ON the ball, root at q.x = 0 (ball centre, hidden by the sphere so the lick grows out of the
+		// surface with no gap), tip at q.x = 1. Alternating S-bend (side from cust.z >= 2), phase cust.y; colour fx_bolt root ->
+		// fx_swipe orange, alpha -> 0 at the tip (no white/cream anywhere in the tongue).
+		float u = q.x;
+		float side = cust.z >= 2.0 ? -1.0 : 1.0;
+		float yy = q.y - side * tongue_curve * sin(u * 5.5 + cust.y) * u - tongue_wave * sin(u * 11.0 + cust.y * 1.3) * u * u;
+		float w = tongue_w * (1.0 - u * 0.9) * (0.8 + 0.2 * sin(u * 6.2832 * tongue_lobes + cust.y));
 		float ey = abs(yy) / max(w, 1e-4);
 		if (u < 0.0 || u > 1.0 || ey > 1.0 || r > 1.0) discard;
-		c = mix(c_mid.rgb, c_edge.rgb, smoothstep(0.15, 0.5, u));
-		if (cust.z < white_k) c = mix(c_core.rgb, c, smoothstep(0.0, 0.25, u));
-		a *= (1.0 - smoothstep(0.45, 1.0, u)) * (1.0 - smoothstep(0.35, 1.0, ey)) * (1.0 - smoothstep(0.8, 1.0, r));
+		c = mix(c_mid.rgb, c_edge.rgb, smoothstep(0.1, 0.35, u));
+		a *= (1.0 - smoothstep(0.35, 0.95, u)) * (1.0 - smoothstep(0.55, 1.0, ey));
 	} else if (mode == 5) {
 		// Addendum K2 glow ring: clear over the crater (r < cust.y) so its earth-dark centre stays opaque,
 		// full alpha at the rim, fading to 0 at the quad edge with exponent cust.z.

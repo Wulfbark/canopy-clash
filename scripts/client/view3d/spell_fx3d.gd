@@ -312,16 +312,15 @@ func _spawn_fireball_pool(t: int) -> void:
 		var back := WorldMap.to3(c.pos - d * float(sim.spells.A.fireball.hit_radius_wu), h)
 		if t % int(B.ember_every_ticks) == 0:   # F2.3 embers drift up and back beside the tongues, >= 0.5 WU and a px floor
 			var ew := maxf(float(B.ember_wu), float(B.ember_min_px) * 0.5 / ppw())
+			var er := float(sim.spells.A.fireball.hit_radius_wu) * min_scale(Vector3.ZERO, 2.0 * float(sim.spells.A.fireball.hit_radius_wu), float(V.min_size.projectile_px))   # rendered ball radius: embers sit just outside the halo
 			var sd := Vector2(-d.y, d.x) * rng.randf_range(-1, 1) * float(B.ember_side)
-			_puff(t, int(B.ember_life_ticks), back + Vector3(rng.randf_range(-1.5, 1.5), rng.randf_range(-1, 1), rng.randf_range(-1.5, 1.5)),
-				WorldMap.to3(-d * float(B.ember_back) + sd) + Vector3(0, float(B.ember_rise), 0), [ew, ew * 0.7],
-				[col(String(B.ember_cols[t / int(B.ember_every_ticks) % 2]))], 1.0, "ember", 0.6)
+			_puff(t, int(B.ember_life_ticks), WorldMap.to3(c.pos - d * rng.randf_range(0.3, 2.2) * er + Vector2(-d.y, d.x) * (rng.randf_range(0.7, 1.6) * er * (1.0 if rng.randf() < 0.5 else -1.0)), h + rng.randf_range(-0.3, 0.9) * er),
+				WorldMap.to3(d * float(sim.spells.A.fireball.speed_wu_per_tick) * float(B.ember_follow_k) - d * float(B.ember_back) + sd) + Vector3(0, float(B.ember_rise), 0), [ew, ew * 0.7],
+				[col(String(B.ember_cols[t / int(B.ember_every_ticks) % 2]))], 1.0, "ember", 0.15)
 		# Owner steer: no ground scar/strip/line under the fireball; only a small soft shadow right under the ball
-		_decal(t, 2, c.pos, Vector2.ONE * float(B.shadow_r), 0.0, col(String(B.shadow_col)), float(B.shadow_alpha), 0, 0.0, float(B.shadow_falloff), "shadow", 0.02)
-		if t % int(B.smoke_every_ticks) == 0:
-			for k in int(B.smoke_count):
-				_puff(t, int(B.smoke_life_ticks), WorldMap.to3(c.pos - d * 4.0 + Vector2(rng.randf_range(-2, 2), rng.randf_range(-2, 2)), 1.5),
-					Vector3(rng.randf_range(-0.02, 0.02), float(B.smoke_rise), rng.randf_range(-0.02, 0.02)), B.smoke_r, [col(String(B.smoke_col))], float(B.smoke_alpha), "smoke", 1.2)
+		var shr := float(sim.spells.A.fireball.hit_radius_wu) * min_scale(Vector3.ZERO, 2.0 * float(sim.spells.A.fireball.hit_radius_wu), float(V.min_size.projectile_px)) * float(B.shadow_r_k)   # scaled to the rendered ball so it reads
+		_decal(t, 2, c.pos, Vector2.ONE * shr, 0.0, col(String(B.shadow_col)), float(B.shadow_alpha), 0, 0.0, float(B.shadow_falloff), "shadow", 0.02, 2)
+		# Owner steer P: no flight smoke either (it read as a dotted grey trail on the floor)
 
 func _screen_angle(d: Vector2) -> float:
 	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
@@ -368,13 +367,14 @@ func _sync_pools(t: int) -> void:
 		var ang := _screen_angle(-d)
 		var nt := int(B.tongues); var tl := int(B.tongue_life_ticks)
 		var D := 2.0 * r
-		for i in nt:   # F2.2 long wavy lobed tongues, root at the ball, phase-staggered (always >= 6 alive)
+		for i in nt:   # Steer P: 6 distinct licks fanned behind the ball, rooted AT the ball centre (quad centre = ball), alternating S-bend
 			var ph := float((t + i * tl / nt) % tl) / float(tl)
-			var spread := sin(float(i) * 2.399 + ph * 2.0) * float(B.tongue_spread_rad)
-			var dd := (-d).rotated(spread)
-			var ln := lerpf(float(B.tongue_len_diam[0]), float(B.tongue_len_diam[1]), 0.5 + 0.5 * sin(float(i) * 1.7)) * D * (0.75 + 0.25 * sin(ph * PI))
+			var fan := (float(i) / float(nt - 1) - 0.5) * 2.0 * float(B.tongue_spread_rad) + 0.12 * sin(ph * TAU + float(i))
+			var dd := (-d).rotated(fan)
+			var lk: float = float(B.tongue_len_k[i % B.tongue_len_k.size()])
+			var ln := float(B.tongue_len_diam[1]) * D * lk * (0.8 + 0.2 * sin(ph * PI))
 			var cc := Color(1, 1, 1, float(B.tongue_alpha) * (1.0 - ph * ph))
-			soft.append([WorldMap.to3(c.pos + dd * ln * 0.5, h + ph * 1.0), ln * 0.5, cc, Color(3, float(i) * 1.7 + float(t) * 0.25, ph, _screen_angle(dd)), 2])
+			soft.append([WorldMap.to3(c.pos, h + ph * 0.6), ln, cc, Color(3, float(i) * 2.1 + ph * 3.0, ph + float(i % 2) * 2.0, _screen_angle(dd)), 2])
 	for b in bursts:
 		if ns >= smm.instance_count: break
 		var k := float(t - int(b.t0)) / float(b.life)
@@ -706,25 +706,17 @@ func _lightning(f: Dictionary) -> void:
 	for i in n + 1:
 		_puff(t, int(L.life_ticks), WorldMap.to3(f.a + line * float(i) / maxf(1.0, n), h), Vector3.ZERO, [float(L.halo_r), float(L.halo_r)], [col(String(L.halo_col))], float(L.halo_alpha), "halo", 1.0)
 	_puff(t, int(L.caster_flash_ticks), WorldMap.to3(f.a + dir * 3.0, h), Vector3.ZERO, [float(L.caster_flash_r), float(L.caster_flash_r)], [col("fx_arc_light")], 0.9, "halo", 1.0)
-	# ground glow under the impact and a faint strip along the line
-	# K2 blue-white glow ring from the crater rim out to glow_r (clear over the crater), then the white-hot centre flash
-	var gr := float(L.glow_r)
-	_decal(t, int(L.glow_ticks), f.b, Vector2(gr, gr * float(L.glow_across_k)), -atan2(dir.y, dir.x), col(String(L.glow_col)), float(L.glow_alpha), 5, float(L.crater_r) * float(L.glow_inner_k) / gr, float(L.glow_falloff), "glow", float(L.glow_y), int(L.glow_hold_ticks))
-	_decal(t, int(L.white_ticks), f.b, Vector2.ONE * float(L.white_r), 0.0, col("fx_white"), float(L.white_alpha), 0, 0.0, float(L.white_falloff), "glow", float(L.glow_y) + 0.005, int(L.white_hold_ticks))
-	var ns := int(ceil(dist / float(L.strip_step_wu)))
-	for i in ns + 1:
-		_decal(t, int(L.glow_ticks), f.a + line * float(i) / maxf(1.0, ns), Vector2.ONE * float(L.strip_r), 0.0, col(String(L.strip_col)), float(L.strip_alpha), 0, 0.0, 1.0, "glow", 0.02)
-	# trench along the strike line + crater at the impact
-	var nt := int(ceil(dist / float(L.trench_step_wu)))
-	for i in range(1, nt + 1):
-		_decal(t, int(L.crater_life_ticks), f.a + line * float(i) / maxf(1.0, nt), Vector2(float(L.trench_r) * 1.6, float(L.trench_r)), -atan2(dir.y, dir.x), col(String(L.crater_col)), float(L.trench_alpha), 2, rng.randf() * 10.0, 0.0, "trench")
-	if true:   # J1 crater at every strike point (hit or end of range), display only
-		_decal(t, int(L.crater_life_ticks), f.b, Vector2(float(L.crater_r) * float(L.crater_along_k), float(L.crater_r) * float(L.crater_across_k)), -atan2(dir.y, dir.x), col(String(L.crater_col)), float(L.crater_alpha), 2, rng.randf() * 10.0, float(L.crater_cracks), "crater", float(L.crater_y))
+	# Owner steer P: the strike TERMINATES at the impact. No floor decals at all (no glow puddle, strip, trench,
+	# crater or circle). Termination = airborne blue-white glow halo + white flare pop + rising grey smoke wisps.
 	var at3 := WorldMap.to3(f.b, float(L.impact_h))
-	for k in (int(L.smoke) if hit else int(L.smoke) / 2):
-		_puff(t, int(L.smoke_life_ticks), WorldMap.to3(f.b + Vector2(rng.randf_range(-3, 3), rng.randf_range(-3, 3)), 1.5), Vector3(rng.randf_range(-0.02, 0.02), float(L.smoke_rise), rng.randf_range(-0.02, 0.02)), L.smoke_r, [col("fx_smoke")], float(L.smoke_alpha), "smoke", 1.2)
+	_puff(t, int(L.term_glow_ticks), at3, Vector3.ZERO, [float(L.term_glow_r), float(L.term_glow_r) * 0.6], [col(String(L.glow_col))], float(L.term_glow_alpha), "halo", float(L.term_glow_falloff))
+	for k in int(L.wisps):   # each wisp = a short rising column of wisp_stack puffs
+		var wo := Vector2.RIGHT.rotated(TAU * (float(k) + rng.randf_range(-0.2, 0.2)) / float(L.wisps)) * float(L.wisp_spread_wu) * rng.randf_range(0.5, 1.0)
+		var wv := Vector3(rng.randf_range(-0.015, 0.015), float(L.wisp_rise), rng.randf_range(-0.015, 0.015))
+		for j in int(L.wisp_stack):
+			_puff(t, int(L.wisp_life_ticks) - j * 3, WorldMap.to3(f.b + wo, float(L.impact_h) + 0.6 + float(j) * float(L.wisp_r[0])), wv, L.wisp_r, [col("fx_smoke")], float(L.wisp_alpha), "smoke", float(L.wisp_falloff))
 	# M2 impact-end flare (brighter end) + M3 sparks along the stroke, within spark_near_wu of the bolt
-	_puff(t, int(L.flare_ticks), at3, Vector3.ZERO, [float(L.flare_r), float(L.flare_r)], [col("fx_white")], float(L.flare_alpha), "halo", 1.2)
+	_puff(t, int(L.flare_ticks), at3, Vector3.ZERO, [float(L.flare_r), float(L.flare_r)], [col("fx_white")], float(L.flare_alpha), "halo", float(L.flare_falloff))
 	for k in int(L.stroke_sparks):
 		var u := rng.randf_range(0.3, 1.0)
 		var off := Vector2(rng.randf_range(-1, 1), rng.randf_range(-1, 1)).limit_length(float(L.spark_near_wu))
