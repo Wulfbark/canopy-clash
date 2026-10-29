@@ -1,0 +1,9 @@
+{
+  "_source": "g4-spells CI scope (owner via Projects Manager, 2026-10-28). Read by tools/ac50_replay_compare.sh; absent on q-3d, where the original AC50/AC51 behaviour applies unchanged.",
+  "branch": "g4-spells",
+  "ac50_vs_1683a51_mud_off": true,
+  "ac50_g4_mud_baseline": "tools/ac50_g4_mud_baseline.log",
+  "ac50_g4_mud_baseline_scenarios": ["large_seeded"],
+  "ac51_freeze": false,
+  "ac51_freeze_note": "G1-AC51 (no gameplay change vs 1683a51) is a Gate 1 / q-3d port guarantee. g4-spells intentionally changes gameplay (AMEND-R, AMEND-S), so the freeze is reported but not enforced here."
+}

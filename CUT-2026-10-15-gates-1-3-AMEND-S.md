@@ -34,3 +34,6 @@ A cast clears any right-click order. Held arrow keys are not cancelled. Instant 
 
 ## Not built yet (open)
 A* mud cost ×1.25 (no pathfinding in the build), stored mud fallback layouts (logs FAILED after 256 re-rolls), Bananarang after thrower elimination (despawns), kill credit beyond last hitter, Gate 2 regen perks (Patch, Tuck), server authority for casts, final spell art/FX (placeholder 2D overlay). Mud changes the AC50 large_seeded replay hash (verified: with 0 mud patches it matches baseline).
+
+## CI scope on g4-spells (owner via Projects Manager, 2026-10-28)
+G1-AC50 still replays against 1683a51 here, with mud forced to 0 patches (proves movement is unchanged); the mud-on large_seeded replay is checked against the g4 baseline tools/ac50_g4_mud_baseline.log (head 0b7757c). The G1-AC51 freeze does not apply on g4-spells (gameplay changes are intended) and is only reported. Switches: tools/ci_checks.json (absent on q-3d, so q-3d is unchanged).

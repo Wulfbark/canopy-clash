@@ -41,6 +41,9 @@ jobs:
       - name: Mesa llvmpipe + Xvfb
         run: sudo apt-get update -q && sudo apt-get install -yq xvfb libgl1-mesa-dri libglx-mesa0 python3-pil
       - run: ./godot --headless --import || true
+      # g4-spells: tools/ci_checks.json scopes this step - AC50 vs 1683a51 with mud forced to 0 patches, the mud-on
+      # large_seeded vs the g4 baseline (tools/ac50_g4_mud_baseline.log), and the AC51 freeze reported, not enforced.
+      # q-3d has no ci_checks.json, so its behaviour is unchanged.
       - name: G1-AC50 / G1-AC51 replay hashes + diff vs 1683a51
         run: tools/ac50_replay_compare.sh ./godot
       - name: G1-AC31 select screen is the load screen (3D preload before close)

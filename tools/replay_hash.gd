@@ -6,11 +6,13 @@ extends SceneTree
 const ROSTER := ["patch", "cinder", "kip", "sage", "boulder", "brutus", "tuck", "flick"]
 var out: FileAccess
 var finals := {}
+var mud_off := false   # g4-spells (tools/ci_checks.json): --mud-off forces 0 mud patches; ignored on checkouts without mud
 
 func _init() -> void:
 	var path := "user://replay_hash.log"
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--out="): path = a.trim_prefix("--out=")
+		if a == "--mud-off": mud_off = true
 	out = FileAccess.open(path, FileAccess.WRITE)
 	_fx_shrink_water()
 	_fx_select_ac30()
@@ -94,6 +96,7 @@ func _fx_select_ac30() -> void:
 func _fx_large_seeded() -> void:
 	var r := GameRules.new()
 	var s := Simulation.new(r)
+	if mud_off and "mud_enabled" in s: s.set("mud_enabled", false)
 	s.layout_mode = "random"; s.match_seed = 4242
 	var sp := s.spawn_points(6)
 	for i in 6: s.add_player(sp[i], ROSTER[i])
