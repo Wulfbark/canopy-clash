@@ -1590,6 +1590,22 @@ func t_spell_vfx() -> void:
 	check("T-VFX-A-lightning", is_equal_approx(float(V.lightning.jitter_wu), 2.3) and float(V.lightning.glow_alpha) == 1.0 and String(V.lightning.under_col) == "outline")
 	check("T-VFX-A-banana-slam-teleport", is_equal_approx(float(V.bananarang.mesh_scale), 1.6) and is_equal_approx(float(V.canopy_slam.telegraph.thickness), 0.15) and int(V.teleport.monkey_flash_ticks) == 6)
 	check("T-VFX-A-min-size-no-camera", fx.min_scale(Vector3.ZERO, 8.2, 12.0) == 1.0 and float(V.min_size.cap) == 2.5)
+	# Addendum B
+	var MS: Dictionary = V.min_size
+	check("T-VFX-B-top-edge-basis", is_equal_approx(1280.0 / float(MS.view_wu) * float(MS.top_edge_k), 1.46))
+	var T: Dictionary = F.telegraph
+	check("T-VFX-B-bead", is_equal_approx(float(T.bead_r_max), 4.1) and String(T.outline_col) == "outline" and String(T.core_col) == "fx_white" and is_equal_approx(float(T.core_r), 1.6))
+	var Bv: Dictionary = V.bananarang
+	check("T-VFX-B-banana", is_equal_approx(float(Bv.mesh_scale), 1.6) and is_equal_approx(float(Bv.hand_scale), 1.0) and fx.banana_scale(16.0) >= 1.6)
+	var Cc: Dictionary = Bv.catch
+	check("T-VFX-B-catch-ring", is_equal_approx(float(Cc.r), 8.0) and String(Cc.ring_col) == "fx_bolt" and String(Cc.rim_col) == "outline" and int(Cc.ring_ticks) == 10 and fx.sh_ring_nd.code.contains("depth_test_disabled"))
+	var S2: Dictionary = V.canopy_slam.telegraph
+	check("T-VFX-B-slam-opaque", float(S2.alpha_to) == 1.0 and String(S2.col) == "fx_slam" and String(S2.rim_col) == "outline" and is_equal_approx(float(S2.thickness), 0.15) and float(S2.rim_px) >= 1.0)
+	check("T-VFX-B-trail", F.body.tail_ramp == ["fx_bolt", "fx_swipe"] and (F.body.tail_steps as Array).size() >= 2)
+	var pts: Array = fx._bolt_pts(Vector2.ZERO, Vector2(100, 0), 7)
+	var full := true
+	for k in range(1, pts.size() - 1): full = full and is_equal_approx(absf((pts[k] as Vector3).z), float(V.lightning.jitter_wu))
+	check("T-VFX-B-lightning-full-jitter", pts.size() > 2 and full)
 	var s2 := sim_with(8, [], false)
 	var fx2 := SpellFx3D.new(); root.add_child(fx2); fx2.setup(s2)
 	var c2 := {}

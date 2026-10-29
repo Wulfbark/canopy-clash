@@ -19,7 +19,7 @@
         100
       ],
       "frames": {
-        "telegraph": 50,
+        "telegraph": 56,
         "flight": 68,
         "impact": 80
       }
@@ -53,7 +53,8 @@
         "telegraph": 52,
         "flight": 64,
         "return": 170,
-        "impact": 188
+        "impact": 188,
+        "catch": 188
       }
     },
     "slam": {
@@ -116,6 +117,25 @@
         "patch": 40
       },
       "_note": "mud is a persistent ground hazard: no telegraph/flight/impact states"
+    },
+    "topedge": {
+      "args": [
+        "--fixture-layout",
+        "--spell-demo=topedge",
+        "--d-pick=bananarang",
+        "--place=1:300:72,2:390:72"
+      ],
+      "range": [
+        40,
+        130
+      ],
+      "frames": {
+        "bead": 56,
+        "fireball": 66,
+        "banana_hand": 114,
+        "banana": 124
+      },
+      "_note": "Addendum B top-edge placement: caster near y 40 px of 720"
     }
   },
   "zoom": {
@@ -137,7 +157,9 @@
     "grayscale": [
       "fireball",
       "lightning",
-      "bananarang"
+      "bananarang",
+      "slam",
+      "topedge"
     ]
   }
 }

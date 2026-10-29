@@ -9,6 +9,7 @@ uniform float thickness = 0.2; // 0..1; 1 = filled disk
 uniform float dashes = 0.0;    // 0 = solid, N = dashed ring with N dashes
 uniform float alpha = 1.0;
 uniform float dither = 0.0;
+uniform float rim_px = 0.0;    // Addendum B: >0 = outer rim of rim_px screen pixels (fwidth), else the 0.02 UV rim
 void fragment() {
 	vec2 p = UV * 2.0 - 1.0;
 	float d = length(p);
@@ -20,7 +21,7 @@ void fragment() {
 		float b[16] = float[](0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0);
 		if ((b[y * 4 + x] + 0.5) / 16.0 < dither) discard;
 	}
-	float edge = r_outer - d < 0.02 ? 1.0 : 0.0;   // 1-texel dark rim for grayscale
+	float edge = (r_outer - d) < (rim_px > 0.0 ? rim_px * fwidth(d) : 0.02) ? 1.0 : 0.0;   // dark rim for grayscale
 	ALBEDO = mix(col.rgb, rim.rgb, edge);
 	ALPHA = alpha;
 }

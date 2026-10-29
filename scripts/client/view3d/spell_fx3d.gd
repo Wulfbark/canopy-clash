@@ -15,7 +15,7 @@ const SH_RING := "res://scripts/client/view3d/fx_ring.gdshader"
 var sim
 var V: Dictionary
 var pal := {}
-var sh_a_nd: Shader; var sh_a: Shader; var sh_op: Shader; var sh_hull: Shader; var sh_ring: Shader
+var sh_ring_nd: Shader; var sh_a_nd: Shader; var sh_a: Shader; var sh_op: Shader; var sh_hull: Shader; var sh_ring: Shader
 var events: Array = []      # {key, start, life, root: Node3D, upd: Callable(age)}
 var seen := {}
 var proj := {}              # projectile id -> {root, kind, ...}
@@ -29,6 +29,7 @@ func setup(s) -> void:
 	V = DataLoader.load_json("res://data/spell_vfx.json")
 	for c in DataLoader.load_json("res://art/palette.json").colors: pal[String(c.id)] = Color(String(c.hex))
 	sh_a = load(SH_A); sh_op = load(SH_OP); sh_ring = load(SH_RING)
+	sh_ring_nd = Shader.new(); sh_ring_nd.code = sh_ring.code.replace("depth_draw_never", "depth_draw_never, depth_test_disabled")
 	sh_a_nd = Shader.new(); sh_a_nd.code = sh_a.code.replace("depth_draw_never", "depth_draw_never, depth_test_disabled")
 	sh_hull = Shader.new(); sh_hull.code = sh_op.code.replace("cull_back", "cull_front")
 
@@ -265,20 +266,30 @@ func _fireball_body(c: Dictionary) -> Dictionary:
 	var B: Dictionary = V.fireball.body
 	var h := float(V.fireball.height_wu)
 	var root := Node3D.new(); add_child(root)
-	var tail := parts(self, WorldMap.to3(c.pos, h), int(B.tail_amount), float(B.tail_life_s), _ramp(B.tail_ramp), int(c.id), [0.0], 0.0, 0.0, Vector3.UP, B.tail_scale, false, float(B.tail_emit_r), 1)
+	var rmp := _ramp(B.tail_ramp); rmp.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT
+	var tail := parts(self, WorldMap.to3(c.pos, h), int(B.tail_amount), float(B.tail_life_s), rmp, int(c.id), [0.0], 0.0, 0.0, Vector3.UP, B.tail_scale, false, float(B.tail_emit_r), 1)
+	var cv := Curve.new(); cv.max_value = float(B.tail_scale[0])
+	var st: Array = B.tail_steps
+	for i in st.size():   # stepped size: flat segments, near-vertical drops (Curve has no constant mode)
+		var x0 := float(st[i][0]); var x1 := float(st[i + 1][0]) - 0.001 if i + 1 < st.size() else 1.0
+		cv.add_point(Vector2(x0, float(st[i][1]))); cv.add_point(Vector2(x1, float(st[i][1])))
+	tail.scale_amount_curve = cv
 	return {"root": root, "kind": "fireball", "tail": tail}
 
 ## A2 min-screen-size rule (display only): px per WU at the object from the live camera; 1.0 when there is none.
-func min_scale(at: Vector3, wu: float, min_px: float) -> float:
+## A2 + Addendum B1 min-screen-size rule (display only): px/WU is the TOP-EDGE value for the whole view
+## (viewport width / 640 x 0.73 = 1.46 at 1280x720), so the size holds anywhere on screen. 1.0 with no camera.
+func min_scale(_at: Vector3, wu: float, min_px: float) -> float:
 	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
 	if cam == null: return 1.0
-	var depth := (at - cam.global_position).dot(-cam.global_transform.basis.z)
-	if depth <= 0.01: return 1.0
-	var vs: Vector2 = get_viewport().get_visible_rect().size
-	var tan_v := tan(deg_to_rad(cam.fov) / 2.0)
-	if cam.keep_aspect == Camera3D.KEEP_WIDTH: tan_v *= vs.y / vs.x
-	var ppw := vs.y / (2.0 * tan_v * depth)
-	return clampf(min_px / (wu * ppw), 1.0, float(V.min_size.cap))
+	var M: Dictionary = V.min_size
+	var ppw := float(get_viewport().get_visible_rect().size.x) / float(M.view_wu) * float(M.top_edge_k)
+	return clampf(min_px / (wu * ppw), 1.0, float(M.cap))
+
+## B3: banana visual scale = max(x1.6, min-size on the on-screen long axis), capped at 2.5. Hit radius unchanged.
+func banana_scale(min_px: float) -> float:
+	var B: Dictionary = V.bananarang
+	return minf(maxf(float(B.mesh_scale), min_scale(Vector3.ZERO, float(B.long_axis_wu) * float(B.foreshorten_k), min_px)), float(V.min_size.cap))
 
 func _sync_batches(t: int) -> void:
 	_batches()
@@ -331,7 +342,7 @@ func _sync_projectiles(t: int) -> void:
 			v.tail.position = WorldMap.to3(c.pos, float(V.fireball.height_wu))
 		else:
 			var B2: Dictionary = V.bananarang
-			v.spin.scale = Vector3.ONE * float(B2.mesh_scale) * min_scale(WorldMap.to3(c.pos, float(B2.height_wu)), float(V.min_size.banana_wu), float(V.min_size.projectile_px))
+			v.spin.scale = Vector3.ONE * banana_scale(float(V.min_size.projectile_px))
 			v.spin.rotation.y = float((int(c.age) / int(B2.spin_step_ticks)) % int(B2.spin_steps)) * TAU / float(B2.spin_steps)
 			v.trail.position = WorldMap.to3(c.pos, float(B2.height_wu))
 			var back: bool = c.leg != "out"
@@ -374,32 +385,37 @@ func _make_tele(p, kind: String) -> Dictionary:
 	match kind:
 		"fireball":
 			var T: Dictionary = V.fireball.telegraph
-			var outer := sphere(1.0, mat_nd(col(String(T.col)), int(T.render_priority)), root)
-			var inner := sphere(float(T.inner_k), mat_nd(col(String(T.inner_col)), int(T.render_priority) + 1), root)
+			var rp := int(T.render_priority)
+			var hull := sphere(1.0, mat_nd(col(String(T.outline_col)), rp), root)
+			var outer := sphere(1.0, mat_nd(col(String(T.col)), rp + 1), root)
+			var inner := sphere(float(T.inner_k), mat_nd(col(String(T.inner_col)), rp + 2), root)
+			var wcore := sphere(float(T.core_r) / float(T.bead_r_max), mat_nd(col(String(T.core_col)), rp + 3), root)
 			var sp := parts(root, Vector3.ZERO, int(T.spark_amount), float(T.spark_life_s), _ramp([T.spark_col, T.spark_col], 0.0), int(p.cast.end), [10.0, 20.0], 0.0, 25.0, Vector3.UP, [1.0, 0.5], false, 0.0, 0)
 			d.upd = func(q, t: int) -> void:
 				var ct := int(sim.spells.A.fireball.cast_time_ticks)
 				var k := clampf(1.0 - float(int(q.cast.end) - t) / float(ct), 0.0, 1.0)
 				root.position = WorldMap.to3(_hand(q), float(V.fireball.height_wu) + float(T.lift_wu))
-				var r := maxf(0.01, float(T.bead_r_max) * k * min_scale(root.global_position if root.is_inside_tree() else root.position, float(V.min_size.bead_wu), float(V.min_size.telegraph_px)))
-				outer.scale = Vector3.ONE * r; inner.scale = Vector3.ONE * r
+				var r0 := float(T.bead_r_max) * k
+				var r := maxf(0.01, r0 * min_scale(root.position, maxf(2.0 * r0, 0.01), float(V.min_size.telegraph_px)))
+				outer.scale = Vector3.ONE * r; inner.scale = Vector3.ONE * r; wcore.scale = Vector3.ONE * r
+				hull.scale = Vector3.ONE * (r + float(T.outline_wu))
 				sp.position = Vector3.ZERO
 		"bananarang":
 			var B: Dictionary = V.bananarang
 			var m := mi(_banana_mesh(float(sim.spells.A.bananarang.hit_radius_wu)), mat_a(Color.WHITE, 1.0, 1, true), root)
-			m.scale = Vector3.ONE * float(B.hand_scale) * float(B.mesh_scale)
+			m.scale = Vector3.ONE * float(B.hand_scale) * banana_scale(float(V.min_size.telegraph_px))
 			d.upd = func(q, _t: int) -> void:
 				root.position = WorldMap.to3(_hand(q), float(B.height_wu))
 		"slam":
 			var T2: Dictionary = V.canopy_slam.telegraph
 			var R := 2.0 * float(p.r) + float(sim.spells.A.canopy_slam.reach_plus_wu)
 			var rg := ring(root, Vector2.ZERO, R * float(T2.r_from_k), mat_ring(col(String(T2.col)), float(T2.thickness), float(T2.dashes), 0.0, -2), float(V.ground_y.decal))
-			setp(rg, "rim", col(String(T2.rim_col)))
+			setp(rg, "rim", col(String(T2.rim_col))); setp(rg, "rim_px", float(T2.rim_px)); setp(rg, "alpha", 1.0)
 			d.upd = func(q, t: int) -> void:
 				var dl := int(sim.spells.A.canopy_slam.cast_delay_ticks)
 				var k := clampf(1.0 - float(int(q.crouch_end) - t) / float(dl), 0.0, 1.0)
 				root.position = WorldMap.to3(q.pos)
-				ring_r(rg, R * lerpf(float(T2.r_from_k), 1.0, k)); setp(rg, "alpha", float(T2.alpha_to) * k)
+				ring_r(rg, R * lerpf(float(T2.r_from_k), 1.0, k)); setp(rg, "alpha", float(T2.alpha_to))
 	return d
 
 # ---------- 2 Lightning ----------
@@ -413,7 +429,6 @@ func _ribbon(pts: Array, w: float, cam_fwd: Vector3) -> ArrayMesh:
 
 func _bolt_pts(a: Vector2, b: Vector2, seed_: int) -> Array:
 	var L: Dictionary = V.lightning
-	var rng := RandomNumberGenerator.new(); rng.seed = seed_
 	var n := clampi(int(ceil(a.distance_to(b) / float(L.seg_wu))), 1, int(L.max_segments))
 	var j := float(L.jitter_wu)
 	var dir := (b - a).normalized() if a.distance_to(b) > 1e-6 else Vector2.RIGHT
@@ -421,7 +436,7 @@ func _bolt_pts(a: Vector2, b: Vector2, seed_: int) -> Array:
 	var out := []
 	for i in n + 1:
 		var p := a.lerp(b, float(i) / n)
-		if i > 0 and i < n: p += side * rng.randf_range(-j, j)
+		if i > 0 and i < n: p += side * j * (1.0 if (i + seed_) % 2 == 1 else -1.0)   # B7 full +-j WU, re-jitter flips phase
 		out.append(WorldMap.to3(p, float(L.height_wu)))
 	return out
 
@@ -592,9 +607,11 @@ func _banana_event(f: Dictionary) -> void:
 func _banana_catch(f: Dictionary) -> void:
 	var C: Dictionary = V.bananarang.catch
 	var e := _event(f, int(C.ring_ticks))
-	var rg := ring(e.root, f.a, float(f.r), mat_ring(col(String(C.ring_col)), float(C.ring_thickness), 0.0, 1.0, -2), float(V.ground_y.decal))
-	rg.set_meta("lod", 1)
-	e.upd = func(age: int) -> void: setp(rg, "alpha", 1.0 - float(age) / float(C.ring_ticks))
+	var m := mat_ring(col(String(C.ring_col)), float(C.ring_thickness), 0.0, 1.0, 5)
+	m.shader = sh_ring_nd
+	m.set_shader_parameter("rim", col(String(C.rim_col))); m.set_shader_parameter("rim_px", float(C.rim_px))
+	var rg := ring(e.root, f.a, float(C.r), m, float(V.ground_y.decal))
+	e.upd = func(age: int) -> void: rg.visible = age < int(C.ring_ticks)
 
 # ---------- 7 Mud ----------
 func _sync_mud() -> void:

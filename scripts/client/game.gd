@@ -219,7 +219,7 @@ func _autocast(t: int) -> Dictionary:
 	if not sim.spells.owns(p1, ab) or not sim.spells.ready(p1, ab): return {}
 	return {"cast": {"ability": ab, "target": p2.pos}}
 
-## Proof fixture (--spell-demo=fireball|lightning|bananarang|slam|teleport|bomb): one scripted quick-cast by P1 at
+## Proof fixture (--spell-demo=fireball|lightning|bananarang|slam|teleport|bomb|topedge): one scripted quick-cast by P1 at
 ## tick 40 through the normal command path, for the VFX screenshots (qa/vfx-shots, tools/vfx_shots.sh).
 func _spell_demo(kind: String, t: int) -> Dictionary:
 	var p2: PlayerState = sim.players[1]
@@ -230,6 +230,9 @@ func _spell_demo(kind: String, t: int) -> Dictionary:
 			if t == 40: return {"cast": {"ability": "canopy_slam", "target": p2.pos}}
 		"teleport":
 			if t == 40: return {"cast": {"ability": "teleport", "target": p1.pos + Vector2(0, -120)}}
+		"topedge":   # Addendum B: bead, fireball and banana with the caster at the top edge of the view
+			if t == 40: return {"cast": {"ability": "fireball", "target": p2.pos}}
+			if t == 100: return {"cast": {"ability": "bananarang", "target": p2.pos}}
 		"bomb":
 			if t == 40: return {"cast": {"ability": "fireball", "target": p1.pos + Vector2(0, 90)}}
 			if t == 70 and sim.spells.projectiles.size(): return {"cast": {"ability": "lightning", "target": sim.spells.projectiles[0].pos}}
