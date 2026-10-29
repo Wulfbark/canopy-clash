@@ -327,3 +327,19 @@ Result vs Addendum A: PASS 2, 3, 4 (jitter soft), 7, 10; FAIL 1, 5, 6, 8; 9 not 
 7. **Lightning jitter (minor).** The segments look straighter than ±2.3 WU. Verify the amplitude is in WU and not scaled by 0.5.
 
 Reshoot: same set, plus bananarang_catch at tick 188, plus a top-edge placement shot (caster at y≈40 px) for the bead, banana and fireball.
+
+---
+
+## Addendum C: decision on phone-portrait readability (Oct 28 2026)
+
+**Decision:** Barked, via Projects Manager, Oct 28 2026.
+
+- **No portrait camera.** Do not add a portrait-specific camera. Portrait keeps the shared camera (70° horizontal FOV, keep_width).
+- **Minimums unchanged.** The Addendum A minimums stay as they are: 12 px for warnings, 16 px for projectiles, and a 2.5x cap on the min-size scale. They are defined at the top edge of 1280x720, using the one top-edge scale from Addendum B (viewport width / 640 x 0.73).
+- **Reduced portrait readability is accepted.**
+  - At 360x640 the scale is about 0.56 px/WU at screen centre and about 0.41 px/WU at the top edge.
+  - Even with the 2.5x cap, spell effects in portrait will fall below the minimums.
+  - Monkeys are small there too, at about 6-10 px.
+  - This is a known, accepted trade-off, not a defect.
+- **Flag closed.** This resolves the "FLAG for PM" note on portrait in the size analysis above.
+- **No code changes.** Nothing changes for portrait: no extra scaling, and no portrait test gate or portrait QA minimums.
