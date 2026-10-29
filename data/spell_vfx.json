@@ -1,42 +1,456 @@
 {
   "_source": "Display only (no gameplay number; Invariant Q1). Game Art Director spec art/SPELL_VFX_SPEC_2026-10-28.md (Coconut -> Fireball per AMEND-S S5). Gameplay sizes (hit radius, ranges, bomb radius, slam reach, mud circles) are read from data/ability_data.json / characters.json / the server fx list, never from here. Colours are art/palette.json ids.",
-  "min_size": {"_addendum_a": "A2/A4.8 display-only scale = clamp(min_px / (wu * px_per_wu_at_object), 1, cap)", "telegraph_px": 12, "projectile_px": 16, "cap": 2.5, "_basis_b": "B1 px/WU = viewport width / view_wu x top_edge_k (1.46 at 1280x720), independent of where the object is", "view_wu": 640, "top_edge_k": 0.73, "bead_wu": 8.2, "banana_wu": 11.0, "fireball_wu": 11.0},
-  "budget": {"_addendum_a": "A4.9 telegraphs are never dropped by the limiter", "max_draw_calls": 40, "max_particles": 400, "max_projectiles": 16, "_batching": "fireball hull/core/mid/shell and all projectile blobs are MultiMeshes (1 draw each for every live projectile)"},
-  "ground_y": {"mud": 0.02, "decal": 0.04},
+  "min_size": {
+    "_addendum_a": "A2/A4.8 display-only scale = clamp(min_px / (wu * px_per_wu_at_object), 1, cap)",
+    "telegraph_px": 12,
+    "projectile_px": 16,
+    "cap": 2.5,
+    "_basis_b": "B1 px/WU = viewport width / view_wu x top_edge_k (1.46 at 1280x720), independent of where the object is",
+    "view_wu": 640,
+    "top_edge_k": 0.73,
+    "bead_wu": 8.2,
+    "banana_wu": 11.0,
+    "fireball_wu": 11.0
+  },
+  "budget": {
+    "_addendum_a": "A4.9 telegraphs are never dropped by the limiter",
+    "max_draw_calls": 40,
+    "max_particles": 400,
+    "max_projectiles": 16,
+    "_batching": "fireball hull/core/mid/shell and all projectile blobs are MultiMeshes (1 draw each for every live projectile)"
+  },
+  "ground_y": {
+    "mud": 0.02,
+    "decal": 0.04
+  },
   "fireball": {
     "height_wu": 8.0,
-    "telegraph": {"_addendum_a": "A4.1 bead r 4.1, +3 WU above hand, no depth test, render_priority 1", "bead_r_max": 4.1, "lift_wu": 3.0, "render_priority": 1, "_addendum_b": "B1/B2 1 px outline (hull +outline_wu) and white core r 1.6 (scaled with the bead)", "outline_col": "outline", "outline_wu": 0.7, "core_col": "fx_white", "core_r": 1.6, "inner_k": 0.55, "spark_amount": 6, "spark_life_s": 0.3, "col": "fx_swipe", "inner_col": "fx_bolt", "spark_col": "fx_bolt"},
-    "body": {"_addendum_a": "A4.2 shells 5.5/4.3/3.1, all alpha 1.0 (exact palette colour, no blend); drawn shell->mid->core by render_priority with depth_draw_never so the white core shows through", "core_r": 3.1, "core_col": "fx_white", "mid_r": 4.3, "mid_col": "fx_bolt", "mid_alpha": 1.0, "shell_r": 5.5, "shell_col": "fx_swipe", "shell_alpha": 1.0, "hull_r": 5.85, "hull_col": "outline", "flicker_scale": 1.08, "flicker_ticks": 3,
-             "tail_amount": 24, "tail_life_s": 0.25, "tail_emit_r": 2.0, "tail_scale": [3.0, 1.0], "_tail_b": "B6 only fx_bolt then fx_swipe, constant (no lerp), alpha 1, stepped size", "tail_ramp": ["fx_bolt", "fx_swipe"], "tail_steps": [[0.0, 3.0], [0.33, 2.0], [0.66, 1.0]], "blob_r": 4.6, "blob_col": "shadow", "blob_alpha": 0.5},
-    "impact": {"flash_ticks": 4, "ring_ticks": 10, "ring_r_to": 14.0, "ring_thickness": 0.25, "flash_col": "fx_white", "ring_col": "fx_swipe", "ember_amount": 16, "ember_life_s": 0.4, "ember_vel": [40, 70], "ember_gravity": -120, "ember_scale": 1.5, "ember_ramp": ["fx_bolt", "fx_swipe", "wood_dark"], "smoke_amount": 4, "_smoke": "A4.3 round (circle cut in Shader A), billboard, alpha 0.6 -> 0", "smoke_r": 4.0, "smoke_col": "shadow", "smoke_alpha": 0.6, "smoke_ticks": 20, "smoke_rise": 10.0, "fizzle_ember_amount": 8, "life_ticks": 24},
-    "scorch": {"_owner": "placeholder scorch where a Fireball hits (Warlock Sage 2026-10-28); final art from Game Art Director", "r": 5.0, "col": "earth_dark", "rim_col": "grass_dry", "alpha": 0.8, "life_ticks": 600, "fade_steps": 6}
+    "telegraph": {
+      "_addendum_a": "A4.1 bead r 4.1, +3 WU above hand, no depth test, render_priority 1",
+      "bead_r_max": 4.1,
+      "lift_wu": 3.0,
+      "render_priority": 1,
+      "_addendum_b": "B1/B2 1 px outline (hull +outline_wu) and white core r 1.6 (scaled with the bead)",
+      "outline_col": "outline",
+      "outline_wu": 0.7,
+      "core_col": "fx_white",
+      "core_r": 1.6,
+      "inner_k": 0.55,
+      "spark_amount": 6,
+      "spark_life_s": 0.3,
+      "col": "fx_swipe",
+      "inner_col": "fx_bolt",
+      "spark_col": "fx_bolt"
+    },
+    "body": {
+      "_addendum_a": "A4.2 shells 5.5/4.3/3.1, all alpha 1.0 (exact palette colour, no blend); drawn shell->mid->core by render_priority with depth_draw_never so the white core shows through",
+      "core_r": 3.1,
+      "core_col": "fx_white",
+      "mid_r": 4.3,
+      "mid_col": "fx_bolt",
+      "mid_alpha": 1.0,
+      "shell_r": 5.5,
+      "shell_col": "fx_swipe",
+      "shell_alpha": 1.0,
+      "hull_r": 5.85,
+      "hull_col": "outline",
+      "flicker_scale": 1.08,
+      "flicker_ticks": 3,
+      "tail_amount": 28,
+      "tail_life_s": 0.25,
+      "tail_emit_r": 2.0,
+      "tail_scale": [
+        3.0,
+        1.0
+      ],
+      "_tail_b": "B6 only fx_bolt then fx_swipe, constant (no lerp), alpha 1, stepped size",
+      "tail_ramp": [
+        "fx_bolt",
+        "fx_swipe"
+      ],
+      "tail_steps": [
+        [
+          0.0,
+          3.0
+        ],
+        [
+          0.33,
+          2.0
+        ],
+        [
+          0.66,
+          1.0
+        ]
+      ],
+      "blob_r": 4.6,
+      "blob_col": "shadow",
+      "blob_alpha": 0.5,
+      "_tail_c": "C2 comet tail: tapered shell segments behind the head along -dir (offset/r in units of shell_r), each a hull->outer->mid->core stack (one MultiMesh per layer, batched), plus a stepped white streak emitter; colours constant, alpha 1, fixed seed",
+      "comet": [
+        [
+          0.95,
+          0.82
+        ],
+        [
+          1.75,
+          0.66
+        ],
+        [
+          2.45,
+          0.5
+        ],
+        [
+          3.05,
+          0.36
+        ],
+        [
+          3.55,
+          0.24
+        ]
+      ],
+      "comet_layers": [
+        [
+          "outline",
+          1.07
+        ],
+        [
+          "fx_swipe",
+          1.0
+        ],
+        [
+          "fx_bolt",
+          0.72
+        ],
+        [
+          "fx_white",
+          0.4
+        ]
+      ],
+      "comet_white_from": 2,
+      "streak_amount": 16,
+      "streak_life_s": 0.18,
+      "streak_ramp": [
+        "fx_white",
+        "fx_bolt"
+      ],
+      "streak_scale": [
+        1.6,
+        0.8
+      ],
+      "streak_steps": [
+        [
+          0.0,
+          1.6
+        ],
+        [
+          0.5,
+          0.8
+        ]
+      ]
+    },
+    "impact": {
+      "flash_ticks": 4,
+      "ring_ticks": 10,
+      "ring_r_to": 14.0,
+      "ring_thickness": 0.25,
+      "flash_col": "fx_white",
+      "ring_col": "fx_swipe",
+      "ember_amount": 16,
+      "ember_life_s": 0.4,
+      "ember_vel": [
+        40,
+        70
+      ],
+      "ember_gravity": -120,
+      "ember_scale": 1.5,
+      "ember_ramp": [
+        "fx_bolt",
+        "fx_swipe",
+        "wood_dark"
+      ],
+      "smoke_amount": 4,
+      "_smoke": "A4.3 round (circle cut in Shader A), billboard, alpha 0.6 -> 0",
+      "smoke_r": 4.0,
+      "smoke_col": "shadow",
+      "smoke_alpha": 0.6,
+      "smoke_ticks": 20,
+      "smoke_rise": 10.0,
+      "fizzle_ember_amount": 8,
+      "life_ticks": 24
+    },
+    "scorch": {
+      "_owner": "placeholder scorch where a Fireball hits (Warlock Sage 2026-10-28); final art from Game Art Director",
+      "r": 5.0,
+      "col": "earth_dark",
+      "rim_col": "grass_dry",
+      "alpha": 0.8,
+      "life_ticks": 600,
+      "fade_steps": 6
+    }
   },
   "lightning": {
-    "height_wu": 8.0, "seg_wu": 8.0, "max_segments": 16, "_addendum_a": "A4.4 opaque white core 1.6 (prio 2), outline under-ribbon 2.4 (prio 0), opaque fx_bolt glow 3.6 (prio -1), jitter +-2.3 per 8 WU segment, camera-facing", "core_w": [1.6, 1.6], "core_col": "fx_white", "under_w": 2.4, "under_col": "outline", "glow_w": 3.6, "glow_col": "fx_bolt", "glow_alpha": 1.0, "jitter_wu": 2.3, "_jitter_b": "B7 full amplitude in WU, alternating sign per interior vertex (never x0.5)", "full_ticks": 2, "rejitter_tick": 2, "life_ticks": 8,
-    "caster_star_r": 4.0, "caster_star_ticks": 4,
-    "impact": {"star_rim_col": "outline", "star_rim_k": 1.3, "star_r": 6.0, "star_ticks": 6, "spark_amount": 10, "spark_life_s": 0.2, "spark_vel": 60, "spark_col": "fx_bolt", "scorch_r": 5.0, "scorch_col": "outline", "scorch_alpha": 0.5, "scorch_ticks": 30}
+    "height_wu": 8.0,
+    "seg_wu": 8.0,
+    "max_segments": 16,
+    "_addendum_a": "A4.4 opaque white core 1.6 (prio 2), outline under-ribbon 2.4 (prio 0), opaque fx_bolt glow 3.6 (prio -1), jitter +-2.3 per 8 WU segment, camera-facing",
+    "core_w": [
+      3.2,
+      3.2
+    ],
+    "core_col": "fx_white",
+    "under_w": 4.8,
+    "under_col": "outline",
+    "glow_w": 7.2,
+    "glow_col": "fx_bolt",
+    "glow_alpha": 1.0,
+    "jitter_wu": 2.3,
+    "_jitter_b": "B7 full amplitude in WU, alternating sign per interior vertex (never x0.5)",
+    "full_ticks": 2,
+    "rejitter_tick": 2,
+    "life_ticks": 10,
+    "caster_star_r": 4.0,
+    "caster_star_ticks": 4,
+    "impact": {
+      "star_rim_col": "outline",
+      "star_rim_k": 1.3,
+      "star_r": 6.0,
+      "star_ticks": 6,
+      "spark_amount": 10,
+      "spark_life_s": 0.2,
+      "spark_vel": 60,
+      "spark_col": "fx_bolt",
+      "scorch_r": 5.0,
+      "scorch_col": "outline",
+      "scorch_alpha": 0.5,
+      "scorch_ticks": 30
+    },
+    "_addendum_c": "C3 ~2x thicker: core 3.2 (flickers 3.2/2.2), under 4.8, glow 7.2, outer glow 10 pulsing; forks from interior vertices; jitter stays +-2.3 WU (data)",
+    "core_flicker_w": 2.2,
+    "outer_w": 10.0,
+    "outer_col": "fx_swipe",
+    "glow_pulse": [
+      1.0,
+      1.25,
+      0.9,
+      1.2,
+      0.85,
+      1.1,
+      0.8,
+      0.7
+    ],
+    "forks": 4,
+    "fork_len_wu": [
+      14.0,
+      22.0
+    ],
+    "fork_segments": 3,
+    "fork_jitter_wu": 2.3,
+    "fork_w_k": 0.6,
+    "fork_angle_deg": 60.0
   },
   "bananarang": {
-    "height_wu": 7.0, "tilt_deg": 15.0, "arc_deg": 140.0, "tube_w": [1.4, 0.4], "segments": 10, "tip_wu": 1.2, "col": "fx_bolt", "tip_col": "fur_dark", "hull_col": "outline", "hull_wu": 0.3,
-    "spin_steps": 8, "spin_step_ticks": 2, "trail_amount": 12, "trail_life_s": 0.2, "trail_col": "fx_bolt", "trail_alpha": 0.5, "chevrons": 3, "chevron_wu": 2.5, "chevron_gap_wu": 6.0, "chevron_col": "fx_white", "blob_col": "shadow", "blob_alpha": 0.5,
-    "hit": {"star_r": 5.0, "sparks": 6, "ticks": 6}, "bounce": {"star_r": 4.0, "chips": 4, "chip_col": "rock_light", "ticks": 4}, "catch": {"_addendum_b": "B4 r 8, fx_bolt + outline rim, 10 ticks, no depth test", "shrink_ticks": 6, "r": 8.0, "ring_thickness": 0.15, "ring_col": "fx_bolt", "rim_col": "outline", "rim_px": 1.0, "ring_ticks": 10},
-    "hand_scale": 1.0, "mesh_scale": 1.6, "_hand_b": "B3 in-hand banana gets the x1.6 too", "long_axis_wu": 6.8, "foreshorten_k": 0.83, "_long_axis": "B3 min size on the long axis: unscaled 140 deg chord 6.8 WU x sin(56 deg pitch) on screen", "_addendum_a": "A4.5 visual x1.6 (hit radius unchanged)"
+    "height_wu": 7.0,
+    "tilt_deg": 15.0,
+    "arc_deg": 140.0,
+    "tube_w": [
+      1.6,
+      0.0
+    ],
+    "segments": 6,
+    "tip_wu": 1.2,
+    "col": "fx_bolt",
+    "tip_col": "outline",
+    "hull_col": "outline",
+    "hull_wu": 0.35,
+    "spin_steps": 8,
+    "spin_step_ticks": 2,
+    "trail_amount": 12,
+    "trail_life_s": 0.2,
+    "trail_col": "fx_bolt",
+    "trail_alpha": 0.5,
+    "chevrons": 3,
+    "chevron_wu": 2.5,
+    "chevron_gap_wu": 6.0,
+    "chevron_col": "fx_white",
+    "blob_col": "shadow",
+    "blob_alpha": 0.5,
+    "hit": {
+      "star_r": 8.0,
+      "rim_k": 1.3,
+      "sparks": 12,
+      "spark_vel": 80,
+      "ticks": 8
+    },
+    "bounce": {
+      "star_r": 4.0,
+      "chips": 4,
+      "chip_col": "rock_light",
+      "ticks": 4
+    },
+    "catch": {
+      "_addendum_b": "B4 r 8, fx_bolt + outline rim, 10 ticks, no depth test",
+      "shrink_ticks": 6,
+      "r": 8.0,
+      "ring_thickness": 0.15,
+      "ring_col": "fx_bolt",
+      "rim_col": "outline",
+      "rim_px": 1.0,
+      "ring_ticks": 10,
+      "star_r": 6.0,
+      "sparks": 8
+    },
+    "hand_scale": 1.0,
+    "mesh_scale": 1.6,
+    "_hand_b": "B3 in-hand banana gets the x1.6 too",
+    "long_axis_wu": 13.6,
+    "foreshorten_k": 0.83,
+    "_long_axis": "B3 min size on the long axis: unscaled 140 deg chord 6.8 WU x sin(56 deg pitch) on screen",
+    "_addendum_a": "A4.5 visual x1.6 (hit radius unchanged)",
+    "_addendum_c": "C4 aggressive blade: geometry x2 (size_k, hit radius unchanged), angular (segments 6), sharp tips (tube_w end 0), outer spikes, white cutting edge, outline hull; stepped motion streaks; fiercer hit/catch",
+    "size_k": 2.0,
+    "spikes": 3,
+    "spike_wu": 1.6,
+    "spike_col": "fur_dark",
+    "edge_col": "fx_white",
+    "edge_w": 0.35,
+    "streak_amount": 14,
+    "streak_life_s": 0.16,
+    "streak_ramp": [
+      "fx_white",
+      "fx_bolt"
+    ],
+    "streak_scale": [
+      1.4,
+      0.6
+    ]
   },
   "canopy_slam": {
-    "telegraph": {"_addendum_a": "A4.6", "_addendum_b": "B5 opaque (alpha 1 throughout), outline rim 1 px", "thickness": 0.15, "dashes": 16, "col": "fx_slam", "rim_col": "outline", "rim_px": 1.0, "alpha_to": 1.0, "r_from_k": 1.15},
-    "blast": {"life_ticks": 20, "fill_ticks": 3, "start_k": 0.6, "thickness_to": 0.12, "dash_from_tick": 14, "dashes": 18, "col": "fx_slam", "spokes": 6, "spoke_w": 0.8, "spoke_len_k": 0.5, "spoke_col": "earth_dark",
-              "dust_amount": 20, "dust_emit_k": 0.5, "dust_vel": 30, "dust_life_s": 0.33, "dust_scale": [3.0, 1.0], "dust_ramp": ["fx_slam", "dirt_light"], "leaf_amount": 8, "leaf_col": "leaf_light", "leaf_vel": 40, "leaf_gravity": -150, "leaf_life_s": 0.4}
+    "telegraph": {
+      "_addendum_a": "A4.6",
+      "_addendum_b": "B5 opaque (alpha 1 throughout), outline rim 1 px",
+      "thickness": 0.15,
+      "dashes": 16,
+      "col": "fx_slam",
+      "rim_col": "outline",
+      "rim_px": 1.0,
+      "alpha_to": 1.0,
+      "r_from_k": 1.15
+    },
+    "blast": {
+      "life_ticks": 20,
+      "fill_ticks": 3,
+      "start_k": 0.6,
+      "thickness_to": 0.12,
+      "dash_from_tick": 14,
+      "dashes": 18,
+      "col": "fx_slam",
+      "spokes": 6,
+      "spoke_w": 0.8,
+      "spoke_len_k": 0.5,
+      "spoke_col": "earth_dark",
+      "dust_amount": 20,
+      "dust_emit_k": 0.5,
+      "dust_vel": 30,
+      "dust_life_s": 0.33,
+      "dust_scale": [
+        3.0,
+        1.0
+      ],
+      "dust_ramp": [
+        "fx_slam",
+        "dirt_light"
+      ],
+      "leaf_amount": 8,
+      "leaf_col": "leaf_light",
+      "leaf_vel": 40,
+      "leaf_gravity": -150,
+      "leaf_life_s": 0.4
+    }
   },
   "teleport": {
-    "life_ticks": 14, "col": "fx_burst", "monkey_flash_ticks": 6, "monkey_flash_col": "fx_white", "_addendum_a": "A4.7 arriving monkey white flash 1 -> 0 over 6 ticks",
-    "out": {"column_h": 30.0, "top_k": 0.4, "alpha": 0.7, "grow_ticks": 3, "ring_from_k": 2.0, "ring_to_k": 0.5, "ring_thickness": 0.2, "ring_ticks": 10, "particles": 8, "particle_col": "fx_white", "particle_life_s": 0.3},
-    "in": {"flash_k": 1.5, "flash_ticks": 3, "flash_col": "fx_white", "ring_from_k": 0.5, "ring_to_k": 2.5, "thickness": [0.2, 0.05], "ring_ticks": 12}
+    "life_ticks": 14,
+    "col": "fx_burst",
+    "monkey_flash_ticks": 6,
+    "monkey_flash_col": "fx_white",
+    "_addendum_a": "A4.7 arriving monkey white flash 1 -> 0 over 6 ticks",
+    "out": {
+      "column_h": 30.0,
+      "top_k": 0.4,
+      "alpha": 0.7,
+      "grow_ticks": 3,
+      "ring_from_k": 2.0,
+      "ring_to_k": 0.5,
+      "ring_thickness": 0.2,
+      "ring_ticks": 10,
+      "particles": 8,
+      "particle_col": "fx_white",
+      "particle_life_s": 0.3
+    },
+    "in": {
+      "flash_k": 1.5,
+      "flash_ticks": 3,
+      "flash_col": "fx_white",
+      "ring_from_k": 0.5,
+      "ring_to_k": 2.5,
+      "thickness": [
+        0.2,
+        0.05
+      ],
+      "ring_ticks": 12
+    }
   },
   "fireball_bomb": {
-    "life_ticks": 30, "flash_white_ticks": 2, "flash_bolt_ticks": 5, "flash_alpha": 0.85, "pop_r": [4.6, 18.0], "pop_ticks": 6, "pop_col": "fx_swipe", "ring_r_from": 20.0, "ring_ticks": 12, "ring_thickness": 0.15, "ring_col": "fx_swipe", "ring_dashes": 32,
-    "ember_amount": 40, "ember_vel": [60, 110], "ember_gravity": -150, "ember_life_s": 0.5, "ember_scale": 2.0, "ember_ramp": ["fx_white", "fx_bolt", "fx_swipe", "wood_dark"],
-    "smoke_amount": 10, "smoke_col": "shadow", "smoke_life_s": 0.5, "smoke_rise": 20.0, "smoke_scale": [6.0, 10.0], "smoke_alpha": 0.6,
-    "scorch_r": 14.0, "scorch_col": "earth_dark", "scorch_rim_col": "grass_dry", "scorch_ticks": 600, "scorch_fade_steps": 6, "light": false
+    "life_ticks": 30,
+    "flash_white_ticks": 2,
+    "flash_bolt_ticks": 5,
+    "flash_alpha": 0.85,
+    "pop_r": [
+      4.6,
+      18.0
+    ],
+    "pop_ticks": 6,
+    "pop_col": "fx_swipe",
+    "ring_r_from": 20.0,
+    "ring_ticks": 12,
+    "ring_thickness": 0.15,
+    "ring_col": "fx_swipe",
+    "ring_dashes": 32,
+    "ember_amount": 40,
+    "ember_vel": [
+      60,
+      110
+    ],
+    "ember_gravity": -150,
+    "ember_life_s": 0.5,
+    "ember_scale": 2.0,
+    "ember_ramp": [
+      "fx_white",
+      "fx_bolt",
+      "fx_swipe",
+      "wood_dark"
+    ],
+    "smoke_amount": 10,
+    "smoke_col": "shadow",
+    "smoke_life_s": 0.5,
+    "smoke_rise": 20.0,
+    "smoke_scale": [
+      6.0,
+      10.0
+    ],
+    "smoke_alpha": 0.6,
+    "scorch_r": 14.0,
+    "scorch_col": "earth_dark",
+    "scorch_rim_col": "grass_dry",
+    "scorch_ticks": 600,
+    "scorch_fade_steps": 6,
+    "light": false
   },
-  "mud": {"col": "mud", "lip_col": "mud_dark", "lip_wu": 0.8, "sheen_col": "mud_light", "sheen": 3, "sheen_r_k": 0.18}
+  "mud": {
+    "col": "mud",
+    "lip_col": "mud_dark",
+    "lip_wu": 0.8,
+    "sheen_col": "mud_light",
+    "sheen": 3,
+    "sheen_r_k": 0.18
+  }
 }

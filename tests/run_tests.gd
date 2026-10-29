@@ -1449,6 +1449,19 @@ func t_spells_m2() -> void:
 	var early := _hits(s, "slam").is_empty()
 	s.step({})
 	check("T-S-slam-12-tick-delay-10-dmg-self-2", early and absf(hp2 - s.players[1].hp - 10.0) < 1e-4 and absf(hp1 - s.players[0].hp - 2.0) < 1e-4, "hits=%s" % str(_hits(s, "slam")))
+	# AMEND-S S6: Slam blast radius x2 (falloff stretched, damage unchanged)
+	check("T-S6-slam-blast-mult-2", is_equal_approx(float(A.canopy_slam.blast_radius_mult), 2.0) and int(A.canopy_slam.reach_plus_wu) == 4 and int(A.canopy_slam.damage) == 10)
+	var s6 := _sp(["patch", "boulder"], Vector2(14, 0))
+	var R_old: float = s6.players[0].r + s6.players[1].r + float(A.canopy_slam.reach_plus_wu)
+	var res := []
+	for kd in [1.5, 1.98, 2.05]:
+		s6 = _sp(["patch", "boulder"], Vector2(R_old * kd, 0))
+		var h2: float = s6.players[1].hp
+		_cast(s6, "canopy_slam", Vector2.ZERO)
+		for i in 12: s6.step({})
+		res.append(absf(h2 - s6.players[1].hp - 10.0) < 1e-4)
+	var sfx: Array = s6.spells.fx.filter(func(f): return f.kind == "slam")
+	check("T-S6-slam-hits-to-2x-old-radius-only", res == [true, true, false] and sfx.size() > 0 and is_equal_approx(float(sfx[0].r), 2.0 * (2.0 * s6.players[0].r + 4.0)), "R_old=%.2f res=%s" % [R_old, str(res)])
 	# Teleport not owned in Gate 2
 	if int(A.spells_gate) == 2:
 		s = _sp()
@@ -1578,6 +1591,27 @@ func t_spell_vfx() -> void:
 	check("T-VFX-fixed-seed", src.contains("use_fixed_seed") and src.contains("fixed_fps = 60"))
 	var sh := FileAccess.get_file_as_string("res://scripts/client/view3d/fx_unshaded.gdshader") + FileAccess.get_file_as_string("res://scripts/client/view3d/fx_ring.gdshader")
 	check("T-VFX-unshaded-shaders", sh.count("unshaded") >= 2)
+	# Addendum C: 8 players all throwing the bigger blade + lightning; budget holds, telegraphs never dropped
+	var s8 := sim_with(8, [], false)
+	for p in s8.players: p.d_pick = "bananarang" if p.id % 2 == 0 else "lightning"
+	var fx8 := SpellFx3D.new(); root.add_child(fx8); fx8.setup(s8)
+	var w8 := {"draws": 0, "particles": 0}
+	var tele_ok := true
+	for t in 220:
+		var cm := {}
+		if t == 0 or t == 30:
+			for p in s8.players: cm[p.id] = {"cast": {"ability": p.d_pick if t == 0 else "fireball", "target": C}}
+		s8.step(cm); fx8.sync()
+		var b8 := fx8.budget()
+		if b8.draws > w8.draws: w8["t"] = t; w8["d"] = fx8.budget_detail()
+		w8.draws = maxi(w8.draws, b8.draws); w8.particles = maxi(w8.particles, b8.particles)
+		for k in fx8.tele: if fx8.tele[k].root.visible == false: tele_ok = false
+	check("T-VFX-C-budget-8p-blade-lightning", w8.draws > 0 and w8.draws <= int(V.budget.max_draw_calls) and w8.particles <= int(V.budget.max_particles) and tele_ok, str(w8))
+	var Lc: Dictionary = V.lightning
+	check("T-VFX-C-lightning-2x", is_equal_approx(float(Lc.core_w[0]), 3.2) and float(Lc.under_w) > float(Lc.core_w[0]) and float(Lc.outer_w) > float(Lc.glow_w) and int(Lc.forks) >= 2 and is_equal_approx(float(Lc.jitter_wu), 2.3))
+	check("T-VFX-C-fireball-comet", (V.fireball.body.comet as Array).size() >= 4 and (V.fireball.body.comet_layers as Array).size() >= 4 and String(V.fireball.body.comet_layers[0][0]) == "outline")
+	check("T-VFX-C-blade-2x", is_equal_approx(float(V.bananarang.size_k), 2.0) and String(V.bananarang.hull_col) == "outline" and is_equal_approx(float(V.min_size.cap), 2.5) and fx.banana_scale(16.0) <= 2.5)
+	fx8.queue_free()
 	# palette ids used by spell_vfx.json all exist
 	var pal := {}
 	for c in DataLoader.load_json("res://art/palette.json").colors: pal[String(c.id)] = true
@@ -1612,11 +1646,11 @@ func t_spell_vfx() -> void:
 	for p in s2.players: c2[p.id] = {"cast": {"ability": "fireball", "target": C}}
 	s2.step(c2)
 	for t in 8: s2.step({}); fx2.sync()   # 8 beads winding up (telegraphs)
-	var tele_ok := fx2.tele.size() > 0
+	var tele8_ok := fx2.tele.size() > 0
 	for d in fx2.tele.values():
 		for g in d.root.find_children("*", "GeometryInstance3D", true, false):
-			if g.layers == 0: tele_ok = false
-	check("T-VFX-A-telegraphs-never-dropped", tele_ok, "tele=%d" % fx2.tele.size())
+			if g.layers == 0: tele8_ok = false
+	check("T-VFX-A-telegraphs-never-dropped", tele8_ok, "tele=%d" % fx2.tele.size())
 	check("T-VFX-A-hitbox-unchanged", is_equal_approx(float(s2.spells.A.fireball.hit_radius_wu), 4.6) and is_equal_approx(float(s2.spells.A.bananarang.hit_radius_wu), 3.6))
 	fx2.queue_free()
 	fx.queue_free()

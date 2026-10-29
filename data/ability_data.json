@@ -95,6 +95,8 @@
     "damage": 10,
     "base_knockback": 1.1,
     "reach_plus_wu": 4,
+    "blast_radius_mult": 2.0,
+    "_blast_s6": "AMEND-S S6 (Warlock Sage ruling on owner request 2026-10-28): blast radius and damage/knockback falloff distance = blast_radius_mult x (p.r + q.r + reach_plus_wu); damage and push at each relative distance unchanged",
     "tree_reach_plus_wu": 10,
     "self_damage": 2,
     "fx_ticks": 20

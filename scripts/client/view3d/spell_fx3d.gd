@@ -15,6 +15,8 @@ const SH_RING := "res://scripts/client/view3d/fx_ring.gdshader"
 var sim
 var V: Dictionary
 var pal := {}
+var comet_mm: Array = []
+var bead_mm: Array = []; var bead_q: Array = []
 var sh_ring_nd: Shader; var sh_a_nd: Shader; var sh_a: Shader; var sh_op: Shader; var sh_hull: Shader; var sh_ring: Shader
 var events: Array = []      # {key, start, life, root: Node3D, upd: Callable(age)}
 var seen := {}
@@ -122,6 +124,18 @@ func parts(parent: Node, at: Vector3, n: int, life_s: float, ramp: Gradient, see
 	p.emitting = true
 	return p
 
+## Stepped (constant) particle look: no colour/alpha lerp, flat size steps.
+func step_parts(pn: CPUParticles3D, steps: Array) -> CPUParticles3D:
+	(pn.color_ramp as Gradient).interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT
+	var cv := Curve.new(); var mx := 0.0
+	for s_ in steps: mx = maxf(mx, float(s_[1]))
+	cv.max_value = mx
+	for i in steps.size():
+		var x0 := float(steps[i][0]); var x1 := float(steps[i + 1][0]) - 0.001 if i + 1 < steps.size() else 1.0
+		cv.add_point(Vector2(x0, float(steps[i][1]))); cv.add_point(Vector2(x1, float(steps[i][1])))
+	pn.scale_amount_curve = cv
+	return pn
+
 func _star_mesh(r: float) -> ArrayMesh:   # 4-point star card (billboarded by Shader A)
 	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for k in 4:
@@ -144,20 +158,44 @@ func star_rim(parent: Node, at: Vector3, r: float, c: Color, rim: Color, k: floa
 	o.set_meta("lod", 1)
 	return n
 
-## Bananarang crescent: 140 deg arc, outer edge = hit radius, width tapering, tips in fur_dark (vertex colours).
-func _banana_mesh(R: float, pad := 0.0) -> ArrayMesh:
+## Bananarang blade (Addendum C4): angular crescent at size_k x hit radius (visual only), sharp tips,
+## outer spikes in spike_col, tips in tip_col (vertex colours). pad > 0 = outline hull.
+func _banana_mesh(R0: float, pad := 0.0) -> ArrayMesh:
 	var B: Dictionary = V.bananarang
+	var R := R0 * float(B.size_k)
 	var n := int(B.segments); var arc := deg_to_rad(float(B.arc_deg))
-	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var pts := []
 	for i in n + 1:
 		var u := float(i) / n
 		var a := -arc / 2.0 + arc * u
-		var w := lerpf(float(B.tube_w[1]), float(B.tube_w[0]), 1.0 - absf(u * 2.0 - 1.0)) + 2.0 * pad
-		var tip := absf(u * 2.0 - 1.0) * arc * R / 2.0 > arc * R / 2.0 - float(B.tip_wu)
-		st.set_color(col(String(B.tip_col)) if tip else col(String(B.col)))
-		st.add_vertex(Vector3(cos(a), 0, sin(a)) * (R + pad))
-		st.set_color(col(String(B.tip_col)) if tip else col(String(B.col)))
-		st.add_vertex(Vector3(cos(a), 0, sin(a)) * (R + pad - w))
+		var w := lerpf(float(B.tube_w[1]), float(B.tube_w[0]), 1.0 - absf(u * 2.0 - 1.0)) * float(B.size_k)
+		pts.append([Vector3(cos(a), 0, sin(a)) * (R + pad), Vector3(cos(a), 0, sin(a)) * maxf(R - w - pad, 0.0), absf(u * 2.0 - 1.0) > 0.7, a])
+	var tip_ext := pad * 3.0
+	for i in n:
+		var A_: Array = pts[i]; var Bq: Array = pts[i + 1]
+		var c0: Color = col(String(B.tip_col)) if A_[2] and Bq[2] else col(String(B.col))
+		for v in [A_[0], Bq[0], Bq[1], A_[0], Bq[1], A_[1]]: st.set_color(c0); st.add_vertex(v)
+	for e in [0, n]:   # sharp tips pushed out along the tangent
+		var P: Array = pts[e]; var a: float = P[3]
+		var tdir := Vector3(-sin(a), 0, cos(a)) * (1.0 if e == n else -1.0)
+		var tipv: Vector3 = (P[0] + P[1]) * 0.5 + tdir * (float(B.tip_wu) * float(B.size_k) + tip_ext)
+		for v in [P[0], P[1], tipv]: st.set_color(col(String(B.tip_col))); st.add_vertex(v)
+	var ns := int(B.spikes)
+	for k in ns:   # outer spikes
+		var u := (float(k) + 1.0) / float(ns + 1)
+		var a := -arc / 2.0 + arc * u
+		var o := Vector3(cos(a), 0, sin(a)); var t := Vector3(-sin(a), 0, cos(a))
+		var hw := 0.06 * arc * R / float(ns)
+		for v in [o * (R + pad) - t * (hw + pad), o * (R + pad) + t * (hw + pad), o * (R + float(B.spike_wu) * float(B.size_k) + pad * 2.0)]:
+			st.set_color(col(String(B.spike_col))); st.add_vertex(v)
+	if pad == 0.0:   # white cutting edge on the inner curve
+		for i in n:
+			var A_: Array = pts[i]; var Bq: Array = pts[i + 1]
+			var ew := float(B.edge_w) * float(B.size_k)
+			var a1: Vector3 = A_[1]; var b1: Vector3 = Bq[1]
+			var a2 := a1 + a1.normalized() * ew; var b2 := b1 + b1.normalized() * ew
+			for v in [a1, b1, b2, a1, b2, a2]: st.set_color(col(String(B.edge_col))); st.add_vertex(v + Vector3(0, 0.02, 0))
 	return st.commit()
 
 # ---------- per-frame sync ----------
@@ -251,6 +289,12 @@ func _batches() -> void:
 	for k in parts_def:
 		var sm := SphereMesh.new(); sm.radius = 1.0; sm.height = 2.0; sm.radial_segments = 12; sm.rings = 6
 		fb_mm[k] = _mm(sm, parts_def[k][1], cap); fb_mm[k].set_meta("r", parts_def[k][0])
+	var segs := (B.comet as Array).size()
+	var li := 0
+	for ly in B.comet_layers:   # C2 comet: one MultiMesh per depth layer, drawn hull -> outer -> mid -> core
+		var sm2 := SphereMesh.new(); sm2.radius = 1.0; sm2.height = 2.0; sm2.radial_segments = 10; sm2.rings = 5
+		var m2: Material = mat_hull(col(String(ly[0]))) if li == 0 else mat_a(col(String(ly[0])), 1.0, li)
+		comet_mm.append(_mm(sm2, m2, cap * segs)); li += 1
 	var pm := PlaneMesh.new(); pm.size = Vector2(2, 2)
 	var bm := mat_ring(col(String(B.blob_col)), 1.0, 0.0, float(B.blob_alpha), -2)
 	blob_mm = _mm(pm, bm, cap)
@@ -268,13 +312,10 @@ func _fireball_body(c: Dictionary) -> Dictionary:
 	var root := Node3D.new(); add_child(root)
 	var rmp := _ramp(B.tail_ramp); rmp.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT
 	var tail := parts(self, WorldMap.to3(c.pos, h), int(B.tail_amount), float(B.tail_life_s), rmp, int(c.id), [0.0], 0.0, 0.0, Vector3.UP, B.tail_scale, false, float(B.tail_emit_r), 1)
-	var cv := Curve.new(); cv.max_value = float(B.tail_scale[0])
-	var st: Array = B.tail_steps
-	for i in st.size():   # stepped size: flat segments, near-vertical drops (Curve has no constant mode)
-		var x0 := float(st[i][0]); var x1 := float(st[i + 1][0]) - 0.001 if i + 1 < st.size() else 1.0
-		cv.add_point(Vector2(x0, float(st[i][1]))); cv.add_point(Vector2(x1, float(st[i][1])))
-	tail.scale_amount_curve = cv
-	return {"root": root, "kind": "fireball", "tail": tail}
+	step_parts(tail, B.tail_steps)
+	var sk := parts(self, WorldMap.to3(c.pos, h), int(B.streak_amount), float(B.streak_life_s), _ramp(B.streak_ramp), int(c.id) + 7, [0.0], 0.0, 0.0, Vector3.UP, B.streak_scale, false, 0.6, 1)
+	step_parts(sk, B.streak_steps)
+	return {"root": root, "kind": "fireball", "tail": tail, "streak": sk}
 
 ## A2 min-screen-size rule (display only): px per WU at the object from the live camera; 1.0 when there is none.
 ## A2 + Addendum B1 min-screen-size rule (display only): px/WU is the TOP-EDGE value for the whole view
@@ -309,6 +350,22 @@ func _sync_batches(t: int) -> void:
 		n += 1
 	for k in fb_mm:
 		fb_mm[k].multimesh.visible_instance_count = n; fb_mm[k].visible = n > 0
+	var ci := 0
+	var segs: Array = B.comet
+	for c in sim.spells.projectiles:
+		if c.kind != "fireball" or ci >= cap * segs.size(): continue
+		var ms := min_scale(Vector3.ZERO, float(V.min_size.fireball_wu), float(V.min_size.projectile_px))
+		var d: Vector2 = c.dir
+		for sg in segs.size():
+			var at := WorldMap.to3(c.pos - d * float(segs[sg][0]) * float(B.shell_r) * ms, h)
+			for li in comet_mm.size():
+				var lk := float(B.comet_layers[li][1])
+				if li == comet_mm.size() - 1 and sg >= int(B.comet_white_from): lk = 0.0   # white core only near the head
+				var r := float(segs[sg][1]) * float(B.shell_r) * ms * lk
+				comet_mm[li].multimesh.set_instance_transform(ci, Transform3D(Basis().scaled(Vector3.ONE * maxf(r, 0.001)), at))
+			ci += 1
+	for m in comet_mm:
+		m.multimesh.visible_instance_count = ci; m.visible = ci > 0
 	blob_mm.multimesh.visible_instance_count = nb; blob_mm.visible = nb > 0
 
 # ---------- 3 Bananarang body ----------
@@ -320,8 +377,8 @@ func _banana_body(c: Dictionary) -> Dictionary:
 	spin.scale = Vector3.ONE * float(B.mesh_scale)
 	var hull := mi(_banana_mesh(hr, float(B.hull_wu)), mat_a(col(String(B.hull_col)), 1.0, 0), spin, Vector3(0, -0.05, 0))
 	mi(_banana_mesh(hr), mat_a(Color.WHITE, 1.0, 1, true), spin)
-	var tr := parts(self, WorldMap.to3(c.pos, float(B.height_wu)), int(B.trail_amount), float(B.trail_life_s), _ramp([B.trail_col, B.trail_col], 0.0), int(c.id), [0.0], 0.0, 0.0, Vector3.UP, [1.0, 1.0], false, hr)
-	(tr.color_ramp as Gradient).set_color(0, Color(col(String(B.trail_col)), float(B.trail_alpha)))
+	var tr := parts(self, WorldMap.to3(c.pos, float(B.height_wu)), int(B.streak_amount), float(B.streak_life_s), _ramp(B.streak_ramp), int(c.id), [0.0], 0.0, 0.0, Vector3.UP, B.streak_scale, false, hr * float(B.size_k), 1)
+	step_parts(tr, [[0.0, float(B.streak_scale[0])], [0.5, float(B.streak_scale[1])]])
 	var chev := MultiMeshInstance3D.new()
 	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D
 	var cm := _star_mesh(float(B.chevron_wu) / 2.0)
@@ -339,7 +396,7 @@ func _sync_projectiles(t: int) -> void:
 		var v: Dictionary = proj[c.id]
 		v.root.position = WorldMap.to3(c.pos)
 		if v.kind == "fireball":
-			v.tail.position = WorldMap.to3(c.pos, float(V.fireball.height_wu))
+			v.tail.position = WorldMap.to3(c.pos, float(V.fireball.height_wu)); v.streak.position = v.tail.position
 		else:
 			var B2: Dictionary = V.bananarang
 			v.spin.scale = Vector3.ONE * banana_scale(float(V.min_size.projectile_px))
@@ -358,10 +415,21 @@ func _sync_projectiles(t: int) -> void:
 		if not live.has(id):
 			_kill(proj[id].root)
 			_kill(proj[id].get("tail", proj[id].get("trail")))
+			if proj[id].has("streak"): _kill(proj[id].streak)
 			proj.erase(id)
 
 # ---------- cast / crouch telegraphs ----------
 func _sync_telegraphs(t: int) -> void:
+	bead_q.clear()
+	_sync_tele_players(t)
+	for li in bead_mm.size():
+		var mm: MultiMesh = bead_mm[li].multimesh
+		for i in bead_q.size():
+			var r: float = bead_q[i][2] if li == 0 else float(bead_q[i][1]) * float(bead_mm[li].get_meta("k"))
+			mm.set_instance_transform(i, Transform3D(Basis().scaled(Vector3.ONE * r), bead_q[i][0]))
+		mm.visible_instance_count = bead_q.size(); bead_mm[li].visible = bead_q.size() > 0
+
+func _sync_tele_players(t: int) -> void:
 	for p in sim.players:
 		var want := ""
 		if p.alive and not p.cast.is_empty(): want = String(p.cast.ability)
@@ -386,10 +454,12 @@ func _make_tele(p, kind: String) -> Dictionary:
 		"fireball":
 			var T: Dictionary = V.fireball.telegraph
 			var rp := int(T.render_priority)
-			var hull := sphere(1.0, mat_nd(col(String(T.outline_col)), rp), root)
-			var outer := sphere(1.0, mat_nd(col(String(T.col)), rp + 1), root)
-			var inner := sphere(float(T.inner_k), mat_nd(col(String(T.inner_col)), rp + 2), root)
-			var wcore := sphere(float(T.core_r) / float(T.bead_r_max), mat_nd(col(String(T.core_col)), rp + 3), root)
+			if bead_mm.is_empty():   # C: bead layers batched (1 draw per layer for every caster; never dropped)
+				var defs := [[String(T.outline_col), 1.0], [String(T.col), 1.0], [String(T.inner_col), float(T.inner_k)], [String(T.core_col), float(T.core_r) / float(T.bead_r_max)]]
+				for li in defs.size():
+					var sm := SphereMesh.new(); sm.radius = 1.0; sm.height = 2.0; sm.radial_segments = 12; sm.rings = 6
+					var mmi := _mm(sm, mat_nd(col(String(defs[li][0])), rp + li), sim.players.size())
+					mmi.set_meta("k", float(defs[li][1])); bead_mm.append(mmi)
 			var sp := parts(root, Vector3.ZERO, int(T.spark_amount), float(T.spark_life_s), _ramp([T.spark_col, T.spark_col], 0.0), int(p.cast.end), [10.0, 20.0], 0.0, 25.0, Vector3.UP, [1.0, 0.5], false, 0.0, 0)
 			d.upd = func(q, t: int) -> void:
 				var ct := int(sim.spells.A.fireball.cast_time_ticks)
@@ -397,8 +467,7 @@ func _make_tele(p, kind: String) -> Dictionary:
 				root.position = WorldMap.to3(_hand(q), float(V.fireball.height_wu) + float(T.lift_wu))
 				var r0 := float(T.bead_r_max) * k
 				var r := maxf(0.01, r0 * min_scale(root.position, maxf(2.0 * r0, 0.01), float(V.min_size.telegraph_px)))
-				outer.scale = Vector3.ONE * r; inner.scale = Vector3.ONE * r; wcore.scale = Vector3.ONE * r
-				hull.scale = Vector3.ONE * (r + float(T.outline_wu))
+				bead_q.append([root.position, r, r + float(T.outline_wu)])
 				sp.position = Vector3.ZERO
 		"bananarang":
 			var B: Dictionary = V.bananarang
@@ -408,7 +477,7 @@ func _make_tele(p, kind: String) -> Dictionary:
 				root.position = WorldMap.to3(_hand(q), float(B.height_wu))
 		"slam":
 			var T2: Dictionary = V.canopy_slam.telegraph
-			var R := 2.0 * float(p.r) + float(sim.spells.A.canopy_slam.reach_plus_wu)
+			var R := float(sim.spells.A.canopy_slam.blast_radius_mult) * (2.0 * float(p.r) + float(sim.spells.A.canopy_slam.reach_plus_wu))
 			var rg := ring(root, Vector2.ZERO, R * float(T2.r_from_k), mat_ring(col(String(T2.col)), float(T2.thickness), float(T2.dashes), 0.0, -2), float(V.ground_y.decal))
 			setp(rg, "rim", col(String(T2.rim_col))); setp(rg, "rim_px", float(T2.rim_px)); setp(rg, "alpha", 1.0)
 			d.upd = func(q, t: int) -> void:
@@ -426,6 +495,46 @@ func _ribbon(pts: Array, w: float, cam_fwd: Vector3) -> ArrayMesh:
 		var side := (b - a).cross(cam_fwd).normalized() * w * 0.5
 		st.add_vertex(pts[i] + side); st.add_vertex(pts[i] - side)
 	return st.commit()
+
+## C3 ribbons for several polylines in one mesh (one draw per layer).
+func _ribbons(lines: Array, ws: Array, cam_fwd: Vector3) -> ArrayMesh:
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for li in lines.size():
+		var pts: Array = lines[li]; var w := float(ws[li])
+		for i in pts.size() - 1:
+			var a: Vector3 = pts[i]; var b: Vector3 = pts[i + 1]
+			var sd := (b - a).cross(cam_fwd).normalized() * w * 0.5
+			for v in [a + sd, b + sd, b - sd, a + sd, b - sd, a - sd]: st.add_vertex(v)
+		for i in range(1, pts.size() - 1):   # joint caps so zig-zag corners stay solid
+			var c: Vector3 = pts[i]; var r := w * 0.5
+			var u := cam_fwd.cross(Vector3.RIGHT).normalized() * r; var vv := cam_fwd.cross(u).normalized() * r
+			for v in [c - u - vv, c + u - vv, c + u + vv, c - u - vv, c + u + vv, c - u + vv]: st.add_vertex(v)
+	return st.commit()
+
+## C3 forks: short jagged branches from interior vertices of the main bolt (deterministic from seed).
+func _forks(pts3: Array, a: Vector2, b: Vector2, seed_: int) -> Array:
+	var L: Dictionary = V.lightning
+	var out := []
+	var n := pts3.size() - 1
+	if n < 2: return out
+	var rng := RandomNumberGenerator.new(); rng.seed = seed_ * 7919 + 13
+	var dir := (b - a).normalized() if a.distance_to(b) > 1e-6 else Vector2.RIGHT
+	for k in int(L.forks):
+		var vi := 1 + int(floor(float(k + 1) * float(n - 1) / float(int(L.forks) + 1)))
+		var p0: Vector3 = pts3[clampi(vi, 1, n - 1)]
+		var sgn := 1.0 if k % 2 == 0 else -1.0
+		var fd := dir.rotated(deg_to_rad(float(L.fork_angle_deg)) * sgn)
+		var len_ := rng.randf_range(float(L.fork_len_wu[0]), float(L.fork_len_wu[1]))
+		var side := Vector2(-fd.y, fd.x)
+		var line := [p0]
+		var m := int(L.fork_segments)
+		var s2 := Vector2(p0.x, p0.z)
+		for i in range(1, m + 1):
+			var q := s2 + fd * len_ * float(i) / m
+			if i < m: q += side * float(L.fork_jitter_wu) * (1.0 if (i + seed_) % 2 == 1 else -1.0)
+			line.append(WorldMap.to3(q, float(L.height_wu)))
+		out.append(line)
+	return out
 
 func _bolt_pts(a: Vector2, b: Vector2, seed_: int) -> Array:
 	var L: Dictionary = V.lightning
@@ -449,6 +558,8 @@ func _lightning(f: Dictionary) -> void:
 	var I: Dictionary = L.impact
 	var life := maxi(int(L.life_ticks), int(I.scorch_ticks) if f.get("hit", false) else 0)
 	var e := _event(f, life)
+	var outer := mi(ArrayMesh.new(), mat_a(col(String(L.outer_col)), 1.0, -2), e.root)
+	outer.set_meta("lod", 1)
 	var glow := mi(ArrayMesh.new(), mat_a(col(String(L.glow_col)), float(L.glow_alpha), -1), e.root)
 	glow.set_meta("lod", 1)
 	var under := mi(ArrayMesh.new(), mat_a(col(String(L.under_col)), 1.0, 0), e.root)
@@ -468,10 +579,19 @@ func _lightning(f: Dictionary) -> void:
 			var pts := _bolt_pts(f.a, f.b, int(f.tick) + (1 if age >= int(L.rejitter_tick) else 0))
 			var k := 0.0 if age < int(L.full_ticks) else float(age - int(L.full_ticks) + 1) / float(int(L.life_ticks) - int(L.full_ticks))
 			var fwd := _cam_fwd()
-			core.mesh = _ribbon(pts, lerpf(float(L.core_w[0]), float(L.core_w[1]), k), fwd)
-			glow.mesh = _ribbon(pts, float(L.glow_w), fwd)
-			under.mesh = _ribbon(pts, float(L.under_w), fwd)
-		else: core.visible = false; glow.visible = false; under.visible = false
+			var sd := int(f.tick) + (1 if age >= int(L.rejitter_tick) else 0)
+			var lines := [pts] + _forks(pts, f.a, f.b, sd)
+			var pulse := float(L.glow_pulse[mini(age, (L.glow_pulse as Array).size() - 1)])
+			var cw := lerpf(float(L.core_w[0]), float(L.core_w[1]), k) if age % 2 == 0 else float(L.core_flicker_w)   # flickering core
+			var wl := func(w: float) -> Array:
+				var o := [w]
+				for _i in lines.size() - 1: o.append(w * float(L.fork_w_k))
+				return o
+			core.mesh = _ribbons(lines, wl.call(cw), fwd)
+			under.mesh = _ribbons(lines, wl.call(float(L.under_w)), fwd)
+			glow.mesh = _ribbons(lines, wl.call(float(L.glow_w) * pulse), fwd)
+			outer.mesh = _ribbons(lines, wl.call(float(L.outer_w) * pulse), fwd)
+		else: core.visible = false; glow.visible = false; under.visible = false; outer.visible = false
 		cs.visible = age < int(L.caster_star_ticks)
 		if hit_nodes.size(): hit_nodes[0].visible = age < int(I.star_ticks)
 		if sc: setp(sc, "alpha", float(I.scorch_alpha) * (1.0 - float(age) / float(I.scorch_ticks)))
@@ -599,9 +719,9 @@ func _banana_event(f: Dictionary) -> void:
 	var E: Dictionary = B.bounce if bounce else B.hit
 	var e := _event(f, maxi(int(E.ticks), 20))
 	var at3 := WorldMap.to3(f.a, float(B.height_wu))
-	var s := star(e.root, at3, float(E.star_r), col("fx_white"))
+	var s := star(e.root, at3, float(E.star_r), col("fx_white")) if bounce else star_rim(e.root, at3, float(E.star_r), col("fx_white"), col("outline"), float(E.rim_k))
 	if bounce: parts(e.root, at3, int(E.chips), 0.33, _ramp([E.chip_col, E.chip_col]), int(f.tick), [30.0, 50.0], -150.0, 60.0)
-	else: parts(e.root, at3, int(E.sparks), 0.2, _ramp(["fx_bolt", "fx_bolt"], 0.0), int(f.tick), [60.0], 0.0, 180.0)
+	else: step_parts(parts(e.root, at3, int(E.sparks), 0.2, _ramp(["fx_white", "fx_bolt"]), int(f.tick), [E.spark_vel], 0.0, 180.0), [[0.0, 1.6], [0.5, 0.8]])
 	e.upd = func(age: int) -> void: s.visible = age < int(E.ticks)
 
 func _banana_catch(f: Dictionary) -> void:
@@ -611,7 +731,10 @@ func _banana_catch(f: Dictionary) -> void:
 	m.shader = sh_ring_nd
 	m.set_shader_parameter("rim", col(String(C.rim_col))); m.set_shader_parameter("rim_px", float(C.rim_px))
 	var rg := ring(e.root, f.a, float(C.r), m, float(V.ground_y.decal))
-	e.upd = func(age: int) -> void: rg.visible = age < int(C.ring_ticks)
+	var at3 := WorldMap.to3(f.a, float(V.bananarang.height_wu))
+	var cst := star_rim(e.root, at3, float(C.star_r), col("fx_white"), col("outline"), 1.3)
+	step_parts(parts(e.root, at3, int(C.sparks), 0.16, _ramp(["fx_white", "fx_bolt"]), int(f.tick), [50.0], 0.0, 180.0), [[0.0, 1.4], [0.5, 0.7]])
+	e.upd = func(age: int) -> void: rg.visible = age < int(C.ring_ticks); cst.visible = age < int(C.shrink_ticks)
 
 # ---------- 7 Mud ----------
 func _sync_mud() -> void:

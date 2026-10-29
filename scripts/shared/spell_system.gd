@@ -332,11 +332,11 @@ func slam_phase() -> void:
 		var pk: Dictionary = perks(p).get("slam", {})
 		var dmg := float(pk.get("damage", float(S.damage) * dmg_mult(p)))
 		var base := float(pk.get("base_knockback", float(S.base_knockback) * push_mult(p)))
-		fx.append({"kind": "slam", "tick": sim.tick_n, "a": p.pos, "r": 2.0 * p.r + float(S.reach_plus_wu)})
+		fx.append({"kind": "slam", "tick": sim.tick_n, "a": p.pos, "r": float(S.blast_radius_mult) * (2.0 * p.r + float(S.reach_plus_wu))})
 		_log("[slam] tick=%d id=%d at=(%.4f,%.4f)" % [sim.tick_n, p.id, p.pos.x, p.pos.y])
 		for q in sim.players:
 			if q == p or not q.alive: continue
-			var Rs: float = p.r + q.r + float(S.reach_plus_wu)
+			var Rs: float = float(S.blast_radius_mult) * (p.r + q.r + float(S.reach_plus_wu))   # S6: blast + falloff x2
 			var d: float = q.pos.distance_to(p.pos)
 			if d > Rs: continue
 			var dir: Vector2 = (q.pos - p.pos) / d if d > 1e-6 else (p.facing if p.facing != Vector2.ZERO else Vector2.RIGHT)
