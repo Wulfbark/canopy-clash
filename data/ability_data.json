@@ -1,27 +1,144 @@
 {
   "_note": "Spells for the g4-spells build. Sources: AMEND-B/E/I/L/O as superseded by AMEND-S (Warlock Sage 2026-10-28, requested as 'AMEND-Q'). Ranges/radii/speeds use 7/30 WU per Warlock unit (old conversion 7/75, x2.5). Pushes, damage, cooldowns unchanged.",
-  "move": {"speed_wu_s": 75, "directions": 8, "normalize_diagonals": true},
-  "aim": {"mode": "reticle_click"},
+  "move": {
+    "speed_wu_s": 75,
+    "directions": 8,
+    "normalize_diagonals": true
+  },
+  "aim": {
+    "mode": "quick_cast"
+  },
   "kit": {
-    "_source": "AMEND-S S4 (Warlock Sage design call 2026-10-28): Coconut G + Canopy Slam F owned from round 1, plus the D pick; Gate 3 adds Teleport R. AMEND-P stays on hold.",
-    "gate2": ["coconut", "canopy_slam", "d_pick"],
-    "gate3": ["coconut", "canopy_slam", "d_pick", "teleport"],
-    "d_pick_options": ["lightning", "bananarang"],
+    "_source": "AMEND-S S4 (Warlock Sage design call 2026-10-28): Fireball G + Canopy Slam F owned from round 1, plus the D pick; Gate 3 adds Teleport R. AMEND-P stays on hold.",
+    "gate2": [
+      "fireball",
+      "canopy_slam",
+      "d_pick"
+    ],
+    "gate3": [
+      "fireball",
+      "canopy_slam",
+      "d_pick",
+      "teleport"
+    ],
+    "d_pick_options": [
+      "lightning",
+      "bananarang"
+    ],
     "d_pick_default": "lightning"
   },
   "spells_gate": 3,
   "casting": {
-    "reticle_spells": ["coconut", "lightning", "bananarang", "teleport"],
-    "instant_key_spells": ["canopy_slam"],
+    "_source": "Owner change 2026-10-28 (details per Warlock Sage): quick-cast for every spell; reticle mode and LMB confirm removed",
+    "quick_cast": true,
+    "cast_toward_cursor_ground_point_at_keypress": true,
+    "missiles_full_range": true,
+    "aim_assist": false,
+    "missile_direction_locked_at_keypress": true,
     "cast_clears_move_order": true,
     "cast_cancels_held_keys": false,
     "missile_cast_pauses_walk": true
   },
-  "coconut": {"cooldown_ticks": 288, "cast_time_ticks": 18, "damage": 7, "speed_wu_per_tick": 3.89, "range_wu": 233, "hit_radius_wu": 4.6, "contact_radius_wu": 4.6, "base_knockback": 1.10, "push_dir": "missile_to_target_centre"},
-  "bananarang": {"cooldown_ticks": 960, "cast_time_ticks": 18, "damage": 7, "hit_radius_wu": 3.6, "forward_wu_per_tick": 5.85, "sideways_wu_per_tick": 1.175, "turn_clamp_wu": [70, 187.5], "home_wu_per_tick": 3.89, "catch_radius_wu": 7, "bounce_wu_per_tick": 1.95, "base_knockback": 1.05, "max_life_ticks": 900},
-  "lightning": {"cooldown_ticks": 990, "cast_time_ticks": 0, "damage": 7, "range_wu": 127, "strip_minus_r_wu": 2.3, "base_knockback": 1.05, "away_factor_num": 95, "away_factor_den": 100, "away_factor_k": 11.5, "not_away_factor": 0.95, "own_coconut_hit_wu": 4.6, "fx_ticks": 8},
-  "coconut_bomb": {"radius_wu": 52, "damage_centre": 9.333333333333334, "edge_fraction": 0.6, "base_knockback_centre": 1.0990, "fx_ticks": 30},
-  "canopy_slam": {"cooldown_ticks": 600, "cast_delay_ticks": 12, "damage": 10, "base_knockback": 1.10, "reach_plus_wu": 4, "tree_reach_plus_wu": 10, "self_damage": 2, "fx_ticks": 20},
-  "teleport": {"cooldown_ticks": 960, "cast_time_ticks": 0, "range_wu": 180, "kb_keep_below": 0.63, "kb_scale": 0.8, "kb_floor": 0.63},
-  "mud": {"_source": "AMEND-O Q-O11 / G2-AC57 (terrain, not on the spell conversion)", "patches_per_round": 1, "circle_counts": [3, 4, 5], "fat_r": [12.5, 20], "ratio": [0.70, 0.85], "offset_k": 0.55, "jitter_k": 0.15, "length_wu": [60, 80], "offset_cap_k": 0.9, "centre_band_R": [0.15, 0.75], "spawn_gap_wu": 40, "max_rerolls": 256, "walk_mult": 0.8, "astar_cost_mult": 1.25}
+  "fireball": {
+    "cooldown_ticks": 288,
+    "cast_time_ticks": 18,
+    "damage": 7,
+    "speed_wu_per_tick": 3.89,
+    "range_wu": 233,
+    "hit_radius_wu": 4.6,
+    "contact_radius_wu": 4.6,
+    "base_knockback": 1.1,
+    "push_dir": "missile_to_target_centre"
+  },
+  "bananarang": {
+    "cooldown_ticks": 960,
+    "cast_time_ticks": 18,
+    "damage": 7,
+    "hit_radius_wu": 3.6,
+    "forward_wu_per_tick": 5.85,
+    "sideways_wu_per_tick": 1.175,
+    "turn_clamp_wu": [
+      70,
+      187.5
+    ],
+    "home_wu_per_tick": 3.89,
+    "catch_radius_wu": 7,
+    "bounce_wu_per_tick": 1.95,
+    "base_knockback": 1.05,
+    "max_life_ticks": 900,
+    "_quick_cast": "full range: the turn distance is the max of the turn clamp (cursor sets the direction only)"
+  },
+  "lightning": {
+    "cooldown_ticks": 990,
+    "cast_time_ticks": 0,
+    "damage": 7,
+    "range_wu": 127,
+    "strip_minus_r_wu": 2.3,
+    "base_knockback": 1.05,
+    "away_factor_num": 95,
+    "away_factor_den": 100,
+    "away_factor_k": 11.5,
+    "not_away_factor": 0.95,
+    "own_fireball_hit_wu": 4.6,
+    "fx_ticks": 8
+  },
+  "fireball_bomb": {
+    "radius_wu": 52,
+    "damage_centre": 9.333333333333334,
+    "edge_fraction": 0.6,
+    "base_knockback_centre": 1.099,
+    "fx_ticks": 30
+  },
+  "canopy_slam": {
+    "cooldown_ticks": 600,
+    "cast_delay_ticks": 12,
+    "damage": 10,
+    "base_knockback": 1.1,
+    "reach_plus_wu": 4,
+    "tree_reach_plus_wu": 10,
+    "self_damage": 2,
+    "fx_ticks": 20
+  },
+  "teleport": {
+    "cooldown_ticks": 960,
+    "cast_time_ticks": 0,
+    "range_wu": 180,
+    "kb_keep_below": 0.63,
+    "kb_scale": 0.8,
+    "kb_floor": 0.63,
+    "invalid_step_back_wu": 0.5,
+    "_quick_cast": "lands on the cursor, clamped to range_wu (x range_mult) along the line; if blocked (obstacle) or water, steps back along the line by invalid_step_back_wu to the nearest valid point"
+  },
+  "mud": {
+    "_source": "AMEND-O Q-O11 / G2-AC57 (terrain, not on the spell conversion)",
+    "patches_per_round": 1,
+    "circle_counts": [
+      3,
+      4,
+      5
+    ],
+    "fat_r": [
+      12.5,
+      20
+    ],
+    "ratio": [
+      0.7,
+      0.85
+    ],
+    "offset_k": 0.55,
+    "jitter_k": 0.15,
+    "length_wu": [
+      60,
+      80
+    ],
+    "offset_cap_k": 0.9,
+    "centre_band_R": [
+      0.15,
+      0.75
+    ],
+    "spawn_gap_wu": 40,
+    "max_rerolls": 256,
+    "walk_mult": 0.8,
+    "astar_cost_mult": 1.25
+  }
 }

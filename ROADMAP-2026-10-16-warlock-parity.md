@@ -5,8 +5,8 @@ Each gate gets its own binding cut with dated In and Out sections and acceptance
 
 | Gate | Scope | Status |
 |---|---|---|
-| 1 | Arena, HP, water, obstacles, select screen, grass island. Coconut (G) and Slam (F) from round start if Amendment P is approved. | Built. QA: 27 pass, 0 fail. Waiting on the owner for the M/N/O confirmation, AC10 and AC12. Amendment P not approved. |
-| 2 | Coconut (G) and Canopy Slam (F) as starter spells from round 1 (AMEND-S S4), D pick (Lightning by default), Coconut Bomb, mud, reticle casting | Binding (O, S); built on g4-spells as M2 |
+| 1 | Arena, HP, water, obstacles, select screen, grass island. Fireball (G) and Slam (F) from round start if Amendment P is approved. | Built. QA: 27 pass, 0 fail. Waiting on the owner for the M/N/O confirmation, AC10 and AC12. Amendment P not approved. |
+| 2 | Fireball (G) and Canopy Slam (F) as starter spells from round 1 (AMEND-S S4), D pick (Lightning by default), Fireball Bomb, mud, reticle casting | Binding (O, S); built on g4-spells as M2 |
 | 3 | Adds only Teleport (R) as its spell (AMEND-S S4; Slam moved to Gate 2); hiding in grass | Binding (O, S); Teleport built on g4-spells as M3 |
 | 3D | 3D renderer port across Gates 1–3 | Binding (Q); port started |
 | 4 | Shop, 11-round match, 10 spells and their combos | Draft, 42 ACs, waiting on the owner |

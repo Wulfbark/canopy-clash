@@ -51,6 +51,7 @@ func _initialize() -> void:
 	t_q_elimination_view_data()
 	t_spells_m2()
 	t_spells_m3()
+	t_quick_cast()
 	t_g1_ac4_move_orders()
 	t_g1_ac4_controls_unbound()
 	t_pm35_fixture_guard()
@@ -1357,16 +1358,16 @@ func _hits(s: Simulation, what: String) -> Array:
 
 func t_spells_m2() -> void:
 	var A := DataLoader.load_json("res://data/ability_data.json")
-	# kit (AMEND-S S4): Coconut + Slam + D pick (Lightning default); Teleport only from Gate 3
+	# kit (AMEND-S S4): Fireball + Slam + D pick (Lightning default); Teleport only from Gate 3
 	var s := _sp()
 	var p1: PlayerState = s.players[0]
-	check("T-S-kit-default-d-pick-lightning", p1.d_pick == "lightning" and s.spells.owns(p1, "lightning") and not s.spells.owns(p1, "bananarang") and s.spells.owns(p1, "coconut") and s.spells.owns(p1, "canopy_slam"))
-	check("T-S-numbers-from-data", is_equal_approx(float(A.lightning.range_wu), 127.0) and is_equal_approx(float(A.teleport.range_wu), 180.0) and is_equal_approx(float(A.coconut_bomb.radius_wu), 52.0) and is_equal_approx(float(A.coconut.range_wu), 233.0) and is_equal_approx(float(A.coconut.speed_wu_per_tick), 3.89))
-	# coconut: 18-tick cast pauses held-key walking, cast clears RMB order, hit 7, cooldown 288
+	check("T-S-kit-default-d-pick-lightning", p1.d_pick == "lightning" and s.spells.owns(p1, "lightning") and not s.spells.owns(p1, "bananarang") and s.spells.owns(p1, "fireball") and s.spells.owns(p1, "canopy_slam"))
+	check("T-S-numbers-from-data", is_equal_approx(float(A.lightning.range_wu), 127.0) and is_equal_approx(float(A.teleport.range_wu), 180.0) and is_equal_approx(float(A.fireball_bomb.radius_wu), 52.0) and is_equal_approx(float(A.fireball.range_wu), 233.0) and is_equal_approx(float(A.fireball.speed_wu_per_tick), 3.89))
+	# fireball: 18-tick cast pauses held-key walking, cast clears RMB order, hit 7, cooldown 288
 	s = _sp()
 	p1 = s.players[0]; var p2: PlayerState = s.players[1]
 	s.step({1: {"order": C + Vector2(0, -80)}})
-	_cast(s, "coconut", p2.pos)
+	_cast(s, "fireball", p2.pos)
 	var cleared := not p1.order_active
 	var at0 := p1.pos
 	for i in 17: s.step({1: {"key_walk": Vector2(0, 1)}})
@@ -1375,22 +1376,22 @@ func t_spells_m2() -> void:
 	s.step({1: {"key_walk": Vector2(0, 1)}})
 	var resumed := p1.pos.distance_to(at0) > 0.5
 	for i in 40: s.step({})
-	var ch := _hits(s, "coconut")
+	var ch := _hits(s, "fireball")
 	check("T-S-cast-clears-order", cleared)
 	check("T-S-missile-cast-pauses-walk-18-then-resumes", paused and resumed, "moved=%.4f" % p1.pos.distance_to(at0))
-	check("T-S-coconut-hits-7", ch.size() == 1 and absf(p2.hp - (float(s.rules.chars.boulder.hp) - 7.0)) < 1e-4, str(ch))
-	var t0 := int(p1.cd_ready.coconut) - 288
+	check("T-S-fireball-hits-7", ch.size() == 1 and absf(p2.hp - (float(s.rules.chars.boulder.hp) - 7.0)) < 1e-4, str(ch))
+	var t0 := int(p1.cd_ready.fireball) - 288
 	while s.tick_n < t0 + 287: s.step({})
-	_cast(s, "coconut", p2.pos)
+	_cast(s, "fireball", p2.pos)
 	var rej := s.spells.log_lines[-1].contains("REJECTED cooldown")
-	_cast(s, "coconut", p2.pos)
-	check("T-S-coconut-cooldown-288", rej and not s.spells.log_lines[-1].contains("REJECTED"), s.spells.log_lines[-1])
-	# coconut range 233: target at 240 is never hit; despawn logged at 233
+	_cast(s, "fireball", p2.pos)
+	check("T-S-fireball-cooldown-288", rej and not s.spells.log_lines[-1].contains("REJECTED"), s.spells.log_lines[-1])
+	# fireball range 233: target at 240 is never hit; despawn logged at 233
 	s = sim_with(2, [C + Vector2(-120, 0), C + Vector2(135, 0)], false, ["patch", "boulder"])
-	_cast(s, "coconut", s.players[1].pos)
+	_cast(s, "fireball", s.players[1].pos)
 	for i in 100: s.step({})
 	var desp := s.spells.log_lines.filter(func(l): return l.contains("despawn at range"))
-	check("T-S-coconut-range-233", _hits(s, "coconut").is_empty() and desp.size() == 1 and desp[0].contains("233.0000"), str(desp))
+	check("T-S-fireball-range-233", _hits(s, "fireball").is_empty() and desp.size() == 1 and desp[0].contains("233.0000"), str(desp))
 	# lightning 127 (instant: held key walking continues), Sage 152.4
 	for dist in [120.0, 135.0]:
 		s = _sp(["patch", "boulder"], Vector2(dist, 0))
@@ -1405,11 +1406,11 @@ func t_spells_m2() -> void:
 	s.step({1: {"key_walk": Vector2(0, 1)}})
 	var ws := float(s.rules.chars.patch.walk_wu_per_tick)
 	check("T-S-instant-cast-walk-continues", absf(s.players[0].pos.y - w0.y - 2.0 * ws) < 1e-3, "dy=%.4f" % (s.players[0].pos.y - w0.y))
-	# Coconut Bomb: lightning on own coconut -> radius 52, centre 9.333 / edge 5.6 dmg, push 1.099 / 0.6594, linear
+	# Fireball Bomb: lightning on own fireball -> radius 52, centre 9.333 / edge 5.6 dmg, push 1.099 / 0.6594, linear
 	for edge in [0.0, 26.0, 52.0, 53.0]:
 		s = sim_with(2, [C + Vector2(-100, 0), C + Vector2(-100, 90)], false, ["patch", "boulder"])
 		var q: PlayerState = s.players[1]
-		_cast(s, "coconut", C + Vector2(100, 0))
+		_cast(s, "fireball", C + Vector2(100, 0))
 		for i in 30: s.step({})
 		var nut: Dictionary = s.spells.projectiles[0]
 		var tgt_pos: Vector2 = nut.pos + Vector2(0, edge + q.r)
@@ -1472,6 +1473,33 @@ func t_spells_m2() -> void:
 	s.step({1: {"key_walk": Vector2(1, 0)}})
 	check("T-S-mud-walk-x0.8", absf(s.players[0].pos.x - C.x - 0.8 * float(s.rules.chars.patch.walk_wu_per_tick)) < 1e-4)
 
+func t_quick_cast() -> void:
+	var A := DataLoader.load_json("res://data/ability_data.json")
+	check("T-QC-data-quick-cast-no-reticle", bool(A.casting.quick_cast) and not bool(A.casting.aim_assist) and not A.casting.has("reticle_spells") and A.has("fireball") and not A.has("coconut") and A.has("fireball_bomb"))
+	var R := DataLoader.load_json("res://data/game_rules.json")
+	check("T-QC-keys-in-data", R.controls.hotkeys.fireball == "G" and R.controls.hotkeys.canopy_slam == "F" and R.controls.hotkeys.d_pick == "D" and R.controls.hotkeys.teleport == "R")
+	# missile direction locked at keypress: moving the caster during the windup does not re-aim
+	var s := _sp(["patch", "boulder"], Vector2(100, 0))
+	_cast(s, "fireball", C + Vector2(100, 0))
+	s.players[0].pos = C + Vector2(0, 30); s.players[0].prev_pos = s.players[0].pos
+	for i in 18: s.step({})
+	check("T-QC-missile-dir-locked-at-keypress", s.spells.projectiles.size() == 1 and (s.spells.projectiles[0].dir as Vector2).distance_to(Vector2.RIGHT) < 1e-5)
+	# cursor close: fireball still travels its full 233
+	s = sim_with(2, [C + Vector2(-120, 0), C + Vector2(0, 150)], false, ["patch", "boulder"])
+	_cast(s, "fireball", C + Vector2(-110, 0))
+	for i in 100: s.step({})
+	check("T-QC-fireball-full-range-near-cursor", s.spells.log_lines.any(func(l): return l.contains("despawn at range 233.0000")))
+	s = _sp(["patch", "boulder"], Vector2(0, 150))
+	s.players[0].d_pick = "bananarang"
+	_cast(s, "bananarang", C + Vector2(10, 0))
+	for i in 18: s.step({})
+	check("T-QC-bananarang-full-range", s.spells.projectiles.size() == 1 and absf(float(s.spells.projectiles[0].turn_wu) - 187.5) < 1e-6)
+	# Fireball hit leaves a placeholder scorch fx where it hits
+	s = _sp(["patch", "boulder"], Vector2(60, 0))
+	_cast(s, "fireball", s.players[1].pos)
+	for i in 40: s.step({})
+	check("T-QC-fireball-scorch-fx", s.spells.fx.any(func(f): return f.kind == "scorch") and _hits(s, "fireball").size() == 1)
+
 func t_spells_m3() -> void:
 	var A := DataLoader.load_json("res://data/ability_data.json")
 	if int(A.spells_gate) < 3: return
@@ -1484,7 +1512,21 @@ func t_spells_m3() -> void:
 	check("T-S3-teleport-sage-216", absf(s.players[0].pos.distance_to(C) - 216.0) < 1e-3)
 	s = _sp()
 	_cast(s, "teleport", C + Vector2(0, 40))
-	check("T-S3-teleport-short-exact", s.players[0].pos.distance_to(C + Vector2(0, 40)) < 1e-3)
+	var short_ok := s.players[0].pos.distance_to(C + Vector2(0, 40)) < 1e-3
+	s = sim_with(2, [C + Vector2(0, 200), C], false, ["patch", "boulder"])
+	_cast(s, "teleport", C + Vector2(0, 600))
+	var p := s.players[0]
+	check("T-S3-teleport-water-steps-back", not s.rules.is_in_water(p.pos, s.arena.radius, p.r) and absf(p.pos.x - C.x) < 1e-4 and p.pos.y > C.y + 200.0 and p.pos.distance_to(C) + p.r > s.arena.radius - 0.6, str(p.pos))
+	s = sim_with(2, [C + Vector2(-150, 0), C + Vector2(0, 150)], true, ["patch", "boulder"])
+	var rk: Obstacle = rock_of(s)
+	var start := rk.pos + (C - rk.pos).normalized() * 100.0
+	s.players[0].pos = start; s.players[0].prev_pos = start
+	if rk != null:
+		_cast(s, "teleport", rk.pos)
+		var pp := s.players[0].pos
+		check("T-S3-teleport-blocked-steps-back", pp.distance_to(rk.pos) >= rk.radius + s.players[0].r - 1e-4 and pp.distance_to(rk.pos) < rk.radius + s.players[0].r + 0.6, "d=%.3f" % pp.distance_to(rk.pos))
+	else: check("T-S3-teleport-blocked-steps-back", false, "no obstacle in reach")
+	check("T-S3-teleport-short-exact", short_ok)
 	s = _sp()
 	s.players[0].kb = Vector2(2.0, 0)
 	_cast(s, "teleport", C + Vector2(0, -50))

@@ -1,6 +1,6 @@
 class_name SpellSystem
 extends RefCounted
-## g4-spells: Coconut (G), Canopy Slam (F), D pick Lightning/Bananarang, Coconut Bomb, mud, Teleport (R, Gate 3).
+## g4-spells: Fireball (G), Canopy Slam (F), D pick Lightning/Bananarang, Fireball Bomb, mud, Teleport (R, Gate 3).
 ## Rules: AMEND-B/E/I/L/O as superseded by AMEND-S (Warlock Sage 2026-10-28). Every number is read from
 ## data/ability_data.json (and per-character perks from data/characters.json). Owned by Simulation; render reads it.
 ## Tick hooks (G2-AC9 / Q-O8): inputs(casts, teleport, missile spawns) -> movement -> lightning ray -> projectiles
@@ -54,7 +54,7 @@ func reset_round() -> void:
 		p.cd_ready = {}; p.cast = {}; p.crouch_end = -1; p.dp = 0.0; p.last_hitter = -1; p.last_hit_tick = -1
 
 # ---------- step 1: inputs ----------
-## cmd = {"ability": String, "target": Vector2 (reticle click; unused for Slam)}
+## cmd = {"ability": String, "target": Vector2 (cursor ground point at keypress; unused for Slam)}
 func try_cast(p: PlayerState, cmd: Dictionary) -> bool:
 	var ab := String(cmd.get("ability", ""))
 	if not owns(p, ab) or not A.has(ab):
@@ -66,8 +66,10 @@ func try_cast(p: PlayerState, cmd: Dictionary) -> bool:
 	if bool(A.casting.cast_clears_move_order) and p.order_active: sim.stop_order(p)
 	_log("[cast] tick=%d id=%d %s target=(%.3f,%.3f) cd_ready=%d" % [sim.tick_n, p.id, ab, tgt.x, tgt.y, p.cd_ready[ab]])
 	match ab:
-		"coconut", "bananarang":
-			p.cast = {"ability": ab, "target": tgt, "end": sim.tick_n + int(A[ab].cast_time_ticks)}
+		"fireball", "bananarang":
+			# owner 2026-10-28 quick-cast: direction locked at keypress
+			var d0 := (tgt - p.pos).normalized() if tgt.distance_to(p.pos) > 1e-6 else p.facing
+			p.cast = {"ability": ab, "target": tgt, "dir": d0, "end": sim.tick_n + int(A[ab].cast_time_ticks)}
 			if int(A[ab].cast_time_ticks) == 0: _finish_missile_cast(p)
 		"lightning":
 			lightning_queue.append({"caster": p, "target": tgt})
@@ -88,16 +90,17 @@ func inputs_phase() -> void:
 func _finish_missile_cast(p: PlayerState) -> void:
 	var ab: String = p.cast.ability
 	var tgt: Vector2 = p.cast.target
+	var locked: Dictionary = p.cast
 	p.cast = {}
-	var dir := (tgt - p.pos).normalized() if tgt.distance_to(p.pos) > 1e-6 else p.facing
+	var dir: Vector2 = locked.get("dir", (tgt - p.pos).normalized() if tgt.distance_to(p.pos) > 1e-6 else p.facing)
 	_proj_seq += 1
-	if ab == "coconut":
-		var c: Dictionary = A.coconut
-		projectiles.append({"kind": "coconut", "id": _proj_seq, "owner": p, "pos": p.pos, "prev": p.pos, "dir": dir, "speed": float(c.speed_wu_per_tick), "travelled": 0.0, "range": float(c.range_wu) * range_mult(p)})
+	if ab == "fireball":
+		var c: Dictionary = A.fireball
+		projectiles.append({"kind": "fireball", "id": _proj_seq, "owner": p, "pos": p.pos, "prev": p.pos, "dir": dir, "speed": float(c.speed_wu_per_tick), "travelled": 0.0, "range": float(c.range_wu) * range_mult(p)})
 	else:
 		var b: Dictionary = A.bananarang
 		var cl: Array = perks(p).get("bananarang_turn_clamp", b.turn_clamp_wu)
-		var D := clampf(tgt.distance_to(p.pos), float(cl[0]), float(cl[1]))
+		var D := float(cl[1]) if bool(A.casting.missiles_full_range) else clampf(tgt.distance_to(p.pos), float(cl[0]), float(cl[1]))
 		var v0 := float(b.forward_wu_per_tick)
 		projectiles.append({"kind": "bananarang", "id": _proj_seq, "owner": p, "pos": p.pos, "prev": p.pos, "dir": dir, "t": 0, "T": 2.0 * D / v0, "turn_wu": D, "leg": "out", "trail": [p.pos], "hit_ids": {}, "age": 0})
 	_log("[cast] tick=%d id=%d %s spawned at (%.3f,%.3f) dir=(%.4f,%.4f)" % [sim.tick_n, p.id, ab, p.pos.x, p.pos.y, dir.x, dir.y])
@@ -107,12 +110,23 @@ func _teleport(p: PlayerState, tgt: Vector2) -> void:
 	var mx := float(t.range_wu) * range_mult(p)
 	var off := tgt - p.pos
 	var dest := p.pos + (off.normalized() * mx if off.length() > mx else off)
+	var back := float(t.invalid_step_back_wu)
+	var udir := off.normalized() if off.length() > 1e-6 else Vector2.ZERO
+	while dest.distance_to(p.pos) > 1e-6 and not _teleport_valid(p, dest):
+		var dd := maxf(0.0, dest.distance_to(p.pos) - back)
+		dest = p.pos + udir * dd
 	fx.append({"kind": "teleport", "tick": sim.tick_n, "a": p.pos, "b": dest})
 	p.pos = dest
 	p.prev_pos = dest
 	var k := p.kb.length()
 	if k >= float(t.kb_keep_below): p.kb = p.kb.normalized() * maxf(float(t.kb_floor), float(t.kb_scale) * k)
 	_log("[cast] tick=%d id=%d teleport -> (%.4f,%.4f) kb=%.4f" % [sim.tick_n, p.id, dest.x, dest.y, p.kb.length()])
+
+func _teleport_valid(p: PlayerState, at: Vector2) -> bool:
+	if sim.rules.is_in_water(at, sim.arena.radius, p.r): return false
+	for o in sim.obstacles:
+		if o.collides() and at.distance_to(o.pos) < o.radius + p.r: return false
+	return true
 
 ## Walk is paused while a missile cast or the Slam crouch is running (held keys stay held).
 func walk_blocked(p: PlayerState) -> bool:
@@ -171,10 +185,10 @@ func _lightning(p: PlayerState, tgt: Vector2) -> void:
 		if tc + sqrt(o.radius * o.radius - h2) < 0.0: continue
 		if t0 <= rng and t0 < best: best = t0; kind = "obstacle"; obj = o
 	for c in projectiles:
-		if c.kind != "coconut" or c.owner != p: continue
+		if c.kind != "fireball" or c.owner != p: continue
 		var along2: float = (c.pos - p.pos).dot(dir)
 		if along2 < 0.0 or along2 > rng: continue
-		if absf((c.pos - p.pos).cross(dir)) <= float(L.own_coconut_hit_wu) and along2 < best: best = along2; kind = "coconut"; obj = c
+		if absf((c.pos - p.pos).cross(dir)) <= float(L.own_fireball_hit_wu) and along2 < best: best = along2; kind = "fireball"; obj = c
 	var end := p.pos + dir * best
 	fx.append({"kind": "lightning", "tick": sim.tick_n, "a": p.pos, "b": end})
 	_log("[lightning] tick=%d id=%d dir=(%.4f,%.4f) range=%.3f hit=%s at=%.4f" % [sim.tick_n, p.id, dir.x, dir.y, rng, kind, best])
@@ -186,12 +200,12 @@ func _lightning(p: PlayerState, tgt: Vector2) -> void:
 			hit(t, p, float(L.damage) * dmg_mult(p), float(L.base_knockback) * f * push_mult(p), dir, "lightning")
 		"obstacle":
 			_tree_damage(obj, float(L.damage) * dmg_mult(p), "lightning")
-		"coconut":
+		"fireball":
 			projectiles.erase(obj)
 			bomb(p, obj.pos)
 
 func bomb(p: PlayerState, at: Vector2) -> void:
-	var B: Dictionary = A.coconut_bomb
+	var B: Dictionary = A.fireball_bomb
 	var R := float(B.radius_wu)
 	var ef := float(B.edge_fraction)
 	fx.append({"kind": "bomb", "tick": sim.tick_n, "a": at, "r": R})
@@ -212,7 +226,7 @@ func bomb(p: PlayerState, at: Vector2) -> void:
 # ---------- step 3/4: projectiles + slam ----------
 func projectile_phase() -> void:
 	for c in projectiles.duplicate():
-		if c.kind == "coconut": _coconut(c)
+		if c.kind == "fireball": _fireball(c)
 		else: _bananarang(c)
 
 func _seg_dist(a: Vector2, b: Vector2, q: Vector2) -> Array:   # [distance, t]
@@ -233,8 +247,8 @@ func _first_contact(c: Dictionary, a: Vector2, b: Vector2, hr: float, skip: Arra
 		if r2[0] <= hr + o.radius and r2[1] < best_t: best_t = r2[1]; what = o
 	return [what, best_t]
 
-func _coconut(c: Dictionary) -> void:
-	var C: Dictionary = A.coconut
+func _fireball(c: Dictionary) -> void:
+	var C: Dictionary = A.fireball
 	var p: PlayerState = c.owner
 	var step := minf(float(c.speed), float(c.range) - float(c.travelled))
 	var a: Vector2 = c.pos
@@ -244,19 +258,20 @@ func _coconut(c: Dictionary) -> void:
 	if fc[0] != null:
 		var at: Vector2 = a + (b - a) * float(fc[1])
 		projectiles.erase(c)
+		fx.append({"kind": "scorch", "tick": sim.tick_n, "a": at})
 		if fc[0] is PlayerState:
 			var t: PlayerState = fc[0]
 			var dir: Vector2 = (t.pos - at).normalized() if t.pos.distance_to(at) > 1e-6 else c.dir
-			hit(t, p, float(C.damage) * dmg_mult(p), float(C.base_knockback) * push_mult(p), dir, "coconut")
+			hit(t, p, float(C.damage) * dmg_mult(p), float(C.base_knockback) * push_mult(p), dir, "fireball")
 		else:
-			_tree_damage(fc[0], float(C.damage) * dmg_mult(p), "coconut")
-			_log("[coconut] tick=%d id=%d destroyed on %s#%d" % [sim.tick_n, p.id, fc[0].kind, fc[0].id])
+			_tree_damage(fc[0], float(C.damage) * dmg_mult(p), "fireball")
+			_log("[fireball] tick=%d id=%d destroyed on %s#%d" % [sim.tick_n, p.id, fc[0].kind, fc[0].id])
 		return
 	c.pos = b
 	c.travelled = float(c.travelled) + step
 	if float(c.travelled) >= float(c.range) - 1e-9:
 		projectiles.erase(c)
-		_log("[coconut] tick=%d id=%d despawn at range %.4f" % [sim.tick_n, p.id, c.travelled])
+		_log("[fireball] tick=%d id=%d despawn at range %.4f" % [sim.tick_n, p.id, c.travelled])
 
 func _bananarang(c: Dictionary) -> void:
 	var Bd: Dictionary = A.bananarang

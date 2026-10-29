@@ -89,14 +89,15 @@
   },
   "spells_view": {
     "_source": "g4-spells placeholder spell visuals (display only)",
-    "reticle_radius_px": 6,
-    "reticle_hex": "f4f4e8",
     "lightning_hex": "fff27a",
     "lightning_width_px": 2,
     "bomb_hex": "fff6c8",
     "slam_hex": "c8a060",
     "teleport_hex": "9ad8ff",
-    "coconut_hex": "6b4423",
+    "fireball_hex": "ff7a1a",
+    "scorch_hex": "2a1a10",
+    "scorch_ticks": 600,
+    "scorch_radius_wu": 5,
     "bananarang_hex": "f2d14b",
     "mud_hex": "5a3d22",
     "hud_cd_pos_px": [

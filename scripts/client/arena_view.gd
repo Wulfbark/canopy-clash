@@ -381,10 +381,9 @@ func _offscreen_proxy(w: Vector2) -> Vector2:
 	if view_rect.has_point(sp): sp = c + (sp - c) * 1e4 if sp != c else c + Vector2(0, 1e4)
 	return sp
 
-## g4-spells placeholder spell visuals (display only; colours ui_layout.json spells_view). Mud patches, coconuts,
-## bananarangs, lightning line, bomb/slam rings, the G2-AC48 reticle and the cooldown HUD.
-var reticle_at = null       # world point while targeting (game.gd), else null
-var reticle_spell := ""
+## g4-spells placeholder spell visuals (display only; colours ui_layout.json spells_view). Mud patches, fireballs,
+## bananarangs, lightning line, bomb/slam rings, placeholder Fireball scorch marks and the cooldown HUD.
+var scorches := {}          # placeholder Fireball scorch decals (display only), key -> [pos, tick]
 func _wcircle(c: Vector2, r: float, col: Color, filled: bool, h := 0.0) -> void:
 	var a := _s(c, h); var r_px: float = maxf(1.0, (_s(c + Vector2(r, 0), h) - a).length())
 	if filled: actors.draw_circle(a, r_px, col)
@@ -396,27 +395,29 @@ func _draw_spells() -> void:
 	for patch in sim.spells.mud:
 		for c in patch: _wcircle(c[0], c[1], mc, true)
 	for pr in sim.spells.projectiles:
-		var col := Color(String(V.coconut_hex if pr.kind == "coconut" else V.bananarang_hex))
-		_wcircle(pr.pos, float(sim.spells.A.coconut.hit_radius_wu) if pr.kind == "coconut" else 3.0, col, true, 6.0)
+		var col := Color(String(V.fireball_hex if pr.kind == "fireball" else V.bananarang_hex))
+		_wcircle(pr.pos, float(sim.spells.A.fireball.hit_radius_wu) if pr.kind == "fireball" else 3.0, col, true, 6.0)
 	for f in sim.spells.fx:
 		match String(f.kind):
 			"lightning": actors.draw_line(_s(f.a, 8.0), _s(f.b, 8.0), Color(String(V.lightning_hex)), float(V.lightning_width_px))
 			"bomb": _wcircle(f.a, f.r, Color(String(V.bomb_hex)), false)
 			"slam": _wcircle(f.a, f.r, Color(String(V.slam_hex)), false)
 			"teleport": actors.draw_line(_s(f.a), _s(f.b), Color(String(V.teleport_hex)), 1.0)
-	if reticle_at != null:
-		var rc := Color(String(V.reticle_hex))
-		var a := _s(reticle_at); var rr := float(V.reticle_radius_px)
-		actors.draw_arc(a, rr, 0, TAU, 20, rc, 1.0)
-		actors.draw_line(a - Vector2(rr + 2, 0), a + Vector2(rr + 2, 0), rc); actors.draw_line(a - Vector2(0, rr + 2), a + Vector2(0, rr + 2), rc)
+	var now := sim.tick_n
+	for f in sim.spells.fx:
+		if f.kind == "scorch": scorches["%d_%s" % [f.tick, f.a]] = [f.a, f.tick]
+	var sc := Color(String(V.scorch_hex)); sc.a = 0.6
+	for k in scorches.keys():
+		var e: Array = scorches[k]
+		if now < int(e[1]) or now - int(e[1]) > int(V.scorch_ticks): scorches.erase(k); continue
+		_wcircle(e[0], float(V.scorch_radius_wu), sc, true)
 	if sim.players.size() < hud_player: return
 	var me: PlayerState = sim.players[hud_player - 1]
 	var o: Vector2 = view_rect.position + Vector2(V.hud_cd_pos_px[0], V.hud_cd_pos_px[1])
 	var i := 0
-	for ab in ["coconut", me.d_pick, "canopy_slam", "teleport"]:
+	for ab in ["fireball", me.d_pick, "canopy_slam", "teleport"]:
 		if not sim.spells.owns(me, ab): continue
 		var left: int = maxi(0, int(me.cd_ready.get(ab, 0)) - sim.tick_n)
 		var txt := "%s %s" % [ab.to_upper(), "READY" if left == 0 else "%.1fs" % (left / float(sim.rules.hz))]
-		if ab == reticle_spell: txt = "> " + txt
 		actors.draw_string(ThemeDB.fallback_font, o + Vector2(0, i * float(V.hud_cd_line_px)), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color.WHITE)
 		i += 1
