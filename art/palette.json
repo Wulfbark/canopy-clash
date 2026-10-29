@@ -412,6 +412,26 @@
       "id": "wet_sand",
       "hex": "#7a6a50",
       "role": "grass variant (AMEND-N): doomed outer ring darkens toward wet sand during the 60-tick telegraph"
+    },
+    {
+      "id": "fx_arc_light",
+      "hex": "#c8f0ff",
+      "role": "spell FX (Addendum E, owner-approved 2026-10-28): lightning core edge, ground glow inner, sparks"
+    },
+    {
+      "id": "fx_arc",
+      "hex": "#5cc8ff",
+      "role": "spell FX (Addendum E, owner-approved 2026-10-28): lightning branch body and halo"
+    },
+    {
+      "id": "fx_arc_dark",
+      "hex": "#2a6fc0",
+      "role": "spell FX (Addendum E, owner-approved 2026-10-28): lightning outer halo falloff, far sub-branch tips, ground glow edge"
+    },
+    {
+      "id": "fx_smoke",
+      "hex": "#8e8a96",
+      "role": "spell FX (Addendum E, owner-approved 2026-10-28): smoke wisps for Fireball and Lightning, Slam dust (alpha 0.15-0.45)"
     }
   ],
   "players": [
@@ -456,5 +476,5 @@
       "marker": "tee"
     }
   ],
-  "amended": "2026-10-15 (Amendments A + C: HP bar, obstacles, ring FX; Amendment E: Canopy Slam); Amendment I: roster (32 colours)"
+  "amended": "2026-10-15 (Amendments A + C: HP bar, obstacles, ring FX; Amendment E: Canopy Slam); Amendment I: roster (32 colours); Addendum E (2026-10-28): fx_arc_light, fx_arc, fx_arc_dark, fx_smoke"
 }

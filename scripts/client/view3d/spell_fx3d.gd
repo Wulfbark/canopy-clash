@@ -15,7 +15,6 @@ const SH_RING := "res://scripts/client/view3d/fx_ring.gdshader"
 var sim
 var V: Dictionary
 var pal := {}
-var comet_mm: Array = []
 var bead_mm: Array = []; var bead_q: Array = []
 var sh_ring_nd: Shader; var sh_a_nd: Shader; var sh_a: Shader; var sh_op: Shader; var sh_hull: Shader; var sh_ring: Shader
 var events: Array = []      # {key, start, life, root: Node3D, upd: Callable(age)}
@@ -158,45 +157,22 @@ func star_rim(parent: Node, at: Vector3, r: float, c: Color, rim: Color, k: floa
 	o.set_meta("lod", 1)
 	return n
 
-## Bananarang blade (Addendum C4): angular crescent at size_k x hit radius (visual only), sharp tips,
-## outer spikes in spike_col, tips in tip_col (vertex colours). pad > 0 = outline hull.
-func _banana_mesh(R0: float, pad := 0.0) -> ArrayMesh:
+## Bananarang (A/B look, Addendum E7.1 revert): rounded crescent, fx_banana body, earth_dark tips. pad > 0 = outline hull.
+func _banana_mesh(R: float, pad := 0.0) -> ArrayMesh:
 	var B: Dictionary = V.bananarang
-	var R := R0 * float(B.size_k)
 	var n := int(B.segments); var arc := deg_to_rad(float(B.arc_deg))
-	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var pts := []
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
 	for i in n + 1:
 		var u := float(i) / n
 		var a := -arc / 2.0 + arc * u
-		var w := lerpf(float(B.tube_w[1]), float(B.tube_w[0]), 1.0 - absf(u * 2.0 - 1.0)) * float(B.size_k)
-		pts.append([Vector3(cos(a), 0, sin(a)) * (R + pad), Vector3(cos(a), 0, sin(a)) * maxf(R - w - pad, 0.0), absf(u * 2.0 - 1.0) > 0.7, a])
-	var tip_ext := pad * 3.0
-	for i in n:
-		var A_: Array = pts[i]; var Bq: Array = pts[i + 1]
-		var c0: Color = col(String(B.tip_col)) if A_[2] and Bq[2] else col(String(B.col))
-		for v in [A_[0], Bq[0], Bq[1], A_[0], Bq[1], A_[1]]: st.set_color(c0); st.add_vertex(v)
-	for e in [0, n]:   # sharp tips pushed out along the tangent
-		var P: Array = pts[e]; var a: float = P[3]
-		var tdir := Vector3(-sin(a), 0, cos(a)) * (1.0 if e == n else -1.0)
-		var tipv: Vector3 = (P[0] + P[1]) * 0.5 + tdir * (float(B.tip_wu) * float(B.size_k) + tip_ext)
-		for v in [P[0], P[1], tipv]: st.set_color(col(String(B.tip_col))); st.add_vertex(v)
-	var ns := int(B.spikes)
-	for k in ns:   # outer spikes
-		var u := (float(k) + 1.0) / float(ns + 1)
-		var a := -arc / 2.0 + arc * u
-		var o := Vector3(cos(a), 0, sin(a)); var t := Vector3(-sin(a), 0, cos(a))
-		var hw := float(B.spike_half_w_wu) * float(B.size_k)
-		for v in [o * (R + pad) - t * (hw + pad), o * (R + pad) + t * (hw + pad), o * (R + float(B.spike_wu) * float(B.size_k) + pad * 2.0)]:
-			st.set_color(col(String(B.spike_col))); st.add_vertex(v)
-	if pad == 0.0:   # white cutting edge on the inner curve
-		for i in n:
-			var A_: Array = pts[i]; var Bq: Array = pts[i + 1]
-			var ew := float(B.edge_w) * float(B.size_k)
-			var a1: Vector3 = A_[1]; var b1: Vector3 = Bq[1]
-			var a2 := a1 + a1.normalized() * ew; var b2 := b1 + b1.normalized() * ew
-			for v in [a1, b1, b2, a1, b2, a2]: st.set_color(col(String(B.edge_col))); st.add_vertex(v + Vector3(0, 0.02, 0))
+		var w := lerpf(float(B.tube_w[1]), float(B.tube_w[0]), 1.0 - absf(u * 2.0 - 1.0)) + 2.0 * pad
+		var tip := absf(u * 2.0 - 1.0) * arc * R / 2.0 > arc * R / 2.0 - float(B.tip_wu)
+		st.set_color(col(String(B.tip_col)) if tip else col(String(B.col)))
+		st.add_vertex(Vector3(cos(a), 0, sin(a)) * (R + pad))
+		st.set_color(col(String(B.tip_col)) if tip else col(String(B.col)))
+		st.add_vertex(Vector3(cos(a), 0, sin(a)) * (R + pad - w))
 	return st.commit()
+
 
 # ---------- per-frame sync ----------
 func sync() -> void:
@@ -219,6 +195,7 @@ func sync() -> void:
 			_kill(e.root); events.erase(e)
 			continue
 		e.upd.call(age)
+	_sync_pools(t)
 	_govern()
 
 func _event(f: Dictionary, life: int) -> Dictionary:
@@ -241,63 +218,31 @@ func _spawn(f: Dictionary) -> void:
 		"bananarang_hit", "bananarang_bounce": _banana_event(f)
 		"bananarang_catch": _banana_catch(f)
 
-# ---------- 1 Fireball ----------
-func _fireball_impact(f: Dictionary, hit: bool) -> void:
-	var I: Dictionary = V.fireball.impact
-	var S: Dictionary = V.fireball.scorch
-	var hr := float(sim.spells.A.fireball.hit_radius_wu)
-	var h := float(V.fireball.height_wu)
-	var at3 := WorldMap.to3(f.a, h)
-	if not hit:
-		var e0 := _event(f, _ticks(float(I.ember_life_s)))
-		parts(e0.root, at3, int(I.fizzle_ember_amount), float(I.ember_life_s), _ramp(I.ember_ramp), int(f.tick), I.ember_vel, float(I.ember_gravity), 180.0, Vector3.UP, [I.ember_scale, I.ember_scale])
-		return
-	var e := _event(f, maxi(int(I.life_ticks), int(S.life_ticks)))
-	var yd := float(V.ground_y.decal)
-	var scorch := ring(e.root, f.a, float(S.r), mat_ring(col(String(S.col)), 1.0, 0.0, float(S.alpha), -2), yd)
-	setp(scorch, "rim", col(String(S.rim_col))); scorch.set_meta("lod", 1)
-	var R2 := float(I.ring_r_to)
-	var flash := ring(e.root, f.a, R2, mat_ring(col(String(I.flash_col)), 1.0, 0.0, 1.0, -2), yd + 0.01)
-	ring_r(flash, 2.0 * hr)
-	var embers := parts(e.root, at3, int(I.ember_amount), float(I.ember_life_s), _ramp(I.ember_ramp), int(f.tick), I.ember_vel, float(I.ember_gravity), 180.0, Vector3.UP, [I.ember_scale, I.ember_scale])
-	var smoke := parts(e.root, at3, int(I.smoke_amount), float(I.smoke_ticks) / 60.0, _ramp([I.smoke_col, I.smoke_col], 0.0), int(f.tick), [float(I.smoke_rise) * 60.0 / float(I.smoke_ticks)], 0.0, 20.0, Vector3.UP, [2.0 * float(I.smoke_r), 2.0 * float(I.smoke_r)], true, 0.0, 3)
-	(smoke.color_ramp as Gradient).set_color(0, Color(col(String(I.smoke_col)), float(I.smoke_alpha)))
-	e.upd = func(age: int) -> void:
-		var fl := int(I.flash_ticks)
-		if age < fl:
-			setp(flash, "thickness", 1.0); setp(flash, "col", col(String(I.flash_col))); ring_r(flash, 2.0 * hr)
-		elif age < fl + int(I.ring_ticks):
-			var k := float(age - fl) / float(I.ring_ticks)
-			setp(flash, "thickness", float(I.ring_thickness)); setp(flash, "col", col(String(I.ring_col)))
-			ring_r(flash, lerpf(2.0 * hr, R2, k)); setp(flash, "alpha", 1.0 - k)
-		else: flash.visible = false
-		if age > int(I.life_ticks): embers.visible = false; smoke.visible = false
-		var steps := int(S.fade_steps)
-		setp(scorch, "dither", floor(float(age) / float(S.life_ticks) * steps) / steps)
+# ---------- Addendum E shared pools ----------
+## Every soft effect is an instance in one of four MultiMeshes (fx_soft.gdshader), so cost is fixed in draws:
+##   sphere_mm: fireball swirl spheres + impact bursts (1 draw)
+##   soft_mm:   camera-facing soft quads: smoke (first, under), halos, flame tongues, embers, sparks (1 draw)
+##   ground_mm: flat ground quads: scorch trail, craters, trench, ember flecks, ground glow, slam cracks (1 draw)
+##   bolt_mi:   one ribbon mesh with every live lightning channel/braid/branch (1 draw)
+## Pool "particles" (smoke, embers, sparks, tongues) are counted in budget().particles like CPUParticles3D.
+## Deterministic: spawned from the sim tick with seeded RNGs, aged by the sim tick.
+const SH_SOFT := "res://scripts/client/view3d/fx_soft.gdshader"
+const SH_SLAM := "res://scripts/client/view3d/fx_slam_ring.gdshader"
+var sphere_mm: MultiMeshInstance3D
+var soft_mm: MultiMeshInstance3D
+var ground_mm: MultiMeshInstance3D
+var bolt_mi: MeshInstance3D
+var puffs: Array = []     # {t0, life, p0, v, g, s, cols, a, mode, z, kind}
+var decals: Array = []    # {t0, life, p, r, ang, col, a, mode, seed, z, kind}
+var bursts: Array = []    # {t0, life, at, r0, r1}
+var bolts: Array = []     # {f, start}
+var pool_t := -1
+var pool_particles := 0
 
-## Fireball bodies are batched: hull, core, mid and shell are one MultiMesh each for every live fireball, and all
-## projectile ground blobs share one MultiMesh, so 8 fireballs cost 4 + 1 + 8 tails draws (spec budget 40 total).
-var fb_mm := {}      # part -> MultiMeshInstance3D
-var blob_mm: MultiMeshInstance3D
-func _batches() -> void:
-	if blob_mm: return
-	var B: Dictionary = V.fireball.body
-	var cap := int(V.budget.max_projectiles)
-	var parts_def := {"hull": [float(B.hull_r), mat_hull(col(String(B.hull_col)))], "core": [float(B.core_r), mat_op(col(String(B.core_col)))],
-		"mid": [float(B.mid_r), mat_a(col(String(B.mid_col)), float(B.mid_alpha), 2)], "shell": [float(B.shell_r), mat_a(col(String(B.shell_col)), float(B.shell_alpha), 1)]}
-	parts_def.core[1] = mat_a(col(String(B.core_col)), 1.0, 3)
-	for k in parts_def:
-		var sm := SphereMesh.new(); sm.radius = 1.0; sm.height = 2.0; sm.radial_segments = 12; sm.rings = 6
-		fb_mm[k] = _mm(sm, parts_def[k][1], cap); fb_mm[k].set_meta("r", parts_def[k][0])
-	var segs := (B.comet as Array).size()
-	var li := 0
-	for ly in B.comet_layers:   # C2 comet: one MultiMesh per depth layer, drawn hull -> outer -> mid -> core
-		var sm2 := SphereMesh.new(); sm2.radius = 1.0; sm2.height = 2.0; sm2.radial_segments = 10; sm2.rings = 5
-		var m2: Material = mat_hull(col(String(ly[0]))) if li == 0 else mat_a(col(String(ly[0])), 1.0, li)
-		comet_mm.append(_mm(sm2, m2, cap * segs)); li += 1
-	var pm := PlaneMesh.new(); pm.size = Vector2(2, 2)
-	var bm := mat_ring(col(String(B.blob_col)), 1.0, 0.0, float(B.blob_alpha), -2)
-	blob_mm = _mm(pm, bm, cap)
+func _soft_mat(billboard: bool, prio: int) -> ShaderMaterial:
+	var m := ShaderMaterial.new(); m.shader = load(SH_SOFT)
+	m.set_shader_parameter("billboard", billboard); m.render_priority = prio
+	return m
 
 func _mm(mesh: Mesh, m: Material, cap: int) -> MultiMeshInstance3D:
 	var n := MultiMeshInstance3D.new()
@@ -306,70 +251,198 @@ func _mm(mesh: Mesh, m: Material, cap: int) -> MultiMeshInstance3D:
 	_geo(n, self)
 	return n
 
-func _fireball_body(c: Dictionary) -> Dictionary:
+func _pool_mm(mesh: Mesh, m: Material, cap: int) -> MultiMeshInstance3D:
+	var n := MultiMeshInstance3D.new()
+	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_colors = true; mm.use_custom_data = true
+	mm.mesh = mesh; mm.instance_count = cap; mm.visible_instance_count = 0
+	n.multimesh = mm; n.material_override = m
+	_geo(n, self); n.visible = false
+	return n
+
+func _pools() -> void:
+	if soft_mm: return
+	var B: Dictionary = V.fireball.body
+	var q := QuadMesh.new(); q.size = Vector2(2, 2)
+	var sm := _soft_mat(true, 2)
+	sm.set_shader_parameter("rim_alpha", float(B.rim_alpha)); sm.set_shader_parameter("rim", col("outline"))
+	sm.set_shader_parameter("c_core", col(String(B.core_col))); sm.set_shader_parameter("c_mid", col(String(B.mid_col))); sm.set_shader_parameter("c_edge", col(String(B.edge_col)))
+	sphere_mm = _pool_mm(q, sm, int(V.budget.max_projectiles) * 2)
+	soft_mm = _pool_mm(q, _soft_mat(true, 1), int(V.budget.soft_cap))
+	var pm := PlaneMesh.new(); pm.size = Vector2(2, 2)
+	var gm := _soft_mat(false, -2); gm.set_shader_parameter("rim", col("outline"))
+	ground_mm = _pool_mm(pm, gm, int(V.budget.ground_cap))
+	bolt_mi = mi(ArrayMesh.new(), mat_a(Color.WHITE, 1.0, 2, true), self); bolt_mi.visible = false
+
+func _rng(a: int, b: int) -> RandomNumberGenerator:
+	var r := RandomNumberGenerator.new(); r.seed = hash([a, b]); return r
+
+func _puff(t0: int, life: int, p0: Vector3, v: Vector3, s: Array, cols: Array, a: float, kind: String, z := 1.5, g := 0.0) -> void:
+	puffs.append({"t0": t0, "life": life, "p0": p0, "v": v, "g": g, "s": s, "cols": cols, "a": a, "mode": 0, "z": z, "kind": kind})
+
+func _decal(t0: int, life: int, p: Vector2, r: Vector2, ang: float, c: Color, a: float, mode: int, seed_: float, z := 0.0, kind := "decal", y := 0.0) -> void:
+	decals.append({"t0": t0, "life": life, "p": p, "r": r, "ang": ang, "col": c, "a": a, "mode": mode, "seed": seed_, "z": z, "kind": kind, "y": y})
+	var cap := int(V.budget.ground_cap)
+	var trail := decals.filter(func(d): return d.kind == "trail")
+	if trail.size() > int(V.fireball.body.trail_pool): decals.erase(trail[0])   # E2.5 pool 24, oldest recycled
+	while decals.size() > cap: decals.pop_front()
+
+## Per-tick spawns from live fireballs (embers, scorch trail + flecks, smoke).
+func _spawn_fireball_pool(t: int) -> void:
 	var B: Dictionary = V.fireball.body
 	var h := float(V.fireball.height_wu)
-	var root := Node3D.new(); add_child(root)
-	var rmp := _ramp(B.tail_ramp); rmp.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT
-	var tail := parts(self, WorldMap.to3(c.pos, h), int(B.tail_amount), float(B.tail_life_s), rmp, int(c.id), [0.0], 0.0, 0.0, Vector3.UP, B.tail_scale, false, float(B.tail_emit_r), 1)
-	step_parts(tail, B.tail_steps)
-	var sk := parts(self, WorldMap.to3(c.pos, h), int(B.streak_amount), float(B.streak_life_s), _ramp(B.streak_ramp), int(c.id) + 7, [0.0], 0.0, 0.0, Vector3.UP, B.streak_scale, false, 0.6, 1)
-	step_parts(sk, B.streak_steps)
-	return {"root": root, "kind": "fireball", "tail": tail, "streak": sk}
+	for c in sim.spells.projectiles:
+		if c.kind != "fireball": continue
+		var rng := _rng(int(c.id), t)
+		var d: Vector2 = c.dir
+		var back := WorldMap.to3(c.pos - d * float(sim.spells.A.fireball.hit_radius_wu), h)
+		if t % int(B.ember_every_ticks) == 0:
+			_puff(t, int(B.ember_life_ticks), back + Vector3(rng.randf_range(-1, 1), rng.randf_range(-1, 1), rng.randf_range(-1, 1)),
+				WorldMap.to3(-d * float(B.ember_back)) + Vector3(0, float(B.ember_rise), 0), [float(B.ember_wu), float(B.ember_wu) * 0.5],
+				[col(String(B.ember_cols[t / int(B.ember_every_ticks) % 2]))], 1.0, "ember", 0.6)
+		if t % int(B.trail_every_ticks) == 0:
+			_decal(t, int(B.trail_life_ticks), c.pos, Vector2.ONE * float(B.trail_r), rng.randf() * TAU, col(String(B.trail_col)), float(B.trail_alpha), 2, rng.randf() * 10.0, 0.0, "trail")
+			for k in int(B.fleck_count):
+				_decal(t, int(B.fleck_life_ticks), c.pos + Vector2(rng.randf_range(-2, 2), rng.randf_range(-2, 2)), Vector2.ONE * float(B.fleck_r), 0.0, col(String(B.fleck_col)), float(B.fleck_alpha), 0, 0.0, 1.0, "fleck", 0.02)
+		if t % int(B.smoke_every_ticks) == 0:
+			for k in int(B.smoke_count):
+				_puff(t, int(B.smoke_life_ticks), WorldMap.to3(c.pos - d * 4.0 + Vector2(rng.randf_range(-2, 2), rng.randf_range(-2, 2)), 1.5),
+					Vector3(rng.randf_range(-0.02, 0.02), float(B.smoke_rise), rng.randf_range(-0.02, 0.02)), B.smoke_r, [col(String(B.smoke_col))], float(B.smoke_alpha), "smoke", 1.2)
 
-## A2 min-screen-size rule (display only): px per WU at the object from the live camera; 1.0 when there is none.
+func _screen_angle(d: Vector2) -> float:
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	if cam == null: return atan2(d.y, d.x)
+	var a := cam.unproject_position(Vector3.ZERO); var b := cam.unproject_position(WorldMap.to3(d * 10.0))
+	var s := b - a
+	return atan2(-s.y, s.x)   # UV y points down the quad, screen y points down
+
+func _stepped(cols: Array, k: float) -> Color:
+	return cols[mini(int(k * cols.size()), cols.size() - 1)]
+
+func _sync_pools(t: int) -> void:
+	_pools()
+	if t != pool_t:
+		if t > pool_t and pool_t >= 0:
+			for tt in range(maxi(pool_t + 1, t - 3), t + 1): _spawn_fireball_pool(tt)
+		else: _spawn_fireball_pool(t)
+		pool_t = t
+	var B: Dictionary = V.fireball.body
+	var h := float(V.fireball.height_wu)
+	var hr := float(sim.spells.A.fireball.hit_radius_wu)
+	var ms := min_scale(Vector3.ZERO, 2.0 * hr, float(V.min_size.projectile_px))
+	var spin := float(t) / 60.0 * deg_to_rad(float(B.spin_deg_s))
+	puffs = puffs.filter(func(p): return t - int(p.t0) < int(p.life) and t >= int(p.t0))
+	decals = decals.filter(func(d): return t - int(d.t0) < int(d.life) and t >= int(d.t0))
+	bursts = bursts.filter(func(b): return t - int(b.t0) < int(b.life) and t >= int(b.t0))
+	# caps (E4): smoke first, then embers/sparks, oldest dropped
+	var smoke := puffs.filter(func(p): return p.kind == "smoke")
+	while smoke.size() > int(V.budget.smoke_cap): puffs.erase(smoke.pop_front())
+	var emb := puffs.filter(func(p): return p.kind == "ember" or p.kind == "spark")
+	while emb.size() > int(V.budget.ember_cap): puffs.erase(emb.pop_front())
+	# spheres
+	var smm := sphere_mm.multimesh; var ns := 0
+	var soft := []   # [pos, scale, color, custom]
+	for c in sim.spells.projectiles:
+		if c.kind != "fireball" or ns >= smm.instance_count: continue
+		var at := WorldMap.to3(c.pos, h)
+		var r := hr * ms
+		smm.set_instance_transform(ns, Transform3D(Basis().scaled(Vector3.ONE * r), at)); smm.set_instance_color(ns, Color.WHITE)
+		smm.set_instance_custom_data(ns, Color(1, spin + float(c.id), 0, 0)); ns += 1
+		for hl in B.halo:
+			soft.append([at, r * float(hl[1]), Color(col(String(hl[0])), float(hl[2])), Color(0, 0, float(hl[3]), 0), 1])
+		var d: Vector2 = c.dir
+		var ang := _screen_angle(-d)
+		var side := Vector2(-d.y, d.x)
+		var nt := int(B.tongues); var tl := int(B.tongue_life_ticks)
+		for i in nt:   # flame tongues: analytic, phase-staggered so they stream from the back hemisphere
+			var ph := float((t + i * tl / nt) % tl) / float(tl)
+			var off := -d * (hr * 0.4 + ph * float(B.tongue_len_k) * 2.0 * hr * ms) + side * sin(float(i) * 2.1 + ph * 6.0) * float(B.tongue_wobble_wu) * ph
+			var s_ := lerpf(float(B.tongue_scale[0]), float(B.tongue_scale[1]), ph) * hr * ms * float(B.tongue_size_k)
+			var cc := _stepped([col(String(B.tongue_ramp[0])), col(String(B.tongue_ramp[1])), col(String(B.tongue_ramp[2]))], ph)
+			cc.a = float(B.tongue_alpha) * (1.0 - ph)
+			soft.append([WorldMap.to3(c.pos + off, h + ph * 1.5), s_, cc, Color(3, 0, 0, ang), 2])
+	for b in bursts:
+		if ns >= smm.instance_count: break
+		var k := float(t - int(b.t0)) / float(b.life)
+		smm.set_instance_transform(ns, Transform3D(Basis().scaled(Vector3.ONE * lerpf(float(b.r0), float(b.r1), k)), b.at)); smm.set_instance_color(ns, Color.WHITE)
+		smm.set_instance_custom_data(ns, Color(1, spin, 0, 0)); ns += 1
+	smm.visible_instance_count = ns; sphere_mm.visible = ns > 0
+	# soft quads: smoke first (drawn under), then halos/glows, tongues, embers/sparks
+	var order := []
+	var np := 0
+	for p in puffs:
+		var age := float(t - int(p.t0)); var k := age / float(p.life)
+		var pos: Vector3 = p.p0 + p.v * age + Vector3(0, -0.5 * float(p.g) * age * age, 0)
+		var s_ := lerpf(float(p.s[0]), float(p.s[p.s.size() - 1]), k)
+		var cc := _stepped(p.cols, k); cc.a = float(p.a) * (1.0 - k)
+		order.append([pos, s_, cc, Color(0, 0, float(p.z), 0), 0 if p.kind == "smoke" else 3])
+		if p.kind != "halo": np += 1
+	order.append_array(soft)
+	order.sort_custom(func(x, y): return int(x[4]) < int(y[4]))
+	var qmm := soft_mm.multimesh; var n := 0
+	for o in order:
+		if n >= qmm.instance_count: break
+		qmm.set_instance_transform(n, Transform3D(Basis().scaled(Vector3.ONE * maxf(float(o[1]), 0.001)), o[0]))
+		qmm.set_instance_color(n, o[2]); qmm.set_instance_custom_data(n, o[3]); n += 1
+	qmm.visible_instance_count = n; soft_mm.visible = n > 0
+	var tongues := soft.filter(func(o): return int(o[4]) == 2).size()
+	pool_particles = np + tongues
+	# ground quads
+	var gmm := ground_mm.multimesh; var ng := 0
+	var gd := decals.duplicate(); gd.sort_custom(func(x, y): return float(x.y) < float(y.y))
+	for d in gd:
+		if ng >= gmm.instance_count: break
+		var k := float(t - int(d.t0)) / float(d.life)
+		var cc: Color = d.col; cc.a = float(d.a) * (1.0 - k)
+		var bas := Basis(Vector3.UP, float(d.ang)).scaled(Vector3(d.r.x, 1, d.r.y))
+		gmm.set_instance_transform(ng, Transform3D(bas, WorldMap.to3(d.p, float(V.ground_y.decal) + float(d.y))))
+		gmm.set_instance_color(ng, cc); gmm.set_instance_custom_data(ng, Color(float(d.mode), float(d.seed), float(d.z), 0)); ng += 1
+	gmm.visible_instance_count = ng; ground_mm.visible = ng > 0
+	_sync_bolts(t)
+
+# ---------- 1 Fireball ----------
+func _fireball_impact(f: Dictionary, hit: bool) -> void:
+	var I: Dictionary = V.fireball.impact_e
+	var B: Dictionary = V.fireball.body
+	var hr := float(sim.spells.A.fireball.hit_radius_wu)
+	var h := float(V.fireball.height_wu)
+	var t := int(f.tick)
+	var at3 := WorldMap.to3(f.a, h)
+	var rng := _rng(t, 77)
+	var ne := int(I.embers) if hit else int(I.fizzle_embers)
+	for k in ne:
+		var dv := Vector3(rng.randf_range(-1, 1), rng.randf_range(0.2, 1.0), rng.randf_range(-1, 1)).normalized() * float(I.ember_vel)
+		_puff(t, int(B.ember_life_ticks), at3, dv, [float(B.ember_wu), float(B.ember_wu) * 0.5], [col(String(B.ember_cols[k % 2]))], 1.0, "ember", 0.6, 0.004)
+	for k in (int(B.smoke_count) * 2 if hit else int(I.fizzle_smoke)):
+		_puff(t, int(B.smoke_life_ticks), at3 + Vector3(rng.randf_range(-2, 2), 0, rng.randf_range(-2, 2)), Vector3(0, float(B.smoke_rise), 0), B.smoke_r, [col(String(B.smoke_col))], float(B.smoke_alpha), "smoke", 1.2)
+	if not hit: return
+	var ms := min_scale(Vector3.ZERO, 2.0 * hr, float(V.min_size.projectile_px))
+	bursts.append({"t0": t, "life": int(I.burst_ticks), "at": at3, "r0": hr * ms * float(I.burst_k[0]), "r1": hr * ms * float(I.burst_k[1])})
+	_decal(t, int(I.scorch_life_ticks), f.a, Vector2.ONE * float(I.scorch_r), rng.randf() * TAU, col(String(B.trail_col)), float(I.scorch_alpha), 2, rng.randf() * 10.0, 5.0, "scorch")
+	for k in 4:
+		_decal(t, int(B.fleck_life_ticks), f.a + Vector2(rng.randf_range(-5, 5), rng.randf_range(-5, 5)), Vector2.ONE * float(B.fleck_r), 0.0, col(String(B.fleck_col)), float(B.fleck_alpha), 0, 0.0, 1.0, "fleck", 0.02)
+	_event(f, int(I.burst_ticks))   # log + key only; the burst lives in the sphere pool
+
 ## A2 + Addendum B1 min-screen-size rule (display only): px/WU is the TOP-EDGE value for the whole view
 ## (viewport width / 640 x 0.73 = 1.46 at 1280x720), so the size holds anywhere on screen. 1.0 with no camera.
 func min_scale(_at: Vector3, wu: float, min_px: float) -> float:
 	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
 	if cam == null: return 1.0
+	return clampf(min_px / (wu * ppw()), 1.0, float(V.min_size.cap))
+
+func ppw() -> float:
 	var M: Dictionary = V.min_size
-	var ppw := float(get_viewport().get_visible_rect().size.x) / float(M.view_wu) * float(M.top_edge_k)
-	return clampf(min_px / (wu * ppw), 1.0, float(M.cap))
+	var w := float(get_viewport().get_visible_rect().size.x) if is_inside_tree() else 1280.0
+	return w / float(M.view_wu) * float(M.top_edge_k)
 
 ## B3: banana visual scale = max(x1.6, min-size on the on-screen long axis), capped at 2.5. Hit radius unchanged.
 func banana_scale(min_px: float) -> float:
 	var B: Dictionary = V.bananarang
 	return minf(maxf(float(B.mesh_scale), min_scale(Vector3.ZERO, float(B.long_axis_wu) * float(B.foreshorten_k), min_px)), float(V.min_size.cap))
 
-func _sync_batches(t: int) -> void:
-	_batches()
-	var B: Dictionary = V.fireball.body
-	var h := float(V.fireball.height_wu)
-	var n := 0; var nb := 0
-	var fl := (t / int(B.flicker_ticks)) % 2 == 1
-	var cap := int(V.budget.max_projectiles)
-	for c in sim.spells.projectiles:
-		if nb < cap:
-			var br := float(B.blob_r) if c.kind == "fireball" else float(sim.spells.A.bananarang.hit_radius_wu)
-			blob_mm.multimesh.set_instance_transform(nb, Transform3D(Basis().scaled(Vector3(br, 1, br)), WorldMap.to3(c.pos, float(V.ground_y.decal)))); nb += 1
-		if c.kind != "fireball" or n >= cap: continue
-		for k in fb_mm:
-			var r: float = fb_mm[k].get_meta("r") * (float(B.flicker_scale) if fl and k == "shell" else 1.0) * min_scale(WorldMap.to3(c.pos, h), float(V.min_size.fireball_wu), float(V.min_size.projectile_px))
-			fb_mm[k].multimesh.set_instance_transform(n, Transform3D(Basis().scaled(Vector3.ONE * r), WorldMap.to3(c.pos, h)))
-		n += 1
-	for k in fb_mm:
-		fb_mm[k].multimesh.visible_instance_count = n; fb_mm[k].visible = n > 0
-	var ci := 0
-	var segs: Array = B.comet
-	for c in sim.spells.projectiles:
-		if c.kind != "fireball" or ci >= cap * segs.size(): continue
-		var ms := min_scale(Vector3.ZERO, float(V.min_size.fireball_wu), float(V.min_size.projectile_px))
-		var d: Vector2 = c.dir
-		for sg in segs.size():
-			var at := WorldMap.to3(c.pos - d * float(segs[sg][0]) * float(B.shell_r) * ms, h)
-			for li in comet_mm.size():
-				var lk := float(B.comet_layers[li][1])
-				if li == comet_mm.size() - 1 and sg >= int(B.comet_white_from): lk = 0.0   # D1: no white core in the tail
-				if li == comet_mm.size() - 2 and sg >= int(B.comet_bolt_until): lk = 0.0
-				var r := float(segs[sg][1]) * float(B.shell_r) * ms * lk
-				comet_mm[li].multimesh.set_instance_transform(ci, Transform3D(Basis().scaled(Vector3.ONE * maxf(r, 0.001)), at))
-			ci += 1
-	for m in comet_mm:
-		m.multimesh.visible_instance_count = ci; m.visible = ci > 0
-	blob_mm.multimesh.visible_instance_count = nb; blob_mm.visible = nb > 0
-
 # ---------- 3 Bananarang body ----------
+func _empty_root() -> Node3D:   # fireball bodies live in the sphere/soft pools; the root only tracks the id
+	var r := Node3D.new(); add_child(r); return r
+
 func _banana_body(c: Dictionary) -> Dictionary:
 	var B: Dictionary = V.bananarang
 	var hr := float(sim.spells.A.bananarang.hit_radius_wu)
@@ -378,8 +451,8 @@ func _banana_body(c: Dictionary) -> Dictionary:
 	spin.scale = Vector3.ONE * float(B.mesh_scale)
 	var hull := mi(_banana_mesh(hr, float(B.hull_wu)), mat_a(col(String(B.hull_col)), 1.0, 0), spin, Vector3(0, -0.05, 0))
 	mi(_banana_mesh(hr), mat_a(Color.WHITE, 1.0, 1, true), spin)
-	var tr := parts(self, WorldMap.to3(c.pos, float(B.height_wu)), int(B.streak_amount), float(B.streak_life_s), _ramp(B.streak_ramp), int(c.id), [0.0], 0.0, 0.0, Vector3.UP, B.streak_scale, false, hr * float(B.size_k), 1)
-	step_parts(tr, [[0.0, float(B.streak_scale[0])], [0.5, float(B.streak_scale[1])]])
+	var tr := parts(self, WorldMap.to3(c.pos, float(B.height_wu)), int(B.trail_amount), float(B.trail_life_s), _ramp([B.trail_col, B.trail_col], 0.0), int(c.id), [0.0], 0.0, 0.0, Vector3.UP, [1.0, 1.0], false, hr)
+	(tr.color_ramp as Gradient).set_color(0, Color(col(String(B.trail_col)), float(B.trail_alpha)))
 	var chev := MultiMeshInstance3D.new()
 	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D
 	var cm := _star_mesh(float(B.chevron_wu) / 2.0)
@@ -388,17 +461,15 @@ func _banana_body(c: Dictionary) -> Dictionary:
 	_geo(chev, root); chev.visible = false
 	return {"root": root, "kind": "bananarang", "spin": spin, "trail": tr, "chev": chev, "hull": hull}
 
+
 func _sync_projectiles(t: int) -> void:
-	_sync_batches(t)
 	var live := {}
 	for c in sim.spells.projectiles:
 		live[c.id] = true
-		if not proj.has(c.id): proj[c.id] = _fireball_body(c) if c.kind == "fireball" else _banana_body(c)
+		if not proj.has(c.id): proj[c.id] = {"root": _empty_root(), "kind": "fireball"} if c.kind == "fireball" else _banana_body(c)
 		var v: Dictionary = proj[c.id]
 		v.root.position = WorldMap.to3(c.pos)
-		if v.kind == "fireball":
-			v.tail.position = WorldMap.to3(c.pos, float(V.fireball.height_wu)); v.streak.position = v.tail.position
-		else:
+		if v.kind == "bananarang":
 			var B2: Dictionary = V.bananarang
 			v.spin.scale = Vector3.ONE * banana_scale(float(V.min_size.projectile_px))
 			v.spin.rotation.y = float((int(c.age) / int(B2.spin_step_ticks)) % int(B2.spin_steps)) * TAU / float(B2.spin_steps)
@@ -415,9 +486,9 @@ func _sync_projectiles(t: int) -> void:
 	for id in proj.keys():
 		if not live.has(id):
 			_kill(proj[id].root)
-			_kill(proj[id].get("tail", proj[id].get("trail")))
-			if proj[id].has("streak"): _kill(proj[id].streak)
+			if proj[id].has("trail"): _kill(proj[id].trail)
 			proj.erase(id)
+
 
 # ---------- cast / crouch telegraphs ----------
 func _sync_telegraphs(t: int) -> void:
@@ -477,125 +548,121 @@ func _make_tele(p, kind: String) -> Dictionary:
 			d.upd = func(q, _t: int) -> void:
 				root.position = WorldMap.to3(_hand(q), float(B.height_wu))
 		"slam":
-			var T2: Dictionary = V.canopy_slam.telegraph
-			var R := float(sim.spells.A.canopy_slam.blast_radius_mult) * (2.0 * float(p.r) + float(sim.spells.A.canopy_slam.reach_plus_wu))
-			var rg := ring(root, Vector2.ZERO, R * float(T2.r_from_k), mat_ring(col(String(T2.col)), float(T2.thickness), float(T2.dashes), 0.0, -2), float(V.ground_y.decal))
-			setp(rg, "rim", col(String(T2.rim_col))); setp(rg, "rim_px", float(T2.rim_px)); setp(rg, "alpha", 1.0)
+			var rg := _slam_ring(root, Vector2.ZERO, slam_radius(p))
 			d.upd = func(q, t: int) -> void:
-				var dl := int(sim.spells.A.canopy_slam.cast_delay_ticks)
-				var k := clampf(1.0 - float(int(q.crouch_end) - t) / float(dl), 0.0, 1.0)
 				root.position = WorldMap.to3(q.pos)
-				ring_r(rg, R * lerpf(float(T2.r_from_k), 1.0, k)); setp(rg, "alpha", float(T2.alpha_to))
+				_slam_ring_a(rg, float(V.canopy_slam.ring.under_a), float(V.canopy_slam.ring.gold_a), t)
 	return d
 
-# ---------- 2 Lightning ----------
-func _ribbon(pts: Array, w: float, cam_fwd: Vector3) -> ArrayMesh:
-	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
-	for i in pts.size():
-		var a: Vector3 = pts[maxi(0, i - 1)]; var b: Vector3 = pts[mini(pts.size() - 1, i + 1)]
-		var side := (b - a).cross(cam_fwd).normalized() * w * 0.5
-		st.add_vertex(pts[i] + side); st.add_vertex(pts[i] - side)
-	return st.commit()
-
-## C3 ribbons for several polylines in one mesh (one draw per layer).
-func _ribbons(lines: Array, ws: Array, cam_fwd: Vector3) -> ArrayMesh:
-	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for li in lines.size():
-		var pts: Array = lines[li]; var w := float(ws[li])
-		for i in pts.size() - 1:
-			var a: Vector3 = pts[i]; var b: Vector3 = pts[i + 1]
-			var sd := (b - a).cross(cam_fwd).normalized() * w * 0.5
-			for v in [a + sd, b + sd, b - sd, a + sd, b - sd, a - sd]: st.add_vertex(v)
-		for i in range(1, pts.size() - 1):   # joint caps so zig-zag corners stay solid
-			var c: Vector3 = pts[i]; var r := w * 0.5
-			var u := cam_fwd.cross(Vector3.RIGHT).normalized() * r; var vv := cam_fwd.cross(u).normalized() * r
-			for v in [c - u - vv, c + u - vv, c + u + vv, c - u - vv, c + u + vv, c - u + vv]: st.add_vertex(v)
-	return st.commit()
-
-## C3 forks: short jagged branches from interior vertices of the main bolt (deterministic from seed).
-func _forks(pts3: Array, a: Vector2, b: Vector2, seed_: int) -> Array:
-	var L: Dictionary = V.lightning
-	var out := []
-	var n := pts3.size() - 1
-	if n < 2: return out
-	var rng := RandomNumberGenerator.new(); rng.seed = seed_ * 7919 + 13
-	var dir := (b - a).normalized() if a.distance_to(b) > 1e-6 else Vector2.RIGHT
-	for k in int(L.forks):
-		var vi := 1 + int(floor(float(k + 1) * float(n - 1) / float(int(L.forks) + 1)))
-		var p0: Vector3 = pts3[clampi(vi, 1, n - 1)]
-		var sgn := 1.0 if k % 2 == 0 else -1.0
-		var fd := dir.rotated(deg_to_rad(float(L.fork_angle_deg)) * sgn)
-		var len_ := rng.randf_range(float(L.fork_len_wu[0]), float(L.fork_len_wu[1]))
-		var side := Vector2(-fd.y, fd.x)
-		var line := [p0]
-		var m := int(L.fork_segments)
-		var s2 := Vector2(p0.x, p0.z)
-		for i in range(1, m + 1):
-			var q := s2 + fd * len_ * float(i) / m
-			if i < m: q += side * float(L.fork_jitter_wu) * (1.0 if (i + seed_) % 2 == 1 else -1.0)
-			line.append(WorldMap.to3(q, float(L.height_wu)))
-		out.append(line)
-	return out
-
-func _bolt_pts(a: Vector2, b: Vector2, seed_: int) -> Array:
-	var L: Dictionary = V.lightning
-	var n := clampi(int(ceil(a.distance_to(b) / float(L.seg_wu))), 1, int(L.max_segments))
-	var j := float(L.jitter_wu)
-	var dir := (b - a).normalized() if a.distance_to(b) > 1e-6 else Vector2.RIGHT
-	var side := Vector2(-dir.y, dir.x)
-	var out := []
-	for i in n + 1:
-		var p := a.lerp(b, float(i) / n)
-		if i > 0 and i < n: p += side * j * (1.0 if (i + seed_) % 2 == 1 else -1.0)   # B7 full +-j WU, re-jitter flips phase
-		out.append(WorldMap.to3(p, float(L.height_wu)))
-	return out
-
+# ---------- 2 Lightning (Addendum E3) ----------
 func _cam_fwd() -> Vector3:
 	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
 	return -cam.global_transform.basis.z if cam else Vector3(0, -0.83, -0.56)
 
+## Midpoint displacement: `subdiv` levels, each midpoint pushed sideways by +-jitter_k x segment length.
+func _mpd(a: Vector2, b: Vector2, levels: int, jk: float, rng: RandomNumberGenerator) -> Array:
+	var pts := [a, b]
+	for l in levels:
+		var nx := [pts[0]]
+		for i in pts.size() - 1:
+			var p: Vector2 = pts[i]; var q: Vector2 = pts[i + 1]
+			var d := q - p
+			var n := Vector2(-d.y, d.x).normalized() if d.length() > 1e-6 else Vector2.ZERO
+			nx.append((p + q) * 0.5 + n * rng.randf_range(-jk, jk) * d.length()); nx.append(q)
+		pts = nx
+	return pts
+
+## The strands of one bolt at one flicker step: [{pts: Array[Vector2], w: width scale, tip: bool}]
+func bolt_strands(a: Vector2, b: Vector2, seed_: int) -> Array:
+	var L: Dictionary = V.lightning
+	var rng := _rng(seed_, 4242)
+	var main := _mpd(a, b, int(L.subdiv), float(L.jitter_k), rng)
+	var out := [{"pts": main, "w": 1.0, "tip": false}]
+	if bool(L.braid): out.append({"pts": _mpd(a, b, int(L.subdiv), float(L.jitter_k), rng), "w": float(L.braid_w_k), "tip": false})
+	var nb := rng.randi_range(int(L.branches[0]), int(L.branches[1]))
+	var total := a.distance_to(b)
+	for k in nb:
+		var u := rng.randf_range(float(L.branch_at[0]), float(L.branch_at[1]))
+		var i := clampi(int(u * (main.size() - 1)), 1, main.size() - 2)
+		var p0: Vector2 = main[i]
+		var dir := ((main[i + 1] as Vector2) - (main[i - 1] as Vector2)).normalized()
+		var ang := deg_to_rad(rng.randf_range(float(L.branch_deg[0]), float(L.branch_deg[1]))) * (1.0 if rng.randf() < 0.5 else -1.0)
+		var p1 := p0 + dir.rotated(ang) * total * rng.randf_range(float(L.branch_len_k[0]), float(L.branch_len_k[1]))
+		out.append({"pts": _mpd(p0, p1, int(L.branch_subdiv), float(L.jitter_k), rng), "w": float(L.branch_w_k), "tip": true})
+	return out
+
+func _strip(st: SurfaceTool, pts3: Array, w0: float, w1: float, c0: Color, c1: Color, fwd: Vector3) -> void:
+	for i in pts3.size() - 1:
+		var a: Vector3 = pts3[i]; var b: Vector3 = pts3[i + 1]
+		var ka := float(i) / (pts3.size() - 1); var kb := float(i + 1) / (pts3.size() - 1)
+		var s := (b - a).cross(fwd).normalized()
+		var sa := s * lerpf(w0, w1, ka) * 0.5; var sb := s * lerpf(w0, w1, kb) * 0.5
+		var ca := c0.lerp(c1, 0.0 if ka < 0.6 else 1.0); var cb := c0.lerp(c1, 0.0 if kb < 0.6 else 1.0)   # stepped to the tip colour
+		for v in [[a + sa, ca], [b + sb, cb], [b - sb, cb], [a + sa, ca], [b - sb, cb], [a - sa, ca]]:
+			st.set_color(v[1]); st.add_vertex(v[0])
+
+func _sync_bolts(t: int) -> void:
+	var L: Dictionary = V.lightning
+	bolts = bolts.filter(func(b): return t - int(b.start) < int(L.life_ticks) and t >= int(b.start))
+	if bolts.is_empty():
+		bolt_mi.visible = false; return
+	var fwd := _cam_fwd()
+	var core_w := maxf(float(L.core_wu), float(L.core_min_px) / ppw())
+	var sheath_w := maxf(float(L.sheath_wu), float(L.sheath_min_px) / ppw())
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var h := float(L.height_wu)
+	var sc := col(String(L.sheath_col)); sc.a = float(L.sheath_alpha)
+	var se := col(String(L.sheath_edge_col)); se.a = float(L.sheath_alpha)
+	var tipc := col(String(L.tip_col))
+	for b in bolts:
+		var f: Dictionary = b.f
+		var age := t - int(b.start)
+		var strands := bolt_strands(f.a, f.b, int(f.tick) * 31 + age / int(L.rejitter_every))
+		for pass_ in 3:   # outer sheath edge, sheath, white core (painter's order inside one mesh)
+			for s in strands:
+				var p3 := (s.pts as Array).map(func(p): return WorldMap.to3(p, h))
+				var w := float(s.w)
+				match pass_:
+					0: _strip(st, p3, sheath_w * 1.5 * w, sheath_w * 1.5 * w * (0.4 if s.tip else 1.0), se, tipc if s.tip else se, fwd)
+					1: _strip(st, p3, sheath_w * w, sheath_w * w * (0.4 if s.tip else 1.0), sc, tipc if s.tip else sc, fwd)
+					2:
+						if not s.tip or w >= 0.6: _strip(st, p3, core_w * w, core_w * w * (0.3 if s.tip else 1.0), col(String(L.core_col)), col(String(L.core_col)) if not s.tip else tipc, fwd)
+	bolt_mi.mesh = st.commit(); bolt_mi.visible = true
+
 func _lightning(f: Dictionary) -> void:
 	var L: Dictionary = V.lightning
-	var I: Dictionary = L.impact
-	var life := maxi(int(L.life_ticks), int(I.scorch_ticks) if f.get("hit", false) else 0)
-	var e := _event(f, life)
-	var outer := mi(ArrayMesh.new(), mat_a(col(String(L.outer_col)), 1.0, -2), e.root)
-	outer.set_meta("lod", 1)
-	var glow := mi(ArrayMesh.new(), mat_a(col(String(L.glow_col)), float(L.glow_alpha), -1), e.root)
-	glow.set_meta("lod", 1)
-	var under := mi(ArrayMesh.new(), mat_a(col(String(L.under_col)), 1.0, 0), e.root)
-	var core := mi(ArrayMesh.new(), mat_a(col(String(L.core_col)), 1.0, 2), e.root)
-	var cs := star(e.root, WorldMap.to3(f.a + (f.b - f.a).normalized() * 3.0, float(L.height_wu)), float(L.caster_star_r), col("fx_white"))
-	var hit_nodes := []
-	var sc: MeshInstance3D = null
-	if f.get("hit", false):
-		var at3 := WorldMap.to3(f.b, float(L.height_wu))
-		var stn := star_rim(e.root, at3, float(I.star_r), col("fx_white"), col(String(I.star_rim_col)), float(I.star_rim_k))
-		var spk := parts(e.root, at3, int(I.spark_amount), float(I.spark_life_s), _ramp([I.spark_col, I.spark_col], 0.0), int(f.tick), [I.spark_vel], 0.0, 180.0)
-		hit_nodes = [stn, spk]
-		sc = ring(e.root, f.b, float(I.scorch_r), mat_ring(col(String(I.scorch_col)), 1.0, 0.0, float(I.scorch_alpha), -2), float(V.ground_y.decal))
-		sc.set_meta("lod", 2)
-	e.upd = func(age: int) -> void:
-		if age < int(L.life_ticks):
-			var pts := _bolt_pts(f.a, f.b, int(f.tick) + (1 if age >= int(L.rejitter_tick) else 0))
-			var k := 0.0 if age < int(L.full_ticks) else float(age - int(L.full_ticks) + 1) / float(int(L.life_ticks) - int(L.full_ticks))
-			var fwd := _cam_fwd()
-			var sd := int(f.tick) + (1 if age >= int(L.rejitter_tick) else 0)
-			var lines := [pts] + _forks(pts, f.a, f.b, sd)
-			var pulse := float(L.glow_pulse[mini(age, (L.glow_pulse as Array).size() - 1)])
-			var cw := lerpf(float(L.core_w[0]), float(L.core_w[1]), k) if age % 2 == 0 else float(L.core_flicker_w)   # flickering core
-			var wl := func(w: float) -> Array:
-				var o := [w]
-				for _i in lines.size() - 1: o.append(w * float(L.fork_w_k))
-				return o
-			core.mesh = _ribbons(lines, wl.call(cw), fwd)
-			under.mesh = _ribbons(lines, wl.call(float(L.under_w)), fwd)
-			glow.mesh = _ribbons(lines, wl.call(float(L.glow_w) * pulse), fwd)
-			outer.mesh = _ribbons(lines, wl.call(float(L.outer_w) * pulse), fwd)
-		else: core.visible = false; glow.visible = false; under.visible = false; outer.visible = false
-		cs.visible = age < int(L.caster_star_ticks)
-		if hit_nodes.size(): hit_nodes[0].visible = age < int(I.star_ticks)
-		if sc: setp(sc, "alpha", float(I.scorch_alpha) * (1.0 - float(age) / float(I.scorch_ticks)))
+	var t := int(f.tick)
+	var hit: bool = f.get("hit", false)
+	bolts.append({"f": f, "start": t})
+	var e := _event(f, int(L.glow_ticks))
+	var rng := _rng(t, 911)
+	var h := float(L.height_wu)
+	var line: Vector2 = f.b - f.a
+	var dist := line.length()
+	var dir := line.normalized() if dist > 1e-6 else Vector2.RIGHT
+	# halo along the channel + caster flash (soft pool, transient: live for glow_ticks)
+	var n := int(ceil(dist / float(L.halo_step_wu)))
+	for i in n + 1:
+		_puff(t, int(L.life_ticks), WorldMap.to3(f.a + line * float(i) / maxf(1.0, n), h), Vector3.ZERO, [float(L.halo_r), float(L.halo_r)], [col(String(L.halo_col))], float(L.halo_alpha), "halo", 1.0)
+	_puff(t, int(L.caster_flash_ticks), WorldMap.to3(f.a + dir * 3.0, h), Vector3.ZERO, [float(L.caster_flash_r), float(L.caster_flash_r)], [col("fx_arc_light")], 0.9, "halo", 1.0)
+	# ground glow under the impact and a faint strip along the line
+	for gl in L.glow:
+		_decal(t, int(L.glow_ticks), f.b, Vector2.ONE * float(gl[1]), 0.0, col(String(gl[0])), float(gl[2]), 0, 0.0, 1.0, "glow", 0.03)
+	var ns := int(ceil(dist / float(L.strip_step_wu)))
+	for i in ns + 1:
+		_decal(t, int(L.glow_ticks), f.a + line * float(i) / maxf(1.0, ns), Vector2.ONE * float(L.strip_r), 0.0, col(String(L.strip_col)), float(L.strip_alpha), 0, 0.0, 1.0, "glow", 0.02)
+	# trench along the strike line + crater at the impact
+	var nt := int(ceil(dist / float(L.trench_step_wu)))
+	for i in range(1, nt + 1):
+		_decal(t, int(L.crater_life_ticks), f.a + line * float(i) / maxf(1.0, nt), Vector2(float(L.trench_r) * 1.6, float(L.trench_r)), -atan2(dir.y, dir.x), col(String(L.crater_col)), float(L.trench_alpha), 2, rng.randf() * 10.0, 0.0, "trench")
+	if hit:
+		_decal(t, int(L.crater_life_ticks), f.b, Vector2.ONE * float(L.crater_r), rng.randf() * TAU, col(String(L.crater_col)), float(L.crater_alpha), 2, rng.randf() * 10.0, float(L.crater_cracks), "crater", 0.01)
+	var at3 := WorldMap.to3(f.b, h)
+	for k in (int(L.smoke) if hit else int(L.smoke) / 2):
+		_puff(t, int(L.smoke_life_ticks), WorldMap.to3(f.b + Vector2(rng.randf_range(-3, 3), rng.randf_range(-3, 3)), 1.5), Vector3(rng.randf_range(-0.02, 0.02), float(L.smoke_rise), rng.randf_range(-0.02, 0.02)), L.smoke_r, [col("fx_smoke")], float(L.smoke_alpha), "smoke", 1.2)
+	for k in int(L.sparks):
+		var dv := Vector3(rng.randf_range(-1, 1), rng.randf_range(0.3, 1.0), rng.randf_range(-1, 1)).normalized() * float(L.spark_vel)
+		_puff(t, int(L.spark_life_ticks), at3, dv, [float(L.spark_wu), float(L.spark_wu) * 0.5], [col(String(L.spark_col))], 1.0, "spark", 0.6, 0.01)
 
 # ---------- 6 Fireball Bomb ----------
 func _bomb(f: Dictionary) -> void:
@@ -628,44 +695,59 @@ func _bomb(f: Dictionary) -> void:
 		var steps := int(B.scorch_fade_steps)
 		setp(scorch, "dither", floor(float(age) / float(B.scorch_ticks) * steps) / steps)
 
-# ---------- 4 Canopy Slam ----------
+# ---------- 4 Canopy Slam (Addendum E7.2: outline only, no fill at any stage) ----------
+func slam_radius(p) -> float:   # display mirror of the gameplay radius (AMEND-S S6): mult x (2r + 4)
+	return float(sim.spells.A.canopy_slam.blast_radius_mult) * (2.0 * float(p.r) + float(sim.spells.A.canopy_slam.reach_plus_wu))
+
+func _slam_ring(parent: Node, at: Vector2, R: float) -> MeshInstance3D:
+	var G: Dictionary = V.canopy_slam.ring
+	var m := ShaderMaterial.new(); m.shader = load(SH_SLAM); m.render_priority = -1
+	var pad := float(G.under_px) / ppw() + float(G.under_wu)
+	var pm := PlaneMesh.new(); pm.size = Vector2.ONE * 2.0 * (R + pad)
+	var n := mi(pm, m, parent, WorldMap.to3(at, float(V.ground_y.decal) + 0.03))
+	n.set_meta("rmax", R + pad)
+	var rm := R + pad
+	m.set_shader_parameter("r", R / rm)
+	m.set_shader_parameter("under_col", col(String(G.under_col))); m.set_shader_parameter("gold_col", col(String(G.gold_col)))
+	m.set_shader_parameter("under_w", float(G.under_wu) / rm); m.set_shader_parameter("gold_w", float(G.gold_wu) / rm)
+	m.set_shader_parameter("under_px", float(G.under_px)); m.set_shader_parameter("gold_px", float(G.gold_px))
+	m.set_shader_parameter("dashes", float(G.dashes)); m.set_shader_parameter("duty", float(G.duty))
+	_slam_ring_a(n, float(G.under_a), float(G.gold_a), 0)
+	return n
+
+func _slam_ring_a(n: MeshInstance3D, ua: float, ga: float, t: int) -> void:
+	setp(n, "under_a", ua); setp(n, "gold_a", ga)
+	setp(n, "rot", deg_to_rad(float(V.canopy_slam.ring.rot_deg_s)) * float(t) / 60.0)
+
 func _slam(f: Dictionary) -> void:
-	var B: Dictionary = V.canopy_slam.blast
+	var S: Dictionary = V.canopy_slam
+	var G: Dictionary = S.ring
 	var R := float(f.r)
-	var life := maxi(int(B.life_ticks), _ticks(float(B.leaf_life_s)))
+	var t0 := int(f.tick)
+	var life := maxi(int(G.bright_ticks) + int(G.fade_ticks), _ticks(float(S.leaf.life_s)))
 	var e := _event(f, life)
-	var yd := float(V.ground_y.decal)
-	var wave := ring(e.root, f.a, R, mat_ring(col(String(B.col)), 1.0, 0.0, 1.0, -2), yd + 0.01)
-	var mmi := MultiMeshInstance3D.new()
-	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D
-	var pm := PlaneMesh.new(); pm.size = Vector2(float(B.spoke_w), R * float(B.spoke_len_k))
-	mm.mesh = pm; mm.instance_count = int(B.spokes)
-	for k in int(B.spokes):
-		var a := TAU * k / float(B.spokes)
-		var bas := Basis(Vector3.UP, a)
-		mm.set_instance_transform(k, Transform3D(bas, WorldMap.to3(f.a, yd) + bas * Vector3(0, 0, R * float(B.spoke_len_k) * 0.5)))
-	mmi.multimesh = mm; mmi.material_override = mat_ring(col(String(B.spoke_col)), 1.0, 0.0, 1.0, int(B.spoke_prio))
-	(mmi.material_override as ShaderMaterial).set_shader_parameter("r_outer", 1.5)   # spokes are bars, not disks
-	_geo(mmi, e.root)
-	mmi.set_meta("lod", 1)
-	var dust := parts(e.root, WorldMap.to3(f.a, 1.0), int(B.dust_amount), float(B.dust_life_s), _ramp(B.dust_ramp), int(f.tick), [B.dust_vel], 0.0, 90.0, Vector3(1, 0, 0), B.dust_scale, true, 0.0, 3)
-	dust.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING; dust.emission_ring_axis = Vector3.UP
-	dust.emission_ring_radius = R * float(B.dust_emit_k); dust.emission_ring_inner_radius = R * float(B.dust_emit_k) * 0.9; dust.emission_ring_height = 0.0
-	dust.flatness = 1.0; (dust.color_ramp as Gradient).interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT
-	parts(e.root, WorldMap.to3(f.a, 2.0), int(B.leaf_amount), float(B.leaf_life_s), _ramp([B.leaf_col, B.leaf_col]), int(f.tick), [B.leaf_vel], float(B.leaf_gravity), 35.0, Vector3.UP, [1.0, 1.0], true, 0.0, 3)
+	var rg := _slam_ring(e.root, f.a, R)
+	var C: Dictionary = S.cracks
+	var rng := _rng(t0, 5150)
+	for k in int(C.count):   # subtle radial cracks (ground pool)
+		var a := TAU * (float(k) + rng.randf_range(-0.3, 0.3)) / float(C.count)
+		var len_ := R * float(C.len_k) * rng.randf_range(0.7, 1.0)
+		var d := Vector2(cos(a), sin(a))
+		_decal(t0, int(C.ticks), f.a + d * len_ * 0.5, Vector2(len_ * 0.5, float(C.w_wu)), -a, col(String(C.col)), float(C.alpha), 0, 0.0, 0.5, "crack", 0.01)
+	var D: Dictionary = S.dust
+	for k in int(D.amount):   # dust: soft-pool puffs (1 shared draw for every slam), ring emit, outward
+		var a := TAU * (float(k) + rng.randf()) / float(D.amount)
+		var dv := Vector2(cos(a), sin(a))
+		_puff(t0, _ticks(float(D.life_s)), WorldMap.to3(f.a + dv * R * float(D.emit_k), 1.0), WorldMap.to3(dv * float(D.vel) / 60.0), [float(D.scale[0]) * 0.5, float(D.scale[1]) * 0.5], [col(String(D.col))], float(D.alpha), "dust", 1.2)
+	var Lf: Dictionary = S.leaf
+	parts(e.root, WorldMap.to3(f.a, 2.0), int(Lf.amount), float(Lf.life_s), _ramp(Lf.cols), t0, [Lf.vel], float(Lf.gravity), 35.0, Vector3.UP, [1.0, 1.0], true, 0.0, 3)
 	e.upd = func(age: int) -> void:
-		var L := int(B.life_ticks)
-		wave.visible = age <= L; mmi.visible = age <= L
-		if age < int(B.fill_ticks):
-			ring_r(wave, R * float(B.start_k)); setp(wave, "thickness", 1.0)
+		var bt := int(G.bright_ticks)
+		rg.visible = age < bt + int(G.fade_ticks)
+		if age < bt: _slam_ring_a(rg, float(G.bright_under_a), float(G.bright_gold_a), t0 + age)
 		else:
-			var k := float(age - int(B.fill_ticks)) / float(L - int(B.fill_ticks))
-			ring_r(wave, R * lerpf(float(B.start_k), 1.0, minf(k * 2.0, 1.0)))
-			var th := 1.0
-			for st_ in B.thickness_steps: if age >= int(st_[0]): th = float(st_[1])   # D4 stepped, opaque
-			setp(wave, "thickness", th)
-			setp(wave, "dashes", float(B.dashes) if age >= int(B.dash_from_tick) else 0.0)
-		setp(wave, "alpha", 1.0); setp(mmi, "alpha", 1.0)
+			var k := 1.0 - float(age - bt) / float(G.fade_ticks)
+			_slam_ring_a(rg, float(G.under_a) * k, float(G.gold_a) * k, t0 + age)
 
 # ---------- 5 Teleport ----------
 func _teleport(f: Dictionary) -> void:
@@ -722,9 +804,9 @@ func _banana_event(f: Dictionary) -> void:
 	var E: Dictionary = B.bounce if bounce else B.hit
 	var e := _event(f, maxi(int(E.ticks), 20))
 	var at3 := WorldMap.to3(f.a, float(B.height_wu))
-	var s := star(e.root, at3, float(E.star_r), col("fx_white")) if bounce else star_rim(e.root, at3, float(E.star_r), col("fx_white"), col("outline"), float(E.rim_k))
+	var s := star(e.root, at3, float(E.star_r), col("fx_white"))
 	if bounce: parts(e.root, at3, int(E.chips), 0.33, _ramp([E.chip_col, E.chip_col]), int(f.tick), [30.0, 50.0], -150.0, 60.0)
-	else: step_parts(parts(e.root, at3, int(E.sparks), 0.2, _ramp(["fx_white", "fx_bolt"]), int(f.tick), [E.spark_vel], 0.0, 180.0), [[0.0, 1.6], [0.5, 0.8]])
+	else: parts(e.root, at3, int(E.sparks), 0.2, _ramp(["fx_bolt", "fx_bolt"], 0.0), int(f.tick), [60.0], 0.0, 180.0)
 	e.upd = func(age: int) -> void: s.visible = age < int(E.ticks)
 
 func _banana_catch(f: Dictionary) -> void:
@@ -734,10 +816,7 @@ func _banana_catch(f: Dictionary) -> void:
 	m.shader = sh_ring_nd
 	m.set_shader_parameter("rim", col(String(C.rim_col))); m.set_shader_parameter("rim_px", float(C.rim_px))
 	var rg := ring(e.root, f.a, float(C.r), m, float(V.ground_y.decal))
-	var at3 := WorldMap.to3(f.a, float(V.bananarang.height_wu))
-	var cst := star_rim(e.root, at3, float(C.star_r), col("fx_white"), col("outline"), 1.3)
-	step_parts(parts(e.root, at3, int(C.sparks), 0.16, _ramp(["fx_white", "fx_bolt"]), int(f.tick), [50.0], 0.0, 180.0), [[0.0, 1.4], [0.5, 0.7]])
-	e.upd = func(age: int) -> void: rg.visible = age < int(C.ring_ticks); cst.visible = age < int(C.shrink_ticks)
+	e.upd = func(age: int) -> void: rg.visible = age < int(C.ring_ticks)
 
 # ---------- 7 Mud ----------
 func _sync_mud() -> void:
@@ -811,4 +890,4 @@ func budget() -> Dictionary:
 		elif n is GeometryInstance3D and n != mud_root: draws += 1
 		for ch in n.get_children():
 			if ch != mud_root: stack.append(ch)
-	return {"draws": draws, "particles": particles}
+	return {"draws": draws, "particles": particles + pool_particles}

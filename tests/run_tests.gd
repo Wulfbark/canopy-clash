@@ -1580,7 +1580,7 @@ func t_spell_vfx() -> void:
 		worst.draws = maxi(worst.draws, b.draws); worst.particles = maxi(worst.particles, b.particles)
 	check("T-VFX-budget-8p-draws", worst.draws > 0 and worst.draws <= int(V.budget.max_draw_calls), str(worst))
 	check("T-VFX-budget-8p-particles", worst.particles > 0 and worst.particles <= int(V.budget.max_particles), str(worst))
-	print("[vfx-budget] 8 players worst draws=%d particles=%d kinds=%s" % [worst.draws, worst.particles, str(kinds.keys())])
+	print("[vfx-budget] 8 players worst draws=%d particles=%d at=%s detail=%s kinds=%s" % [worst.draws, worst.particles, str(worst.get("at")), str(worst.get("detail")), str(kinds.keys())])
 	# each fx kind the sim emits has a builder, and each builds without error
 	var src := FileAccess.get_file_as_string("res://scripts/client/view3d/spell_fx3d.gd")
 	var ok := true
@@ -1606,20 +1606,53 @@ func t_spell_vfx() -> void:
 		if b8.draws > w8.draws: w8["t"] = t; w8["d"] = fx8.budget_detail()
 		w8.draws = maxi(w8.draws, b8.draws); w8.particles = maxi(w8.particles, b8.particles)
 		for k in fx8.tele: if fx8.tele[k].root.visible == false: tele_ok = false
+	print("[vfx-budget] 8p banana+lightning+fireball worst draws=%d particles=%d at=%s detail=%s" % [w8.draws, w8.particles, str(w8.get("t")), str(w8.get("d"))])
 	check("T-VFX-C-budget-8p-blade-lightning", w8.draws > 0 and w8.draws <= int(V.budget.max_draw_calls) and w8.particles <= int(V.budget.max_particles) and tele_ok, str(w8))
-	var Lc: Dictionary = V.lightning
-	check("T-VFX-C-lightning-2x", is_equal_approx(float(Lc.core_w[0]), 3.2) and float(Lc.under_w) > float(Lc.core_w[0]) and float(Lc.outer_w) > float(Lc.glow_w) and int(Lc.forks) >= 2 and is_equal_approx(float(Lc.jitter_wu), 2.3))
-	check("T-VFX-C-fireball-comet", (V.fireball.body.comet as Array).size() >= 4 and (V.fireball.body.comet_layers as Array).size() >= 4 and String(V.fireball.body.comet_layers[0][0]) == "outline")
-	check("T-VFX-C-blade-2x", float(V.bananarang.size_k) * float(V.bananarang.mesh_scale) <= 2.5 + 1e-6 and String(V.bananarang.hull_col) == "outline" and is_equal_approx(float(V.min_size.cap), 2.5) and fx.banana_scale(16.0) <= 2.5)
-	# Addendum D
-	check("T-VFX-D-fireball-head-only-white", int(V.fireball.body.comet_white_from) >= (V.fireball.body.comet as Array).size() and float(V.fireball.body.comet[1][0]) - float(V.fireball.body.comet[0][0]) < float(V.fireball.body.comet[0][1]) + float(V.fireball.body.comet[1][1]))
-	var lj := JSON.stringify(V.lightning)
-	check("T-VFX-D-lightning-no-fx_swipe", String(V.lightning.outer_col) == "fx_bolt" and not lj.replace("no fx_swipe", "").contains("fx_swipe"))
-	check("T-VFX-D-banana-cap-spikes", float(V.bananarang.size_k) * float(V.bananarang.mesh_scale) <= 2.5 + 1e-6 and String(V.bananarang.spike_col) == "fx_bolt" and float(V.bananarang.spike_half_w_wu) * float(V.bananarang.size_k) * float(V.bananarang.mesh_scale) * 1.46 * 2.0 >= 3.0)
-	var SB: Dictionary = V.canopy_slam.blast
-	var sl_src := FileAccess.get_file_as_string("res://scripts/client/view3d/spell_fx3d.gd")
-	check("T-VFX-D-slam-opaque-stepped-cracks", is_equal_approx(float(SB.spoke_w), 1.2) and int(SB.spoke_prio) > -2 and (SB.thickness_steps as Array).size() >= 3 and not sl_src.contains('setp(wave, "alpha", 1.0 - k)'))
+	# Addendum E: blue-white lightning, swirl fireball, reverted banana, outline-only slam
+	var lj := JSON.stringify(V.lightning).replace("No fx_bolt / fx_swipe", "")
+	check("T-VFX-E-lightning-no-yellow", not lj.contains("fx_bolt") and not lj.contains("fx_swipe") and not lj.contains("ff7b3a") and String(V.lightning.sheath_col) == "fx_arc_light" and String(V.lightning.tip_col) == "fx_arc_dark")
+	var st1: Array = fx.bolt_strands(Vector2.ZERO, Vector2(100, 0), 7)
+	var st2: Array = fx.bolt_strands(Vector2.ZERO, Vector2(100, 0), 7)
+	var st3: Array = fx.bolt_strands(Vector2.ZERO, Vector2(100, 0), 8)
+	var nbr := st1.filter(func(x): return x.tip).size()
+	var maxdev := 0.0
+	for p in st1[0].pts: maxdev = maxf(maxdev, absf((p as Vector2).y))
+	check("T-VFX-E-lightning-forks", (st1[0].pts as Array).size() == 33 and nbr >= 3 and nbr <= 5 and str(st1) == str(st2) and str(st1) != str(st3) and maxdev > 1.0 and maxdev < 40.0, "n=%d br=%d dev=%.1f" % [(st1[0].pts as Array).size(), nbr, maxdev])
+	var FB: Dictionary = V.fireball.body
+	check("T-VFX-E-fireball-swirl", String(FB.core_col) == "fx_white" and String(FB.mid_col) == "fx_bolt" and String(FB.edge_col) == "fx_swipe" and int(FB.tongues) == 8 and int(FB.trail_pool) == 24 and not FB.has("comet") and not FB.has("shell_r"))
+	check("T-VFX-E-banana-revert", String(V.bananarang.col) == "fx_bolt" and String(V.bananarang.tip_col) == "earth_dark" and String(V.bananarang.hull_col) == "outline" and not V.bananarang.has("size_k") and not V.bananarang.has("spike_col") and not V.bananarang.has("blob_col") and int(V.bananarang.spin_steps) == 8 and fx.banana_scale(16.0) <= 2.5 and fx.banana_scale(16.0) >= 1.6)
+	var SR: Dictionary = V.canopy_slam.ring
+	var sl_sh := FileAccess.get_file_as_string("res://scripts/client/view3d/fx_slam_ring.gdshader")
+	check("T-VFX-E-slam-no-fill", not V.canopy_slam.has("telegraph") and not V.canopy_slam.has("blast") and sl_sh.contains("discard") and is_equal_approx(float(SR.under_a), 0.4) and is_equal_approx(float(SR.gold_a), 0.55) and int(SR.dashes) == 24 and is_equal_approx(float(SR.duty), 0.6) and is_equal_approx(float(SR.rot_deg_s), 20.0) and is_equal_approx(float(SR.bright_gold_a), 0.75) and int(SR.bright_ticks) == 6 and int(SR.fade_ticks) == 15 and String(SR.gold_col) == "fx_slam")
+	var sp := s.players[0]
+	check("T-VFX-E-slam-radius-follows-gameplay", is_equal_approx(fx.slam_radius(sp), 2.0 * (2.0 * float(sp.r) + 4.0)))
+	var pal_e := {}
+	for c in DataLoader.load_json("res://art/palette.json").colors: pal_e[String(c.id)] = String(c.hex).to_lower()
+	check("T-VFX-E-palette-additions", pal_e.get("fx_arc_light") == "#c8f0ff" and pal_e.get("fx_arc") == "#5cc8ff" and pal_e.get("fx_arc_dark") == "#2a6fc0" and pal_e.get("fx_smoke") == "#8e8a96")
 	fx8.queue_free()
+	# Addendum E4/E7.3: per-spell 8-player budget (all 8 cast the same spell), telegraphs intact
+	var eb := {}
+	var e_ok := true
+	for ab in ["fireball", "lightning", "bananarang", "canopy_slam"]:
+		var se := sim_with(8, [], false)
+		for p in se.players: p.d_pick = ab if ab in ["lightning", "bananarang"] else p.d_pick
+		var fe := SpellFx3D.new(); root.add_child(fe); fe.setup(se)
+		var we := {"draws": 0, "particles": 0}
+		for t in 200:
+			var ce := {}
+			if t == 0:
+				for p in se.players: ce[p.id] = {"cast": {"ability": ab, "target": C}}
+			se.step(ce); fe.sync()
+			var be := fe.budget()
+			we.draws = maxi(we.draws, be.draws); we.particles = maxi(we.particles, be.particles)
+			for k in fe.tele:
+				for g in fe.tele[k].root.find_children("*", "GeometryInstance3D", true, false):
+					if g.layers == 0: e_ok = false
+		eb[ab] = we
+		if we.draws > int(V.budget.max_draw_calls) or we.particles > int(V.budget.max_particles) or we.draws == 0: e_ok = false
+		fe.queue_free()
+	print("[vfx-budget-E] 8p per spell %s" % str(eb))
+	check("T-VFX-E-budget-8p-per-spell", e_ok, str(eb))
 	# palette ids used by spell_vfx.json all exist
 	var pal := {}
 	for c in DataLoader.load_json("res://art/palette.json").colors: pal[String(c.id)] = true
@@ -1628,9 +1661,8 @@ func t_spell_vfx() -> void:
 	check("T-VFX-palette-ids", missing.is_empty(), str(missing))
 	# Addendum A (audit of 82e921b): numbers from data, telegraphs never masked by the limiter
 	var F: Dictionary = V.fireball
-	check("T-VFX-A-fireball-sizes", is_equal_approx(float(F.telegraph.bead_r_max), 4.1) and is_equal_approx(float(F.telegraph.lift_wu), 3.0) and is_equal_approx(float(F.body.shell_r), 5.5) and is_equal_approx(float(F.body.mid_r), 4.3) and is_equal_approx(float(F.body.core_r), 3.1) and float(F.body.shell_alpha) == 1.0 and float(F.body.mid_alpha) == 1.0)
-	check("T-VFX-A-lightning", is_equal_approx(float(V.lightning.jitter_wu), 2.3) and float(V.lightning.glow_alpha) == 1.0 and String(V.lightning.under_col) == "outline")
-	check("T-VFX-A-banana-slam-teleport", is_equal_approx(float(V.bananarang.mesh_scale), 1.6) and is_equal_approx(float(V.canopy_slam.telegraph.thickness), 0.15) and int(V.teleport.monkey_flash_ticks) == 6)
+	check("T-VFX-A-fireball-sizes", is_equal_approx(float(F.telegraph.bead_r_max), 4.1) and is_equal_approx(float(F.telegraph.lift_wu), 3.0))
+	check("T-VFX-A-banana-slam-teleport", is_equal_approx(float(V.bananarang.mesh_scale), 1.6) and int(V.teleport.monkey_flash_ticks) == 6)
 	check("T-VFX-A-min-size-no-camera", fx.min_scale(Vector3.ZERO, 8.2, 12.0) == 1.0 and float(V.min_size.cap) == 2.5)
 	# Addendum B
 	var MS: Dictionary = V.min_size
@@ -1641,13 +1673,6 @@ func t_spell_vfx() -> void:
 	check("T-VFX-B-banana", is_equal_approx(float(Bv.mesh_scale), 1.6) and is_equal_approx(float(Bv.hand_scale), 1.0) and fx.banana_scale(16.0) >= 1.6)
 	var Cc: Dictionary = Bv.catch
 	check("T-VFX-B-catch-ring", is_equal_approx(float(Cc.r), 8.0) and String(Cc.ring_col) == "fx_bolt" and String(Cc.rim_col) == "outline" and int(Cc.ring_ticks) == 10 and fx.sh_ring_nd.code.contains("depth_test_disabled"))
-	var S2: Dictionary = V.canopy_slam.telegraph
-	check("T-VFX-B-slam-opaque", float(S2.alpha_to) == 1.0 and String(S2.col) == "fx_slam" and String(S2.rim_col) == "outline" and is_equal_approx(float(S2.thickness), 0.15) and float(S2.rim_px) >= 1.0)
-	check("T-VFX-B-trail", F.body.tail_ramp == ["fx_bolt", "fx_swipe"] and (F.body.tail_steps as Array).size() >= 2)
-	var pts: Array = fx._bolt_pts(Vector2.ZERO, Vector2(100, 0), 7)
-	var full := true
-	for k in range(1, pts.size() - 1): full = full and is_equal_approx(absf((pts[k] as Vector3).z), float(V.lightning.jitter_wu))
-	check("T-VFX-B-lightning-full-jitter", pts.size() > 2 and full)
 	var s2 := sim_with(8, [], false)
 	var fx2 := SpellFx3D.new(); root.add_child(fx2); fx2.setup(s2)
 	var c2 := {}

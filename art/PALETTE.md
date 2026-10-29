@@ -103,11 +103,17 @@ Appended 32 roster colours: fur, fur shade, dominant and accent for each of the 
 | kip_fur_shade | `#a87c4c` | 129.9 | Roster Kip fur shade (Amendment I, G2-AC46) |
 | kip_dom | `#2f6fd0` | 104.4 | Roster Kip dominant clothing: blue shorts (Amendment I, G2-AC46) |
 | kip_acc | `#ffd23f` | 209.0 | Roster Kip accent: long yellow scarf (Amendment I, G2-AC46) |
+| fx_arc_light | `#c8f0ff` | 232.6 | Spell FX (Addendum E, owner-approved 2026-10-28): lightning core edge, ground glow inner, sparks |
+| fx_arc | `#5cc8ff` | 181.0 | Spell FX (Addendum E, owner-approved 2026-10-28): lightning branch body and halo |
+| fx_arc_dark | `#2a6fc0` | 102.2 | Spell FX (Addendum E, owner-approved 2026-10-28): lightning outer halo falloff, far sub-branch tips, ground glow edge |
+| fx_smoke | `#8e8a96` | 139.7 | Spell FX (Addendum E, owner-approved 2026-10-28): smoke wisps for Fireball and Lightning, Slam dust (alpha 0.15-0.45) |
 
 - 2026-10-16: sage_acc (sand belt) and flick_acc (yellow collar) are owner-approved FINAL. No new colours in pass 3.
 
 - 2026-10-16 (AMEND-N, LIVE since 2026-10-16 ship): appended grass #a8c060, grass_shade #8aa84a, grass_dry #6e7a3a, earth #7a5030, earth_dark #4a2e1a for the live grass-island terrain (formerly the `art/variants/grass/` variant; not used by live sheets).
 - 2026-10-16 (AMEND-N extension, LIVE): appended grass_light #bcd070, dirt_light #c8a878, sand #e8d49c, mud #8c6c48, mud_dark #6e5236, mud_light #a88a62 (live terrain).
+
+- 2026-10-28 (Spell VFX Addendum E, approved by Barked via Game Art Director: "Palette additions approved"): appended fx_arc_light #c8f0ff, fx_arc #5cc8ff, fx_arc_dark #2a6fc0, fx_smoke #8e8a96. Existing rows unchanged.
 
 ## Terrain status (AMEND-N shipped 2026-10-16)
 - **Current:** grass island. Floor = grass / grass_shade / grass_light / dirt_light (+ grass_dry tufts); shore rim = sand + wet_sand; mud = mud / mud_dark / mud_light; debris = earth / earth_dark clods.

@@ -17,7 +17,12 @@
     "max_draw_calls": 40,
     "max_particles": 400,
     "max_projectiles": 16,
-    "_batching": "fireball hull/core/mid/shell and all projectile blobs are MultiMeshes (1 draw each for every live projectile)"
+    "_batching": "fireball hull/core/mid/shell and all projectile blobs are MultiMeshes (1 draw each for every live projectile)",
+    "_addendum_e": "E4/E7.3 target ~35 draws / ~386 particles at 8 players; pools: smoke 50, embers+sparks 40, tongues 8 per fireball; over budget the limiter trims smoke first, then embers; telegraphs never",
+    "smoke_cap": 50,
+    "ember_cap": 40,
+    "soft_cap": 400,
+    "ground_cap": 96
   },
   "ground_y": {
     "mud": 0.02,
@@ -43,112 +48,71 @@
       "spark_col": "fx_bolt"
     },
     "body": {
-      "_addendum_a": "A4.2 shells 5.5/4.3/3.1, all alpha 1.0 (exact palette colour, no blend); drawn shell->mid->core by render_priority with depth_draw_never so the white core shows through",
-      "core_r": 3.1,
+      "_addendum_e": "E2 one swirling sphere (fx_white core -> fx_bolt -> fx_swipe, outline rim 40%) + soft halo, flame tongues, embers, scorched smoking ground trail. Replaces the A-D shell stack and comet tail (Addendum D fix 1 void).",
+      "spin_deg_s": 90.0,
+      "rim_alpha": 0.4,
       "core_col": "fx_white",
-      "mid_r": 4.3,
       "mid_col": "fx_bolt",
-      "mid_alpha": 1.0,
-      "shell_r": 5.5,
-      "shell_col": "fx_swipe",
-      "shell_alpha": 1.0,
-      "hull_r": 5.85,
-      "hull_col": "outline",
-      "flicker_scale": 1.08,
-      "flicker_ticks": 3,
-      "tail_amount": 28,
-      "tail_life_s": 0.25,
-      "tail_emit_r": 2.0,
-      "tail_scale": [
-        3.0,
-        1.0
-      ],
-      "_tail_b": "B6 only fx_bolt then fx_swipe, constant (no lerp), alpha 1, stepped size",
-      "tail_ramp": [
-        "fx_bolt",
-        "fx_swipe"
-      ],
-      "tail_steps": [
-        [
-          0.0,
-          3.0
-        ],
-        [
-          0.33,
-          2.0
-        ],
-        [
-          0.66,
-          1.0
-        ]
-      ],
-      "blob_r": 4.6,
-      "blob_col": "shadow",
-      "blob_alpha": 0.5,
-      "_tail_c": "C2 comet tail: tapered shell segments behind the head along -dir (offset/r in units of shell_r), each a hull->outer->mid->core stack (one MultiMesh per layer, batched), plus a stepped white streak emitter; colours constant, alpha 1, fixed seed",
-      "comet": [
-        [
-          0.76,
-          0.82
-        ],
-        [
-          1.4,
-          0.66
-        ],
-        [
-          1.96,
-          0.5
-        ],
-        [
-          2.44,
-          0.36
-        ],
-        [
-          2.84,
-          0.24
-        ]
-      ],
-      "comet_layers": [
-        [
-          "outline",
-          1.07
-        ],
+      "edge_col": "fx_swipe",
+      "halo": [
         [
           "fx_swipe",
-          1.0
+          1.7,
+          0.4,
+          1.2
         ],
         [
           "fx_bolt",
-          0.72
-        ],
-        [
-          "fx_white",
-          0.4
-        ]
-      ],
-      "comet_white_from": 5,
-      "streak_amount": 16,
-      "streak_life_s": 0.18,
-      "streak_ramp": [
-        "fx_white",
-        "fx_bolt"
-      ],
-      "streak_scale": [
-        1.6,
-        0.8
-      ],
-      "streak_steps": [
-        [
-          0.0,
+          1.25,
+          0.55,
           1.6
-        ],
-        [
-          0.5,
-          0.8
         ]
       ],
-      "_addendum_d": "D1 no white core in any tail segment (comet_white_from 5); offsets x0.8 so segments overlap into one taper; fx_bolt layer dropped from the last two (comet_bolt_until 3)",
-      "comet_bolt_until": 3
+      "tongues": 8,
+      "tongue_life_ticks": 21,
+      "tongue_len_k": 2.0,
+      "tongue_wobble_wu": 1.4,
+      "tongue_scale": [
+        1.0,
+        0.3
+      ],
+      "tongue_size_k": 1.1,
+      "tongue_ramp": [
+        "fx_white",
+        "fx_bolt",
+        "fx_swipe"
+      ],
+      "tongue_alpha": 0.9,
+      "ember_every_ticks": 10,
+      "ember_life_ticks": 36,
+      "ember_wu": 0.8,
+      "ember_cols": [
+        "fx_bolt",
+        "fx_swipe"
+      ],
+      "ember_rise": 0.12,
+      "ember_back": 0.05,
+      "trail_every_ticks": 6,
+      "trail_r": 3.4,
+      "trail_col": "earth_dark",
+      "trail_alpha": 0.7,
+      "trail_life_ticks": 150,
+      "trail_pool": 24,
+      "fleck_count": 2,
+      "fleck_col": "fx_swipe",
+      "fleck_r": 0.9,
+      "fleck_life_ticks": 48,
+      "fleck_alpha": 0.9,
+      "smoke_every_ticks": 6,
+      "smoke_count": 3,
+      "smoke_col": "fx_smoke",
+      "smoke_alpha": 0.35,
+      "smoke_life_ticks": 72,
+      "smoke_rise": 0.1,
+      "smoke_r": [
+        1.6,
+        4.0
+      ]
     },
     "impact": {
       "flash_ticks": 4,
@@ -188,83 +152,119 @@
       "alpha": 0.8,
       "life_ticks": 600,
       "fade_steps": 6
+    },
+    "impact_e": {
+      "_addendum_e": "E2.7 burst = sphere scaled up + 12 embers + one larger scorch decal; impact timing unchanged",
+      "burst_ticks": 10,
+      "burst_k": [
+        1.0,
+        2.2
+      ],
+      "embers": 12,
+      "ember_vel": 0.6,
+      "scorch_r": 8.0,
+      "scorch_alpha": 0.75,
+      "scorch_life_ticks": 150,
+      "fizzle_embers": 6,
+      "fizzle_smoke": 3
     }
   },
   "lightning": {
+    "_addendum_e": "E3 blue-white: midpoint-displaced main channel (+ braid strand) and 3-5 branches in one ribbon mesh, re-randomised every 3 ticks; soft fx_arc halo + ground glow; craters, trench, smoke, sparks. No fx_bolt / fx_swipe.",
     "height_wu": 8.0,
-    "seg_wu": 8.0,
-    "max_segments": 16,
-    "_addendum_a": "A4.4 opaque white core 1.6 (prio 2), outline under-ribbon 2.4 (prio 0), opaque fx_bolt glow 3.6 (prio -1), jitter +-2.3 per 8 WU segment, camera-facing",
-    "core_w": [
-      3.2,
-      3.2
-    ],
-    "core_col": "fx_white",
-    "under_w": 4.8,
-    "under_col": "outline",
-    "glow_w": 7.2,
-    "glow_col": "fx_bolt",
-    "glow_alpha": 1.0,
-    "jitter_wu": 2.3,
-    "_jitter_b": "B7 full amplitude in WU, alternating sign per interior vertex (never x0.5)",
     "full_ticks": 2,
-    "rejitter_tick": 2,
     "life_ticks": 10,
-    "caster_star_r": 4.0,
-    "caster_star_ticks": 4,
-    "impact": {
-      "star_rim_col": "outline",
-      "star_rim_k": 1.3,
-      "star_r": 6.0,
-      "star_ticks": 6,
-      "spark_amount": 10,
-      "spark_life_s": 0.2,
-      "spark_vel": 60,
-      "spark_col": "fx_bolt",
-      "scorch_r": 5.0,
-      "scorch_col": "outline",
-      "scorch_alpha": 0.5,
-      "scorch_ticks": 30
-    },
-    "_addendum_c": "C3 ~2x thicker: core 3.2 (flickers 3.2/2.2), under 4.8, glow 7.2, outer glow 10 pulsing; forks from interior vertices; jitter stays +-2.3 WU (data)",
-    "core_flicker_w": 2.2,
-    "outer_w": 10.0,
-    "outer_col": "fx_bolt",
-    "glow_pulse": [
-      1.0,
-      1.25,
-      0.9,
-      1.2,
-      0.85,
-      1.1,
-      0.8,
+    "rejitter_every": 3,
+    "subdiv": 5,
+    "jitter_k": 0.15,
+    "braid": true,
+    "braid_w_k": 0.7,
+    "branches": [
+      3,
+      5
+    ],
+    "branch_at": [
+      0.25,
       0.7
     ],
-    "forks": 4,
-    "fork_len_wu": [
-      14.0,
-      22.0
+    "branch_deg": [
+      20.0,
+      45.0
     ],
-    "fork_segments": 3,
-    "fork_jitter_wu": 2.3,
-    "fork_w_k": 0.6,
-    "fork_angle_deg": 60.0,
-    "_addendum_d": "D2 outer glow fx_bolt; lightning uses no fx_swipe"
+    "branch_len_k": [
+      0.15,
+      0.4
+    ],
+    "branch_subdiv": 4,
+    "branch_w_k": 0.6,
+    "core_wu": 0.5,
+    "core_min_px": 2.0,
+    "core_col": "fx_white",
+    "sheath_wu": 1.4,
+    "sheath_min_px": 4.5,
+    "sheath_col": "fx_arc_light",
+    "sheath_edge_col": "fx_arc",
+    "tip_col": "fx_arc_dark",
+    "sheath_alpha": 0.95,
+    "halo_col": "fx_arc",
+    "halo_alpha": 0.35,
+    "halo_r": 4.0,
+    "halo_step_wu": 7.0,
+    "glow_ticks": 24,
+    "glow": [
+      [
+        "fx_arc_dark",
+        14.0,
+        0.45
+      ],
+      [
+        "fx_arc_light",
+        7.0,
+        0.6
+      ]
+    ],
+    "strip_col": "fx_arc_dark",
+    "strip_alpha": 0.25,
+    "strip_r": 3.0,
+    "strip_step_wu": 8.0,
+    "crater_r": 7.0,
+    "crater_col": "earth_dark",
+    "crater_alpha": 0.8,
+    "crater_cracks": 6,
+    "crater_life_ticks": 180,
+    "trench_r": 2.2,
+    "trench_alpha": 0.4,
+    "trench_step_wu": 6.0,
+    "smoke": 8,
+    "smoke_life_ticks": 90,
+    "smoke_alpha": 0.35,
+    "smoke_r": [
+      1.6,
+      4.5
+    ],
+    "smoke_rise": 0.08,
+    "sparks": 6,
+    "spark_life_ticks": 18,
+    "spark_col": "fx_arc_light",
+    "spark_wu": 0.8,
+    "spark_vel": 0.9,
+    "caster_flash_ticks": 4,
+    "caster_flash_r": 4.0
   },
   "bananarang": {
     "height_wu": 7.0,
     "tilt_deg": 15.0,
     "arc_deg": 140.0,
     "tube_w": [
-      1.6,
-      0.0
+      1.4,
+      0.4
     ],
-    "segments": 6,
+    "segments": 10,
     "tip_wu": 1.2,
     "col": "fx_bolt",
-    "tip_col": "outline",
+    "tip_col": "earth_dark",
     "hull_col": "outline",
-    "hull_wu": 0.35,
+    "hull_wu": 0.3,
     "spin_steps": 8,
     "spin_step_ticks": 2,
     "trail_amount": 12,
@@ -275,14 +275,10 @@
     "chevron_wu": 2.5,
     "chevron_gap_wu": 6.0,
     "chevron_col": "fx_white",
-    "blob_col": "shadow",
-    "blob_alpha": 0.5,
     "hit": {
-      "star_r": 8.0,
-      "rim_k": 1.3,
-      "sparks": 12,
-      "spark_vel": 80,
-      "ticks": 8
+      "star_r": 5.0,
+      "sparks": 6,
+      "ticks": 6
     },
     "bounce": {
       "star_r": 4.0,
@@ -298,98 +294,66 @@
       "ring_col": "fx_bolt",
       "rim_col": "outline",
       "rim_px": 1.0,
-      "ring_ticks": 10,
-      "star_r": 6.0,
-      "sparks": 8
+      "ring_ticks": 10
     },
     "hand_scale": 1.0,
     "mesh_scale": 1.6,
     "_hand_b": "B3 in-hand banana gets the x1.6 too",
-    "long_axis_wu": 10.6,
+    "long_axis_wu": 6.8,
     "foreshorten_k": 0.83,
     "_long_axis": "B3 min size on the long axis: unscaled 140 deg chord 6.8 WU x sin(56 deg pitch) on screen",
     "_addendum_a": "A4.5 visual x1.6 (hit radius unchanged)",
-    "_addendum_c": "C4 aggressive blade: geometry x2 (size_k, hit radius unchanged), angular (segments 6), sharp tips (tube_w end 0), outer spikes, white cutting edge, outline hull; stepped motion streaks; fiercer hit/catch",
-    "size_k": 1.56,
-    "spikes": 3,
-    "spike_wu": 1.6,
-    "spike_col": "fx_bolt",
-    "edge_col": "fx_white",
-    "edge_w": 0.35,
-    "streak_amount": 14,
-    "streak_life_s": 0.16,
-    "streak_ramp": [
-      "fx_white",
-      "fx_bolt"
-    ],
-    "streak_scale": [
-      1.4,
-      0.6
-    ],
-    "spike_half_w_wu": 0.7,
-    "_addendum_d": "D3 total visual scale <= 2.5x (mesh_scale 1.6 x size_k 1.56 = 2.5); spikes filled fx_bolt triangles with the outline hull rim, >= 3 px"
+    "_addendum_e7": "E7.1 reverted to the Addendum A/B crescent (pre-fc52e04): fx_bolt body, earth_dark tips, outline rim, 8-step spin, dotted fx_bolt trail out, fx_white chevrons back, catch ring; no blade/spikes/edge, no ground shadow blob"
   },
   "canopy_slam": {
-    "telegraph": {
-      "_addendum_a": "A4.6",
-      "_addendum_b": "B5 opaque (alpha 1 throughout), outline rim 1 px",
-      "thickness": 0.15,
-      "dashes": 16,
-      "col": "fx_slam",
-      "rim_col": "outline",
-      "rim_px": 1.0,
-      "alpha_to": 1.0,
-      "r_from_k": 1.15
+    "_addendum_e7": "E7.2 outline only: paired ring (outline under-stroke + dashed fx_slam line), no fill at any stage; shockwave = brighter ring 6 ticks, then 0.25 s fade; subtle cracks/dust/leaves; radius = gameplay 2 x (2r + 4)",
+    "ring": {
+      "under_col": "outline",
+      "under_a": 0.4,
+      "under_wu": 0.25,
+      "under_px": 3.0,
+      "gold_col": "fx_slam",
+      "gold_a": 0.55,
+      "gold_wu": 0.12,
+      "gold_px": 1.5,
+      "dashes": 24,
+      "duty": 0.6,
+      "rot_deg_s": 20.0,
+      "bright_gold_a": 0.75,
+      "bright_under_a": 0.5,
+      "bright_ticks": 6,
+      "fade_ticks": 15,
+      "r_from_k": 1.0
     },
-    "blast": {
-      "life_ticks": 20,
-      "fill_ticks": 3,
-      "start_k": 0.6,
-      "thickness_to": 0.12,
-      "dash_from_tick": 14,
-      "dashes": 18,
-      "col": "fx_slam",
-      "spokes": 6,
-      "spoke_w": 1.2,
-      "spoke_len_k": 0.5,
-      "spoke_col": "earth_dark",
-      "dust_amount": 20,
-      "dust_emit_k": 0.5,
-      "dust_vel": 30,
-      "dust_life_s": 0.33,
-      "dust_scale": [
-        3.0,
+    "cracks": {
+      "count": 6,
+      "w_wu": 0.6,
+      "len_k": 0.35,
+      "col": "outline",
+      "alpha": 0.6,
+      "ticks": 21
+    },
+    "dust": {
+      "amount": 16,
+      "col": "fx_smoke",
+      "alpha": 0.3,
+      "vel": 24,
+      "life_s": 0.33,
+      "scale": [
+        2.0,
         1.0
       ],
-      "dust_ramp": [
-        "fx_slam",
-        "dirt_light"
+      "emit_k": 0.6
+    },
+    "leaf": {
+      "amount": 8,
+      "cols": [
+        "grass",
+        "grass_dry"
       ],
-      "leaf_amount": 8,
-      "leaf_col": "leaf_light",
-      "leaf_vel": 40,
-      "leaf_gravity": -150,
-      "leaf_life_s": 0.4,
-      "spoke_prio": -1,
-      "_addendum_d": "D4 opaque stepped fade: solid fx_slam fill, shrinking thickness in steps, then dashed ring, then off (no alpha); 6 cracks drawn above the fill (prio -1 vs -2), 1.2 WU wide, length scaled with R",
-      "thickness_steps": [
-        [
-          0,
-          1.0
-        ],
-        [
-          6,
-          0.5
-        ],
-        [
-          10,
-          0.25
-        ],
-        [
-          14,
-          0.12
-        ]
-      ]
+      "vel": 30,
+      "gravity": -150,
+      "life_s": 0.4
     }
   },
   "teleport": {
