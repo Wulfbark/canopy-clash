@@ -298,3 +298,32 @@ px per WU = window width / 640 (at centre):
 8. Min-screen-size rule (A2) applied to bead, banana and fireball body, cap 2.5.
 9. Limiter: never drop telegraphs.
 10. Re-shoot all spells at 1280x720 and one at 640x360, plus a grayscale copy of fireball/lightning/banana.
+
+---
+
+## Addendum B — re-audit of d7f31bd (g4-spells), 2026-10-28
+
+Shots: /workspace/cc-g4/qa/vfx-shots/ (1280x720, 640x360, gray). Evidence: /workspace/gad-vfx-reaudit/.
+Measured at full res at screen centre (2.0 px/WU); top-edge = ×0.73.
+
+Result vs Addendum A: PASS 2, 3, 4 (jitter soft), 7, 10; FAIL 1, 5, 6, 8; 9 not verifiable from shots (accepted on build notes).
+
+### Remaining FIXES
+1. **Bead size.** Measured 13x13 px at centre, so about 9.5 px at the top edge. Spec r 4.1 WU = 16.4 px at centre. Two changes:
+   - Restore r 4.1.
+   - Make min-size use the **top-edge** px/WU (1.46 at 1280x720), not the object's own screen position, so the bead is ≥12 px anywhere on screen.
+2. **Bead grayscale.** Orange on grass has the same luma, so it vanishes in gray. Add a 1 px #140c1c outline plus a #ffffff core of r 1.6 WU, matching the fireball body.
+3. **Banana size.** In flight the yellow is 16x10 px at centre, about 12 px at the top edge, below the 16 px projectile minimum. Apply the min-size rule from item 1 (top-edge basis) to the banana's long axis. The in-hand banana at telegraph is 3x8 px; give it the ×1.6 scale too.
+4. **Catch ring missing.** Log has bananarang_catch at tick 186. The impact shot shows no ring at the caster. Requirements:
+   - Ring of 8 WU radius, #ffd23f with a #140c1c rim.
+   - Lasts 10 ticks.
+   - Drawn with no_depth_test.
+   - Reshoot exactly at catch tick +2 (188).
+5. **Slam warning.**
+   - Telegraph dashes render #bdb946, a blend. Use an opaque #e0b860.
+   - Add the #140c1c outer rim (absent in all three frames).
+   - Thickness stays 0.15.
+6. **Fireball trail.** The trail shows off-palette blends (#ff8d3b, #ff983b, #ffa43c, #ffaf3d). Use only #ff7b3a/#ffd23f, opaque, with stepped size instead of alpha/colour lerp.
+7. **Lightning jitter (minor).** The segments look straighter than ±2.3 WU. Verify the amplitude is in WU and not scaled by 0.5.
+
+Reshoot: same set, plus bananarang_catch at tick 188, plus a top-edge placement shot (caster at y≈40 px) for the bead, banana and fireball.
