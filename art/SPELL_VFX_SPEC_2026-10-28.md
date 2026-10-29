@@ -486,3 +486,33 @@ This closes the "pending" note in E0 for both spells.
 | **Draws** | ~37-38 | **~34-35 of 40** |
 | Particles | ~398 | slam dust 24 -> 16, leaf 12 -> 8 (-12); banana unchanged -> **~386 of 400** |
 Telegraph rings are never dropped by the limiter (A4.9). Implementer re-measures and reports exact counts.
+
+---
+
+## Addendum F: Audit of 01fbd0c against Addendum E (2026-10-28, 23:30 PDT)
+
+Honest read against Barked's references: Bananarang and Slam now match what he asked for. **Fireball and Lightning do not yet look like the references.** The fireball reads as a flat orange disc with a white dot and a faint pale smear; the lightning reads as a thick, cartoon water-stream ribbon, not thin crackling branches.
+
+Verdicts: Fireball FIX, Lightning FIX, Bananarang PASS (one minor note), Slam PASS (tuning notes). Teleport, mud and bomb unchanged.
+
+### F1. Deviation rulings
+1. Normal alpha instead of additive: ACCEPTED (additive washes to yellow on bright grass). The core must still be the brightest value and halos must fade to alpha 0, never to a hard edge.
+2. Minimum stroke widths (lightning core 2 px, sheath 4.5 px, slam under-stroke 3 px, gold 1.5 px): ACCEPTED as minimums only. Add maximums: in close-up/1280 the lightning sheath must not exceed 1.2 WU (currently far thicker).
+3. Procedural teardrop tongues: ACCEPTED as a technique, but the result fails (see FIX 2).
+4. Pooled shared-draw quads, smoke cap 50, embers/sparks 40: ACCEPTED.
+5. Lightning core + sheath one mesh, brighten 6 ticks then fade 15: ACCEPTED.
+6. Slam dust in shared pool at fx_smoke 0.3, leaves as CPUParticles: ACCEPTED (tuning in FIX 8).
+7. Scorch decals fade with alpha: ACCEPTED.
+
+### F2. FIXES
+1. **Fireball sphere: painted swirl, not a flat disc.** Replace the flat orange disc and centred white dot with the E2 swirl: a spiral of 3-4 flame bands (fx_white -> fx_bolt -> fx_swipe) curling into an off-centre white-hot core, with an irregular flame-licked outer edge rather than a perfect circle. Keep a thin outline-coloured edge at 30-40% for the painterly line. Spin 90 deg/s.
+2. **Fireball tongues: orange-to-yellow, long, licking.** Current tongues read pale yellow-white and short. Colour ramp per tongue: fx_bolt at the root -> fx_swipe at mid -> fx_swipe at alpha 0 at the tip; no fx_white past the first 15% of life. Length 2.5-3 sphere diameters. Tongues are curved, wavy teardrops with 2-3 lobes, not a straight smear. At least 6 visible at any frame.
+3. **Fireball embers visible.** Embers are not visible in flight shots. 0.5 WU minimum, fx_bolt/fx_swipe, drifting up and back beside the tongues; at least 5 on screen per ball.
+4. **Fireball ground trail: continuous charred strip with smoke.** Only two small dark spots show behind the impact. Make the scorch a continuous ragged strip under the full flight path (earth_dark 70% centre, outline-coloured ragged edges, fx_swipe ember flecks for 0.8 s), plus fx_smoke wisps rising from it, as in the reference.
+5. **Lightning: thin and branched, not a thick ribbon.** Main channel core 2 px min / 0.35 WU, sheath max 1.2 WU (now about 3-4 WU, reads as water). Use the midpoint-displacement path with 6 subdivisions and 12-18% jitter so the line crackles with many small kinks, not two smooth sine waves. 5-8 branches per strike, plus 1-3 tiny sub-branches each, tapering to fx_arc_dark tips. The current dark-blue straight stubs read as sticks: replace them with tapered jagged branches.
+6. **Lightning grass tufts poke through.** Render the fork and halo with depth test off (or no_depth_test on the material) and a render priority above grass tufts, so tufts never cut the bolt.
+7. **Lightning craters, smoke and ground glow visible.** Craters are not readable in impact shots. Crater decal at least 3 WU across, earth_dark centre with outline cracks; ground glow fx_arc_light -> alpha 0 radial at 4 WU; at least 6 fx_smoke wisps rising for 1.5 s.
+8. **Slam (tuning only):** at tick 58 the cracks and dust barely show. Cracks to outline #140c1c at 0.6 alpha for the first 20 ticks after impact, then fade; dust fx_smoke 0.3 -> 0.4 peak. Keep the ring exactly as built (it reads on grass at top edge and close-up, with no fill at any frame).
+9. **Bananarang (minor):** the dotted outbound trail and white return chevrons do not show in the flight/return shots. Confirm they are drawn (A/B look) and visible at the 12 px rule.
+
+Re-shoot after fixes: fireball_flight/impact, lightning_flight/impact, topedge fireball and lightning, plus slam_impact at tick 58.
