@@ -136,6 +136,24 @@
         "banana": 124
       },
       "_note": "Addendum B top-edge placement: caster near y 40 px of 720"
+    },
+    "topedge2": {
+      "args": [
+        "--fixture-layout",
+        "--spell-demo=topedge2",
+        "--place=1:300:72,2:345:72"
+      ],
+      "range": [
+        40,
+        125
+      ],
+      "frames": {
+        "lightning": 42,
+        "slam_telegraph": 106,
+        "slam_impact": 113,
+        "slam_fade": 124
+      },
+      "_note": "Addendum D top-edge Lightning + Slam, caster near y 40 px"
     }
   },
   "zoom": {
@@ -159,7 +177,8 @@
       "lightning",
       "bananarang",
       "slam",
-      "topedge"
+      "topedge",
+      "topedge2"
     ]
   }
 }

@@ -1610,7 +1610,15 @@ func t_spell_vfx() -> void:
 	var Lc: Dictionary = V.lightning
 	check("T-VFX-C-lightning-2x", is_equal_approx(float(Lc.core_w[0]), 3.2) and float(Lc.under_w) > float(Lc.core_w[0]) and float(Lc.outer_w) > float(Lc.glow_w) and int(Lc.forks) >= 2 and is_equal_approx(float(Lc.jitter_wu), 2.3))
 	check("T-VFX-C-fireball-comet", (V.fireball.body.comet as Array).size() >= 4 and (V.fireball.body.comet_layers as Array).size() >= 4 and String(V.fireball.body.comet_layers[0][0]) == "outline")
-	check("T-VFX-C-blade-2x", is_equal_approx(float(V.bananarang.size_k), 2.0) and String(V.bananarang.hull_col) == "outline" and is_equal_approx(float(V.min_size.cap), 2.5) and fx.banana_scale(16.0) <= 2.5)
+	check("T-VFX-C-blade-2x", float(V.bananarang.size_k) * float(V.bananarang.mesh_scale) <= 2.5 + 1e-6 and String(V.bananarang.hull_col) == "outline" and is_equal_approx(float(V.min_size.cap), 2.5) and fx.banana_scale(16.0) <= 2.5)
+	# Addendum D
+	check("T-VFX-D-fireball-head-only-white", int(V.fireball.body.comet_white_from) >= (V.fireball.body.comet as Array).size() and float(V.fireball.body.comet[1][0]) - float(V.fireball.body.comet[0][0]) < float(V.fireball.body.comet[0][1]) + float(V.fireball.body.comet[1][1]))
+	var lj := JSON.stringify(V.lightning)
+	check("T-VFX-D-lightning-no-fx_swipe", String(V.lightning.outer_col) == "fx_bolt" and not lj.replace("no fx_swipe", "").contains("fx_swipe"))
+	check("T-VFX-D-banana-cap-spikes", float(V.bananarang.size_k) * float(V.bananarang.mesh_scale) <= 2.5 + 1e-6 and String(V.bananarang.spike_col) == "fx_bolt" and float(V.bananarang.spike_half_w_wu) * float(V.bananarang.size_k) * float(V.bananarang.mesh_scale) * 1.46 * 2.0 >= 3.0)
+	var SB: Dictionary = V.canopy_slam.blast
+	var sl_src := FileAccess.get_file_as_string("res://scripts/client/view3d/spell_fx3d.gd")
+	check("T-VFX-D-slam-opaque-stepped-cracks", is_equal_approx(float(SB.spoke_w), 1.2) and int(SB.spoke_prio) > -2 and (SB.thickness_steps as Array).size() >= 3 and not sl_src.contains('setp(wave, "alpha", 1.0 - k)'))
 	fx8.queue_free()
 	# palette ids used by spell_vfx.json all exist
 	var pal := {}

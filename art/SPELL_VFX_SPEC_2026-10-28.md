@@ -343,3 +343,44 @@ Reshoot: same set, plus bananarang_catch at tick 188, plus a top-edge placement 
   - This is a known, accepted trade-off, not a defect.
 - **Flag closed.** This resolves the "FLAG for PM" note on portrait in the size analysis above.
 - **No code changes.** Nothing changes for portrait: no extra scaling, and no portrait test gate or portrait QA minimums.
+
+---
+
+## Addendum D: owner-request round, audit of fc52e04 (g4-spells), 2026-10-28
+
+I audited the owner-request round against the spec and Addenda A-C. Shots are in /workspace/cc-g4/qa/vfx-shots/. Evidence crops are in /workspace/gad-vfx-owner/.
+
+**Checked and fine:**
+- Hit boxes are unchanged (fireball 4.6, banana 3.6, catch 7).
+- The budget is at its limit but within it: 40/40 draws and 394/400 particles. There is no headroom, so any new FX draw must be offset by batching.
+- Slam x2 is a gameplay change (blast_radius_mult 2.0, ruled by Warlock as AMEND-S S6), not a cosmetic one.
+  - The visual radius is 2 x (2 p.r + 4), which tracks the gameplay radius 2 x (p.r + q.r + 4).
+  - The measured disc is about 130-135 px across at centre, so r ≈ 33 WU, which is consistent.
+  - The worst case (p.r 9) is r 44 WU against an arena start radius of 252-336 WU, so it does not cover the arena.
+- The catch ring/burst at tick 188 is visible.
+- The banana reads in grayscale.
+- Lightning forks are readable, not noisy, and the core stays white.
+
+### FIXES
+1. **Fireball tail reads as extra projectiles.**
+   - Problem: from segment 2 back, the comet segments carry white cores, so the flight frame shows a chain of 3-4 white beads. That reads as several fireballs, or a caterpillar. The head's white core is still visible.
+   - Fix: set `comet_white_from` to 5, so no tail segment gets a white core. Trailing segments use only the outline, #ff7b3a and #ffd23f, with #ffd23f dropped from the last two.
+   - Fix: overlap the segments (offsets ×0.8) so they form one continuous taper, not separate balls.
+   - Acceptance: the head is the only white disc on screen.
+2. **Lightning outer glow is fireball orange.**
+   - Problem: `outer_col` is fx_swipe (#ff7b3a). It is the dominant colour, at 1334 px against 826 px of #ffd23f, which makes Lightning share Fireball's identity.
+   - Fix: set `outer_col` to fx_bolt and keep the existing 7.2 glow fx_bolt. Lightning must contain no #ff7b3a.
+3. **Banana exceeds the 2.5x cap and swamps the monkey.**
+   - Problem: the total visual scale is mesh_scale 1.6 × size_k 2.0 = 3.2x the base art. At the top edge the body is about 36 px long (yellow plus white edge plus rim), longer than the monkey (about 20-25 px).
+   - Fix: limit the total to 2.5x, e.g. size_k 1.56. That is about 28 px at the top edge, still well above the 16 px minimum.
+   - Problem: the 3 spikes render as 1 px dark hairlines that read as noise.
+   - Fix: make the spikes filled #ffd23f triangles with the #140c1c rim, at least 3 px at the top edge.
+4. **Slam blast fades through off-palette blends and its cracks don't show.**
+   - Problem: the fade uses alpha blends (#d0b855, #cbb453, #c3a652, #d8bf58).
+   - Fix: fade by stepped shrink or dashing (opaque #e0b860, then a dashed ring, then off), not alpha.
+   - Problem: the 6 earth_dark spokes and the dust aren't visible in any impact frame.
+   - Fix: draw the spokes above the fill (render_priority +1), 1.2 WU wide, scaled with the doubled radius.
+5. **Shots.**
+   - Add a top-edge lightning frame and top-edge slam frames.
+   - Re-shoot fireball_flight, lightning_flight, bananarang_flight/topedge_banana and slam_impact after fixes 1-4.
+   - Keep the budget test at ≤40 draws and ≤400 particles.

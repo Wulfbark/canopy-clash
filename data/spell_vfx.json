@@ -88,23 +88,23 @@
       "_tail_c": "C2 comet tail: tapered shell segments behind the head along -dir (offset/r in units of shell_r), each a hull->outer->mid->core stack (one MultiMesh per layer, batched), plus a stepped white streak emitter; colours constant, alpha 1, fixed seed",
       "comet": [
         [
-          0.95,
+          0.76,
           0.82
         ],
         [
-          1.75,
+          1.4,
           0.66
         ],
         [
-          2.45,
+          1.96,
           0.5
         ],
         [
-          3.05,
+          2.44,
           0.36
         ],
         [
-          3.55,
+          2.84,
           0.24
         ]
       ],
@@ -126,7 +126,7 @@
           0.4
         ]
       ],
-      "comet_white_from": 2,
+      "comet_white_from": 5,
       "streak_amount": 16,
       "streak_life_s": 0.18,
       "streak_ramp": [
@@ -146,7 +146,9 @@
           0.5,
           0.8
         ]
-      ]
+      ],
+      "_addendum_d": "D1 no white core in any tail segment (comet_white_from 5); offsets x0.8 so segments overlap into one taper; fx_bolt layer dropped from the last two (comet_bolt_until 3)",
+      "comet_bolt_until": 3
     },
     "impact": {
       "flash_ticks": 4,
@@ -227,7 +229,7 @@
     "_addendum_c": "C3 ~2x thicker: core 3.2 (flickers 3.2/2.2), under 4.8, glow 7.2, outer glow 10 pulsing; forks from interior vertices; jitter stays +-2.3 WU (data)",
     "core_flicker_w": 2.2,
     "outer_w": 10.0,
-    "outer_col": "fx_swipe",
+    "outer_col": "fx_bolt",
     "glow_pulse": [
       1.0,
       1.25,
@@ -246,7 +248,8 @@
     "fork_segments": 3,
     "fork_jitter_wu": 2.3,
     "fork_w_k": 0.6,
-    "fork_angle_deg": 60.0
+    "fork_angle_deg": 60.0,
+    "_addendum_d": "D2 outer glow fx_bolt; lightning uses no fx_swipe"
   },
   "bananarang": {
     "height_wu": 7.0,
@@ -302,15 +305,15 @@
     "hand_scale": 1.0,
     "mesh_scale": 1.6,
     "_hand_b": "B3 in-hand banana gets the x1.6 too",
-    "long_axis_wu": 13.6,
+    "long_axis_wu": 10.6,
     "foreshorten_k": 0.83,
     "_long_axis": "B3 min size on the long axis: unscaled 140 deg chord 6.8 WU x sin(56 deg pitch) on screen",
     "_addendum_a": "A4.5 visual x1.6 (hit radius unchanged)",
     "_addendum_c": "C4 aggressive blade: geometry x2 (size_k, hit radius unchanged), angular (segments 6), sharp tips (tube_w end 0), outer spikes, white cutting edge, outline hull; stepped motion streaks; fiercer hit/catch",
-    "size_k": 2.0,
+    "size_k": 1.56,
     "spikes": 3,
     "spike_wu": 1.6,
-    "spike_col": "fur_dark",
+    "spike_col": "fx_bolt",
     "edge_col": "fx_white",
     "edge_w": 0.35,
     "streak_amount": 14,
@@ -322,7 +325,9 @@
     "streak_scale": [
       1.4,
       0.6
-    ]
+    ],
+    "spike_half_w_wu": 0.7,
+    "_addendum_d": "D3 total visual scale <= 2.5x (mesh_scale 1.6 x size_k 1.56 = 2.5); spikes filled fx_bolt triangles with the outline hull rim, >= 3 px"
   },
   "canopy_slam": {
     "telegraph": {
@@ -345,7 +350,7 @@
       "dashes": 18,
       "col": "fx_slam",
       "spokes": 6,
-      "spoke_w": 0.8,
+      "spoke_w": 1.2,
       "spoke_len_k": 0.5,
       "spoke_col": "earth_dark",
       "dust_amount": 20,
@@ -364,7 +369,27 @@
       "leaf_col": "leaf_light",
       "leaf_vel": 40,
       "leaf_gravity": -150,
-      "leaf_life_s": 0.4
+      "leaf_life_s": 0.4,
+      "spoke_prio": -1,
+      "_addendum_d": "D4 opaque stepped fade: solid fx_slam fill, shrinking thickness in steps, then dashed ring, then off (no alpha); 6 cracks drawn above the fill (prio -1 vs -2), 1.2 WU wide, length scaled with R",
+      "thickness_steps": [
+        [
+          0,
+          1.0
+        ],
+        [
+          6,
+          0.5
+        ],
+        [
+          10,
+          0.25
+        ],
+        [
+          14,
+          0.12
+        ]
+      ]
     }
   },
   "teleport": {

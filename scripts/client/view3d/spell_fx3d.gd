@@ -186,7 +186,7 @@ func _banana_mesh(R0: float, pad := 0.0) -> ArrayMesh:
 		var u := (float(k) + 1.0) / float(ns + 1)
 		var a := -arc / 2.0 + arc * u
 		var o := Vector3(cos(a), 0, sin(a)); var t := Vector3(-sin(a), 0, cos(a))
-		var hw := 0.06 * arc * R / float(ns)
+		var hw := float(B.spike_half_w_wu) * float(B.size_k)
 		for v in [o * (R + pad) - t * (hw + pad), o * (R + pad) + t * (hw + pad), o * (R + float(B.spike_wu) * float(B.size_k) + pad * 2.0)]:
 			st.set_color(col(String(B.spike_col))); st.add_vertex(v)
 	if pad == 0.0:   # white cutting edge on the inner curve
@@ -360,7 +360,8 @@ func _sync_batches(t: int) -> void:
 			var at := WorldMap.to3(c.pos - d * float(segs[sg][0]) * float(B.shell_r) * ms, h)
 			for li in comet_mm.size():
 				var lk := float(B.comet_layers[li][1])
-				if li == comet_mm.size() - 1 and sg >= int(B.comet_white_from): lk = 0.0   # white core only near the head
+				if li == comet_mm.size() - 1 and sg >= int(B.comet_white_from): lk = 0.0   # D1: no white core in the tail
+				if li == comet_mm.size() - 2 and sg >= int(B.comet_bolt_until): lk = 0.0
 				var r := float(segs[sg][1]) * float(B.shell_r) * ms * lk
 				comet_mm[li].multimesh.set_instance_transform(ci, Transform3D(Basis().scaled(Vector3.ONE * maxf(r, 0.001)), at))
 			ci += 1
@@ -643,14 +644,14 @@ func _slam(f: Dictionary) -> void:
 		var a := TAU * k / float(B.spokes)
 		var bas := Basis(Vector3.UP, a)
 		mm.set_instance_transform(k, Transform3D(bas, WorldMap.to3(f.a, yd) + bas * Vector3(0, 0, R * float(B.spoke_len_k) * 0.5)))
-	mmi.multimesh = mm; mmi.material_override = mat_ring(col(String(B.spoke_col)), 1.0, 0.0, 1.0, -2)
+	mmi.multimesh = mm; mmi.material_override = mat_ring(col(String(B.spoke_col)), 1.0, 0.0, 1.0, int(B.spoke_prio))
 	(mmi.material_override as ShaderMaterial).set_shader_parameter("r_outer", 1.5)   # spokes are bars, not disks
 	_geo(mmi, e.root)
 	mmi.set_meta("lod", 1)
-	var dust := parts(e.root, WorldMap.to3(f.a, 1.0), int(B.dust_amount), float(B.dust_life_s), _ramp(B.dust_ramp, 0.0), int(f.tick), [B.dust_vel], 0.0, 90.0, Vector3(1, 0, 0), B.dust_scale, true, 0.0, 3)
+	var dust := parts(e.root, WorldMap.to3(f.a, 1.0), int(B.dust_amount), float(B.dust_life_s), _ramp(B.dust_ramp), int(f.tick), [B.dust_vel], 0.0, 90.0, Vector3(1, 0, 0), B.dust_scale, true, 0.0, 3)
 	dust.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING; dust.emission_ring_axis = Vector3.UP
 	dust.emission_ring_radius = R * float(B.dust_emit_k); dust.emission_ring_inner_radius = R * float(B.dust_emit_k) * 0.9; dust.emission_ring_height = 0.0
-	dust.flatness = 1.0
+	dust.flatness = 1.0; (dust.color_ramp as Gradient).interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT
 	parts(e.root, WorldMap.to3(f.a, 2.0), int(B.leaf_amount), float(B.leaf_life_s), _ramp([B.leaf_col, B.leaf_col]), int(f.tick), [B.leaf_vel], float(B.leaf_gravity), 35.0, Vector3.UP, [1.0, 1.0], true, 0.0, 3)
 	e.upd = func(age: int) -> void:
 		var L := int(B.life_ticks)
@@ -659,10 +660,12 @@ func _slam(f: Dictionary) -> void:
 			ring_r(wave, R * float(B.start_k)); setp(wave, "thickness", 1.0)
 		else:
 			var k := float(age - int(B.fill_ticks)) / float(L - int(B.fill_ticks))
-			ring_r(wave, R * lerpf(float(B.start_k), 1.0, k)); setp(wave, "thickness", lerpf(1.0, float(B.thickness_to), k))
+			ring_r(wave, R * lerpf(float(B.start_k), 1.0, minf(k * 2.0, 1.0)))
+			var th := 1.0
+			for st_ in B.thickness_steps: if age >= int(st_[0]): th = float(st_[1])   # D4 stepped, opaque
+			setp(wave, "thickness", th)
 			setp(wave, "dashes", float(B.dashes) if age >= int(B.dash_from_tick) else 0.0)
-			setp(wave, "alpha", 1.0 - k)
-		setp(mmi, "alpha", 1.0 - float(age) / float(L))
+		setp(wave, "alpha", 1.0); setp(mmi, "alpha", 1.0)
 
 # ---------- 5 Teleport ----------
 func _teleport(f: Dictionary) -> void:

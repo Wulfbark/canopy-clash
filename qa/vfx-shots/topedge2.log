@@ -1,0 +1,8 @@
+[vfx] mud patches=0 first=-
+[cast] tick=40 id=1 lightning target=(345.000,72.000) cd_ready=1030
+[hit] tick=40 lightning src=1 target=2 dmg=7.000000 push=1.067325 dir=(1.0000,0.0000) hp=93.000000 dp=7.000000
+[vfx] tick=40 lightning at=(300.00,72.00)
+[cast] tick=100 id=1 canopy_slam target=(380.457,72.000) cd_ready=700
+[slam] tick=112 id=1 at=(300.0000,72.0000)
+[slam] tick=112 id=1 self_damage=2.000 hp=98.000000
+[vfx] tick=112 slam at=(300.00,72.00)
