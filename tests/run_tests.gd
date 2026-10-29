@@ -1584,6 +1584,25 @@ func t_spell_vfx() -> void:
 	var missing := []
 	_collect_ids(V, pal, missing)
 	check("T-VFX-palette-ids", missing.is_empty(), str(missing))
+	# Addendum A (audit of 82e921b): numbers from data, telegraphs never masked by the limiter
+	var F: Dictionary = V.fireball
+	check("T-VFX-A-fireball-sizes", is_equal_approx(float(F.telegraph.bead_r_max), 4.1) and is_equal_approx(float(F.telegraph.lift_wu), 3.0) and is_equal_approx(float(F.body.shell_r), 5.5) and is_equal_approx(float(F.body.mid_r), 4.3) and is_equal_approx(float(F.body.core_r), 3.1) and float(F.body.shell_alpha) == 1.0 and float(F.body.mid_alpha) == 1.0)
+	check("T-VFX-A-lightning", is_equal_approx(float(V.lightning.jitter_wu), 2.3) and float(V.lightning.glow_alpha) == 1.0 and String(V.lightning.under_col) == "outline")
+	check("T-VFX-A-banana-slam-teleport", is_equal_approx(float(V.bananarang.mesh_scale), 1.6) and is_equal_approx(float(V.canopy_slam.telegraph.thickness), 0.15) and int(V.teleport.monkey_flash_ticks) == 6)
+	check("T-VFX-A-min-size-no-camera", fx.min_scale(Vector3.ZERO, 8.2, 12.0) == 1.0 and float(V.min_size.cap) == 2.5)
+	var s2 := sim_with(8, [], false)
+	var fx2 := SpellFx3D.new(); root.add_child(fx2); fx2.setup(s2)
+	var c2 := {}
+	for p in s2.players: c2[p.id] = {"cast": {"ability": "fireball", "target": C}}
+	s2.step(c2)
+	for t in 8: s2.step({}); fx2.sync()   # 8 beads winding up (telegraphs)
+	var tele_ok := fx2.tele.size() > 0
+	for d in fx2.tele.values():
+		for g in d.root.find_children("*", "GeometryInstance3D", true, false):
+			if g.layers == 0: tele_ok = false
+	check("T-VFX-A-telegraphs-never-dropped", tele_ok, "tele=%d" % fx2.tele.size())
+	check("T-VFX-A-hitbox-unchanged", is_equal_approx(float(s2.spells.A.fireball.hit_radius_wu), 4.6) and is_equal_approx(float(s2.spells.A.bananarang.hit_radius_wu), 3.6))
+	fx2.queue_free()
 	fx.queue_free()
 
 func _collect_ids(d, pal: Dictionary, missing: Array) -> void:

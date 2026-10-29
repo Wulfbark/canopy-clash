@@ -115,7 +115,7 @@ func _teleport(p: PlayerState, tgt: Vector2) -> void:
 	while dest.distance_to(p.pos) > 1e-6 and not _teleport_valid(p, dest):
 		var dd := maxf(0.0, dest.distance_to(p.pos) - back)
 		dest = p.pos + udir * dd
-	fx.append({"kind": "teleport", "tick": sim.tick_n, "a": p.pos, "b": dest, "r": p.r})
+	fx.append({"kind": "teleport", "tick": sim.tick_n, "a": p.pos, "b": dest, "r": p.r, "id": p.id})
 	p.pos = dest
 	p.prev_pos = dest
 	var k := p.kb.length()

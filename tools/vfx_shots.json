@@ -125,5 +125,19 @@
       0.42
     ],
     "scale": 3
+  },
+  "extra": {
+    "_addendum_a": "A4.10",
+    "small_res": {
+      "res": "640x360",
+      "spells": [
+        "fireball"
+      ]
+    },
+    "grayscale": [
+      "fireball",
+      "lightning",
+      "bananarang"
+    ]
   }
 }

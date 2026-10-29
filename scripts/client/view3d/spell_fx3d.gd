@@ -15,7 +15,7 @@ const SH_RING := "res://scripts/client/view3d/fx_ring.gdshader"
 var sim
 var V: Dictionary
 var pal := {}
-var sh_a: Shader; var sh_op: Shader; var sh_hull: Shader; var sh_ring: Shader
+var sh_a_nd: Shader; var sh_a: Shader; var sh_op: Shader; var sh_hull: Shader; var sh_ring: Shader
 var events: Array = []      # {key, start, life, root: Node3D, upd: Callable(age)}
 var seen := {}
 var proj := {}              # projectile id -> {root, kind, ...}
@@ -29,6 +29,7 @@ func setup(s) -> void:
 	V = DataLoader.load_json("res://data/spell_vfx.json")
 	for c in DataLoader.load_json("res://art/palette.json").colors: pal[String(c.id)] = Color(String(c.hex))
 	sh_a = load(SH_A); sh_op = load(SH_OP); sh_ring = load(SH_RING)
+	sh_a_nd = Shader.new(); sh_a_nd.code = sh_a.code.replace("depth_draw_never", "depth_draw_never, depth_test_disabled")
 	sh_hull = Shader.new(); sh_hull.code = sh_op.code.replace("cull_back", "cull_front")
 
 func col(id: String) -> Color: return pal[id]
@@ -44,6 +45,8 @@ func mat_a(c: Color, alpha := 1.0, prio := 1, vcol := false, billboard := false)
 	m.set_shader_parameter("use_vertex_color", vcol); m.set_shader_parameter("billboard", billboard)
 	m.render_priority = prio
 	return m
+func mat_nd(c: Color, prio := 1, billboard := false) -> ShaderMaterial:   # no depth test (bead, star cards)
+	var m := mat_a(c, 1.0, prio, false, billboard); m.shader = sh_a_nd; return m
 func mat_op(c: Color, vcol := false) -> ShaderMaterial:
 	var m := ShaderMaterial.new(); m.shader = sh_op
 	m.set_shader_parameter("col", c); m.set_shader_parameter("use_vertex_color", vcol)
@@ -102,6 +105,7 @@ func parts(parent: Node, at: Vector3, n: int, life_s: float, ramp: Gradient, see
 	var q := QuadMesh.new(); q.size = Vector2.ONE
 	p.mesh = q
 	p.material_override = mat_a(Color.WHITE, 1.0, 1, true, true)
+	(p.material_override as ShaderMaterial).set_shader_parameter("circle", true)
 	p.direction = dir; p.spread = spread
 	p.initial_velocity_min = float(vel[0]); p.initial_velocity_max = float(vel[vel.size() - 1])
 	p.gravity = Vector3(0, gravity, 0)
@@ -129,8 +133,14 @@ func _star_mesh(r: float) -> ArrayMesh:   # 4-point star card (billboarded by Sh
 	return st.commit()
 
 func star(parent: Node, at: Vector3, r: float, c: Color) -> MeshInstance3D:
-	var n := mi(_star_mesh(r), mat_a(c, 1.0, 2, false, true), parent, at)
+	var n := mi(_star_mesh(r), mat_nd(c, 3, true), parent, at)
 	n.set_meta("lod", 1)
+	return n
+
+func star_rim(parent: Node, at: Vector3, r: float, c: Color, rim: Color, k: float) -> MeshInstance3D:   # A4.4 star with outline rim
+	var n := star(parent, at, r, c)
+	var o := mi(_star_mesh(r * k), mat_nd(rim, 2, true), n)
+	o.set_meta("lod", 1)
 	return n
 
 ## Bananarang crescent: 140 deg arc, outer edge = hit radius, width tapering, tips in fur_dark (vertex colours).
@@ -166,6 +176,7 @@ func sync() -> void:
 	for e in events.duplicate():
 		var age: int = t - int(e.start)
 		if age > int(e.life) or age < 0:
+			if e.has("cleanup"): e.cleanup.call()
 			_kill(e.root); events.erase(e)
 			continue
 		e.upd.call(age)
@@ -234,7 +245,8 @@ func _batches() -> void:
 	var B: Dictionary = V.fireball.body
 	var cap := int(V.budget.max_projectiles)
 	var parts_def := {"hull": [float(B.hull_r), mat_hull(col(String(B.hull_col)))], "core": [float(B.core_r), mat_op(col(String(B.core_col)))],
-		"mid": [float(B.mid_r), mat_a(col(String(B.mid_col)), float(B.mid_alpha), 1)], "shell": [float(B.shell_r), mat_a(col(String(B.shell_col)), float(B.shell_alpha), 2)]}
+		"mid": [float(B.mid_r), mat_a(col(String(B.mid_col)), float(B.mid_alpha), 2)], "shell": [float(B.shell_r), mat_a(col(String(B.shell_col)), float(B.shell_alpha), 1)]}
+	parts_def.core[1] = mat_a(col(String(B.core_col)), 1.0, 3)
 	for k in parts_def:
 		var sm := SphereMesh.new(); sm.radius = 1.0; sm.height = 2.0; sm.radial_segments = 12; sm.rings = 6
 		fb_mm[k] = _mm(sm, parts_def[k][1], cap); fb_mm[k].set_meta("r", parts_def[k][0])
@@ -256,6 +268,18 @@ func _fireball_body(c: Dictionary) -> Dictionary:
 	var tail := parts(self, WorldMap.to3(c.pos, h), int(B.tail_amount), float(B.tail_life_s), _ramp(B.tail_ramp), int(c.id), [0.0], 0.0, 0.0, Vector3.UP, B.tail_scale, false, float(B.tail_emit_r), 1)
 	return {"root": root, "kind": "fireball", "tail": tail}
 
+## A2 min-screen-size rule (display only): px per WU at the object from the live camera; 1.0 when there is none.
+func min_scale(at: Vector3, wu: float, min_px: float) -> float:
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	if cam == null: return 1.0
+	var depth := (at - cam.global_position).dot(-cam.global_transform.basis.z)
+	if depth <= 0.01: return 1.0
+	var vs: Vector2 = get_viewport().get_visible_rect().size
+	var tan_v := tan(deg_to_rad(cam.fov) / 2.0)
+	if cam.keep_aspect == Camera3D.KEEP_WIDTH: tan_v *= vs.y / vs.x
+	var ppw := vs.y / (2.0 * tan_v * depth)
+	return clampf(min_px / (wu * ppw), 1.0, float(V.min_size.cap))
+
 func _sync_batches(t: int) -> void:
 	_batches()
 	var B: Dictionary = V.fireball.body
@@ -269,7 +293,7 @@ func _sync_batches(t: int) -> void:
 			blob_mm.multimesh.set_instance_transform(nb, Transform3D(Basis().scaled(Vector3(br, 1, br)), WorldMap.to3(c.pos, float(V.ground_y.decal)))); nb += 1
 		if c.kind != "fireball" or n >= cap: continue
 		for k in fb_mm:
-			var r: float = fb_mm[k].get_meta("r") * (float(B.flicker_scale) if fl and k == "shell" else 1.0)
+			var r: float = fb_mm[k].get_meta("r") * (float(B.flicker_scale) if fl and k == "shell" else 1.0) * min_scale(WorldMap.to3(c.pos, h), float(V.min_size.fireball_wu), float(V.min_size.projectile_px))
 			fb_mm[k].multimesh.set_instance_transform(n, Transform3D(Basis().scaled(Vector3.ONE * r), WorldMap.to3(c.pos, h)))
 		n += 1
 	for k in fb_mm:
@@ -282,6 +306,7 @@ func _banana_body(c: Dictionary) -> Dictionary:
 	var hr := float(sim.spells.A.bananarang.hit_radius_wu)
 	var root := Node3D.new(); add_child(root)
 	var spin := Node3D.new(); spin.position.y = float(B.height_wu); spin.rotation.x = deg_to_rad(float(B.tilt_deg)); root.add_child(spin)
+	spin.scale = Vector3.ONE * float(B.mesh_scale)
 	var hull := mi(_banana_mesh(hr, float(B.hull_wu)), mat_a(col(String(B.hull_col)), 1.0, 0), spin, Vector3(0, -0.05, 0))
 	mi(_banana_mesh(hr), mat_a(Color.WHITE, 1.0, 1, true), spin)
 	var tr := parts(self, WorldMap.to3(c.pos, float(B.height_wu)), int(B.trail_amount), float(B.trail_life_s), _ramp([B.trail_col, B.trail_col], 0.0), int(c.id), [0.0], 0.0, 0.0, Vector3.UP, [1.0, 1.0], false, hr)
@@ -306,6 +331,7 @@ func _sync_projectiles(t: int) -> void:
 			v.tail.position = WorldMap.to3(c.pos, float(V.fireball.height_wu))
 		else:
 			var B2: Dictionary = V.bananarang
+			v.spin.scale = Vector3.ONE * float(B2.mesh_scale) * min_scale(WorldMap.to3(c.pos, float(B2.height_wu)), float(V.min_size.banana_wu), float(V.min_size.projectile_px))
 			v.spin.rotation.y = float((int(c.age) / int(B2.spin_step_ticks)) % int(B2.spin_steps)) * TAU / float(B2.spin_steps)
 			v.trail.position = WorldMap.to3(c.pos, float(B2.height_wu))
 			var back: bool = c.leg != "out"
@@ -348,27 +374,27 @@ func _make_tele(p, kind: String) -> Dictionary:
 	match kind:
 		"fireball":
 			var T: Dictionary = V.fireball.telegraph
-			var outer := sphere(1.0, mat_op(col(String(T.col))), root)
-			var inner := sphere(float(T.inner_k), mat_op(col(String(T.inner_col))), root)
-			inner.material_override.render_priority = 1
-			var sp := parts(root, Vector3.ZERO, int(T.spark_amount), float(T.spark_life_s), _ramp([T.spark_col, T.spark_col], 0.0), int(p.cast.end), [10.0, 20.0], 0.0, 25.0, Vector3.UP, [1.0, 0.5], false)
+			var outer := sphere(1.0, mat_nd(col(String(T.col)), int(T.render_priority)), root)
+			var inner := sphere(float(T.inner_k), mat_nd(col(String(T.inner_col)), int(T.render_priority) + 1), root)
+			var sp := parts(root, Vector3.ZERO, int(T.spark_amount), float(T.spark_life_s), _ramp([T.spark_col, T.spark_col], 0.0), int(p.cast.end), [10.0, 20.0], 0.0, 25.0, Vector3.UP, [1.0, 0.5], false, 0.0, 0)
 			d.upd = func(q, t: int) -> void:
 				var ct := int(sim.spells.A.fireball.cast_time_ticks)
 				var k := clampf(1.0 - float(int(q.cast.end) - t) / float(ct), 0.0, 1.0)
-				root.position = WorldMap.to3(_hand(q), float(V.fireball.height_wu))
-				var r := maxf(0.01, float(T.bead_r_max) * k)
+				root.position = WorldMap.to3(_hand(q), float(V.fireball.height_wu) + float(T.lift_wu))
+				var r := maxf(0.01, float(T.bead_r_max) * k * min_scale(root.global_position if root.is_inside_tree() else root.position, float(V.min_size.bead_wu), float(V.min_size.telegraph_px)))
 				outer.scale = Vector3.ONE * r; inner.scale = Vector3.ONE * r
 				sp.position = Vector3.ZERO
 		"bananarang":
 			var B: Dictionary = V.bananarang
 			var m := mi(_banana_mesh(float(sim.spells.A.bananarang.hit_radius_wu)), mat_a(Color.WHITE, 1.0, 1, true), root)
-			m.scale = Vector3.ONE * float(B.hand_scale)
+			m.scale = Vector3.ONE * float(B.hand_scale) * float(B.mesh_scale)
 			d.upd = func(q, _t: int) -> void:
 				root.position = WorldMap.to3(_hand(q), float(B.height_wu))
 		"slam":
 			var T2: Dictionary = V.canopy_slam.telegraph
 			var R := 2.0 * float(p.r) + float(sim.spells.A.canopy_slam.reach_plus_wu)
 			var rg := ring(root, Vector2.ZERO, R * float(T2.r_from_k), mat_ring(col(String(T2.col)), float(T2.thickness), float(T2.dashes), 0.0, -2), float(V.ground_y.decal))
+			setp(rg, "rim", col(String(T2.rim_col)))
 			d.upd = func(q, t: int) -> void:
 				var dl := int(sim.spells.A.canopy_slam.cast_delay_ticks)
 				var k := clampf(1.0 - float(int(q.crouch_end) - t) / float(dl), 0.0, 1.0)
@@ -389,7 +415,7 @@ func _bolt_pts(a: Vector2, b: Vector2, seed_: int) -> Array:
 	var L: Dictionary = V.lightning
 	var rng := RandomNumberGenerator.new(); rng.seed = seed_
 	var n := clampi(int(ceil(a.distance_to(b) / float(L.seg_wu))), 1, int(L.max_segments))
-	var j := float(sim.spells.A.lightning.strip_minus_r_wu)
+	var j := float(L.jitter_wu)
 	var dir := (b - a).normalized() if a.distance_to(b) > 1e-6 else Vector2.RIGHT
 	var side := Vector2(-dir.y, dir.x)
 	var out := []
@@ -408,16 +434,16 @@ func _lightning(f: Dictionary) -> void:
 	var I: Dictionary = L.impact
 	var life := maxi(int(L.life_ticks), int(I.scorch_ticks) if f.get("hit", false) else 0)
 	var e := _event(f, life)
-	var glow := mi(ArrayMesh.new(), mat_a(col(String(L.glow_col)), float(L.glow_alpha), 1), e.root)
+	var glow := mi(ArrayMesh.new(), mat_a(col(String(L.glow_col)), float(L.glow_alpha), -1), e.root)
 	glow.set_meta("lod", 1)
-	var core := mi(ArrayMesh.new(), mat_op(col(String(L.core_col))), e.root)
-	core.material_override.render_priority = 2
+	var under := mi(ArrayMesh.new(), mat_a(col(String(L.under_col)), 1.0, 0), e.root)
+	var core := mi(ArrayMesh.new(), mat_a(col(String(L.core_col)), 1.0, 2), e.root)
 	var cs := star(e.root, WorldMap.to3(f.a + (f.b - f.a).normalized() * 3.0, float(L.height_wu)), float(L.caster_star_r), col("fx_white"))
 	var hit_nodes := []
 	var sc: MeshInstance3D = null
 	if f.get("hit", false):
 		var at3 := WorldMap.to3(f.b, float(L.height_wu))
-		var stn := star(e.root, at3, float(I.star_r), col("fx_white"))
+		var stn := star_rim(e.root, at3, float(I.star_r), col("fx_white"), col(String(I.star_rim_col)), float(I.star_rim_k))
 		var spk := parts(e.root, at3, int(I.spark_amount), float(I.spark_life_s), _ramp([I.spark_col, I.spark_col], 0.0), int(f.tick), [I.spark_vel], 0.0, 180.0)
 		hit_nodes = [stn, spk]
 		sc = ring(e.root, f.b, float(I.scorch_r), mat_ring(col(String(I.scorch_col)), 1.0, 0.0, float(I.scorch_alpha), -2), float(V.ground_y.decal))
@@ -429,8 +455,8 @@ func _lightning(f: Dictionary) -> void:
 			var fwd := _cam_fwd()
 			core.mesh = _ribbon(pts, lerpf(float(L.core_w[0]), float(L.core_w[1]), k), fwd)
 			glow.mesh = _ribbon(pts, float(L.glow_w), fwd)
-			setp(glow, "alpha", float(L.glow_alpha) * (1.0 - k))
-		else: core.visible = false; glow.visible = false
+			under.mesh = _ribbon(pts, float(L.under_w), fwd)
+		else: core.visible = false; glow.visible = false; under.visible = false
 		cs.visible = age < int(L.caster_star_ticks)
 		if hit_nodes.size(): hit_nodes[0].visible = age < int(I.star_ticks)
 		if sc: setp(sc, "alpha", float(I.scorch_alpha) * (1.0 - float(age) / float(I.scorch_ticks)))
@@ -519,7 +545,16 @@ func _teleport(f: Dictionary) -> void:
 	var fl := ring(e.root, f.b, pr * float(I.flash_k), mat_ring(col(String(I.flash_col)), 1.0, 0.0, 1.0, -2), yd + 0.01)
 	fl.set_meta("lod", 1)
 	var outr := ring(e.root, f.b, pr * float(I.ring_to_k), mat_ring(c, float(I.thickness[0]), 0.0, 1.0, -2), yd)
+	var mon: Array = _monkey_meshes(int(f.get("id", -1)))
+	var ov := mat_a(col(String(T.monkey_flash_col)), 1.0, 4)
+	for m in mon: m.material_overlay = ov
+	e["cleanup"] = func() -> void:
+		for m in mon:
+			if is_instance_valid(m) and m.material_overlay == ov: m.material_overlay = null
 	e.upd = func(age: int) -> void:
+		var ft := int(T.monkey_flash_ticks)
+		setp_m(ov, "alpha", clampf(1.0 - float(age) / float(ft), 0.0, 1.0))
+		if age >= ft: e.cleanup.call()
 		var g := int(O.grow_ticks)
 		if age < g: col_n.scale = Vector3(1, maxf(0.01, float(age + 1) / g), 1)
 		else:
@@ -533,6 +568,14 @@ func _teleport(f: Dictionary) -> void:
 		outr.visible = age < int(I.ring_ticks)
 		ring_r(outr, pr * lerpf(float(I.ring_from_k), float(I.ring_to_k), k2))
 		setp(outr, "thickness", lerpf(float(I.thickness[0]), float(I.thickness[1]), k2)); setp(outr, "alpha", 1.0 - k2)
+
+func _monkey_meshes(id: int) -> Array:   # A4.7: body meshes of the arriving monkey (outline sibling excluded)
+	var a3 = get_parent()
+	if a3 == null or not ("monkeys" in a3) or not a3.monkeys.has(id): return []
+	var out := []
+	for n in a3.monkeys[id].body.find_children("*", "MeshInstance3D", true, false):
+		if not String(n.name).ends_with("_outline"): out.append(n)
+	return out
 
 # ---------- 3 Bananarang events ----------
 func _banana_event(f: Dictionary) -> void:
@@ -590,7 +633,8 @@ func _govern() -> void:
 	while stack.size():
 		var n: Node = stack.pop_back()
 		if n == mud_root: continue
-		if n is GeometryInstance3D and n.has_meta("lod"):
+		if n is Node3D and tele.values().any(func(d): return d.root == n): continue   # A4.9 telegraphs never dropped
+		if n is GeometryInstance3D and n.has_meta("lod") and int(n.get_meta("lod")) > 0:
 			(n as GeometryInstance3D).layers = 1; opt.append(n)
 		for ch in n.get_children(): stack.append(ch)
 	var b := budget()

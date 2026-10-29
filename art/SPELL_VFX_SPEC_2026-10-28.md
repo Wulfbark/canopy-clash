@@ -229,3 +229,72 @@ No sourced assets. All effects are primitives, CPUParticles3D and the two shader
 - The "Fireball" rename is visual only in this spec; data key stays `coconut` unless PM records a rename. HUD icon (round coconut) needs a fire version — 2D HUD, separate task.
 - Teleport out/in fx durations are not in data (fx list prunes after 60 ticks); spec uses 14 ticks.
 - Bananarang curve preview is an approximation, not a sim prediction.
+
+---
+
+## Addendum A (2026-10-28, audit of build 82e921b on g4-spells)
+
+Audit by Game Art Director of Canopy Clash's build of this spec, from the shots in `qa/vfx-shots/` (1280x720, all 46 images reviewed) and pixel samples. Gameplay numbers unchanged.
+
+### A1. Verdict per spell
+| Spell | Verdict | Why |
+|---|---|---|
+| Fireball | **FIX** | Telegraph bead is a 4-5 px speck on the hand. Flight shell samples #ff9240 (fx_swipe at alpha 0.75 over fx_bolt), not a palette colour; no white core visible. Impact smoke renders as an opaque **square** `shadow` quad. |
+| Lightning | **FIX** | Only the glow ribbon shows (#c4c62f = fx_bolt at 0.6 over grass, luma close to grass); no `fx_white` core, almost no zig-zag, no visible impact spark. Fails grayscale. |
+| Bananarang | **FIX** | Shape and colours right, but ~14 px wide at 720p (below the projectile minimum). Catch ring not visible in the "impact" shot: reshoot at catch tick +2. |
+| Canopy Slam | **PASS, minor fix** | Shockwave disk-to-ring and `fx_slam` (#d6b261 sampled, blended) read well. Telegraph dashes are too thin and dark to see. |
+| Teleport | **PASS** | Purple column out + white disk in reads clearly and distinctly. Add the monkey flash (A3). |
+| Combo blast | **PASS** | 52 WU disk with rim, orange ring, ember pop: clearest effect in the set. |
+| Mud | **PASS** | Fill samples exactly `mud` #8c6c48, lobed shape, dark lip. |
+
+### A2. Screen-size check (normal game camera)
+Camera (`scripts/client/view3d/world_map.gd`, `data/ui_layout.json camera3d`): perspective, FOV 70° horizontal (keep_width, so 42.9° vertical at 16:9), pitch 56°, distance set so 640 WU span the screen width at the look point: **1 WU = 1 logical px of a 640-wide view at screen centre**. Perspective at 56° pitch scales a ground object by about **x1.27 at the bottom edge and x0.73 at the top edge**.
+
+px per WU = window width / 640 (at centre):
+| Window | px/WU centre | top edge (x0.73) |
+|---|---|---|
+| 1280x720 | 2.0 | 1.46 |
+| 640x360 (phone landscape, logical) | 1.0 | 0.73 |
+| 360x640 (phone portrait, keep_width) | 0.5625 | 0.41 |
+
+| Object (visual size) | WU | 1280x720 centre / top | 360x640 centre / top |
+|---|---|---|---|
+| Fireball bead, full (dia 4.6) | 4.6 | 9.2 / 6.7 px | 2.6 / 1.9 px |
+| Bananarang span (140° arc r 3.6, chord 6.8) | 6.8 | 13.6 / 9.9 px | 3.8 / 2.8 px |
+| Fireball body (dia 9.2) | 9.2 | 18.4 / 13.4 px | 5.2 / 3.8 px |
+| Monkey (r 5.5-9, dia 11-18) | 11-18 | 22-36 px | 6-10 px |
+
+**Proposed minimums:** telegraph **12 px**, projectile **16 px**. Reason: the smallest element already proven readable in this game is the 2D identity marker, 7x7 logical px = 14 px at 720p; the 2D coconut was 9 logical px = 18 px. A telegraph is near a monkey you are already watching, so it can sit just under the marker (12 px); a projectile crosses open ground and must be found, so it matches the old coconut (16 px). Both must hold at the **top edge** of a 1280x720 view.
+
+**Rule (display only, hitboxes untouched):** `visual_scale = clamp(min_px / (wu_size * px_per_wu_at_object), 1.0, 2.5)`, where `px_per_wu_at_object = viewport_height_px / (2 * tan(fov_v/2) * view_depth)`. Evaluate per frame per effect (cheap). The 2.5 cap stops the art lying about hit size by more than that.
+
+**Resulting fixed sizes for 1280x720 (use these as the defaults; the rule only kicks in below):**
+- Fireball bead: radius 2.3 -> **4.1 WU** (dia 8.2 = 12 px at top edge). Also lift it off the hand to `socket_hand_r + (0, 3, 0)` and draw it with `render_priority 1, no_depth_test = true` so the body never hides it.
+- Bananarang: mesh scale **x1.6** (span 11 WU = 16 px at top edge). Outer radius 5.8 WU visual vs 3.6 hit; within the 2.5 cap.
+- Fireball body: shell radius 4.6 -> **5.5 WU** (dia 11 = 16 px at top). Core 3.1, mid 4.3.
+
+**Phone portrait 360x640:** it needs x2.5-6 to meet the minimums; even monkeys are only 6-10 px. The cap covers part of it, but the root cause is the camera (the whole game is 0.56 px/WU). **FLAG for PM:** portrait needs its own camera ruling (e.g. keep_height, or a 360-WU span), not bigger effects.
+
+### A3. Reported deviations
+| Deviation | Verdict | Reason |
+|---|---|---|
+| Shared draws batching Fireball bodies and projectile shadows | **Accept** | Same look, fewer draws. |
+| Limiter drops optional layers first, never bodies/flashes/rings/bolts (worst 40 draws, 344 particles) | **Accept** | Inside budget (≤ 40, ≤ 400); priority order is right. Add: telegraphs (bead, slam ring) are never dropped. |
+| Billboard toggle on Shader A, off by default | **Accept, with use** | Turn it **on** for lightning ribbons, star/spark cards and smoke quads (A4). |
+| Aim previews left out (quick-cast removed the reticle) | **Accept** | No reticle, nothing to preview. |
+| Mud ruts and splash left out | **Accept (defer)** | Mud reads by fill + lip. Splash is nice-to-have for "slowed"; revisit after spells. |
+| Teleport monkey flash left out | **Fix** | One existing per-instance `flash` param; marks who arrived in a crowd. |
+| Camera shake left out | **Accept** | Camera-side, optional in the spec. |
+| Banana mesh generated in code | **Accept** | Fine if deterministic (fixed segments, no randomness). |
+
+### A4. Fixes
+1. Fireball bead: radius 4.1 WU, lifted 3 WU above the hand, `no_depth_test`, render_priority 1.
+2. Fireball body: radius 5.5 / mid 4.3 / core 3.1 WU. Make all three shells **opaque** (or alpha-scissor) so they read exactly `fx_swipe` #ff7b3a, `fx_bolt` #ffd23f, `fx_white` #ffffff; the white core must be visible from the camera (the shell may cut a front window or the core sits 1 WU toward the camera).
+3. Fireball impact smoke: round, not square. Use a SphereMesh r 4 (8 segments) or a QuadMesh with a circle alpha-scissor in Shader A, billboard on, alpha 0.6 -> 0.
+4. Lightning: draw the `fx_white` core ribbon (1.6 WU, opaque, render_priority 2) and an `outline` #140c1c under-ribbon 2.4 WU (render_priority 0) so it reads on grass in grayscale; glow ribbon opaque `fx_bolt` 3.6 WU at alpha-scissor, not 0.6 blend. Jitter must be the full ±2.3 WU per 8 WU segment. Billboard on. Impact star r 6 `fx_white` with outline rim must show on hit.
+5. Bananarang: mesh scale x1.6; reshoot catch ring (r 7, `fx_bolt`) on the catch tick +2.
+6. Slam telegraph: thickness 0.08 -> **0.15**, colour `fx_slam` #e0b860 with the 1-texel `outline` rim, alpha 0.9 at end.
+7. Teleport: monkey `flash` 1 -> 0 over 6 ticks at arrival.
+8. Min-screen-size rule (A2) applied to bead, banana and fireball body, cap 2.5.
+9. Limiter: never drop telegraphs.
+10. Re-shoot all spells at 1280x720 and one at 640x360, plus a grayscale copy of fireball/lightning/banana.

@@ -12,15 +12,21 @@ def zoom(src,dst):
     im=Image.open(src); W,H=im.size; fw,fh=C["zoom"]["crop_frac"]; w,h=int(W*fw),int(H*fh)
     box=((W-w)//2,(H-h)//2,(W-w)//2+w,(H-h)//2+h); k=C["zoom"]["scale"]
     im.crop(box).resize((w*k,h*k),Image.NEAREST).save(dst)
-for name,c in C["spells"].items():
+jobs=[(n,c,"1280x720","") for n,c in C["spells"].items()]+[(n,C["spells"][n],C["extra"]["small_res"]["res"],"_"+C["extra"]["small_res"]["res"]) for n in C["extra"]["small_res"]["spells"]]
+for name0,c,res,suf in jobs:
+    name=name0+suf
     d=f"{T}/{name}"; os.makedirs(d,exist_ok=True)
     a,b=c["range"]
-    cmd=["timeout","300",G,"--path",".","--rendering-driver","opengl3","--resolution","1280x720","--"]+C["common"]+c["args"]+[f"--shot-range={a}:{b}:{d}",f"--quit-after-ticks={b+1}"]
+    cmd=["timeout","300",G,"--path",".","--rendering-driver","opengl3","--resolution",res,"--"]+C["common"]+c["args"]+[f"--shot-range={a}:{b}:{d}",f"--quit-after-ticks={b+1}"]
     log=subprocess.run(cmd,capture_output=True,text=True).stdout
     open(f"{OUT}/{name}.log","w").write("\n".join(l for l in log.splitlines() if l.startswith(("[vfx]","[spell","[cast","[hit","[bomb","[slam"))) + "\n")
     for state,t in c["frames"].items():
         src=f"{d}/t{t:04d}.png"
-        if os.path.exists(src): shutil.copy(src,f"{OUT}/{name}_{state}.png"); zoom(src,f"{OUT}/{name}_{state}_zoom.png"); print(f"[vfx-shot] {OUT}/{name}_{state}.png tick={t}")
+        if os.path.exists(src):
+            shutil.copy(src,f"{OUT}/{name}_{state}.png"); zoom(src,f"{OUT}/{name}_{state}_zoom.png")
+            if name in C["extra"]["grayscale"]:
+                Image.open(src).convert("L").save(f"{OUT}/{name}_{state}_gray.png"); Image.open(f"{OUT}/{name}_{state}_zoom.png").convert("L").save(f"{OUT}/{name}_{state}_zoom_gray.png")
+            print(f"[vfx-shot] {OUT}/{name}_{state}.png tick={t}")
         else: print(f"[vfx-shot] MISSING {name} {state} tick={t}")
 PY
 kill $XP 2>/dev/null; rm -rf $T
