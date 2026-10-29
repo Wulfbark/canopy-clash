@@ -50,7 +50,7 @@
     "body": {
       "_addendum_e": "E2 one swirling sphere (fx_white core -> fx_bolt -> fx_swipe, outline rim 40%) + soft halo, flame tongues, embers, scorched smoking ground trail. Replaces the A-D shell stack and comet tail (Addendum D fix 1 void).",
       "spin_deg_s": 90.0,
-      "rim_alpha": 0.4,
+      "rim_alpha": 0.35,
       "core_col": "fx_white",
       "mid_col": "fx_bolt",
       "edge_col": "fx_swipe",
@@ -68,51 +68,59 @@
           1.6
         ]
       ],
-      "tongues": 8,
-      "tongue_life_ticks": 21,
-      "tongue_len_k": 2.0,
-      "tongue_wobble_wu": 1.4,
-      "tongue_scale": [
-        1.0,
-        0.3
-      ],
-      "tongue_size_k": 1.1,
-      "tongue_ramp": [
-        "fx_white",
-        "fx_bolt",
-        "fx_swipe"
-      ],
-      "tongue_alpha": 0.9,
-      "ember_every_ticks": 10,
-      "ember_life_ticks": 36,
-      "ember_wu": 0.8,
+      "tongues": 7,
+      "tongue_life_ticks": 24,
+      "tongue_alpha": 0.95,
+      "ember_every_ticks": 3,
+      "ember_life_ticks": 30,
+      "ember_wu": 0.6,
       "ember_cols": [
         "fx_bolt",
         "fx_swipe"
       ],
-      "ember_rise": 0.12,
-      "ember_back": 0.05,
-      "trail_every_ticks": 6,
-      "trail_r": 3.4,
+      "ember_rise": 0.08,
+      "ember_back": 0.15,
+      "trail_every_ticks": 4,
+      "trail_r": 3.0,
       "trail_col": "earth_dark",
       "trail_alpha": 0.7,
       "trail_life_ticks": 150,
-      "trail_pool": 24,
+      "trail_pool": 40,
       "fleck_count": 2,
       "fleck_col": "fx_swipe",
       "fleck_r": 0.9,
       "fleck_life_ticks": 48,
       "fleck_alpha": 0.9,
-      "smoke_every_ticks": 6,
-      "smoke_count": 3,
+      "smoke_every_ticks": 4,
+      "smoke_count": 2,
       "smoke_col": "fx_smoke",
-      "smoke_alpha": 0.35,
+      "smoke_alpha": 0.45,
       "smoke_life_ticks": 72,
       "smoke_rise": 0.1,
       "smoke_r": [
         1.6,
         4.0
-      ]
+      ],
+      "_addendum_f": "F2.1-4: spiral 3-4 band swirl into an off-centre white core with a flame-licked edge; 6+ long wavy 2-3 lobe tongues (fx_bolt root -> fx_swipe -> alpha 0, fx_white only < 15% life) 2.5-3 sphere widths; embers >= 0.5 WU, 5+ per ball; continuous charred strip + flecks + smoke wisps",
+      "swirl_bands": 3.5,
+      "core_off": [
+        0.22,
+        -0.16
+      ],
+      "core_r": 0.3,
+      "edge_lick": 0.12,
+      "tongue_len_diam": [
+        2.5,
+        3.0
+      ],
+      "tongue_width_k": 0.32,
+      "tongue_spread_rad": 0.45,
+      "tongue_lobes": 2.5,
+      "tongue_wave": 0.22,
+      "tongue_white_k": 0.15,
+      "ember_side": 0.12,
+      "trail_len_wu": 9.0,
+      "ember_min_px": 3.0
     },
     "impact": {
       "flash_ticks": 4,
@@ -175,32 +183,32 @@
     "full_ticks": 2,
     "life_ticks": 10,
     "rejitter_every": 3,
-    "subdiv": 5,
+    "subdiv": 6,
     "jitter_k": 0.15,
     "braid": true,
     "braid_w_k": 0.7,
     "branches": [
-      3,
-      5
+      2,
+      4
     ],
     "branch_at": [
       0.25,
       0.7
     ],
     "branch_deg": [
-      20.0,
-      45.0
+      15.0,
+      30.0
     ],
     "branch_len_k": [
-      0.15,
-      0.4
+      0.08,
+      0.18
     ],
     "branch_subdiv": 4,
     "branch_w_k": 0.6,
-    "core_wu": 0.5,
+    "core_wu": 0.35,
     "core_min_px": 2.0,
     "core_col": "fx_white",
-    "sheath_wu": 1.4,
+    "sheath_wu": 1.2,
     "sheath_min_px": 4.5,
     "sheath_col": "fx_arc_light",
     "sheath_edge_col": "fx_arc",
@@ -213,31 +221,26 @@
     "glow_ticks": 24,
     "glow": [
       [
-        "fx_arc_dark",
-        14.0,
-        0.45
-      ],
-      [
         "fx_arc_light",
-        7.0,
-        0.6
+        4.0,
+        0.75
       ]
     ],
     "strip_col": "fx_arc_dark",
     "strip_alpha": 0.25,
     "strip_r": 3.0,
     "strip_step_wu": 8.0,
-    "crater_r": 7.0,
+    "crater_r": 3.0,
     "crater_col": "earth_dark",
-    "crater_alpha": 0.8,
+    "crater_alpha": 0.9,
     "crater_cracks": 6,
     "crater_life_ticks": 180,
     "trench_r": 2.2,
     "trench_alpha": 0.4,
     "trench_step_wu": 6.0,
-    "smoke": 8,
+    "smoke": 7,
     "smoke_life_ticks": 90,
-    "smoke_alpha": 0.35,
+    "smoke_alpha": 0.5,
     "smoke_r": [
       1.6,
       4.5
@@ -249,7 +252,22 @@
     "spark_wu": 0.8,
     "spark_vel": 0.9,
     "caster_flash_ticks": 4,
-    "caster_flash_r": 4.0
+    "caster_flash_r": 4.0,
+    "_addendum_f": "F2.5-7: core 0.35 WU (2 px floor, capped by the sheath), sheath <= 1.2 WU total, 6-level midpoint path, 5-8 tapered branches with 1-3 sub-branches, fork + halo drawn without depth test above grass; crater >= 3 WU, fx_arc_light radial glow 4 WU, 6+ smoke wisps for 1.5 s",
+    "sub_branches": [
+      0,
+      0
+    ],
+    "sub_len_k": [
+      0.3,
+      0.5
+    ],
+    "sub_w_k": 0.4,
+    "sheath_max_wu": 1.2,
+    "core_max_k": 0.55,
+    "sheath_inner_k": 0.7,
+    "render_priority": 6,
+    "_addendum_h": "Owner 2026-10-28 (Addendum H notes): one jagged main bolt, 2-4 short forks hugging the stroke, no sub-branches/web; applies to Fireball Bomb lightning too"
   },
   "bananarang": {
     "height_wu": 7.0,
@@ -303,7 +321,10 @@
     "foreshorten_k": 0.83,
     "_long_axis": "B3 min size on the long axis: unscaled 140 deg chord 6.8 WU x sin(56 deg pitch) on screen",
     "_addendum_a": "A4.5 visual x1.6 (hit radius unchanged)",
-    "_addendum_e7": "E7.1 reverted to the Addendum A/B crescent (pre-fc52e04): fx_bolt body, earth_dark tips, outline rim, 8-step spin, dotted fx_bolt trail out, fx_white chevrons back, catch ring; no blade/spikes/edge, no ground shadow blob"
+    "_addendum_e7": "E7.1 reverted to the Addendum A/B crescent (pre-fc52e04): fx_bolt body, earth_dark tips, outline rim, 8-step spin, dotted fx_bolt trail out, fx_white chevrons back, catch ring; no blade/spikes/edge, no ground shadow blob",
+    "trail_dot_px": 4.0,
+    "chevron_min_px": 12.0,
+    "_addendum_f": "F2.9 dotted trail out and white chevrons back drawn without depth test at screen-size floors (dot 4 px, chevron 12 px)"
   },
   "canopy_slam": {
     "_addendum_e7": "E7.2 outline only: paired ring (outline under-stroke + dashed fx_slam line), no fill at any stage; shockwave = brighter ring 6 ticks, then 0.25 s fade; subtle cracks/dust/leaves; radius = gameplay 2 x (2r + 4)",
@@ -331,12 +352,14 @@
       "len_k": 0.35,
       "col": "outline",
       "alpha": 0.6,
-      "ticks": 21
+      "ticks": 36,
+      "hold_ticks": 20,
+      "mode": "solid"
     },
     "dust": {
       "amount": 16,
       "col": "fx_smoke",
-      "alpha": 0.3,
+      "alpha": 0.4,
       "vel": 24,
       "life_s": 0.33,
       "scale": [
@@ -354,7 +377,8 @@
       "vel": 30,
       "gravity": -150,
       "life_s": 0.4
-    }
+    },
+    "_addendum_f": "F2.8 tuning: cracks outline at 0.6 for 20 ticks then fade; dust peak 0.4. Ring unchanged."
   },
   "teleport": {
     "life_ticks": 14,

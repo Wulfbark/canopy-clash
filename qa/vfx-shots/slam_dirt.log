@@ -1,0 +1,6 @@
+[vfx] mud patches=1 first=(226.5209, 37.14479)
+[cast] tick=40 id=1 canopy_slam target=(241.000,55.000) cd_ready=640
+[slam] tick=52 id=1 at=(226.0000,55.0000)
+[hit] tick=52 slam src=1 target=2 dmg=10.000000 push=0.999931 dir=(1.0000,0.0000) hp=90.000000 dp=10.000000
+[slam] tick=52 id=1 self_damage=2.000 hp=98.000000
+[vfx] tick=52 slam at=(226.00,55.00)

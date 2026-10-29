@@ -154,6 +154,24 @@
         "slam_fade": 124
       },
       "_note": "Addendum D top-edge Lightning + Slam, caster near y 40 px"
+    },
+    "slam_dirt": {
+      "args": [
+        "--match-seed=7",
+        "--spell-demo=slam",
+        "--cam=226:60",
+        "--place=1:226:55,2:241:55"
+      ],
+      "range": [
+        40,
+        80
+      ],
+      "frames": {
+        "telegraph": 48,
+        "flight": 53,
+        "impact": 58
+      },
+      "_note": "Addendum F: slam cracks/dust readability on dirt/mud ground"
     }
   },
   "zoom": {
