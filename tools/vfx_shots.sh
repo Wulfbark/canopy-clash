@@ -21,7 +21,7 @@ for name0,c,res,suf in jobs:
     a,b=c["range"]
     cmd=["timeout","300",G,"--path",".","--rendering-driver","opengl3","--resolution",res,"--"]+C["common"]+c["args"]+[f"--shot-range={a}:{b}:{d}",f"--quit-after-ticks={b+1}"]
     log=subprocess.run(cmd,capture_output=True,text=True).stdout
-    open(f"{OUT}/{name}.log","w").write("\n".join(l for l in log.splitlines() if l.startswith(("[vfx]","[spell","[cast","[hit","[bomb","[slam"))) + "\n")
+    open(f"{OUT}/{name}.log","w").write("\n".join(l for l in log.splitlines() if l.startswith(("[vfx]","[spell","[cast","[hit","[bomb","[slam","[wu-ruler"))) + "\n")
     for state,t in c["frames"].items():
         src=f"{d}/t{t:04d}.png"
         if os.path.exists(src):

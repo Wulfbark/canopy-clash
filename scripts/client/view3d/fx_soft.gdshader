@@ -70,13 +70,17 @@ void fragment() {
 		float s = sin(cust.w); float co = cos(cust.w);
 		vec2 q = vec2(co * p.x + s * p.y, -s * p.x + co * p.y);
 		float u = (q.x + 1.0) * 0.5;                       // 0 root -> 1 tip
-		float yy = q.y - tongue_wave * sin(u * 9.0 + cust.y) * u - tongue_curve * sign(sin(cust.y * 3.7) + 0.01) * u * u;   // I2 curved tongue
+		// Steer: curling tongue (S-curl that sweeps back and licks to one side), soft alpha everywhere: no hard
+		// side edge, no quad-edge clip (radial fade before r = 1), white only as a soft tint near the root.
+		float side = sign(sin(cust.y * 3.7) + 0.01);
+		float yy = q.y - tongue_wave * sin(u * 9.0 + cust.y) * u - side * tongue_curve * (u * u + 0.35 * sin(u * 4.7 + cust.y * 0.5) * u);
 		float w = tongue_w * (1.0 - u * 0.85) * (0.75 + 0.25 * sin(u * 6.2832 * tongue_lobes + cust.y));
 		w *= smoothstep(0.0, 0.08, u);
-		if (u < 0.0 || u > 1.0 || abs(yy) > w) discard;
+		float ey = abs(yy) / max(w, 1e-4);
+		if (u < 0.0 || u > 1.0 || ey > 1.0 || r > 1.0) discard;
 		c = mix(c_mid.rgb, c_edge.rgb, smoothstep(0.15, 0.5, u));
-		if (cust.z < white_k && u < 0.25) c = c_core.rgb;
-		a *= (1.0 - smoothstep(0.45, 1.0, u)) * (1.0 - pow(abs(yy) / max(w, 1e-4), 3.0) * 0.5);
+		if (cust.z < white_k) c = mix(c_core.rgb, c, smoothstep(0.0, 0.25, u));
+		a *= (1.0 - smoothstep(0.45, 1.0, u)) * (1.0 - smoothstep(0.35, 1.0, ey)) * (1.0 - smoothstep(0.8, 1.0, r));
 	} else if (mode == 5) {
 		// Addendum K2 glow ring: clear over the crater (r < cust.y) so its earth-dark centre stays opaque,
 		// full alpha at the rim, fading to 0 at the quad edge with exponent cust.z.

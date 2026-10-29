@@ -29,7 +29,8 @@
     "lightning": {
       "args": [
         "--fixture-layout",
-        "--spell-demo=lightning"
+        "--spell-demo=lightning",
+        "--wu-ruler"
       ],
       "range": [
         40,
@@ -183,16 +184,18 @@
     "lightning_ground": {
       "args": [
         "--fixture-layout",
-        "--spell-demo=lightning_ground"
+        "--spell-demo=lightning_ground",
+        "--wu-ruler"
       ],
       "range": [
         40,
         132
       ],
       "frames": {
-        "impact": 43,
+        "impact": 42,
         "brighten": 45,
-        "smoke": 130
+        "crater": 50,
+        "smoke": 60
       }
     }
   },

@@ -316,11 +316,8 @@ func _spawn_fireball_pool(t: int) -> void:
 			_puff(t, int(B.ember_life_ticks), back + Vector3(rng.randf_range(-1.5, 1.5), rng.randf_range(-1, 1), rng.randf_range(-1.5, 1.5)),
 				WorldMap.to3(-d * float(B.ember_back) + sd) + Vector3(0, float(B.ember_rise), 0), [ew, ew * 0.7],
 				[col(String(B.ember_cols[t / int(B.ember_every_ticks) % 2]))], 1.0, "ember", 0.6)
-		if t % int(B.trail_every_ticks) == 0:
-			# F2.4 continuous charred strip: elongated ragged decals along the path, overlapping (spacing < length)
-			_decal(t, int(B.trail_life_ticks), c.pos - d * float(B.trail_len_wu) * 0.5, Vector2(float(B.trail_len_wu), float(B.trail_r)), -atan2(d.y, d.x), col(String(B.trail_col)), float(B.trail_alpha), 2, rng.randf() * 10.0, 0.0, "trail")
-			for k in int(B.fleck_count):
-				_decal(t, int(B.fleck_life_ticks), c.pos + Vector2(rng.randf_range(-2, 2), rng.randf_range(-2, 2)), Vector2.ONE * float(B.fleck_r), 0.0, col(String(B.fleck_col)), float(B.fleck_alpha), 0, 0.0, 1.0, "fleck", 0.02)
+		# Owner steer: no ground scar/strip/line under the fireball; only a small soft shadow right under the ball
+		_decal(t, 2, c.pos, Vector2.ONE * float(B.shadow_r), 0.0, col(String(B.shadow_col)), float(B.shadow_alpha), 0, 0.0, float(B.shadow_falloff), "shadow", 0.02)
 		if t % int(B.smoke_every_ticks) == 0:
 			for k in int(B.smoke_count):
 				_puff(t, int(B.smoke_life_ticks), WorldMap.to3(c.pos - d * 4.0 + Vector2(rng.randf_range(-2, 2), rng.randf_range(-2, 2)), 1.5),
@@ -437,9 +434,7 @@ func _fireball_impact(f: Dictionary, hit: bool) -> void:
 	if not hit: return
 	var ms := min_scale(Vector3.ZERO, 2.0 * hr, float(V.min_size.projectile_px))
 	bursts.append({"t0": t, "life": int(I.burst_ticks), "at": at3, "r0": hr * ms * float(I.burst_k[0]), "r1": hr * ms * float(I.burst_k[1])})
-	_decal(t, int(I.scorch_life_ticks), f.a, Vector2.ONE * float(I.scorch_r), rng.randf() * TAU, col(String(B.trail_col)), float(I.scorch_alpha), 2, rng.randf() * 10.0, 5.0, "scorch")
-	for k in 4:
-		_decal(t, int(B.fleck_life_ticks), f.a + Vector2(rng.randf_range(-5, 5), rng.randf_range(-5, 5)), Vector2.ONE * float(B.fleck_r), 0.0, col(String(B.fleck_col)), float(B.fleck_alpha), 0, 0.0, 1.0, "fleck", 0.02)
+	# owner steer: no impact scorch / flecks on the arena floor
 	_event(f, int(I.burst_ticks))   # log + key only; the burst lives in the sphere pool
 
 ## A2 + Addendum B1 min-screen-size rule (display only): px/WU is the TOP-EDGE value for the whole view
@@ -655,6 +650,12 @@ func _strip(st: SurfaceTool, pts3: Array, w0: float, w1: float, c0: Color, c1: C
 		for v in [[a + sa, ca], [b + sb, cb], [b - sb, cb], [a + sa, ca], [b - sb, cb], [a - sa, ca]]:
 			st.set_color(v[1]); st.add_vertex(v[0])
 
+## Owner steer O: the stroke is a straight line from the caster's hand height down to the strike point on the ground
+func _bolt_h(f: Dictionary, p: Vector2, h: float) -> float:
+	var ab: Vector2 = f.b - f.a
+	var u := clampf((p - (f.a as Vector2)).dot(ab) / maxf(ab.length_squared(), 1e-6), 0.0, 1.0)
+	return lerpf(h, float(V.lightning.impact_h), u)
+
 func _sync_bolts(t: int) -> void:
 	var L: Dictionary = V.lightning
 	bolts = bolts.filter(func(b): return t - int(b.start) < int(L.life_ticks) and t >= int(b.start))
@@ -676,7 +677,7 @@ func _sync_bolts(t: int) -> void:
 		var strands := bolt_strands(f.a, f.b, int(f.tick) * 31 + age / int(L.rejitter_every))
 		for pass_ in 3:   # outer sheath edge, sheath, white core (painter's order inside one mesh)
 			for s in strands:
-				var p3 := (s.pts as Array).map(func(p): return WorldMap.to3(p, h))
+				var p3 := (s.pts as Array).map(func(p): return WorldMap.to3(p, _bolt_h(f, p, h)))
 				var w := float(s.w)
 				if s.get("braid", false):   # M1 braided strand: thin bright line inside the sheath, core pass only
 					if pass_ == 2: _strip(st, p3, core_w * w, core_w * w, col(String(L.braid_col)), col(String(L.braid_col)), fwd)
@@ -708,7 +709,7 @@ func _lightning(f: Dictionary) -> void:
 	# ground glow under the impact and a faint strip along the line
 	# K2 blue-white glow ring from the crater rim out to glow_r (clear over the crater), then the white-hot centre flash
 	var gr := float(L.glow_r)
-	_decal(t, int(L.glow_ticks), f.b, Vector2.ONE * gr, 0.0, col(String(L.glow_col)), float(L.glow_alpha), 5, float(L.crater_r) * float(L.glow_inner_k) / gr, float(L.glow_falloff), "glow", float(L.glow_y), int(L.glow_hold_ticks))
+	_decal(t, int(L.glow_ticks), f.b, Vector2(gr, gr * float(L.glow_across_k)), -atan2(dir.y, dir.x), col(String(L.glow_col)), float(L.glow_alpha), 5, float(L.crater_r) * float(L.glow_inner_k) / gr, float(L.glow_falloff), "glow", float(L.glow_y), int(L.glow_hold_ticks))
 	_decal(t, int(L.white_ticks), f.b, Vector2.ONE * float(L.white_r), 0.0, col("fx_white"), float(L.white_alpha), 0, 0.0, float(L.white_falloff), "glow", float(L.glow_y) + 0.005, int(L.white_hold_ticks))
 	var ns := int(ceil(dist / float(L.strip_step_wu)))
 	for i in ns + 1:
@@ -718,19 +719,33 @@ func _lightning(f: Dictionary) -> void:
 	for i in range(1, nt + 1):
 		_decal(t, int(L.crater_life_ticks), f.a + line * float(i) / maxf(1.0, nt), Vector2(float(L.trench_r) * 1.6, float(L.trench_r)), -atan2(dir.y, dir.x), col(String(L.crater_col)), float(L.trench_alpha), 2, rng.randf() * 10.0, 0.0, "trench")
 	if true:   # J1 crater at every strike point (hit or end of range), display only
-		_decal(t, int(L.crater_life_ticks), f.b, Vector2.ONE * float(L.crater_r), rng.randf() * TAU, col(String(L.crater_col)), float(L.crater_alpha), 2, rng.randf() * 10.0, float(L.crater_cracks), "crater", float(L.crater_y))
-	var at3 := WorldMap.to3(f.b, h)
+		_decal(t, int(L.crater_life_ticks), f.b, Vector2(float(L.crater_r) * float(L.crater_along_k), float(L.crater_r) * float(L.crater_across_k)), -atan2(dir.y, dir.x), col(String(L.crater_col)), float(L.crater_alpha), 2, rng.randf() * 10.0, float(L.crater_cracks), "crater", float(L.crater_y))
+	var at3 := WorldMap.to3(f.b, float(L.impact_h))
 	for k in (int(L.smoke) if hit else int(L.smoke) / 2):
 		_puff(t, int(L.smoke_life_ticks), WorldMap.to3(f.b + Vector2(rng.randf_range(-3, 3), rng.randf_range(-3, 3)), 1.5), Vector3(rng.randf_range(-0.02, 0.02), float(L.smoke_rise), rng.randf_range(-0.02, 0.02)), L.smoke_r, [col("fx_smoke")], float(L.smoke_alpha), "smoke", 1.2)
 	# M2 impact-end flare (brighter end) + M3 sparks along the stroke, within spark_near_wu of the bolt
-	_puff(t, int(L.flare_ticks), WorldMap.to3(f.b, float(L.flare_y)), Vector3.ZERO, [float(L.flare_r), float(L.flare_r)], [col("fx_white")], float(L.flare_alpha), "halo", 1.2)
+	_puff(t, int(L.flare_ticks), at3, Vector3.ZERO, [float(L.flare_r), float(L.flare_r)], [col("fx_white")], float(L.flare_alpha), "halo", 1.2)
 	for k in int(L.stroke_sparks):
 		var u := rng.randf_range(0.3, 1.0)
 		var off := Vector2(rng.randf_range(-1, 1), rng.randf_range(-1, 1)).limit_length(float(L.spark_near_wu))
-		_puff(t, int(L.stroke_spark_ticks), WorldMap.to3(f.a + line * u + off, h + rng.randf_range(-0.5, 0.5)), Vector3.ZERO, [float(L.spark_wu), float(L.spark_wu) * 0.5], [col(String(L.spark_col))], 1.0, "spark", 0.6)
+		_puff(t, int(L.stroke_spark_ticks), WorldMap.to3(f.a + line * u + off, lerpf(h, float(L.impact_h), u) + rng.randf_range(-0.5, 0.5)), Vector3.ZERO, [float(L.spark_wu), float(L.spark_wu) * 0.5], [col(String(L.spark_col))], 1.0, "spark", 0.6)
 	for k in int(L.sparks):
 		var dv := Vector3(rng.randf_range(-1, 1), rng.randf_range(0.3, 1.0), rng.randf_range(-1, 1)).normalized() * float(L.spark_vel)
 		_puff(t, int(L.spark_life_ticks), at3, dv, [float(L.spark_wu), float(L.spark_wu) * 0.5], [col(String(L.spark_col))], 1.0, "spark", 0.6, 0.01)
+	# proof only (debug builds, --wu-ruler): log the screen px of a 1 WU ground grid around the strike point so the
+	# shot overlay / measurements use the real camera projection (tools/wu_ruler.py)
+	if OS.is_debug_build() and OS.get_cmdline_user_args().has("--wu-ruler") and is_inside_tree():
+		var cam := get_viewport().get_camera_3d()
+		if cam != null:
+			var mid: Vector2 = f.a + line * 0.5; var nn := dir.orthogonal()
+			var hm := lerpf(h, float(L.impact_h), 0.5)
+			var m0 := cam.unproject_position(WorldMap.to3(mid, hm)); var m1 := cam.unproject_position(WorldMap.to3(mid + nn * 10.0, hm))
+			print("[wu-ruler-h] vp=%d mid_px=%.2f,%.2f across_px_per_wu=%.3f dir_px=%.4f,%.4f" % [int(get_viewport().get_visible_rect().size.x), m0.x, m0.y, m0.distance_to(m1) / 10.0, (m1 - m0).normalized().x, (m1 - m0).normalized().y])
+			print("[wu-ruler] tick=%d impact=%.2f,%.2f dir=%.4f,%.4f vp=%d" % [t, f.b.x, f.b.y, dir.x, dir.y, int(get_viewport().get_visible_rect().size.x)])
+			for iy in range(-12, 13):
+				for ix in range(-12, 13):
+					var sp: Vector2 = cam.unproject_position(WorldMap.to3((f.b as Vector2) + Vector2(ix, iy), float(V.ground_y.decal)))
+					print("[wu-ruler] %d %d %.2f %.2f" % [ix, iy, sp.x, sp.y])
 
 # ---------- 6 Fireball Bomb ----------
 func _bomb(f: Dictionary) -> void:
