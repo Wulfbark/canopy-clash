@@ -265,14 +265,15 @@ func _pools() -> void:
 	var B: Dictionary = V.fireball.body
 	var q := QuadMesh.new(); q.size = Vector2(2, 2)
 	var sm := _soft_mat(true, 2)
-	sm.set_shader_parameter("rim_alpha", float(B.rim_alpha)); sm.set_shader_parameter("rim", col("outline"))
+	sm.set_shader_parameter("rim_alpha", float(B.rim_alpha)); sm.set_shader_parameter("rim", col(String(B.rim_col)))   # I2 no outline on the fireball
+	sm.set_shader_parameter("soft_edge", float(B.soft_edge)); sm.set_shader_parameter("core_heat", float(B.core_heat))
 	_fire_params(sm, B)
 	sm.set_shader_parameter("swirl_bands", float(B.swirl_bands)); sm.set_shader_parameter("core_off", Vector2(float(B.core_off[0]), float(B.core_off[1])))
 	sm.set_shader_parameter("core_r", float(B.core_r)); sm.set_shader_parameter("edge_lick", float(B.edge_lick))
 	sphere_mm = _pool_mm(q, sm, int(V.budget.max_projectiles) * 2)
 	var qm := _soft_mat(true, 1); _fire_params(qm, B)
 	qm.set_shader_parameter("tongue_w", float(B.tongue_width_k)); qm.set_shader_parameter("tongue_lobes", float(B.tongue_lobes))
-	qm.set_shader_parameter("tongue_wave", float(B.tongue_wave)); qm.set_shader_parameter("white_k", float(B.tongue_white_k))
+	qm.set_shader_parameter("tongue_wave", float(B.tongue_wave)); qm.set_shader_parameter("tongue_curve", float(B.tongue_curve)); qm.set_shader_parameter("white_k", float(B.tongue_white_k))
 	soft_mm = _pool_mm(q, qm, int(V.budget.soft_cap))
 	var nd := _soft_mat(true, int(V.lightning.render_priority))
 	var shn := Shader.new(); shn.code = (load(SH_SOFT) as Shader).code.replace("depth_draw_never", "depth_draw_never, depth_test_disabled")
@@ -380,7 +381,7 @@ func _sync_pools(t: int) -> void:
 	for b in bursts:
 		if ns >= smm.instance_count: break
 		var k := float(t - int(b.t0)) / float(b.life)
-		smm.set_instance_transform(ns, Transform3D(Basis().scaled(Vector3.ONE * lerpf(float(b.r0), float(b.r1), k)), b.at)); smm.set_instance_color(ns, Color.WHITE)
+		smm.set_instance_transform(ns, Transform3D(Basis().scaled(Vector3.ONE * lerpf(float(b.r0), float(b.r1), k)), b.at)); smm.set_instance_color(ns, Color(1, 1, 1, 1.0 - k * k))   # I2 swirl burst fades
 		smm.set_instance_custom_data(ns, Color(1, spin, 0, 0)); ns += 1
 	smm.visible_instance_count = ns; sphere_mm.visible = ns > 0
 	# soft quads: smoke first (drawn under), then halos/glows, tongues, embers/sparks
@@ -470,10 +471,16 @@ func _banana_body(c: Dictionary) -> Dictionary:
 	spin.scale = Vector3.ONE * float(B.mesh_scale)
 	var hull := mi(_banana_mesh(hr, float(B.hull_wu)), mat_a(col(String(B.hull_col)), 1.0, 0), spin, Vector3(0, -0.05, 0))
 	mi(_banana_mesh(hr), mat_a(Color.WHITE, 1.0, 1, true), spin)
+	# I4 dotted trail out: a fixed line of round dots behind the banana (screen-px floor, no depth test)
 	var dot := maxf(1.0, float(B.trail_dot_px) / ppw())
-	var tr := parts(self, WorldMap.to3(c.pos, float(B.height_wu)), int(B.trail_amount), float(B.trail_life_s), _ramp([B.trail_col, B.trail_col], 0.0), int(c.id), [0.0], 0.0, 0.0, Vector3.UP, [dot, dot], false, hr)
-	tr.material_override.shader = sh_a_nd; tr.material_override.render_priority = 3   # F2.9 dots drawn over grass
-	(tr.color_ramp as Gradient).set_color(0, Color(col(String(B.trail_col)), float(B.trail_alpha)))
+	var tr := MultiMeshInstance3D.new()
+	var tmm := MultiMesh.new(); tmm.transform_format = MultiMesh.TRANSFORM_3D
+	var dq := QuadMesh.new(); dq.size = Vector2.ONE * dot
+	tmm.mesh = dq; tmm.instance_count = int(B.trail_dots); tmm.visible_instance_count = 0
+	tr.multimesh = tmm
+	var dm := mat_nd(col(String(B.trail_col)), 3, true); dm.set_shader_parameter("circle", true); dm.set_shader_parameter("alpha", float(B.trail_alpha))
+	tr.material_override = dm; tr.set_meta("dots", 1)
+	_geo(tr, self)
 	var chev := MultiMeshInstance3D.new()
 	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D
 	var cm := _star_mesh(maxf(float(B.chevron_wu), float(B.chevron_min_px) / ppw()) / 2.0)   # F2.9 12 px floor
@@ -494,9 +501,17 @@ func _sync_projectiles(t: int) -> void:
 			var B2: Dictionary = V.bananarang
 			v.spin.scale = Vector3.ONE * banana_scale(float(V.min_size.projectile_px))
 			v.spin.rotation.y = float((int(c.age) / int(B2.spin_step_ticks)) % int(B2.spin_steps)) * TAU / float(B2.spin_steps)
-			v.trail.position = WorldMap.to3(c.pos, float(B2.height_wu))
 			var back: bool = c.leg != "out"
-			v.trail.emitting = not back
+			if not v.has("from"): v["from"] = c.pos
+			var od: Vector2 = c.dir if "dir" in c else Vector2.RIGHT
+			var trav: float = (c.pos as Vector2).distance_to(v.from)
+			var tmm: MultiMesh = v.trail.multimesh; var nd := 0
+			if not back:
+				for k in int(B2.trail_dots):
+					var dd := float(B2.trail_gap_wu) * (k + 1)
+					if dd > trav: break
+					tmm.set_instance_transform(nd, Transform3D(Basis(), WorldMap.to3(c.pos - od.normalized() * dd, float(B2.height_wu)))); nd += 1
+			tmm.visible_instance_count = nd; v.trail.visible = nd > 0
 			v.chev.visible = back
 			if back:
 				var to: Vector2 = (c.owner.pos - c.pos)
@@ -678,7 +693,7 @@ func _lightning(f: Dictionary) -> void:
 	_puff(t, int(L.caster_flash_ticks), WorldMap.to3(f.a + dir * 3.0, h), Vector3.ZERO, [float(L.caster_flash_r), float(L.caster_flash_r)], [col("fx_arc_light")], 0.9, "halo", 1.0)
 	# ground glow under the impact and a faint strip along the line
 	for gl in L.glow:
-		_decal(t, int(L.glow_ticks), f.b, Vector2.ONE * float(gl[1]), 0.0, col(String(gl[0])), float(gl[2]), 0, 0.0, 1.0, "glow", 0.03)
+		_decal(t, int(L.glow_ticks), f.b, Vector2.ONE * float(gl[1]), 0.0, col(String(gl[0])), float(gl[2]), 0, 0.0, float(L.glow_falloff), "glow", 0.012, int(L.glow_hold_ticks))   # I1 glow under the crater (ring of blue-white round it), holds, then fades to 0
 	var ns := int(ceil(dist / float(L.strip_step_wu)))
 	for i in ns + 1:
 		_decal(t, int(L.glow_ticks), f.a + line * float(i) / maxf(1.0, ns), Vector2.ONE * float(L.strip_r), 0.0, col(String(L.strip_col)), float(L.strip_alpha), 0, 0.0, 1.0, "glow", 0.02)
@@ -687,7 +702,7 @@ func _lightning(f: Dictionary) -> void:
 	for i in range(1, nt + 1):
 		_decal(t, int(L.crater_life_ticks), f.a + line * float(i) / maxf(1.0, nt), Vector2(float(L.trench_r) * 1.6, float(L.trench_r)), -atan2(dir.y, dir.x), col(String(L.crater_col)), float(L.trench_alpha), 2, rng.randf() * 10.0, 0.0, "trench")
 	if hit:
-		_decal(t, int(L.crater_life_ticks), f.b, Vector2.ONE * float(L.crater_r), rng.randf() * TAU, col(String(L.crater_col)), float(L.crater_alpha), 2, rng.randf() * 10.0, float(L.crater_cracks), "crater", 0.01)
+		_decal(t, int(L.crater_life_ticks), f.b, Vector2.ONE * float(L.crater_r), rng.randf() * TAU, col(String(L.crater_col)), float(L.crater_alpha), 2, rng.randf() * 10.0, float(L.crater_cracks), "crater", 0.025)
 	var at3 := WorldMap.to3(f.b, h)
 	for k in (int(L.smoke) if hit else int(L.smoke) / 2):
 		_puff(t, int(L.smoke_life_ticks), WorldMap.to3(f.b + Vector2(rng.randf_range(-3, 3), rng.randf_range(-3, 3)), 1.5), Vector3(rng.randf_range(-0.02, 0.02), float(L.smoke_rise), rng.randf_range(-0.02, 0.02)), L.smoke_r, [col("fx_smoke")], float(L.smoke_alpha), "smoke", 1.2)
@@ -697,34 +712,32 @@ func _lightning(f: Dictionary) -> void:
 
 # ---------- 6 Fireball Bomb ----------
 func _bomb(f: Dictionary) -> void:
+	# Addendum I5: no dark outlines and no opaque filled rings. Soft radial ground glow (orange outer -> yellow inner,
+	# alpha -> 0), a short white thunderclap flash billboard, one faint dashed fx_swipe outline ring for the blast area.
 	var B: Dictionary = V.fireball_bomb
 	var R := float(f.r)
-	var e := _event(f, int(B.scorch_ticks))
-	var yd := float(V.ground_y.decal)
-	var scorch := ring(e.root, f.a, float(B.scorch_r), mat_ring(col(String(B.scorch_col)), 1.0, 0.0, 1.0, -2), yd)
-	setp(scorch, "rim", col(String(B.scorch_rim_col))); scorch.set_meta("lod", 1)
-	var disk := ring(e.root, f.a, R, mat_ring(col("fx_white"), 1.0, 0.0, float(B.flash_alpha), -2), yd + 0.01)
-	var wave := ring(e.root, f.a, R, mat_ring(col(String(B.ring_col)), float(B.ring_thickness), 0.0, 1.0, -2), yd + 0.02)
+	var t := int(f.tick)
+	var e := _event(f, int(B.life_ticks))
 	var h := float(V.fireball.height_wu)
-	var pop := sphere(1.0, mat_a(col(String(B.pop_col)), 1.0, 1), e.root, WorldMap.to3(f.a, h))
-	var emb := parts(e.root, WorldMap.to3(f.a, h), int(B.ember_amount), float(B.ember_life_s), _ramp(B.ember_ramp), int(f.tick), B.ember_vel, float(B.ember_gravity), 90.0, Vector3.UP, [B.ember_scale, B.ember_scale])
-	var smk := parts(e.root, WorldMap.to3(f.a, h), int(B.smoke_amount), float(B.smoke_life_s), _ramp([B.smoke_col, B.smoke_col], 0.0), int(f.tick), [float(B.smoke_rise) / float(B.smoke_life_s)], 0.0, 30.0, Vector3.UP, B.smoke_scale, true, 0.0, 3)
+	var i := 0
+	for gl in B.glow:   # [col, r_k of R, alpha, ticks, falloff]
+		_decal(t, int(gl[3]), f.a, Vector2.ONE * R * float(gl[1]), 0.0, col(String(gl[0])), float(gl[2]), 0, 0.0, float(gl[4]), "glow", 0.03 + 0.005 * i); i += 1
+	_decal(t, int(B.scorch_ticks), f.a, Vector2.ONE * float(B.scorch_r), 0.0, col(String(B.scorch_col)), float(B.scorch_alpha), 0, 0.0, 1.0, "scorch", 0.0)
+	var fc: Array = (B.flash_cols as Array).map(func(c): return col(String(c)))
+	_puff(t, int(B.flash_ticks), WorldMap.to3(f.a, h), Vector3.ZERO, [float(B.flash_r[0]), float(B.flash_r[1])], fc, float(B.flash_alpha), "halo", float(B.flash_falloff))
+	var rc := col(String(B.ring_col))
+	var wave := ring(e.root, f.a, R, mat_ring(rc, float(B.ring_thickness), float(B.ring_dashes), float(B.ring_alpha), -2), float(V.ground_y.decal) + 0.04)
+	setp(wave, "rim", rc)   # no dark rim
+	var emb := parts(e.root, WorldMap.to3(f.a, h), int(B.ember_amount), float(B.ember_life_s), _ramp(B.ember_ramp), t, B.ember_vel, float(B.ember_gravity), 90.0, Vector3.UP, [B.ember_scale, B.ember_scale])
+	var smk := parts(e.root, WorldMap.to3(f.a, h), int(B.smoke_amount), float(B.smoke_life_s), _ramp([B.smoke_col, B.smoke_col], 0.0), t, [float(B.smoke_rise) / float(B.smoke_life_s)], 0.0, 30.0, Vector3.UP, B.smoke_scale, true, 0.0, 3)
 	(smk.color_ramp as Gradient).set_color(0, Color(col(String(B.smoke_col)), float(B.smoke_alpha)))
 	e.upd = func(age: int) -> void:
 		var life := int(B.life_ticks)
-		disk.visible = age <= int(B.flash_bolt_ticks)
-		setp(disk, "col", col("fx_white") if age <= int(B.flash_white_ticks) else col("fx_bolt"))
-		pop.visible = age < int(B.pop_ticks)
-		pop.scale = Vector3.ONE * lerpf(float(B.pop_r[0]), float(B.pop_r[1]), float(age) / float(B.pop_ticks))
-		setp(pop, "alpha", 1.0 - float(age) / float(B.pop_ticks))
+		var rt := int(B.ring_ticks)
 		wave.visible = age <= life
-		if age < int(B.ring_ticks): ring_r(wave, lerpf(float(B.ring_r_from), R, float(age) / float(B.ring_ticks))); setp(wave, "dashes", 0.0)
-		else:
-			ring_r(wave, R); setp(wave, "dashes", float(B.ring_dashes))
-			setp(wave, "alpha", 1.0 - float(age - int(B.ring_ticks)) / float(life - int(B.ring_ticks)))
+		ring_r(wave, lerpf(float(B.ring_r_from), R, minf(1.0, float(age) / float(rt))))
+		setp(wave, "alpha", float(B.ring_alpha) * (1.0 if age < rt else 1.0 - float(age - rt) / float(life - rt)))
 		if age > life: emb.visible = false; smk.visible = false
-		var steps := int(B.scorch_fade_steps)
-		setp(scorch, "dither", floor(float(age) / float(B.scorch_ticks) * steps) / steps)
 
 # ---------- 4 Canopy Slam (Addendum E7.2: outline only, no fill at any stage) ----------
 func slam_radius(p) -> float:   # display mirror of the gameplay radius (AMEND-S S6): mult x (2r + 4)
@@ -763,13 +776,14 @@ func _slam(f: Dictionary) -> void:
 	for k in int(C.count):   # subtle radial cracks (ground pool)
 		var a := TAU * (float(k) + rng.randf_range(-0.3, 0.3)) / float(C.count)
 		var len_ := R * float(C.len_k) * rng.randf_range(0.7, 1.0)
+		var r0 := R * float(C.from_k)   # I3 cracks start outside the slammer so the body never hides them
 		var d := Vector2(cos(a), sin(a))
-		_decal(t0, int(C.ticks), f.a + d * len_ * 0.5, Vector2(len_ * 0.5, float(C.w_wu)), -a, col(String(C.col)), float(C.alpha), 4, 0.0, 0.0, "crack", 0.01, int(C.hold_ticks))
+		_decal(t0, int(C.ticks), f.a + d * (r0 + len_ * 0.5), Vector2(len_ * 0.5, maxf(float(C.w_wu), float(C.min_px) / ppw()) * 0.5), -a, col(String(C.col)), float(C.alpha), 4, 0.0, 0.0, "crack", 0.01, int(C.hold_ticks))
 	var D: Dictionary = S.dust
 	for k in int(D.amount):   # dust: soft-pool puffs (1 shared draw for every slam), ring emit, outward
 		var a := TAU * (float(k) + rng.randf()) / float(D.amount)
 		var dv := Vector2(cos(a), sin(a))
-		_puff(t0, _ticks(float(D.life_s)), WorldMap.to3(f.a + dv * R * float(D.emit_k), 1.0), WorldMap.to3(dv * float(D.vel) / 60.0), [float(D.scale[0]) * 0.5, float(D.scale[1]) * 0.5], [col(String(D.col))], float(D.alpha), "dust", 1.2)
+		_puff(t0, _ticks(float(D.life_s)), WorldMap.to3(f.a + dv * R * float(D.emit_k), 1.0), WorldMap.to3(dv * float(D.vel) / 60.0), [maxf(float(D.scale[0]) * 0.5, float(D.min_px) * 0.5 / ppw()), maxf(float(D.scale[1]) * 0.5, float(D.min_px) * 0.5 / ppw())], [col(String(D.col))], float(D.alpha), "dust", float(D.falloff))
 	var Lf: Dictionary = S.leaf
 	parts(e.root, WorldMap.to3(f.a, 2.0), int(Lf.amount), float(Lf.life_s), _ramp(Lf.cols), t0, [Lf.vel], float(Lf.gravity), 35.0, Vector3.UP, [1.0, 1.0], true, 0.0, 3)
 	e.upd = func(age: int) -> void:
@@ -872,7 +886,7 @@ func _sync_mud() -> void:
 			var c2: Array = patch[k]
 			var s := ring(mud_root, c2[0] + Vector2(0.3, -0.25) * float(c2[1]), float(c2[1]) * float(M.sheen_r_k), sheen, y + 0.005)
 			s.scale = Vector3(1.6, 1, 1)
-	log_lines.append("[vfx] mud patches=%d first=%s" % [sim.spells.mud.size(), str(sim.spells.mud[0][0][0]) if sim.spells.mud.size() else "-"])
+	log_lines.append("[vfx] mud patches=%d first=%s circles=%s" % [sim.spells.mud.size(), str(sim.spells.mud[0][0][0]) if sim.spells.mud.size() else "-", str(sim.spells.mud)])
 
 func setp_m(m: ShaderMaterial, k: String, v) -> void: m.set_shader_parameter(k, v)
 
@@ -918,7 +932,9 @@ func budget() -> Dictionary:
 		if n is GeometryInstance3D and (n as GeometryInstance3D).layers == 0: continue
 		if n is CPUParticles3D:
 			draws += 1; particles += (n as CPUParticles3D).amount
-		elif n is GeometryInstance3D and n != mud_root: draws += 1
+		elif n is GeometryInstance3D and n != mud_root:
+			draws += 1
+			if n.has_meta("dots"): particles += (n as MultiMeshInstance3D).multimesh.visible_instance_count
 		for ch in n.get_children():
 			if ch != mud_root: stack.append(ch)
 	return {"draws": draws, "particles": particles + pool_particles}

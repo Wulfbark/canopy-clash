@@ -21,6 +21,9 @@ uniform float tongue_w = 0.32;
 uniform float tongue_lobes = 2.5;
 uniform float tongue_wave = 0.22;
 uniform float white_k = 0.15;
+uniform float soft_edge = 0.22;
+uniform float core_heat = 0.74;
+uniform float tongue_curve = 0.35;
 varying vec4 cust;
 varying vec4 icol;
 void vertex() {
@@ -41,19 +44,22 @@ void fragment() {
 		if (r > 1.0) discard;
 		a *= pow(1.0 - r, cust.z > 0.0 ? cust.z : 1.5);
 	} else if (mode == 1) {
+		// Addendum I2: painterly swirl, curling flame arms (low-frequency spiral, not a toothed cog) round an
+		// off-centre white-hot core; soft alpha edge, no outline (rim tinted with a flame colour).
 		float ang = atan(p.y, p.x) + cust.y;
-		float edge = 0.84 + edge_lick * (0.6 * sin(5.0 * ang + cust.y * 2.0) + 0.4 * sin(11.0 * ang - cust.y * 3.0));
+		float arm = 0.5 + 0.5 * sin(swirl_bands * ang - r * 5.5);
+		float edge = 0.7 + edge_lick * arm;
 		if (r > edge) discard;
 		vec2 pc = p - core_off;
 		float rc = length(pc);
 		float ac = atan(pc.y, pc.x) + cust.y;
-		float band = fract(rc * swirl_bands * 0.9 - ac / 6.2832);   // logarithmic-ish spiral around the off-centre core
-		float depth = clamp(rc / 1.1, 0.0, 1.0);
-		c = depth < 0.45 ? (band < 0.5 ? c_core.rgb : c_mid.rgb) : (band < 0.5 ? c_mid.rgb : c_edge.rgb);
-		if (depth > 0.8) c = c_edge.rgb;
+		float band = 0.5 + 0.5 * sin(swirl_bands * ac - rc * 7.0);
+		float heat = clamp(1.0 - rc / 1.05 + (band - 0.5) * 0.45, 0.0, 1.0);
+		c = heat > core_heat ? c_core.rgb : (heat > 0.36 ? c_mid.rgb : c_edge.rgb);
 		if (rc < core_r) c = c_core.rgb;
-		if (r > edge - 0.1) c = mix(c, rim.rgb, rim_alpha);
-		a = 1.0;
+		float e = clamp((edge - r) / max(soft_edge, 1e-3), 0.0, 1.0);
+		if (e < 0.35) c = mix(c, rim.rgb, rim_alpha);
+		a = icol.a * smoothstep(0.0, 1.0, e);
 	} else if (mode == 2) {
 		float ang = atan(p.y, p.x);
 		float n = 0.86 + 0.08 * sin(ang * 7.0 + cust.y) + 0.05 * sin(ang * 13.0 + cust.y * 2.3);
@@ -64,7 +70,7 @@ void fragment() {
 		float s = sin(cust.w); float co = cos(cust.w);
 		vec2 q = vec2(co * p.x + s * p.y, -s * p.x + co * p.y);
 		float u = (q.x + 1.0) * 0.5;                       // 0 root -> 1 tip
-		float yy = q.y - tongue_wave * sin(u * 9.0 + cust.y) * u;
+		float yy = q.y - tongue_wave * sin(u * 9.0 + cust.y) * u - tongue_curve * sign(sin(cust.y * 3.7) + 0.01) * u * u;   // I2 curved tongue
 		float w = tongue_w * (1.0 - u * 0.85) * (0.75 + 0.25 * sin(u * 6.2832 * tongue_lobes + cust.y));
 		w *= smoothstep(0.0, 0.08, u);
 		if (u < 0.0 || u > 1.0 || abs(yy) > w) discard;

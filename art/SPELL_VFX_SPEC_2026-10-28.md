@@ -564,3 +564,22 @@ All performance, palette, and outline rules from prior addenda still apply: use 
 ### H4. Scope
 - Fireball, Slam, Bananarang and Teleport are unchanged unless they reuse the old busy lightning mesh (if so, swap to the condensed bolt).
 - H supersedes only the Lightning branch-count / scatter density in Addendum F; the jagged path and painterly look remain.
+
+## Addendum I — Post F/G/H audit (2026-10-28)
+
+### I1. Rulings
+1. **Lightning core/sheath:** cap the core at 0.55× the sheath; the sheath has a hard maximum of 1.2 WU.
+2. **Lightning halos and sparks:** keep them in a separate pool rendered above grass (+1 draw), within budget. If the 8-player peak requires trimming, trim Teleport particles before Lightning.
+3. **Slam on dirt:** provide a centred-on-dirt shot during the cracks/dust window, plus a grayscale version.
+4. **Bomb rings and spell outlines:** remove dark outlines and opaque fills from Bomb rings. The no-outlines-on-spells rule applies to all spells.
+
+### I2. Fixes
+- **I1 Lightning:** make one coherent single stroke; do not double it with parallel core/sheath geometry. The impact must show a crater at least 3 WU across, a 4 WU glow, and smoke wisps. Re-shoot `lightning_impact` and `topedge2_lightning` with the strike on screen.
+- **I2 Fireball:** replace the cog/sunburst with a painterly swirl of curling bands and an off-centre white-hot core. Use long curved tongues 2.5–3 sphere diameters long, at least 5 visible embers, and a continuous ragged char strip with rising smoke. The impact must read as swirling flame, not a cog.
+- **I3 Slam:** retain a faint outline that is never filled. Make cracks at alpha 0.6 and dust at alpha 0.4 readable in impact frames.
+- **I4 Bananarang:** make the brown tips and dotted outbound trail readable at 12 px. Keep the projectile a smooth banana with no spikes or blade edge.
+- **I5 Bomb:** use no outline and no opaque filled rings. Use a soft radial orange-to-yellow falloff to alpha 0, with at most one faint ring at approximately 30–40% alpha for the blast area.
+- **I6 Re-shoots:** `lightning_impact`, `topedge2_lightning`, `fireball_flight`, `fireball_impact`, `slam_impact` (crack window), `slam_dirt` (full dirt + grayscale), `bananarang_flight`, and `bomb_impact`.
+
+### I3. Budget
+The 40-draw / 366-particle budget is accepted.

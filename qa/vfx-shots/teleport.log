@@ -1,4 +1,4 @@
-[vfx] mud patches=0 first=-
+[vfx] mud patches=0 first=- circles=[]
 [cast] tick=40 id=1 teleport target=(300.000,180.000) cd_ready=1000
 [cast] tick=40 id=1 teleport -> (300.0000,180.0000) kb=0.0000
 [vfx] tick=40 teleport at=(300.00,300.00)

@@ -8,9 +8,11 @@ python3 - "$G" "$T" "$OUT" <<'PY'
 import json,subprocess,sys,shutil,os
 G,T,OUT=sys.argv[1:4]; C=json.load(open("tools/vfx_shots.json"))
 from PIL import Image
-def zoom(src,dst):
+def zoom(src,dst,zc=None):
     im=Image.open(src); W,H=im.size; fw,fh=C["zoom"]["crop_frac"]; w,h=int(W*fw),int(H*fh)
-    box=((W-w)//2,(H-h)//2,(W-w)//2+w,(H-h)//2+h); k=C["zoom"]["scale"]
+    cx,cy=(int(W*zc[0]),int(H*zc[1])) if zc else (W//2,H//2)   # optional per-plan zoom centre (Addendum I1 top-edge strike)
+    x0=min(max(cx-w//2,0),W-w); y0=min(max(cy-h//2,0),H-h)
+    box=(x0,y0,x0+w,y0+h); k=C["zoom"]["scale"]
     im.crop(box).resize((w*k,h*k),Image.NEAREST).save(dst)
 jobs=[(n,c,"1280x720","") for n,c in C["spells"].items()]+[(n,C["spells"][n],C["extra"]["small_res"]["res"],"_"+C["extra"]["small_res"]["res"]) for n in C["extra"]["small_res"]["spells"]]
 for name0,c,res,suf in jobs:
@@ -23,7 +25,7 @@ for name0,c,res,suf in jobs:
     for state,t in c["frames"].items():
         src=f"{d}/t{t:04d}.png"
         if os.path.exists(src):
-            shutil.copy(src,f"{OUT}/{name}_{state}.png"); zoom(src,f"{OUT}/{name}_{state}_zoom.png")
+            shutil.copy(src,f"{OUT}/{name}_{state}.png"); zoom(src,f"{OUT}/{name}_{state}_zoom.png",c.get("zoom_center"))
             if name in C["extra"]["grayscale"]:
                 Image.open(src).convert("L").save(f"{OUT}/{name}_{state}_gray.png"); Image.open(f"{OUT}/{name}_{state}_zoom.png").convert("L").save(f"{OUT}/{name}_{state}_zoom_gray.png")
             print(f"[vfx-shot] {OUT}/{name}_{state}.png tick={t}")

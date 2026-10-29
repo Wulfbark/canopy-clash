@@ -1,4 +1,4 @@
-[vfx] mud patches=0 first=-
+[vfx] mud patches=0 first=- circles=[]
 [cast] tick=40 id=1 fireball target=(300.000,390.000) cd_ready=328
 [cast] tick=58 id=1 fireball spawned at (300.000,300.000) dir=(0.0000,1.0000)
 [cast] tick=70 id=1 lightning target=(300.000,346.680) cd_ready=1060

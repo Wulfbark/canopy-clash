@@ -1,4 +1,4 @@
-[vfx] mud patches=0 first=-
+[vfx] mud patches=0 first=- circles=[]
 [cast] tick=40 id=1 bananarang target=(390.000,300.000) cd_ready=1000
 [cast] tick=58 id=1 bananarang spawned at (300.000,300.000) dir=(1.0000,0.0000)
 [vfx] tick=186 bananarang_catch at=(300.00,300.00)

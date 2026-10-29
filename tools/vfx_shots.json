@@ -36,7 +36,7 @@
       "frames": {
         "telegraph": 41,
         "flight": 42,
-        "impact": 44
+        "impact": 54
       }
     },
     "bananarang": {
@@ -148,19 +148,23 @@
         125
       ],
       "frames": {
-        "lightning": 42,
+        "lightning": 44,
         "slam_telegraph": 106,
         "slam_impact": 113,
         "slam_fade": 124
       },
-      "_note": "Addendum D top-edge Lightning + Slam, caster near y 40 px"
+      "_note": "Addendum D top-edge Lightning + Slam, caster near y 40 px",
+      "zoom_center": [
+        0.42,
+        0.06
+      ]
     },
     "slam_dirt": {
       "args": [
-        "--match-seed=7",
+        "--match-seed=15",
         "--spell-demo=slam",
-        "--cam=226:60",
-        "--place=1:226:55,2:241:55"
+        "--cam=246:213",
+        "--place=1:246:213,2:261:213"
       ],
       "range": [
         40,
@@ -171,7 +175,7 @@
         "flight": 53,
         "impact": 58
       },
-      "_note": "Addendum F: slam cracks/dust readability on dirt/mud ground"
+      "_note": "Addendum I6: slam centred on the largest mud circle (seed 15, centre (246,213) r 19.5 WU) so cracks and dust sit on dirt; the gameplay ring radius exceeds the patch"
     }
   },
   "zoom": {
@@ -196,7 +200,8 @@
       "bananarang",
       "slam",
       "topedge",
-      "topedge2"
+      "topedge2",
+      "slam_dirt"
     ]
   }
 }
