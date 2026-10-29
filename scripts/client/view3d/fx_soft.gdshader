@@ -77,6 +77,11 @@ void fragment() {
 		c = mix(c_mid.rgb, c_edge.rgb, smoothstep(0.15, 0.5, u));
 		if (cust.z < white_k && u < 0.25) c = c_core.rgb;
 		a *= (1.0 - smoothstep(0.45, 1.0, u)) * (1.0 - pow(abs(yy) / max(w, 1e-4), 3.0) * 0.5);
+	} else if (mode == 5) {
+		// Addendum K2 glow ring: clear over the crater (r < cust.y) so its earth-dark centre stays opaque,
+		// full alpha at the rim, fading to 0 at the quad edge with exponent cust.z.
+		if (r > 1.0 || r < cust.y) discard;
+		a *= pow(1.0 - (r - cust.y) / max(1.0 - cust.y, 1e-4), cust.z);
 	} else {
 		if (abs(p.x) > 1.0 || abs(p.y) > 1.0) discard;
 	}

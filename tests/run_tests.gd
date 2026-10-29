@@ -1622,7 +1622,7 @@ func t_spell_vfx() -> void:
 	check("T-VFX-E-fireball-swirl", String(FB.core_col) == "fx_white" and String(FB.mid_col) == "fx_bolt" and String(FB.edge_col) == "fx_swipe" and int(FB.tongues) >= 6 and int(FB.trail_pool) >= 24 and not FB.has("comet") and not FB.has("shell_r"))
 	var LF: Dictionary = V.lightning
 	check("T-VFX-F-lightning-widths", float(LF.sheath_max_wu) <= 1.2 and float(LF.sheath_wu) <= 1.2 and is_equal_approx(float(LF.core_wu), 0.35) and int(LF.subdiv) == 6 and int(LF.branches[0]) == 2 and int(LF.branches[1]) == 4 and int(LF.sub_branches[1]) == 0 and float(LF.branch_len_k[1]) <= 0.2)
-	check("T-VFX-F-lightning-crater-glow-smoke", float(LF.crater_r) >= 3.0 and is_equal_approx(float(LF.glow[0][1]), 4.0) and String(LF.glow[0][0]) == "fx_arc_light" and int(LF.smoke) >= 6 and int(LF.smoke_life_ticks) >= 90)
+	check("T-VFX-F-lightning-crater-glow-smoke", float(LF.crater_r) * 2.0 * 0.86 >= 3.0 and float(LF.glow_r) >= 4.0 and String(LF.glow_col) == "fx_arc_light" and int(LF.smoke) >= 6 and int(LF.smoke_life_ticks) >= 90)
 	check("T-VFX-F-fireball-tongues-embers", int(FB.tongues) >= 6 and float(FB.tongue_len_diam[0]) >= 2.5 and float(FB.tongue_len_diam[1]) <= 3.0 and float(FB.ember_wu) >= 0.5 and float(FB.tongue_white_k) <= 0.15 and float(FB.rim_alpha) >= 0.3 and float(FB.rim_alpha) <= 0.4)
 	check("T-VFX-F-slam-cracks-dust", int(V.canopy_slam.cracks.hold_ticks) == 20 and is_equal_approx(float(V.canopy_slam.cracks.alpha), 0.6) and is_equal_approx(float(V.canopy_slam.dust.alpha), 0.4))
 	check("T-VFX-F-banana-floors", float(V.bananarang.chevron_min_px) >= 12.0 and float(V.bananarang.trail_dot_px) >= 4.0)
@@ -1634,7 +1634,7 @@ func t_spell_vfx() -> void:
 	check("T-VFX-I-slam-readable", float(V.canopy_slam.cracks.min_px) >= 2.0 and float(V.canopy_slam.dust.min_px) > 0.0 and is_equal_approx(float(V.canopy_slam.cracks.alpha), 0.6) and is_equal_approx(float(V.canopy_slam.dust.alpha), 0.4))
 	check("T-VFX-I-banana-tips-dots", float(V.bananarang.tip_wu) >= 2.0 and int(V.bananarang.trail_dots) >= 4 and float(V.bananarang.trail_dot_px) >= 4.0 and not V.bananarang.has("spike_col"))
 	check("T-VFX-I-teleport-trim", int(V.teleport.out.particles) <= 5)
-	check("T-VFX-J-lightning-impact", float(V.lightning.crater_r) * 2.0 * 0.86 >= 3.0 and is_equal_approx(float(V.lightning.glow[0][1]), 4.0) and absf(float(V.lightning.glow[0][2]) - 0.5) <= 0.1 and float(V.lightning.glow_y) > float(V.lightning.crater_y) and float(V.lightning.smoke_life_ticks) / 60.0 >= 1.5)
+	check("T-VFX-K-lightning-crater-glow", float(V.lightning.crater_r) * 2.0 * 0.86 >= 3.0 and is_equal_approx(float(V.lightning.glow_r), 5.0) and float(V.lightning.glow_alpha) >= 0.6 and is_equal_approx(float(V.lightning.white_r), 1.8) and absf(float(V.lightning.white_alpha) - 0.7) <= 0.05 and int(V.lightning.white_hold_ticks) == 6 and float(V.lightning.glow_inner_k) < 1.0 and float(V.lightning.glow_y) > float(V.lightning.crater_y) and float(V.lightning.smoke_life_ticks) / 60.0 >= 1.5)
 	check("T-VFX-E-banana-revert", String(V.bananarang.col) == "fx_bolt" and String(V.bananarang.tip_col) == "earth_dark" and String(V.bananarang.hull_col) == "outline" and not V.bananarang.has("size_k") and not V.bananarang.has("spike_col") and not V.bananarang.has("blob_col") and int(V.bananarang.spin_steps) == 8 and fx.banana_scale(16.0) <= 2.5 and fx.banana_scale(16.0) >= 1.6)
 	var SR: Dictionary = V.canopy_slam.ring
 	var sl_sh := FileAccess.get_file_as_string("res://scripts/client/view3d/fx_slam_ring.gdshader")

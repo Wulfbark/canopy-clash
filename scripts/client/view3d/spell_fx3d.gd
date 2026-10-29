@@ -692,8 +692,10 @@ func _lightning(f: Dictionary) -> void:
 		_puff(t, int(L.life_ticks), WorldMap.to3(f.a + line * float(i) / maxf(1.0, n), h), Vector3.ZERO, [float(L.halo_r), float(L.halo_r)], [col(String(L.halo_col))], float(L.halo_alpha), "halo", 1.0)
 	_puff(t, int(L.caster_flash_ticks), WorldMap.to3(f.a + dir * 3.0, h), Vector3.ZERO, [float(L.caster_flash_r), float(L.caster_flash_r)], [col("fx_arc_light")], 0.9, "halo", 1.0)
 	# ground glow under the impact and a faint strip along the line
-	for gl in L.glow:
-		_decal(t, int(L.glow_ticks), f.b, Vector2.ONE * float(gl[1]), 0.0, col(String(gl[0])), float(gl[2]), 0, 0.0, float(L.glow_falloff), "glow", float(L.glow_y), int(L.glow_hold_ticks))   # I1 glow under the crater (ring of blue-white round it), holds, then fades to 0
+	# K2 blue-white glow ring from the crater rim out to glow_r (clear over the crater), then the white-hot centre flash
+	var gr := float(L.glow_r)
+	_decal(t, int(L.glow_ticks), f.b, Vector2.ONE * gr, 0.0, col(String(L.glow_col)), float(L.glow_alpha), 5, float(L.crater_r) * float(L.glow_inner_k) / gr, float(L.glow_falloff), "glow", float(L.glow_y), int(L.glow_hold_ticks))
+	_decal(t, int(L.white_ticks), f.b, Vector2.ONE * float(L.white_r), 0.0, col("fx_white"), float(L.white_alpha), 0, 0.0, float(L.white_falloff), "glow", float(L.glow_y) + 0.005, int(L.white_hold_ticks))
 	var ns := int(ceil(dist / float(L.strip_step_wu)))
 	for i in ns + 1:
 		_decal(t, int(L.glow_ticks), f.a + line * float(i) / maxf(1.0, ns), Vector2.ONE * float(L.strip_r), 0.0, col(String(L.strip_col)), float(L.strip_alpha), 0, 0.0, 1.0, "glow", 0.02)

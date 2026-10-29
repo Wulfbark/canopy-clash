@@ -1,4 +1,4 @@
-[ac50] baseline=1683a51 head=5e2f3f2 per_tick_lines=18531
+[ac50] baseline=1683a51 head=7202666 per_tick_lines=18531
 [ac50] base shrink_water FINAL ticks=3043 eee790ff91e532ff38ea8482e2ea23524704e606fb0b4d8099918fb3a27fc7ab
 [ac50] base select_ac30 FINAL ticks=32 picks=["kip", "sage", "brutus", "patch", "tuck", "boulder", "cinder", "flick"] f69f46d0d592ff34cee9c72acb5960797eb4a5d699c1d572747cb06c037d4107
 [ac50] base large_seeded FINAL ticks=4000 34e462b077dbcbec9e52c64e1dd1bb8fc13131276d23ad5cee1ac66bfdd0a4f3
@@ -9,5 +9,5 @@
 [ac50] head bot8 FINAL ticks=11452 e96364aceec913d80739d5d6e1dace85209134d5a33b6f702cffdf328cf815d2
 [ac50] every per-tick hash identical PASS (head with mud forced to 0 patches: movement unchanged vs base)
 [ac50-g4] large_seeded mud-on vs tools/ac50_g4_mud_baseline.log: every per-tick hash identical (89e482e9c04d701685039aae376f1c648c9b4ccb4a31d4973be13ff00817567f) PASS
-[ac51] freeze not enforced on this branch (tools/ci_checks.json ac51_freeze=false; gameplay changes are intended): diff ' 10 files changed, 1155 insertions(+), 19 deletions(-)' REPORTED
+[ac51] freeze not enforced on this branch (tools/ci_checks.json ac51_freeze=false; gameplay changes are intended): diff ' 10 files changed, 1163 insertions(+), 19 deletions(-)' REPORTED
 [ac51] data/ui_layout.json vs base: added=['camera3d', 'elimination_view', 'spells_view'] changed=['select'] REPORTED (freeze not enforced on this branch)

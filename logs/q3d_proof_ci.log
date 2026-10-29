@@ -1,13 +1,13 @@
 [client3d] 3d resources preloaded behind select screen global_tick=0 select_tick=0 scenes=18 arena3d_instanced=false
 [client3d] arena3d instanced select_tick=4 sel_visible=true
 [client3d] renderer=llvmpipe (LLVM 19.1.7, 256 bits) method=gl_compatibility camera=perspective fov=70.0(horizontal) fov_v=43.00 keep=0 pitch=56.0 yaw=0 roll=0 dist=457.007 sun_az=135 sun_el=50 shadows=true window=(1920, 1080) logical=(640.0, 360.0)
-[proj] tick=2 look=(176.000,180.000) camera3d_vs_worldmap_max_px=0.000088 footprint=[(-259.7693, -115.6685), (611.7693, -115.6685), (428.8312, 351.5453), (-76.83121, 351.5453)]
-[shot] saved /tmp/tmp.9XQaBa9KQv/run1.png
+[proj] tick=1 look=(176.000,180.000) camera3d_vs_worldmap_max_px=0.000088 footprint=[(-259.7693, -115.6685), (611.7693, -115.6685), (428.8312, 351.5453), (-76.83121, 351.5453)]
+[shot] saved /tmp/tmp.8ax5ifDQiO/run1.png
 [client3d] 3d resources preloaded behind select screen global_tick=0 select_tick=0 scenes=18 arena3d_instanced=false
 [client3d] arena3d instanced select_tick=4 sel_visible=true
 [client3d] renderer=llvmpipe (LLVM 19.1.7, 256 bits) method=gl_compatibility camera=perspective fov=70.0(horizontal) fov_v=43.00 keep=0 pitch=56.0 yaw=0 roll=0 dist=457.007 sun_az=135 sun_el=50 shadows=true window=(1920, 1080) logical=(640.0, 360.0)
 [proj] tick=1 look=(176.000,180.000) camera3d_vs_worldmap_max_px=0.000088 footprint=[(-259.7693, -115.6685), (611.7693, -115.6685), (428.8312, 351.5453), (-76.83121, 351.5453)]
-[shot] saved /tmp/tmp.9XQaBa9KQv/run2.png
+[shot] saved /tmp/tmp.8ax5ifDQiO/run2.png
 [img-tol] consecutive_runs pixels=2073600 over8=0 (0.000%) max_diff=0 tol=99.5%@8,max64 PASS
 [img-tol] golden_vs_ci_info pixels=2073600 over8=7079 (0.341%) max_diff=255 tol=99.5%@8,max64 FAIL
 [img-tol] golden differs on this GL stack (informational, not gating)

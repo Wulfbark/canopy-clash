@@ -599,3 +599,21 @@ The 40-draw / 366-particle budget is accepted.
 - **J5 (optional):** Re-shoot `fireball_flight` with no occlusion to confirm the swirl bands.
 
 I1–I6 otherwise stand. Slam, Bananarang, Bomb and Fireball (except optional J5) passed at 5e2f3f2.
+
+## Addendum K — Lightning crater + glow (post J audit, 2026-10-29)
+
+### K0. J re-audit at 7202666
+- Bolt: PASS. Smoke: PASS.
+- Crater: FAIL (reads ~2.7 WU, not the claimed 3.5 WU).
+- Glow: FAIL (blue-white glow not visible).
+- Fireball flight: ACCEPTED. Slam, Bananarang and Bomb stand.
+
+**Halo ruling:** a ~0.5 WU visible halo is REJECTED as insufficient. The glow must read as electric.
+
+### K1–K4. Fixes
+- **K1:** Crater 3 WU across, opaque earth-dark centre, ragged edge, visible on every strike.
+- **K2:** Blue-white glow radius **5 WU** (exception to the prior 4 WU). Alpha ≥0.6 at the crater rim, fading to 0 at 5 WU, drawn above crater and grass. White-hot centre r 1.8 WU, alpha ~0.7 for ticks 0–6.
+- **K3:** Brighten ticks 43–45 must show the glow; blue-white pixels (B>200, R>150) cover a ring at least 3 WU wide past the crater rim.
+- **K4:** Re-shoot `lightning_ground_brighten` and `lightning_ground_impact` with bolt + flash + crater + glow in frame. Optional: a clean `fireball_flight`.
+
+Once K passes, GAD can give full sign-off on the Canopy Clash spells.
