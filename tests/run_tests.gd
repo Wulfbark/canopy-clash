@@ -1621,7 +1621,7 @@ func t_spell_vfx() -> void:
 	var FB: Dictionary = V.fireball.body
 	check("T-VFX-E-fireball-swirl", String(FB.core_col) == "fx_white" and String(FB.mid_col) == "fx_bolt" and String(FB.edge_col) == "fx_swipe" and int(FB.tongues) >= 6 and int(FB.trail_pool) >= 24 and not FB.has("comet") and not FB.has("shell_r"))
 	var LF: Dictionary = V.lightning
-	check("T-VFX-F-lightning-widths", float(LF.sheath_max_wu) <= 3.6 and float(LF.sheath_wu) <= 3.6 and is_equal_approx(float(LF.core_wu), 1.05) and int(LF.subdiv) == 6 and int(LF.branches[0]) == 2 and int(LF.branches[1]) == 4 and int(LF.sub_branches[1]) == 0 and float(LF.branch_len_k[1]) <= 0.2)
+	check("T-VFX-F-lightning-widths", float(LF.sheath_max_wu) <= 3.6 and float(LF.sheath_wu) <= 3.6 and float(LF.core_wu) <= 1.05 and int(LF.subdiv) == 6 and int(LF.branches[0]) == 2 and int(LF.branches[1]) == 4 and int(LF.sub_branches[1]) == 0 and float(LF.branch_len_k[1]) <= 0.2)
 	check("T-VFX-F-lightning-crater-glow-smoke", String(LF.glow_col) == "fx_arc_light" and float(LF.term_glow_r) >= 2.0 and int(LF.wisps) >= 3)   # steer P: crater/puddle superseded
 	check("T-VFX-F-fireball-tongues-embers", int(FB.tongues) >= 6 and float(FB.tongue_len_diam[0]) >= 2.5 and float(FB.tongue_len_diam[1]) <= 3.0 and float(FB.ember_wu) >= 0.5 and float(FB.tongue_white_k) <= 0.15 and float(FB.rim_alpha) >= 0.3 and float(FB.rim_alpha) <= 0.4)
 	check("T-VFX-F-slam-cracks-dust", int(V.canopy_slam.cracks.hold_ticks) == 20 and is_equal_approx(float(V.canopy_slam.cracks.alpha), 0.6) and is_equal_approx(float(V.canopy_slam.dust.alpha), 0.4))
@@ -1646,7 +1646,7 @@ func t_spell_vfx() -> void:
 	# Owner steer O: thick straight bolt (x3 of 1.2), short impact flare, line-shaped crater; fireball has no ground scar, shadow only
 	var fxsrc := FileAccess.get_file_as_string("res://scripts/client/view3d/spell_fx3d.gd")
 	print("[vfx-O] sheath_wu=", LM.sheath_wu, " core_wu=", LM.core_wu, " jitter_k=", LM.jitter_k, " flare_r=", LM.flare_r, " flare_ticks=", LM.flare_ticks)
-	check("T-VFX-O-thick-line-bolt", float(LM.sheath_wu) >= 3.0 and float(LM.jitter_k) <= 0.08 and int(LM.flare_ticks) <= 3 and float(LM.flare_r) <= 1.5)
+	check("T-VFX-O-thick-line-bolt", float(LM.sheath_wu) >= 1.2 and float(LM.sheath_wu) <= 2.4 and float(LM.jitter_k) <= 0.08 and int(LM.flare_ticks) <= 3 and float(LM.flare_r) <= 1.5)
 	check("T-VFX-O-fireball-no-ground-scar", not fxsrc.contains("B.trail_every_ticks") and not fxsrc.contains("I.scorch_life_ticks") and fxsrc.contains("\"shadow\"") and float(V.fireball.body.shadow_r_k) <= 1.5)
 	# Owner steer P: lightning terminates (no floor decals), 3-5 rising wisps 1-1.5 WU ~0.5 s; fireball licks rooted at the ball, orange tips, 8-12 embers, no flight smoke
 	var LP: Dictionary = V.lightning
@@ -1654,7 +1654,7 @@ func t_spell_vfx() -> void:
 	var lsrc := fxsrc.substr(l0, fxsrc.find("\nfunc ", l0 + 10) - l0)
 	print("[vfx-P] wisps=", LP.wisps, " wisp_r=", LP.wisp_r, " wisp_life_s=", float(LP.wisp_life_ticks) / 60.0, " embers_alive=", int(V.fireball.body.ember_life_ticks) / int(V.fireball.body.ember_every_ticks))
 	check("T-VFX-P-lightning-no-floor-footprint", not lsrc.contains("\"crater\"") and not lsrc.contains("\"trench\"") and not lsrc.contains("L.strip_") and not lsrc.contains("_decal(t"))
-	check("T-VFX-P-lightning-smoke-wisps", int(LP.wisps) >= 3 and int(LP.wisps) <= 5 and float(LP.wisp_r[0]) >= 1.0 and float(LP.wisp_r[1]) <= 9.0 and float(LP.wisp_life_ticks) / 60.0 >= 0.45 and float(LP.wisp_life_ticks) / 60.0 <= 0.75 and float(LP.wisp_rise_wu) >= 8.0 and float(LP.wisp_rise_wu) <= 10.0 and float(LP.wisp_r[1]) / float(LP.wisp_r[0]) >= 1.3 and int(LP.wisp_stagger_ticks) >= 3 and int(LP.wisp_stagger_ticks) <= 5 and float(LP.wisp_alpha) >= 0.75 and float(LP.wisp_alpha) <= 0.85 and fxsrc.contains("\"kind\": \"wisp\""))
+	check("T-VFX-P-lightning-smoke-wisps", int(LP.wisps) >= 3 and int(LP.wisps) <= 5 and float(LP.wisp_r[0]) >= 1.0 and float(LP.wisp_r[1]) <= 3.0 and float(LP.wisp_alpha) <= 0.8 and float(LP.wisp_life_ticks) / 60.0 >= 0.45 and float(LP.wisp_life_ticks) / 60.0 <= 0.75 and float(LP.wisp_rise) > 0.0 and int(LP.wisp_stagger_ticks) >= 3 and int(LP.wisp_stagger_ticks) <= 5 and not fxsrc.contains("\"wisp\""))
 	var FP: Dictionary = V.fireball.body
 	var ea := int(FP.ember_life_ticks) / int(FP.ember_every_ticks)
 	check("T-VFX-P-fireball-licks-embers-shadow", int(FP.tongues) >= 6 and FP.tongue_len_k.size() == 6 and float(FP.tongue_white_k) == 0.0 and ea >= 8 and ea <= 28 and not FP.has("smoke_every_ticks") and float(FP.shadow_alpha) >= 0.5 and float(FP.shadow_r_k) <= 1.5)

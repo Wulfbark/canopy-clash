@@ -348,7 +348,7 @@ func _sync_pools(t: int) -> void:
 	decals = decals.filter(func(d): return t - int(d.t0) < int(d.life) and t >= int(d.t0))
 	bursts = bursts.filter(func(b): return t - int(b.t0) < int(b.life) and t >= int(b.t0))
 	# caps (E4): smoke first, then embers/sparks, oldest dropped
-	var smoke := puffs.filter(func(p): return p.kind == "smoke" or p.kind == "wisp")
+	var smoke := puffs.filter(func(p): return p.kind == "smoke")
 	while smoke.size() > int(V.budget.smoke_cap): puffs.erase(smoke.pop_front())
 	var emb := puffs.filter(func(p): return p.kind == "ember" or p.kind == "spark")
 	while emb.size() > int(V.budget.ember_cap): puffs.erase(emb.pop_front())
@@ -389,13 +389,11 @@ func _sync_pools(t: int) -> void:
 		if t - int(p.t0) < dl: continue
 		var age := float(t - int(p.t0) - dl); var k := age / float(int(p.life) - dl)
 		var pos: Vector3 = p.p0 + p.v * age + Vector3(0, -0.5 * float(p.g) * age * age, 0)
-		if p.kind == "wisp": pos.x += float(V.lightning.wisp_sway_wu) * sin(age * 0.2 + float(p.t0) + float(p.delay))   # steer R sideways sway
 		var s_ := lerpf(float(p.s[0]), float(p.s[p.s.size() - 1]), k)
 		var cc := _stepped(p.cols, k)
-		if p.kind == "wisp": cc.a = float(p.a) * minf(1.0, k / 0.15) * (1.0 - smoothstep(0.6, 1.0, k))   # fade in, hold at peak, fade out over last 40%
-		elif p.kind == "ember": cc.a = float(p.a) * (1.0 - k * k * k)   # steer Q: embers stay bright most of their life
+		if p.kind == "ember": cc.a = float(p.a) * (1.0 - k * k * k)   # steer Q: embers stay bright most of their life
 		else: cc.a = float(p.a) * (1.0 - k)
-		order.append([pos, s_, cc, Color(6 if p.kind == "wisp" else 0, 0, float(p.z), 0), 0 if p.kind == "smoke" or p.kind == "wisp" else 3, p.kind == "halo" or p.kind == "spark"])
+		order.append([pos, s_, cc, Color(0, 0, float(p.z), 0), 0 if p.kind == "smoke" else 3, p.kind == "halo" or p.kind == "spark"])
 		if p.kind != "halo": np += 1
 	order.append_array(soft)
 	order.sort_custom(func(x, y): return int(x[4]) < int(y[4]))
@@ -716,12 +714,13 @@ func _lightning(f: Dictionary) -> void:
 	# crater or circle). Termination = airborne blue-white glow halo + white flare pop + rising grey smoke wisps.
 	var at3 := WorldMap.to3(f.b, float(L.impact_h))
 	_puff(t, int(L.term_glow_ticks), at3, Vector3.ZERO, [float(L.term_glow_r), float(L.term_glow_r) * 0.6], [col(String(L.glow_col))], float(L.term_glow_alpha), "halo", float(L.term_glow_falloff))
-	for k in int(L.wisps):   # steer Q: discrete vertical teardrop wisps, staggered starts, rising wisp_rise_wu over life
-		var wo := Vector2.RIGHT.rotated(TAU * (float(k) + rng.randf_range(-0.2, 0.2)) / float(L.wisps)) * float(L.wisp_spread_wu) * rng.randf_range(0.6, 1.0)
+	for k in int(L.wisps):   # revert to the da680a7 wisp look (small soft grey mode-0 puff columns) + light tweak: staggered starts
+		var wo := Vector2.RIGHT.rotated(TAU * (float(k) + rng.randf_range(-0.2, 0.2)) / float(L.wisps)) * float(L.wisp_spread_wu) * rng.randf_range(0.5, 1.0)
+		var wv := Vector3(rng.randf_range(-0.015, 0.015), float(L.wisp_rise), rng.randf_range(-0.015, 0.015))
 		var dl := k * int(L.wisp_stagger_ticks)
-		var wv := Vector3(rng.randf_range(-0.01, 0.01), float(L.wisp_rise_wu) / float(L.wisp_life_ticks), rng.randf_range(-0.01, 0.01))
-		var w := {"t0": t, "life": int(L.wisp_life_ticks) + dl, "delay": dl, "p0": WorldMap.to3(f.b + wo, float(L.impact_h) + float(L.wisp_y)), "v": wv, "g": 0.0, "s": L.wisp_r, "cols": [col("fx_smoke")], "a": float(L.wisp_alpha), "mode": 0, "z": 0.0, "kind": "wisp"}
-		puffs.append(w)
+		for j in int(L.wisp_stack):
+			_puff(t, int(L.wisp_life_ticks) - j * 3 + dl, WorldMap.to3(f.b + wo, float(L.impact_h) + 0.6 + float(j) * float(L.wisp_r[0])), wv, L.wisp_r, [col("fx_smoke")], float(L.wisp_alpha), "smoke", float(L.wisp_falloff))
+			puffs[puffs.size() - 1]["delay"] = dl
 	# M2 impact-end flare (brighter end) + M3 sparks along the stroke, within spark_near_wu of the bolt
 	_puff(t, int(L.flare_ticks), at3, Vector3.ZERO, [float(L.flare_r), float(L.flare_r)], [col("fx_white")], float(L.flare_alpha), "halo", float(L.flare_falloff))
 	for k in int(L.stroke_sparks):

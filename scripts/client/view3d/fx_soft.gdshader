@@ -80,14 +80,6 @@ void fragment() {
 		if (u < 0.0 || u > 1.0 || ey > 1.0 || r > 1.0) discard;
 		c = mix(c_mid.rgb, c_edge.rgb, smoothstep(0.1, 0.35, u));
 		a *= (1.0 - smoothstep(0.35, 0.95, u)) * (1.0 - smoothstep(0.55, 1.0, ey));
-	} else if (mode == 6) {
-		// Steer R smoke wisp: soft radial-gradient teardrop billboard. Rounded base, narrowing upper body whose
-		// alpha tapers to 0 at the tip, darker grey core, no hard edge anywhere.
-		float hw = mix(0.45, 0.66, smoothstep(-1.0, 0.2, p.y));   // ~1.5:1 tall:wide     // UV y down: -1 = top tip, +1 = base
-		float rr = length(vec2(p.x / hw, p.y > 0.1 ? (p.y - 0.1) / 0.9 : (p.y + 1.0 < 0.0 ? 1.0 : 0.0)));
-		if (rr >= 1.0) discard;
-		c = mix(c * 0.5, c, smoothstep(0.0, 0.75, rr));
-		a *= pow(1.0 - rr, 0.6) * smoothstep(-1.05, 0.05, p.y);
 	} else if (mode == 5) {
 		// Addendum K2 glow ring: clear over the crater (r < cust.y) so its earth-dark centre stays opaque,
 		// full alpha at the rim, fading to 0 at the quad edge with exponent cust.z.
