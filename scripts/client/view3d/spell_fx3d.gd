@@ -389,9 +389,10 @@ func _sync_pools(t: int) -> void:
 		if t - int(p.t0) < dl: continue
 		var age := float(t - int(p.t0) - dl); var k := age / float(int(p.life) - dl)
 		var pos: Vector3 = p.p0 + p.v * age + Vector3(0, -0.5 * float(p.g) * age * age, 0)
+		if p.kind == "wisp": pos.x += float(V.lightning.wisp_sway_wu) * sin(age * 0.2 + float(p.t0) + float(p.delay))   # steer R sideways sway
 		var s_ := lerpf(float(p.s[0]), float(p.s[p.s.size() - 1]), k)
 		var cc := _stepped(p.cols, k)
-		if p.kind == "wisp": cc.a = float(p.a) * minf(1.0, k / 0.2) * (1.0 - smoothstep(0.55, 1.0, k))   # fade in, hold at peak, fade out
+		if p.kind == "wisp": cc.a = float(p.a) * minf(1.0, k / 0.15) * (1.0 - smoothstep(0.6, 1.0, k))   # fade in, hold at peak, fade out over last 40%
 		elif p.kind == "ember": cc.a = float(p.a) * (1.0 - k * k * k)   # steer Q: embers stay bright most of their life
 		else: cc.a = float(p.a) * (1.0 - k)
 		order.append([pos, s_, cc, Color(6 if p.kind == "wisp" else 0, 0, float(p.z), 0), 0 if p.kind == "smoke" or p.kind == "wisp" else 3, p.kind == "halo" or p.kind == "spark"])

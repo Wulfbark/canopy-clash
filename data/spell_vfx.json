@@ -72,7 +72,7 @@
       "tongue_life_ticks": 24,
       "tongue_alpha": 0.95,
       "ember_every_ticks": 1,
-      "ember_life_ticks": 18,
+      "ember_life_ticks": 21,
       "ember_wu": 1.4,
       "ember_cols": [
         "fx_bolt",
@@ -274,7 +274,7 @@
     "wisps": 4,
     "wisp_life_ticks": 36,
     "wisp_r": [
-      3.6,
+      3.0,
       4.2
     ],
     "wisp_alpha": 0.68,
@@ -284,9 +284,11 @@
     "glow_ticks": 30,
     "term_glow_falloff": 0.8,
     "wisp_stagger_ticks": 3,
-    "wisp_rise_wu": 1.5,
+    "wisp_rise_wu": 5.0,
     "wisp_y": 3.0,
-    "_steer_q": "Owner steer Q: 4 discrete vertical teardrop wisps (shader mode 6, darker core), starts staggered 3 ticks, life 36 ticks (0.6 s), fade in -> hold at peak alpha 0.68 -> fade out, rising 1.5 WU over life, 3.6-4.2 WU half-height sprites (teardrop ~1/2 as wide) spread 7 WU round the hit."
+    "_steer_q": "Owner steer Q: 4 discrete vertical teardrop wisps (shader mode 6, darker core), starts staggered 3 ticks, life 36 ticks (0.6 s), fade in -> hold at peak alpha 0.68 -> fade out, rising 1.5 WU over life, 3.6-4.2 WU half-height sprites (teardrop ~1/2 as wide) spread 7 WU round the hit.",
+    "wisp_sway_wu": 0.3,
+    "_steer_r": "Owner steer R: soft radial-gradient teardrop sprites (rounded base, tip alpha->0, darker core), sway 0.3 WU, rise 5 WU over 0.6 s, scale 1.0->1.4 (3.0->4.2 WU), fade out over last 40%."
   },
   "bananarang": {
     "height_wu": 7.0,
