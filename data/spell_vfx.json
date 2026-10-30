@@ -72,7 +72,7 @@
       "tongue_life_ticks": 24,
       "tongue_alpha": 0.95,
       "ember_every_ticks": 1,
-      "ember_life_ticks": 21,
+      "ember_life_ticks": 24,
       "ember_wu": 1.4,
       "ember_cols": [
         "fx_bolt",
@@ -274,21 +274,22 @@
     "wisps": 4,
     "wisp_life_ticks": 36,
     "wisp_r": [
-      3.0,
-      4.2
+      6.0,
+      8.4
     ],
-    "wisp_alpha": 0.68,
-    "wisp_spread_wu": 7.0,
+    "wisp_alpha": 0.8,
+    "wisp_spread_wu": 10.0,
     "flare_falloff": 0.5,
     "_steer_p": "Owner steer P: strike terminates at the impact; NO floor decals (crater, trench, strip, glow puddle, circle all removed). Termination = airborne blue-white halo (term_glow r 3.5, 12 ticks) + harder white 3-tick flare + 5 grey smoke wisps (each a rising column of 3 puffs r 1.2->2.2 WU, spread 4 WU, ~0.5 s).",
     "glow_ticks": 30,
     "term_glow_falloff": 0.8,
     "wisp_stagger_ticks": 3,
-    "wisp_rise_wu": 5.0,
-    "wisp_y": 3.0,
+    "wisp_rise_wu": 9.0,
+    "wisp_y": 5.0,
     "_steer_q": "Owner steer Q: 4 discrete vertical teardrop wisps (shader mode 6, darker core), starts staggered 3 ticks, life 36 ticks (0.6 s), fade in -> hold at peak alpha 0.68 -> fade out, rising 1.5 WU over life, 3.6-4.2 WU half-height sprites (teardrop ~1/2 as wide) spread 7 WU round the hit.",
     "wisp_sway_wu": 0.3,
-    "_steer_r": "Owner steer R: soft radial-gradient teardrop sprites (rounded base, tip alpha->0, darker core), sway 0.3 WU, rise 5 WU over 0.6 s, scale 1.0->1.4 (3.0->4.2 WU), fade out over last 40%."
+    "_steer_r": "Owner steer R: soft radial-gradient teardrop sprites (rounded base, tip alpha->0, darker core), sway 0.3 WU, rise 5 WU over 0.6 s, scale 1.0->1.4 (3.0->4.2 WU), fade out over last 40%.",
+    "_steer_s": "Owner steer S: wisps 2x (6.0->8.4 WU half-height), peak alpha 0.8, core one step darker (0.5x), rise 9 WU over 0.6 s, teardrop 1.5:1 tall:wide, spread 10 WU."
   },
   "bananarang": {
     "height_wu": 7.0,

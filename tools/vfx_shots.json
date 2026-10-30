@@ -214,7 +214,8 @@
     "small_res": {
       "res": "640x360",
       "spells": [
-        "fireball"
+        "fireball",
+        "lightning_ground"
       ]
     },
     "grayscale": [
