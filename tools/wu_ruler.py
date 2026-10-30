@@ -45,7 +45,7 @@ def win(g, rwu=12):
     u, v = to_wu(xs.ravel().astype(float), ys.ravel().astype(float))
     return u.reshape(H, Wd), v.reshape(H, Wd)
 out = {}
-for st in ["impact", "brighten", "crater", "smoke"]:
+for st in ["impact", "brighten", "crater", "smoke", "smoke_t50", "smoke_t60"]:
     src = f"{D}/lightning_ground_{st}.png"; print(f"[wu-ruler] overlay {D}/lightning_ground_{st}_wu.png")
     g = np.asarray(Image.open(src).convert("RGB")).astype(int)
     u, v = win(g)

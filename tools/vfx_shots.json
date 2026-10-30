@@ -195,7 +195,9 @@
         "impact": 42,
         "brighten": 45,
         "crater": 50,
-        "smoke": 60
+        "smoke": 60,
+        "smoke_t50": 50,
+        "smoke_t60": 60
       }
     }
   },
