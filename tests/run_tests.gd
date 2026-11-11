@@ -11,14 +11,43 @@ func check(id: String, ok: bool, detail := "") -> void:
 	else: fails += 1
 	print("%s %s %s" % ["PASS" if ok else "FAIL", id, detail])
 
-## Harness: every SCRIPT ERROR (parse/load/runtime) printed during the run is counted; unexpected ones are failures.
-class ScriptErrLog extends Logger:
-	var n := 0
-	func _log_error(_f: String, _file: String, _line: int, _code: String, _why: String, _ed: bool, error_type: int, _bt: Array[ScriptBacktrace]) -> void:
-		if error_type == ERROR_TYPE_SCRIPT: n += 1
+## Harness: EVERY engine error printed during the run (push_error, SCRIPT ERROR parse/load/runtime, shader errors, ERR_FAIL
+## macros such as "String formatting error") is recorded. An error is expected only if a test registered its EXACT type and
+## message beforehand with expect_error(); anything else (or an expected error that never appeared) fails the run.
+## Warnings are recorded separately and listed, never silently dropped.
+class ErrLog extends Logger:
+	var mtx := Mutex.new()
+	var errors: Array = []        # every error seen: {type, msg, file, line, fn}
+	var warnings: Array = []
+	var pending := {}             # "type|msg" -> remaining expected count (exact match only)
+	var unexpected: Array = []
+	var matched := {}             # "type|msg" -> times an expectation consumed an error
+	static func key(error_type: int, msg: String) -> String: return "%d|%s" % [error_type, msg]
+	func expect(error_type: int, msg: String, count := 1) -> void:
+		mtx.lock(); pending[key(error_type, msg)] = int(pending.get(key(error_type, msg), 0)) + count; mtx.unlock()
+	func _log_error(fn: String, file: String, line: int, code: String, why: String, _ed: bool, error_type: int, _bt: Array[ScriptBacktrace]) -> void:
+		var msg := why if why != "" else code
+		var e := {"type": error_type, "msg": msg, "file": file, "line": line, "fn": fn}
+		mtx.lock()
+		if error_type == ERROR_TYPE_WARNING:
+			warnings.append(e)
+		else:
+			errors.append(e)
+			var k := key(error_type, msg)
+			if int(pending.get(k, 0)) > 0:
+				pending[k] = int(pending[k]) - 1
+				matched[k] = int(matched.get(k, 0)) + 1
+			else:
+				unexpected.append(e)
+		mtx.unlock()
+	func unmet() -> Array:   # expectations registered but never seen
+		return pending.keys().filter(func(k): return int(pending[k]) > 0)
 	func _log_message(_m: String, _e: bool) -> void: pass
-var _errlog := ScriptErrLog.new()
-var _expected_script_errors := 0
+var _errlog := ErrLog.new()
+
+## Register a deliberate negative test's error BEFORE triggering it. Exact error type + exact message, nothing broader.
+func expect_error(msg: String, count := 1, error_type: int = Logger.ERROR_TYPE_ERROR) -> void:
+	_errlog.expect(error_type, msg, count)
 
 func _all_gd(dir: String, out: Array) -> void:
 	for f in DirAccess.get_files_at(dir):
@@ -28,12 +57,12 @@ func _all_gd(dir: String, out: Array) -> void:
 ## Self-test: a checked-in broken fixture (tests/fixtures/broken_parse.gd.txt) must be caught, then every project
 ## script under scripts/, tests/ and tools/ must load and compile.
 func t_harness_counts_script_errors() -> void:
-	var before := _errlog.n
+	var before := _errlog.errors.size()
+	expect_error("Parse Error: Expected parameter name.", 1, Logger.ERROR_TYPE_SCRIPT)   # the ONE deliberate script error: exact match
 	var s := GDScript.new()
 	s.source_code = FileAccess.get_file_as_string("res://tests/fixtures/broken_parse.gd.txt")
 	var e := s.reload()
-	var caught := _errlog.n - before
-	_expected_script_errors += caught
+	var caught := _errlog.errors.size() - before
 	check("T-HARNESS-broken-fixture-counted-as-script-error", e != OK and caught >= 1 and not s.can_instantiate(), "reload=%d logged=%d" % [e, caught])
 	var files := []
 	for d in ["res://scripts", "res://tests", "res://tools"]: _all_gd(d, files)
@@ -42,6 +71,17 @@ func t_harness_counts_script_errors() -> void:
 		var g := load(f) as GDScript
 		if g == null or not g.can_instantiate(): bad.append(f)
 	check("T-HARNESS-all-project-scripts-compile", bad.is_empty() and files.size() > 10, "n=%d bad=%s" % [files.size(), bad])
+
+## Final audit: no unexpected engine error of ANY type, and every registered expectation actually fired.
+func t_harness_final_error_audit() -> void:
+	var matched := 0
+	for k in _errlog.matched: matched += int(_errlog.matched[k])
+	for e in _errlog.unexpected:
+		print("UNEXPECTED-ERROR type=%d msg=%s at %s:%d (%s)" % [e.type, e.msg, e.file, e.line, e.fn])
+	for k in _errlog.unmet(): print("UNMET-EXPECTATION %s" % k)
+	for w in _errlog.warnings: print("LOGGED-WARNING msg=%s at %s:%d" % [w.msg, w.file, w.line])
+	check("T-HARNESS-no-unexpected-engine-errors", _errlog.unexpected.is_empty(), "errors=%d expected_matched=%d unexpected=%d warnings=%d" % [_errlog.errors.size(), matched, _errlog.unexpected.size(), _errlog.warnings.size()])
+	check("T-HARNESS-every-expected-error-fired", _errlog.unmet().is_empty(), "unmet=%s" % str(_errlog.unmet()))
 
 func _initialize() -> void:
 	OS.add_logger(_errlog)
@@ -99,13 +139,22 @@ func _initialize() -> void:
 	t_g1_ac36_ui_art()
 	t_g1_ac37_telegraph_arrow()
 	t_spell_vfx()
-	var unexpected := _errlog.n - _expected_script_errors
-	check("T-HARNESS-no-unexpected-script-errors", unexpected == 0, "script_errors=%d expected=%d" % [_errlog.n, _expected_script_errors])
+	t_harness_final_error_audit()
+	for s in _sims: s.spells = null
+	_sims.clear()
+	for c in root.get_children(): c.free()   # SpellFx3D nodes the tests parked under root (no autoloads in this project)
 	print("RESULT passes=%d fails=%d" % [passes, fails])
 	quit(1 if fails else 0)
 
+## Simulation and SpellSystem reference each other (a RefCounted cycle in game code, reported separately), so a test-created
+## Simulation is never freed by refcount. Tests track what they create and break the cycle once the run is over.
+var _sims: Array[Simulation] = []
+func track_sim(s: Simulation) -> Simulation:
+	_sims.append(s)
+	return s
+
 func sim_with(n: int, positions: Array = [], obstacles := true, chars: Array = FIX) -> Simulation:
-	var s := Simulation.new()
+	var s := track_sim(Simulation.new())
 	s.obstacles_enabled = obstacles
 	var sp := positions if positions.size() == n else s.spawn_points(n)
 	for i in n: s.add_player(sp[i], chars[i])
@@ -189,6 +238,8 @@ func t_g1_ac4_move_orders() -> void:
 	save_log("res://logs/g1_ac4_orders.log", s4.order_log + s5.order_log)
 
 func t_pm35_fixture_guard() -> void:
+	expect_error('[server] REJECTED fixture-only flags on a live server: ["fixture-picks"]')
+	expect_error('[server] REJECTED fixture-only flags on a live server: ["place"]')
 	check("T-PM35-live-server-rejects-fixture-picks", FixtureGuard.reject_live({"fixture-picks": "patch,cinder", "players": "2"}) and FixtureGuard.reject_live({"place": "1:0:0"}))
 	check("T-PM35-live-server-accepts-clean-args", not FixtureGuard.reject_live({"players": "2", "dummy-seed": "1"}))
 	var sm := FileAccess.get_file_as_string("res://scripts/server/server_main.gd")
@@ -381,7 +432,7 @@ func t_g1_ac13_test_monkey() -> void:
 # ---------------- G1-AC14 camera (L) ----------------
 func sim_hash(s: Simulation) -> String:
 	var h := ""
-	for p in s.players: h += "%.6f,%.6f,%.17g;" % [p.pos.x, p.pos.y, p.hp]
+	for p in s.players: h += "%.6f,%.6f,%s;" % [p.pos.x, p.pos.y, p.hp]
 	return h + str(s.arena.radius)
 
 func t_g1_ac14_camera() -> void:
@@ -453,6 +504,12 @@ func t_g1_ac14_camera() -> void:
 		cb.follow_tick(sb.players, sb.arena.radius)
 		sb.step({2: db.command_for(sb.players[1], sb.tick_n, sb.arena.radius)})
 	check("T-G1-AC14-sim-hash-identical-with-600-ticks-follow", sim_hash(sa) == sim_hash(sb))
+	var h0 := sim_hash(sb)
+	sb.players[0].hp += 1e-9
+	var hp_seen := sim_hash(sb) != h0
+	sb.players[0].hp -= 1e-9
+	sb.players[0].pos.x += 0.001
+	check("T-G1-AC14-sim-hash-detects-perturbation", hp_seen and sim_hash(sb) != h0 and h0.contains(";") and h0.length() > 40, "hash=%s" % h0)
 
 # Owner change 2026-10-28 (Warlock Sage), amends G1-AC4: arrow keys walk.
 func t_owner_arrow_walk() -> void:
@@ -776,6 +833,7 @@ func t_g1_ac26_character_data() -> void:
 	var d := DataLoader.load_json("res://data/characters.json")
 	d.characters.kip.mass = 0.84
 	var tmp := FileAccess.open("user://chars_bad.json", FileAccess.WRITE); tmp.store_string(JSON.stringify(d)); tmp.close()
+	expect_error("character kip mass 0.84 outside range")
 	var r2 := GameRules.new("res://data/game_rules.json", "user://chars_bad.json")
 	check("T-G1-AC26-load-rejects-0.84-record", not r2.chars.has("kip") and r2.chars.size() == 7)
 
@@ -838,7 +896,7 @@ func t_g1_ac29_roster_art() -> void:
 func t_g1_ac40_layout() -> void:
 	var r := GameRules.new()
 	var g := LayoutGen.new(r)
-	var sim := Simulation.new(r)
+	var sim := track_sim(Simulation.new(r))
 	var lines: Array[String] = []
 	var want_rocks := [3, 5, 6, 8, 9, 11, 12]
 	var ok_counts := true
@@ -863,7 +921,7 @@ func t_g1_ac40_layout() -> void:
 	check("T-G1-AC40-all-checks-n2-8-R288-336-1000-seeds", fails == 0 and total == 14000, "fails=%d fallbacks=%d max_respins=%d" % [fails, fallbacks, max_respins])
 	# determinism: same seed + round index -> identical; different round index -> different
 	var mk := func(ms: int, rounds: int) -> Array:
-		var s := Simulation.new(r)
+		var s := track_sim(Simulation.new(r))
 		s.layout_mode = "random"; s.match_seed = ms
 		var sp2 := s.spawn_points(2)
 		for i in 2: s.add_player(sp2[i], r.char_order[i])
@@ -874,7 +932,7 @@ func t_g1_ac40_layout() -> void:
 		return out
 	var a: Array = mk.call(42, 2); var b: Array = mk.call(42, 2)
 	check("T-G1-AC40-same-seed-identical-different-round-different", str(a) == str(b) and str(a[0]) != str(a[1]))
-	var inj := Simulation.new(r)
+	var inj := track_sim(Simulation.new(r))
 	check("T-G1-AC40-fixtures-use-injected-layout-by-default", inj.layout_mode == "injected" and FixtureGuard.FIXTURE_ONLY.has("fixture-layout") and FixtureGuard.FIXTURE_ONLY.has("match-seed"))
 	lines.append("[layout-check] total=%d failures=%d fallbacks_used=%d max_respins=%d" % [total, fails, fallbacks, max_respins])
 	lines.append("[layout-check] seed 42 round 0: %s" % str(a[0]))
@@ -1119,7 +1177,7 @@ func t_g1_ac35_glyphs_bearings_spread() -> void:
 	check("T-G1-AC35-M-QC2-8-on-one-bearing-shared-mean-line-nearest-edge-no-overlap", e8 == "" and rr.all(func(e): return int(e.stack) < 8) and cols == [0, 1, 2, 3, 4, 5, 6, 7] and spc == 15.0, e8 + " spacing=%.1f" % spc)
 	# QA 7-off-screen case (e5c5893 repro): 8p R336 spawns, p1 at (320,-100), camera (320,-180) -> view (0,-360)-(640,0)
 	var r := GameRules.new()
-	var sim := Simulation.new(r)
+	var sim := track_sim(Simulation.new(r))
 	var sp8 := sim.spawn_points(8)
 	var ts7 := []
 	var v7 := Rect2(0, -360, 640, 360)

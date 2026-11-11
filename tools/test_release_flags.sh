@@ -16,9 +16,12 @@ PY
 )
 fail=0
 Xvfb :83 -screen 0 1920x1080x24 >/dev/null 2>&1 & XP=$!; sleep 1; export DISPLAY=:83   # real rendering, so frames could be saved
-# control: the DEBUG/editor run honours --shot-range (proves the frame check can see frames)
-CT=$(mktemp -d); timeout 12 "$G" --path . --rendering-driver opengl3 -- --pick=kip --pick-tick=1 --shot-range=0:99999:$CT >/dev/null 2>&1
-echo "[release-test] control debug run --shot-range frames_written=$(ls $CT | wc -l) (expected > 0)" >> $OUT; [ "$(ls $CT | wc -l)" -gt 0 ] || fail=1; rm -rf "$CT"
+# control: the DEBUG/editor run honours --shot-range (proves the frame check can see frames). Progress is frame-driven
+# (one sim tick per rendered frame, 180-tick countdown first), so the run ends itself after QT round ticks instead of a
+# wall-clock budget; timeout is only a hang watchdog and a timeout exit fails the check.
+QT=10; CT=$(mktemp -d); timeout 600 "$G" --path . --rendering-driver opengl3 -- --pick=kip --pick-tick=1 --shot-range=0:99999:$CT --quit-after-ticks=$QT >/dev/null 2>&1; cec=$?
+cf=$(ls $CT | wc -l)
+echo "[release-test] control debug run --shot-range exit=$cec frames_written=$cf (expected exit 0, frames >= $QT)" >> $OUT; { [ $cec -eq 0 ] && [ "$cf" -ge $QT ]; } || fail=1; rm -rf "$CT"
 for f in $FLAGS; do
   case $f in
     screenshot) arg="--screenshot=$FR/shot_$f.png --shot-tick=1 --shot-select-tick=1";;
