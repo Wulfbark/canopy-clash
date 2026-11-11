@@ -6,7 +6,10 @@ extends RefCounted
 ## Tick hooks (G2-AC9 / Q-O8): inputs(casts, teleport, missile spawns) -> movement -> lightning ray -> projectiles
 ## + hits -> slam resolve -> (push lands in kb, applied from the next move) -> water.
 
-var sim
+var _sim_w: WeakRef   # Simulation owns this SpellSystem; a strong back-reference is a refcount cycle that leaks both
+var sim:
+	get: return _sim_w.get_ref()
+	set(v): _sim_w = weakref(v)
 var A: Dictionary
 var projectiles: Array = []    # {kind, owner, pos, prev, dir, speed, travelled, range, ...}
 var lightning_queue: Array = []

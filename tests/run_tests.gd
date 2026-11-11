@@ -140,21 +140,12 @@ func _initialize() -> void:
 	t_g1_ac37_telegraph_arrow()
 	t_spell_vfx()
 	t_harness_final_error_audit()
-	for s in _sims: s.spells = null
-	_sims.clear()
 	for c in root.get_children(): c.free()   # SpellFx3D nodes the tests parked under root (no autoloads in this project)
 	print("RESULT passes=%d fails=%d" % [passes, fails])
 	quit(1 if fails else 0)
 
-## Simulation and SpellSystem reference each other (a RefCounted cycle in game code, reported separately), so a test-created
-## Simulation is never freed by refcount. Tests track what they create and break the cycle once the run is over.
-var _sims: Array[Simulation] = []
-func track_sim(s: Simulation) -> Simulation:
-	_sims.append(s)
-	return s
-
 func sim_with(n: int, positions: Array = [], obstacles := true, chars: Array = FIX) -> Simulation:
-	var s := track_sim(Simulation.new())
+	var s := Simulation.new()
 	s.obstacles_enabled = obstacles
 	var sp := positions if positions.size() == n else s.spawn_points(n)
 	for i in n: s.add_player(sp[i], chars[i])
@@ -896,7 +887,7 @@ func t_g1_ac29_roster_art() -> void:
 func t_g1_ac40_layout() -> void:
 	var r := GameRules.new()
 	var g := LayoutGen.new(r)
-	var sim := track_sim(Simulation.new(r))
+	var sim := Simulation.new(r)
 	var lines: Array[String] = []
 	var want_rocks := [3, 5, 6, 8, 9, 11, 12]
 	var ok_counts := true
@@ -921,7 +912,7 @@ func t_g1_ac40_layout() -> void:
 	check("T-G1-AC40-all-checks-n2-8-R288-336-1000-seeds", fails == 0 and total == 14000, "fails=%d fallbacks=%d max_respins=%d" % [fails, fallbacks, max_respins])
 	# determinism: same seed + round index -> identical; different round index -> different
 	var mk := func(ms: int, rounds: int) -> Array:
-		var s := track_sim(Simulation.new(r))
+		var s := Simulation.new(r)
 		s.layout_mode = "random"; s.match_seed = ms
 		var sp2 := s.spawn_points(2)
 		for i in 2: s.add_player(sp2[i], r.char_order[i])
@@ -932,7 +923,7 @@ func t_g1_ac40_layout() -> void:
 		return out
 	var a: Array = mk.call(42, 2); var b: Array = mk.call(42, 2)
 	check("T-G1-AC40-same-seed-identical-different-round-different", str(a) == str(b) and str(a[0]) != str(a[1]))
-	var inj := track_sim(Simulation.new(r))
+	var inj := Simulation.new(r)
 	check("T-G1-AC40-fixtures-use-injected-layout-by-default", inj.layout_mode == "injected" and FixtureGuard.FIXTURE_ONLY.has("fixture-layout") and FixtureGuard.FIXTURE_ONLY.has("match-seed"))
 	lines.append("[layout-check] total=%d failures=%d fallbacks_used=%d max_respins=%d" % [total, fails, fallbacks, max_respins])
 	lines.append("[layout-check] seed 42 round 0: %s" % str(a[0]))
@@ -1177,7 +1168,7 @@ func t_g1_ac35_glyphs_bearings_spread() -> void:
 	check("T-G1-AC35-M-QC2-8-on-one-bearing-shared-mean-line-nearest-edge-no-overlap", e8 == "" and rr.all(func(e): return int(e.stack) < 8) and cols == [0, 1, 2, 3, 4, 5, 6, 7] and spc == 15.0, e8 + " spacing=%.1f" % spc)
 	# QA 7-off-screen case (e5c5893 repro): 8p R336 spawns, p1 at (320,-100), camera (320,-180) -> view (0,-360)-(640,0)
 	var r := GameRules.new()
-	var sim := track_sim(Simulation.new(r))
+	var sim := Simulation.new(r)
 	var sp8 := sim.spawn_points(8)
 	var ts7 := []
 	var v7 := Rect2(0, -360, 640, 360)

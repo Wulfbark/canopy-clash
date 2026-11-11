@@ -848,13 +848,14 @@ func _teleport(f: Dictionary) -> void:
 	var mon: Array = _monkey_meshes(int(f.get("id", -1)))
 	var ov := mat_a(col(String(T.monkey_flash_col)), 1.0, 4)
 	for m in mon: m.material_overlay = ov
-	e["cleanup"] = func() -> void:
+	var cleanup := func() -> void:   # captured by upd directly: capturing `e` from a lambda stored in `e` is a refcount cycle
 		for m in mon:
 			if is_instance_valid(m) and m.material_overlay == ov: m.material_overlay = null
+	e["cleanup"] = cleanup
 	e.upd = func(age: int) -> void:
 		var ft := int(T.monkey_flash_ticks)
 		setp_m(ov, "alpha", clampf(1.0 - float(age) / float(ft), 0.0, 1.0))
-		if age >= ft: e.cleanup.call()
+		if age >= ft: cleanup.call()
 		var g := int(O.grow_ticks)
 		if age < g: col_n.scale = Vector3(1, maxf(0.01, float(age + 1) / g), 1)
 		else:
